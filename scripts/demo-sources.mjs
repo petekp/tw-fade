@@ -1,6 +1,14 @@
 import fs from "node:fs/promises";
 
 const demo = new URL("../demo/", import.meta.url);
+const animationSections = [
+  "spring",
+  "hero",
+  "copy-and-wave",
+  "scroll-and-composable",
+  "eased-tuner",
+  "eased-curve",
+];
 const controlSections = [
   "state",
   "favicon-install",
@@ -46,6 +54,7 @@ export async function readDemoTemplate(
 
 export async function buildDemoSources() {
   for (const [directory, names, extension, output] of [
+    ["animations", animationSections, "js", "demo-animations.js"],
     ["controls", controlSections, "js", "demo-controls.js"],
     ["styles", styleSections, "css", "demo.css"],
   ]) {
