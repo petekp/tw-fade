@@ -1,0 +1,220 @@
+<section class="mt-[9rem]">
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {{> sections/scroll-feature.html}}
+                    <article class="feature-column">
+                        <div
+                            class="feature-graphic feature-graphic-eased"
+                            aria-hidden="true"
+                        >
+                            <svg
+                                viewBox="27 36 268 160"
+                                preserveAspectRatio="xMidYMid meet"
+                                focusable="false"
+                            >
+                                <defs>
+                                    <linearGradient
+                                        id="eased-curve-illumination"
+                                        x1="34"
+                                        y1="116"
+                                        x2="288"
+                                        y2="116"
+                                        gradientUnits="userSpaceOnUse"
+                                    >
+                                        <stop
+                                            offset="0"
+                                            style="
+                                                stop-color: var(
+                                                    --demo-accent-text
+                                                );
+                                                stop-opacity: 0;
+                                            "
+                                        />
+                                        <stop
+                                            offset="0.14"
+                                            style="
+                                                stop-color: var(
+                                                    --demo-accent-text
+                                                );
+                                                stop-opacity: 1;
+                                            "
+                                        />
+                                        <stop
+                                            offset="0.86"
+                                            style="
+                                                stop-color: var(
+                                                    --demo-accent-text
+                                                );
+                                                stop-opacity: 1;
+                                            "
+                                        />
+                                        <stop
+                                            offset="1"
+                                            style="
+                                                stop-color: var(
+                                                    --demo-accent-text
+                                                );
+                                                stop-opacity: 0;
+                                            "
+                                        />
+                                    </linearGradient>
+                                </defs>
+                                <path
+                                    class="eased-handle-line feature-line-accent-soft"
+                                    d="M34 174L72 44M156 116L118 44M156 116L200 188M288 70L244 188"
+                                    stroke-width="1.5"
+                                />
+                                <path
+                                    class="eased-curve-base feature-line-muted"
+                                    d="M34 174C72 44 118 44 156 116C200 188 244 188 288 70"
+                                />
+                                <path
+                                    class="eased-curve-active"
+                                    stroke="url(#eased-curve-illumination)"
+                                    d="M34 174C72 44 118 44 156 116C200 188 244 188 288 70"
+                                />
+                                <circle
+                                    class="feature-muted-fill"
+                                    cx="34"
+                                    cy="174"
+                                    r="4"
+                                />
+                                <circle
+                                    class="feature-muted-fill"
+                                    cx="156"
+                                    cy="116"
+                                    r="4"
+                                />
+                                <circle
+                                    class="feature-muted-fill"
+                                    cx="288"
+                                    cy="70"
+                                    r="4"
+                                />
+                                <circle
+                                    class="feature-accent-fill eased-handle-point"
+                                    data-eased-handle="0"
+                                    cx="72"
+                                    cy="44"
+                                    r="5"
+                                />
+                                <circle
+                                    class="feature-accent-fill eased-handle-point"
+                                    data-eased-handle="1"
+                                    cx="118"
+                                    cy="44"
+                                    r="5"
+                                />
+                                <circle
+                                    class="feature-accent-fill eased-handle-point"
+                                    data-eased-handle="2"
+                                    cx="200"
+                                    cy="188"
+                                    r="5"
+                                />
+                                <circle
+                                    class="feature-accent-fill eased-handle-point"
+                                    data-eased-handle="3"
+                                    cx="244"
+                                    cy="188"
+                                    r="5"
+                                />
+                            </svg>
+                        </div>
+                        <h3
+                            class="select-none text-lg font-medium leading-7 text-neutral-100"
+                        >
+                            Eased gradients
+                        </h3>
+                        <p class="mt-2 text-base leading-7 text-neutral-400">
+                            Eased alpha ramps dissolve content into the surface
+                            instead of ending on a clipped line.
+                        </p>
+                    </article>
+                    <article class="feature-column">
+                        <div
+                            class="feature-graphic feature-graphic-compose"
+                            aria-hidden="true"
+                        >
+                            <svg
+                                viewBox="0 0 250 172"
+                                preserveAspectRatio="xMidYMid meet"
+                                focusable="false"
+                            >
+                                <!-- line 1: persistent "fade-" anchor + rolling suffix -->
+                                <text
+                                    class="kin-line select-none kin-mut"
+                                    x="20"
+                                    y="84"
+                                >
+                                    fade-
+                                </text>
+                                <text
+                                    class="kin-line select-none kin-amb kin-tok kin-s-y"
+                                    x="91"
+                                    y="84"
+                                >
+                                    y
+                                </text>
+                                <text
+                                    class="kin-line select-none kin-amb kin-tok kin-s-xy"
+                                    x="91"
+                                    y="84"
+                                >
+                                    top
+                                </text>
+                                <text
+                                    class="kin-line select-none kin-amb kin-tok kin-s-t"
+                                    x="91"
+                                    y="84"
+                                >
+                                    end
+                                </text>
+                                <text
+                                    class="kin-line select-none kin-amb kin-tok kin-s-x"
+                                    x="91"
+                                    y="84"
+                                >
+                                    x
+                                </text>
+                                <!-- line 2: drawers in/out as a unit when the 2nd class joins/leaves -->
+                                <text
+                                    class="kin-line select-none kin-mut kin-tok kin-l2p"
+                                    x="20"
+                                    y="118"
+                                >
+                                    fade-
+                                </text>
+                                <text
+                                    class="kin-line select-none kin-amb kin-tok kin-s-r"
+                                    x="91"
+                                    y="118"
+                                >
+                                    start
+                                </text>
+                                <text
+                                    class="kin-line select-none kin-amb kin-tok kin-s-range"
+                                    x="91"
+                                    y="118"
+                                >
+                                    travel-2xl
+                                </text>
+                                <text
+                                    class="kin-line select-none kin-amb kin-tok kin-s-size"
+                                    x="91"
+                                    y="118"
+                                >
+                                    size-lg
+                                </text>
+                            </svg>
+                        </div>
+                        <h3
+                            class="select-none text-lg font-medium leading-7 text-neutral-100"
+                        >
+                            Composable
+                        </h3>
+                        <p class="mt-2 text-base leading-7 text-neutral-400">
+                            Combine direction, size, travel, and clear-zone controls.
+                        </p>
+                    </article>
+                </div>
+            </section>

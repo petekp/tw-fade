@@ -1,0 +1,262 @@
+@media (hover: hover) and (pointer: fine) {
+    .surface-float-button:hover {
+        background: color-mix(
+            in oklab,
+            var(--demo-page-bg) 0%,
+            var(--demo-text-primary) 10%
+        );
+    }
+}
+
+.surface-swatch {
+    width: 1.55rem;
+    height: 1.55rem;
+    flex: 0 0 auto;
+    border-radius: 9999px;
+    background: var(--surface-swatch);
+
+    opacity: 1;
+    transform: translateZ(0) scale(var(--surface-swatch-scale));
+    transition:
+        opacity 160ms ease,
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+    will-change: transform;
+}
+
+.surface-float-button[aria-checked="true"] .surface-swatch {
+    opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .surface-float-button:not([aria-checked="true"]):hover .surface-swatch {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 640px) {
+    .floating-surface-palette {
+        right: 0.5rem;
+    }
+}
+
+.support-tooltip-root,
+.support-tooltip-trigger {
+    position: relative;
+    display: inline-flex;
+}
+
+.support-tooltip-trigger {
+    border-radius: 9999px;
+    cursor: default;
+    outline: none;
+}
+
+.support-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.125rem 0;
+    color: var(--demo-text-primary);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+}
+
+.support-tooltip-trigger:focus-visible {
+    box-shadow: 0 0 0 3px
+        color-mix(in oklab, var(--demo-text-strong) 8%, transparent);
+}
+
+.support-indicator {
+    width: 0.55rem;
+    height: 0.55rem;
+    flex: 0 0 auto;
+    border-radius: 9999px;
+}
+
+.support-indicator-full {
+    background: rgb(52 211 153);
+    background: oklch(77.294% 0.1535 163.22);
+}
+
+.support-indicator-partial {
+    border: 1px solid rgb(251 191 36 / 0.65);
+    border-color: oklch(83.686% 0.1644 84.43 / 0.65);
+    background: linear-gradient(
+        90deg,
+        rgb(251 191 36) 0 50%,
+        rgb(251 191 36 / 0.12) 50% 100%
+    );
+    background: linear-gradient(
+        90deg,
+        oklch(83.686% 0.1644 84.43) 0 50%,
+        oklch(83.686% 0.1644 84.43 / 0.12) 50% 100%
+    );
+}
+
+.support-tooltip {
+    --demo-inner-border-light-alpha: 0.22;
+    --demo-inner-border-mid-alpha: 0.04;
+    --demo-inner-border-dark-alpha: 0.22;
+    --demo-inner-border-opacity: 0.828;
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 30;
+    width: min(13rem, calc(100vw - 2rem));
+    pointer-events: none;
+    border-radius: var(--demo-radius-sm);
+    border: 0;
+    background: var(--demo-panel-strong);
+    box-shadow:
+        0 1px 1px rgb(0 0 0 / 0.14),
+        0 5px 10px -9px rgb(0 0 0 / 0.2);
+    padding: 0.625rem 0.75rem;
+    color: var(--demo-text-primary);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    opacity: 0;
+    transform: translateY(0.25rem);
+    transition:
+        opacity 120ms ease,
+        transform 120ms ease;
+    visibility: hidden;
+}
+
+.support-tooltip-root:hover .support-tooltip,
+.support-tooltip-root:focus-within .support-tooltip {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+}
+
+.support-tooltip-right {
+    right: 0;
+    left: auto;
+}
+
+@media (max-width: 360px) {
+    .support-tooltip-right-compact {
+        right: 0;
+        left: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .support-tooltip-root {
+        position: static;
+    }
+
+    .support-tooltip,
+    .support-tooltip-right,
+    .support-tooltip-right-compact {
+        right: 0;
+        left: 0;
+        width: auto;
+        max-width: none;
+    }
+}
+
+.api-label {
+    color: var(--demo-accent-text);
+    transition: color 180ms ease;
+}
+
+.thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--demo-border-strong) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+    background: var(--demo-border-strong);
+    border-radius: 9999px;
+}
+
+@supports selector(:has(*)) {
+    .tuning-card:has(.demo-scrollport:focus-visible),
+    .anybg-stage:has(> .demo-scrollport:focus-visible) {
+        outline: 2px solid var(--demo-focus);
+        outline-offset: 3px;
+    }
+
+    .demo-scrollport:focus-visible {
+        outline: none;
+    }
+}
+
+.ui-button {
+    outline: none;
+    transition:
+        transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+        border-color 160ms ease,
+        background-color 160ms ease,
+        color 160ms ease;
+}
+.ui-button:active {
+    transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+    .ui-button:hover {
+        border-color: var(--demo-border-strong);
+        background: var(--demo-control-active);
+        color: var(--demo-text-strong);
+    }
+}
+
+.ui-button:focus-visible {
+    border-color: var(--demo-focus);
+    box-shadow: 0 0 0 3px
+        color-mix(in oklab, var(--demo-focus) 24%, transparent);
+}
+
+.rail-card {
+    --rail-card-scale: 1;
+    --rail-card-base-bg: color-mix(
+        in oklab,
+        var(--demo-page-bg) 74%,
+        var(--demo-text-primary) 26%
+    );
+    --rail-card-active-bg: color-mix(
+        in oklab,
+        var(--demo-page-bg) 62%,
+        var(--demo-accent-text) 38%
+    );
+    position: relative;
+    isolation: isolate;
+    align-items: flex-start;
+    overflow: hidden;
+    border: 0 !important;
+    background: var(--rail-card-base-bg);
+    color: var(--demo-text-primary);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    box-shadow: none;
+    transform: translateZ(0) scale(var(--rail-card-scale));
+    transition:
+        box-shadow 160ms ease,
+        border-color 160ms ease,
+        background-color 180ms ease,
+        color 180ms ease;
+    will-change: transform;
+}
+
+.rail-card[aria-selected="true"] {
+    background: var(--rail-card-active-bg);
+    color: var(--demo-accent-text-strong);
+}
+
+.rail-card.ui-button:active {
+    transform: translateZ(0) scale(var(--rail-card-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .rail-card.ui-button:hover,
+    .rail-card.ui-button[aria-selected="true"]:hover {
+        border-color: transparent;
+    }
+}
+

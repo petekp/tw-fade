@@ -18,6 +18,28 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 **Migration:** None.
 
+## [0.11.0] - 2026-11-14
+
+**Migration:** Generated blur is opt-in. Existing blur containers need the [generated blur setup](./MIGRATING.md#adopting-generated-blur); updating alone keeps the stylesheet-only renderer. Opacity-only usages are unchanged.
+
+### Added
+
+- `tw-fade init` configures npm + Vite HTML apps, generating assets and inserting the shared SVG bank during normal builds. Settings JSON is optional; named profiles support standard and progressive blur.
+- `tw-fade/vite` supports direct build-plugin integration, and `tw-fade/presets` exports validated settings codes.
+- `tw-fade generate` prepares CSS and SVG for plain HTML blur wrappers. The setup preserves native interactive children and requires no framework or browser JavaScript.
+- `tw-fade/blur` generates per-instance markup, styles and same-origin assets during a build or server render. Standard blur is the default; progressive blur supports configurable stop counts and easing.
+
+### Changed
+
+- Precompiled blur omits unused-axis filters, shortens equivalent SVG values, and shares PNG masks in the Vite integration.
+
+- The homepage uses generated blur and exports its configuration pages and assets. Horizontal and vertical examples share Fade, Blur and Both controls.
+- Generated blur uses a separate Safari renderer while applying the edge correction in Chromium and Firefox. Fractional sizes and positions can still produce edge-color artifacts in Firefox and Safari. Several large progressive scrollers can slow scrolling; see the [rendering limits](./BLUR.md#browser-rendering-limits).
+
+### Security
+
+- The build dependency `source-map-js` is updated to `1.2.2`.
+
 ## [0.10.0] - 2026-10-19
 
 **Migration:** Blur scrollers need a containing wrapper. Move effect configuration to `fade-blur-frame` and progressive spans beside its scrolling child. See [blur wrapper migration](./MIGRATING.md#containing-existing-blur-scrollers). Opacity-only usages are unchanged.
@@ -121,7 +143,8 @@ See [Scrollbars](./README.md#scrollbars) for setup, limits, and examples.
 - The global `fade-range-*` family was removed in favor of `fade-travel-*`.
 - No public `fade-left` or `fade-right` alias is provided.
 
-[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/petekp/tw-fade/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/petekp/tw-fade/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/petekp/tw-fade/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/petekp/tw-fade/compare/v0.7.1...v0.8.0

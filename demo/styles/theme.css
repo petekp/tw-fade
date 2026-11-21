@@ -1,0 +1,391 @@
+/* Hand-authored demo theme and component styles.
+   Generated Tailwind utility CSS lives in styles.css. */
+
+:root {
+    --demo-radius-sm: 0.625rem;
+    --demo-radius-md: 0.75rem;
+    --demo-radius-lg: 0.875rem;
+    --demo-radius-xl: 1.625rem;
+    --demo-corner-shape: superellipse(1.35);
+}
+
+html[data-surface="graphite"] {
+    --demo-page-bg: rgb(10 10 10);
+    --demo-panel-bg: rgb(10 10 10 / 0.75);
+    --demo-panel-strong: rgb(10 10 10 / 0.95);
+    --demo-panel-soft: rgb(10 10 10 / 0.62);
+    --demo-control-bg: rgb(255 255 255 / 0.03);
+    --demo-control-active: rgb(255 88 68 / 0.14);
+    --demo-border: rgb(255 255 255 / 0.1);
+    --demo-border-strong: rgb(255 255 255 / 0.14);
+    --demo-focus: rgb(255 88 68 / 0.62);
+    --demo-text-strong: rgb(250 250 250);
+    --demo-text-primary: rgb(212 212 212);
+    --demo-text-muted: rgb(163 163 163);
+    --demo-text-subtle: rgb(125 125 125);
+    --demo-accent-text: rgb(255 119 97);
+    --demo-accent-text-strong: rgb(255 211 202);
+    --demo-selection-bg: rgb(255 88 68 / 0.82);
+    --demo-selection-text: rgb(10 10 10);
+    --demo-warning-text: rgb(253 230 138);
+    --demo-warning-text-strong: rgb(254 243 199);
+}
+
+html[data-surface="cobalt"] {
+    --demo-page-bg: rgb(3 9 33);
+    --demo-panel-bg: rgb(6 20 58 / 0.82);
+    --demo-panel-strong: rgb(3 13 45 / 0.97);
+    --demo-panel-soft: rgb(9 31 82 / 0.58);
+    --demo-control-bg: rgb(59 130 246 / 0.1);
+    --demo-control-active: rgb(251 191 36 / 0.18);
+    --demo-border: rgb(96 165 250 / 0.22);
+    --demo-border-strong: rgb(96 165 250 / 0.32);
+    --demo-focus: rgb(251 191 36 / 0.65);
+    --demo-text-strong: rgb(244 249 255);
+    --demo-text-primary: rgb(211 226 250);
+    --demo-text-muted: rgb(165 191 228);
+    --demo-text-subtle: rgb(130 161 207);
+    --demo-accent-text: rgb(252 211 77);
+    --demo-accent-text-strong: rgb(254 243 199);
+    --demo-selection-bg: rgb(251 191 36 / 0.84);
+    --demo-selection-text: rgb(3 9 33);
+    --demo-warning-text: rgb(186 230 253);
+    --demo-warning-text-strong: rgb(224 242 254);
+}
+
+html[data-surface="pine"] {
+    --demo-page-bg: rgb(2 18 12);
+    --demo-panel-bg: rgb(5 40 25 / 0.8);
+    --demo-panel-strong: rgb(3 29 19 / 0.97);
+    --demo-panel-soft: rgb(7 54 34 / 0.56);
+    --demo-control-bg: rgb(16 185 129 / 0.1);
+    --demo-control-active: rgb(255 74 113 / 0.2);
+    --demo-border: rgb(52 211 153 / 0.2);
+    --demo-border-strong: rgb(52 211 153 / 0.3);
+    --demo-focus: rgb(255 74 113 / 0.68);
+    --demo-text-strong: rgb(240 253 244);
+    --demo-text-primary: rgb(204 245 224);
+    --demo-text-muted: rgb(157 213 187);
+    --demo-text-subtle: rgb(119 170 145);
+    --demo-accent-text: rgb(255 108 139);
+    --demo-accent-text-strong: rgb(255 204 216);
+    --demo-selection-bg: rgb(255 74 113 / 0.84);
+    --demo-selection-text: rgb(2 18 12);
+    --demo-warning-text: rgb(190 242 100);
+    --demo-warning-text-strong: rgb(236 252 203);
+}
+
+html[data-surface="berry"] {
+    --demo-page-bg: rgb(34 4 20);
+    --demo-panel-bg: rgb(72 13 47 / 0.8);
+    --demo-panel-strong: rgb(48 7 31 / 0.97);
+    --demo-panel-soft: rgb(93 18 60 / 0.56);
+    --demo-control-bg: rgb(244 63 94 / 0.1);
+    --demo-control-active: rgb(34 211 238 / 0.18);
+    --demo-border: rgb(251 113 133 / 0.22);
+    --demo-border-strong: rgb(251 113 133 / 0.34);
+    --demo-focus: rgb(34 211 238 / 0.65);
+    --demo-text-strong: rgb(255 245 247);
+    --demo-text-primary: rgb(254 211 224);
+    --demo-text-muted: rgb(235 162 184);
+    --demo-text-subtle: rgb(204 122 153);
+    --demo-accent-text: rgb(103 232 249);
+    --demo-accent-text-strong: rgb(207 250 254);
+    --demo-selection-bg: rgb(34 211 238 / 0.82);
+    --demo-selection-text: rgb(34 4 20);
+    --demo-warning-text: rgb(253 164 175);
+    --demo-warning-text-strong: rgb(255 228 230);
+}
+
+/* RGB above is the fallback; this layer upgrades the theme to
+modern wide-gamut OKLCH/P3 color syntax. */
+@supports (color: oklch(50% 0.1 180)) and (color: color(display-p3 1 1 1)) {
+    html[data-surface="graphite"] {
+        --demo-page-bg: oklch(14.479% 0 0);
+        --demo-panel-bg: oklch(14.479% 0 0 / 0.75);
+        --demo-panel-strong: oklch(14.479% 0 0 / 0.95);
+        --demo-panel-soft: oklch(14.479% 0 0 / 0.62);
+        --demo-control-bg: oklch(100% 0 0 / 0.03);
+        --demo-control-active: color(display-p3 1 0.37 0.27 / 0.14);
+        --demo-border: oklch(100% 0 0 / 0.1);
+        --demo-border-strong: oklch(100% 0 0 / 0.14);
+        --demo-focus: color(display-p3 1 0.37 0.27 / 0.62);
+        --demo-text-strong: oklch(98.51% 0 0);
+        --demo-text-primary: oklch(86.994% 0 0);
+        --demo-text-muted: oklch(71.547% 0 0);
+        --demo-text-subtle: oklch(58.971% 0 0);
+        --demo-accent-text: color(display-p3 1 0.52 0.42);
+        --demo-accent-text-strong: color(display-p3 1 0.8 0.74);
+        --demo-selection-bg: color(display-p3 1 0.37 0.27 / 0.82);
+        --demo-selection-text: oklch(14.479% 0 0);
+        --demo-warning-text: oklch(92.428% 0.1151 95.75);
+        --demo-warning-text-strong: oklch(96.19% 0.058 95.62);
+    }
+
+    html[data-surface="cobalt"] {
+        --demo-page-bg: oklch(15.072% 0.0524 265.72);
+        --demo-panel-bg: oklch(20.759% 0.0764 264.6 / 0.82);
+        --demo-panel-strong: oklch(17.42% 0.0669 264.29 / 0.97);
+        --demo-panel-soft: oklch(25.933% 0.0975 263.45 / 0.58);
+        --demo-control-bg: oklch(62.308% 0.188 259.81 / 0.1);
+        --demo-control-active: oklch(82.837% 0.189 84.43 / 0.18);
+        --demo-border: oklch(71.374% 0.1434 254.62 / 0.22);
+        --demo-border-strong: oklch(71.374% 0.1434 254.62 / 0.32);
+        --demo-focus: oklch(82.837% 0.189 84.43 / 0.65);
+        --demo-text-strong: oklch(98.006% 0.0096 252.81);
+        --demo-text-primary: oklch(90.895% 0.0366 259.81);
+        --demo-text-muted: oklch(79.782% 0.0599 257.19);
+        --demo-text-subtle: oklch(70.292% 0.0762 258.1);
+        --demo-accent-text: oklch(87.9% 0.169 91.61);
+        --demo-accent-text-strong: oklch(96.2% 0.059 95.62);
+        --demo-selection-bg: oklch(82.837% 0.189 84.43 / 0.84);
+        --demo-selection-text: oklch(15.072% 0.0524 265.72);
+        --demo-warning-text: oklch(90.138% 0.0555 230.9);
+        --demo-warning-text-strong: oklch(95.142% 0.025 236.82);
+    }
+
+    html[data-surface="pine"] {
+        --demo-page-bg: oklch(16.423% 0.0282 168.92);
+        --demo-panel-bg: oklch(24.709% 0.0493 160.9 / 0.8);
+        --demo-panel-strong: oklch(20.665% 0.0388 164.94 / 0.97);
+        --demo-panel-soft: oklch(29.629% 0.0613 160 / 0.56);
+        --demo-control-bg: oklch(69.587% 0.1491 162.48 / 0.1);
+        --demo-control-active: oklch(68.7% 0.231 13.43 / 0.2);
+        --demo-border: oklch(77.294% 0.1535 163.22 / 0.2);
+        --demo-border-strong: oklch(77.294% 0.1535 163.22 / 0.3);
+        --demo-focus: oklch(68.7% 0.231 13.43 / 0.68);
+        --demo-text-strong: oklch(98.193% 0.0181 155.83);
+        --demo-text-primary: oklch(93.542% 0.0509 163.02);
+        --demo-text-muted: oklch(82.708% 0.0684 164.53);
+        --demo-text-subtle: oklch(69.47% 0.0657 162.82);
+        --demo-accent-text: oklch(76.8% 0.188 13.43);
+        --demo-accent-text-strong: oklch(91.5% 0.069 13.43);
+        --demo-selection-bg: oklch(68.7% 0.231 13.43 / 0.84);
+        --demo-selection-text: oklch(16.423% 0.0282 168.92);
+        --demo-warning-text: oklch(89.715% 0.1786 126.67);
+        --demo-warning-text-strong: oklch(96.693% 0.0659 122.33);
+    }
+
+    html[data-surface="berry"] {
+        --demo-page-bg: oklch(17.605% 0.058 350.48);
+        --demo-panel-bg: oklch(27.815% 0.0958 349.86 / 0.8);
+        --demo-panel-strong: oklch(21.601% 0.0726 348.75 / 0.97);
+        --demo-panel-soft: oklch(32.889% 0.1149 351.16 / 0.56);
+        --demo-control-bg: oklch(64.503% 0.2154 16.44 / 0.1);
+        --demo-control-active: oklch(78.9% 0.154 211.53 / 0.18);
+        --demo-border: oklch(71.919% 0.169 13.43 / 0.22);
+        --demo-border-strong: oklch(71.919% 0.169 13.43 / 0.34);
+        --demo-focus: oklch(78.9% 0.154 211.53 / 0.65);
+        --demo-text-strong: oklch(97.847% 0.011 3.49);
+        --demo-text-primary: oklch(90.71% 0.0509 358.07);
+        --demo-text-muted: oklch(78.893% 0.0905 359.72);
+        --demo-text-subtle: oklch(67.638% 0.1084 356.22);
+        --demo-accent-text: oklch(86.5% 0.127 207.08);
+        --demo-accent-text-strong: oklch(95.6% 0.045 203.39);
+        --demo-selection-bg: oklch(78.9% 0.154 211.53 / 0.82);
+        --demo-selection-text: oklch(17.605% 0.058 350.48);
+        --demo-warning-text: oklch(80.966% 0.1061 11.64);
+        --demo-warning-text-strong: oklch(94.137% 0.0298 12.58);
+    }
+}
+
+html[data-surface] {
+    --demo-wave-fallback: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22128%22%20height%3D%221629%22%20viewBox%3D%220%200%20128%201629%22%3E%3Cpath%20d%3D%22M64%200C75.781%2022.625%2087.489%2045.25%2095.82%2067.875C104.15%2090.5%20109%20113.125%20109%20135.75C109%20158.375%20104.15%20181%2095.82%20203.625C87.489%20226.25%2075.781%20248.875%2064%20271.5C52.219%20294.125%2040.511%20316.75%2032.18%20339.375C23.85%20362%2019%20384.625%2019%20407.25C19%20429.875%2023.85%20452.5%2032.18%20475.125C40.511%20497.75%2052.219%20520.375%2064%20543C75.781%20565.625%2087.489%20588.25%2095.82%20610.875C104.15%20633.5%20109%20656.125%20109%20678.75C109%20701.375%20104.15%20724%2095.82%20746.625C87.489%20769.25%2075.781%20791.875%2064%20814.5C52.219%20837.125%2040.511%20859.75%2032.18%20882.375C23.85%20905%2019%20927.625%2019%20950.25C19%20972.875%2023.85%20995.5%2032.18%201018.125C40.511%201040.75%2052.219%201063.375%2064%201086C75.781%201108.625%2087.489%201131.25%2095.82%201153.875C104.15%201176.5%20109%201199.125%20109%201221.75C109%201244.375%20104.15%201267%2095.82%201289.625C87.489%201312.25%2075.781%201334.875%2064%201357.5C52.219%201380.125%2040.511%201402.75%2032.18%201425.375C23.85%201448%2019%201470.625%2019%201493.25C19%201515.875%2023.85%201538.5%2032.18%201561.125C40.511%201583.75%2052.219%201606.375%2064%201629%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%220.075%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20shape-rendering%3D%22geometricPrecision%22%2F%3E%3C%2Fsvg%3E");
+    --demo-container-shadow:
+        0 1px 1px rgb(0 0 0 / 0.161),
+        0 5px 10px -9px rgb(0 0 0 / 0.23);
+    --demo-inner-border-size: 1px;
+    --demo-inner-border-light-alpha: 0.18;
+    --demo-inner-border-mid-alpha: 0.045;
+    --demo-inner-border-dark-alpha: 0.22;
+    --demo-inner-border-opacity: 0.9;
+    --demo-inner-border-blend-mode: soft-light;
+    /* Distance over which the top light / bottom shadow fade out as they wrap the
+       corners. ~2x the corner radius, so the highlight eases off just past the curve
+       instead of hard-stopping at the corner miter. */
+    --demo-inner-border-taper: 1.75rem;
+
+    /* Color for the stepped wave-strip fills. Matches the white wave strokes
+       on every (dark) surface; overridable per theme for a tinted gradation. */
+    --demo-wave-fill: rgb(255 255 255);
+
+    background-color: var(--demo-page-bg);
+    transition: background-color 180ms ease;
+}
+
+html[data-surface] body {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--demo-page-bg);
+    color: var(--demo-text-primary);
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+html[data-surface] body::before {
+    content: "";
+    position: fixed;
+    inset: -12%;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--demo-wave-fallback);
+    background-repeat: repeat;
+    background-size: 128px 1629px;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+}
+
+html[data-wave-field="svg"] body::before {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-surface] body::before {
+        animation: none;
+        display: block;
+        transform: translate3d(0, 0, 0);
+    }
+
+    .demo-wave-field {
+        display: none;
+    }
+}
+
+.demo-wave-field {
+    position: fixed;
+    inset: -12%;
+    z-index: -1;
+    display: none;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+html[data-wave-field="svg"] .demo-wave-field {
+    display: block;
+}
+
+.demo-wave-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Stepped per-strip fills sit behind the wave strokes. Color follows the
+   theme token; per-strip opacity is set inline by the wave runtime. */
+.demo-wave-strips {
+    fill: var(--demo-wave-fill);
+}
+
+html[data-surface] ::selection {
+    background-color: var(--demo-selection-bg);
+    color: var(--demo-selection-text);
+}
+
+html[data-surface] :where(.text-neutral-50, .text-neutral-100) {
+    color: var(--demo-text-strong) !important;
+}
+
+html[data-surface]
+    :where(.text-neutral-200, .text-neutral-300, .text-neutral-300\/85) {
+    color: var(--demo-text-primary) !important;
+}
+
+html[data-surface] :where(.text-neutral-400) {
+    color: var(--demo-text-muted) !important;
+}
+
+html[data-surface] :where(.text-neutral-500) {
+    color: var(--demo-text-subtle) !important;
+}
+
+html[data-surface] :where(.text-emerald-100, .text-emerald-200) {
+    color: var(--demo-accent-text-strong) !important;
+}
+
+html[data-surface]
+    :where(
+        .api-label,
+        .text-emerald-300,
+        .text-emerald-400,
+        .hover\:text-emerald-300:hover
+    ) {
+    color: var(--demo-accent-text) !important;
+}
+
+html[data-surface]
+    :where(
+        .text-cyan-200,
+        .text-violet-200,
+        .text-blue-200,
+        .text-fuchsia-200,
+        .text-lime-200,
+        .text-red-200,
+        .text-rose-200
+    ) {
+    color: var(--demo-accent-text-strong) !important;
+}
+
+html[data-surface]
+    :where(.text-amber-100\/90, .text-amber-200, .text-amber-200\/80) {
+    color: var(--demo-warning-text) !important;
+}
+
+html[data-surface] .placeholder\:text-neutral-500::placeholder {
+    color: var(--demo-text-subtle) !important;
+}
+
+.rounded {
+    border-radius: var(--demo-radius-sm);
+}
+
+.rounded-md {
+    border-radius: var(--demo-radius-md);
+}
+
+.rounded-lg {
+    border-radius: var(--demo-radius-lg);
+}
+
+@supports (corner-shape: superellipse(1)) {
+    :where(
+        .rounded,
+        .rounded-md,
+        .rounded-lg,
+        .install-snippet,
+        .install-copy-button,
+        .support-tooltip,
+        .edge-toggle-group,
+        .feature-column
+    ) {
+        corner-shape: var(--demo-corner-shape);
+    }
+}
+
+body {
+    text-rendering: optimizeLegibility;
+    font-feature-settings:
+        "kern" 1,
+        "liga" 1,
+        "calt" 1;
+}
+
+p:not(.whitespace-nowrap),
+blockquote {
+    text-wrap: pretty;
+}
+
+h2,
+h3 {
+    text-wrap: balance;
+}
+
+.text-balance {
+    text-wrap: balance;
+}
+
+.whitespace-nowrap {
+    text-wrap: nowrap;
+}
+

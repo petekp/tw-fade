@@ -2,7 +2,6 @@ import fs from 'node:fs/promises'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { chromium, devices, errors as playwrightErrors, webkit } from 'playwright'
 import { demoDir, exportDemoStatic } from './demo-static.mjs'
 
@@ -72,13 +71,14 @@ async function readPaletteRovingState(page) {
       selected: buttons.find((button) => button.getAttribute('aria-checked') === 'true')?.dataset.surfaceOption,
       tabStops: buttons.filter((button) => button.tabIndex === 0).map((button) => button.dataset.surfaceOption),
       focused: document.activeElement?.dataset.surfaceOption,
+      effectTabStops: Array.from(palette.querySelectorAll('input[name="example-effect"]')).filter(input => input.tabIndex === 0).map(input => input.value),
     }
   })
 }
 
 async function checkSurfacePickerRovingTab(page, label) {
   const hidden = await readPaletteRovingState(page)
-  assert(!hidden.visible && hidden.selected === 'graphite' && hidden.tabStops.length === 0,
+  assert(!hidden.visible && hidden.selected === 'graphite' && hidden.tabStops.length === 0 && hidden.effectTabStops.length === 0,
     `${label}: hidden palette keeps its selected swatch out of the Tab order`, JSON.stringify(hidden))
 
   const previous = page.locator('.footer-social-links a').last()
@@ -100,7 +100,7 @@ async function checkSurfacePickerRovingTab(page, label) {
   })
   await page.waitForFunction(() => document.querySelector('[data-floating-surface-palette]').dataset.visible === 'false')
   const hiddenAgain = await readPaletteRovingState(page)
-  assert(hiddenAgain.selected === 'cobalt' && hiddenAgain.tabStops.length === 0,
+  assert(hiddenAgain.selected === 'cobalt' && hiddenAgain.tabStops.length === 0 && hiddenAgain.effectTabStops.length === 0,
     `${label}: hidden palette keeps the changed selection out of the Tab order`, JSON.stringify(hiddenAgain))
 
   await previous.evaluate((element) => element.focus({ preventScroll: true }))
@@ -221,8 +221,9 @@ async function runInteractions(page, label) {
 
   const depthBefore = await page.locator('[data-fade-depth-value]').textContent()
   await page.locator('[data-fade-depth-slider]').focus()
-  await page.keyboard.press('ArrowRight')
-  await page.waitForTimeout(120)
+  const previousUrl = page.url()
+  await Promise.all([page.waitForURL(url => url.href !== previousUrl), page.keyboard.press('ArrowRight')])
+  await page.waitForFunction(() => document.querySelector('[data-fade-depth-value]').textContent === `${Number(document.body.dataset.blurSize) * 100}%`)
   const depthAfter = await page.locator('[data-fade-depth-value]').textContent()
   assert(depthBefore !== depthAfter, `${label}: fade-depth slider updates from keyboard`, `${depthBefore} -> ${depthAfter}`)
 
@@ -254,50 +255,164 @@ async function runInteractions(page, label) {
   }
 }
 
-async function checkChatEffects(page, label) {
-  const chat = page.locator('[data-demo="chat"]')
-  const controls = page.locator('[data-chat-effects]')
+async function checkExampleEffects(page, label) {
+  await exposePalette(page)
+  const controls = page.locator('[data-example-effects]')
   const blur = controls.locator('input[value="blur"]')
   if (!(await blur.isEnabled())) {
     assert(await controls.locator('input[value="both"]').isDisabled(), `${label}: unavailable blur disables both blur options`)
-    assert(await page.locator('[data-chat-blur-support]').isVisible(), `${label}: unavailable blur has an explanation`)
+    assert(await page.locator('[data-example-blur-support]').isVisible(), `${label}: unavailable blur has an explanation`)
     assert(await controls.locator('input[value="fade"]').isChecked(), `${label}: unavailable blur keeps fading selected`)
     return
   }
-  const position = await chat.evaluate((element) => {
-    element.scrollTop = Math.floor((element.scrollHeight - element.clientHeight) / 2)
-    return element.scrollTop
+  const frames = page.locator('[data-example-axis]')
+  await page.locator('[data-demo="list"] .lexicon-row').nth(7).click()
+  await page.waitForFunction(() => {
+    const list = document.querySelector('[data-demo="list"]')
+    const selected = list.querySelector('[aria-selected="true"]')
+    const row = selected.getBoundingClientRect(), bounds = list.getBoundingClientRect()
+    return Math.abs(row.top + row.height / 2 - bounds.top - bounds.height / 2) <= 1
   })
-  for (const [mode, code, opacity, blurred] of [
-    ['Blur', 'fade-blur-y', false, true],
-    ['Both', 'fade-y fade-blur-y', true, true],
-    ['Fade', 'fade-y', true, false],
-  ]) {
-    await controls.getByText(mode, { exact: true }).click()
-    const effectsReady = await page.waitForFunction(({ opacity, blurred }) => {
-      const chat = document.querySelector('[data-demo="chat"]')
-      const host = getComputedStyle(chat.parentElement)
-      const overlay = getComputedStyle(chat.parentElement, '::after')
-      const faded = ['t', 'b'].some((edge) => Number(host.getPropertyValue(`--tw-fade-opacity-${edge}`)) > 0)
-      return faded === opacity && (overlay.content !== 'none' && overlay.backdropFilter !== 'none') === blurred
-    }, { opacity, blurred }, { timeout: 3000 }).then(() => true, (error) => {
-      if (error instanceof playwrightErrors.TimeoutError) return false
-      throw error
-    })
-    const state = await chat.evaluate((element) => ({
-      top: element.scrollTop,
-      faded: ['t', 'b'].some((edge) => Number(getComputedStyle(element.parentElement).getPropertyValue(`--tw-fade-opacity-${edge}`)) > 0),
-      blurred: getComputedStyle(element.parentElement, '::after').content !== 'none' && getComputedStyle(element.parentElement, '::after').backdropFilter !== 'none',
-    }))
-    assert(effectsReady && state.faded === opacity && state.blurred === blurred, `${label}: chat ${mode} selects the requested effects`, JSON.stringify(state))
-    assert(Math.abs(state.top - position) <= 1, `${label}: chat ${mode} preserves scroll position`, JSON.stringify(state))
-    assert(await page.locator('[data-chat-class]').textContent() === `fade-blur-frame ${code}`, `${label}: chat ${mode} shows its public classes`)
+  await frames.evaluateAll((elements) => {
+    for (const frame of elements) {
+      const scroller = frame.firstElementChild
+      if (scroller.dataset.demo === 'list') continue
+      scroller.scrollTop = (scroller.scrollHeight - scroller.clientHeight) / 2
+      scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2
+    }
+  })
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-example-axis]')].every((frame) => {
+    const style = getComputedStyle(frame)
+    const edges = frame.dataset.exampleAxis === 'x' ? ['l', 'r'] : ['t', 'b']
+    return edges.every((edge) => Number(style.getPropertyValue(`--tw-fade-${edge}`)) === 1)
+  }))
+  const positions = await frames.evaluateAll((elements) => elements.map((frame) => [frame.firstElementChild.scrollTop, frame.firstElementChild.scrollLeft]))
+  for (const [mode, opacity, blurred] of [['Blur', false, true], ['Both', true, true], ['Fade', true, false]]) {
+    await controls.getByRole('radio', { name: mode, exact: true }).check()
+    await page.waitForFunction(({ opacity, blurred }) => [...document.querySelectorAll('[data-example-axis]')].every((frame) => {
+      const style = getComputedStyle(frame)
+      const edges = frame.dataset.exampleAxis === 'x' ? ['l', 'r'] : ['t', 'b']
+      return edges.every((edge) =>
+        (Number(style.getPropertyValue(`--tw-fade-opacity-${edge}`)) > 0) === opacity &&
+        (Number(style.getPropertyValue(`--tw-fade-blur-${edge}`)) > 0) === blurred)
+    }), { opacity, blurred }, { timeout: 3000 })
+    const states = await frames.evaluateAll((elements) => elements.map((frame) => ({
+      demo: frame.firstElementChild.dataset.demo,
+      position: [frame.firstElementChild.scrollTop, frame.firstElementChild.scrollLeft],
+      blurred: [...frame.querySelectorAll('feFlood')].slice(0, 4).some(node => Number(getComputedStyle(node).floodOpacity) > 0),
+      filter: getComputedStyle(frame.firstElementChild).filter,
+    })))
+    for (const [index, state] of states.entries()) {
+      assert((state.filter === 'none') === !blurred, `${label}: ${state.demo} bypasses the filter when blur is off`, state)
+      assert(state.blurred === blurred, `${label}: ${state.demo} ${mode} selects the requested blur`, state)
+      assert(state.position.every((value, axis) => Math.abs(value - positions[index][axis]) <= 1), `${label}: ${state.demo} ${mode} preserves scroll position`, state)
+    }
+    for (const axis of ['x', 'y']) {
+      const classes = [opacity && `fade-${axis}`, blurred && `fade-blur-${axis}`].filter(Boolean).join(' ')
+      assert(await page.locator(`[data-example-class="${axis}"]`).textContent() === classes, `${label}: ${axis} example readout shows the selected effects`)
+    }
   }
   await controls.locator('input[value="fade"]').focus()
   await page.keyboard.press('ArrowRight')
-  assert(await blur.isChecked(), `${label}: chat effects support native radio keyboard selection`)
-  assert(await page.locator('[data-chat-class]').textContent() === 'fade-blur-frame fade-blur-y', `${label}: keyboard selection updates the chat effect`)
-  await controls.getByText('Fade', { exact: true }).click()
+  assert(await blur.isChecked(), `${label}: shared effects support native radio keyboard selection`)
+  await page.mouse.move(0, 0)
+  const tooltip = page.getByRole('tooltip', { name: 'Edge blur', exact: true })
+  assert(await tooltip.isVisible(), `${label}: focused effect explains its icon`)
+  const bounds = await tooltip.boundingBox()
+  assert(bounds && bounds.x >= 0 && bounds.x + bounds.width <= page.viewportSize().width, `${label}: effect tooltip stays within the viewport`)
+  assert(await blur.evaluate(input => input.tabIndex === 0), `${label}: selected effect is the radio group's Tab stop`)
+  await page.keyboard.press('Escape')
+  assert(!(await tooltip.isVisible()), `${label}: Escape dismisses the tooltip without changing the effect`)
+  assert(await blur.isChecked(), `${label}: dismissing the tooltip preserves selection`)
+  if (await page.evaluate(() => matchMedia('(hover: hover)').matches)) {
+    await blur.hover()
+    await tooltip.hover()
+    assert(await tooltip.isVisible(), `${label}: pointer can enter the effect tooltip without dismissing it`)
+  }
+
+
+  await controls.getByRole('radio', { name: 'Fade', exact: true }).check()
+}
+
+async function checkExampleBlurPixels(page, label) {
+  await page.waitForFunction(() => document.querySelectorAll('[data-hero-reveal]').length === 0)
+  const controls = page.locator('[data-example-effects]')
+  const palette = page.locator('[data-floating-surface-palette]')
+  await exposePalette(page)
+  async function selectEffect(name) {
+    await palette.evaluate(element => { element.style.visibility = '' })
+    await controls.getByRole('radio', { name, exact: true }).check()
+    await palette.evaluate(element => { element.style.visibility = 'hidden' })
+  }
+  await selectEffect('Blur')
+  for (const demo of ['rail', 'list', 'chat']) {
+    const scroller = page.locator(`[data-demo="${demo}"]`)
+    const card = page.locator('.example-card').filter({ has: scroller })
+    const axis = demo === 'rail' ? 'x' : 'y'
+    await scroller.evaluate((element, axis) => {
+      const ink = document.createElement('div')
+      ink.style.cssText = axis === 'x'
+        ? 'width:2000px;height:100%;background:linear-gradient(to bottom,#222 100px,white 100px 140px,#222 140px)'
+        : 'height:2000px;width:100%;background:linear-gradient(to right,#222 100px,white 100px 140px,#222 140px)'
+      element.replaceChildren(ink)
+      element.parentElement.style.background = '#123452'
+      element.style.padding = '0'
+      element.style.display = 'block'
+      element.scrollTop = axis === 'y' ? 200 : 0
+      element.scrollLeft = axis === 'x' ? 200 : 0
+    }, axis)
+    await page.waitForFunction((demo) => {
+      const element = document.querySelector(`[data-demo="${demo}"]`)
+      const frame = element.parentElement
+      const edges = frame.dataset.exampleAxis === 'x' ? ['l', 'r'] : ['t', 'b']
+      return edges.every((edge) => Number(getComputedStyle(frame).getPropertyValue(`--tw-fade-blur-${edge}`)) === 1)
+    }, demo)
+    await card.scrollIntoViewIfNeeded()
+    const blurred = await scroller.screenshot()
+    const blurredCard = await card.screenshot()
+    await selectEffect('Fade')
+    const faded = await scroller.screenshot()
+    await scroller.evaluate((element, axis) => element.parentElement.classList.remove(`fade-${axis}`), axis)
+    const plain = await scroller.screenshot()
+    const plainCard = await card.screenshot()
+    const pixels = await page.evaluate(async ({ blurred, faded, plain, blurredCard, plainCard, axis, demo }) => {
+      async function read(data) {
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + data
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = image.width; canvas.height = image.height
+        const context = canvas.getContext('2d')
+        context.drawImage(image, 0, 0)
+        return { context, width: image.width, height: image.height, extent: axis === 'x' ? image.width : image.height }
+      }
+      const active = await read(blurred), opacity = await read(faded), baseline = await read(plain)
+      const edge = Math.floor(101 * devicePixelRatio)
+      const at = (image, offset) => [...image.context.getImageData(axis === 'x' ? offset : edge, axis === 'x' ? edge : offset, 1, 1).data].slice(0, 3)
+      let lastContentPixel = baseline.extent - 1
+      while (lastContentPixel > baseline.extent - Math.ceil(4 * devicePixelRatio) && at(baseline, lastContentPixel)[0] <= 230) lastContentPixel--
+      const positions = [Math.floor(6 * devicePixelRatio), baseline.extent - Math.ceil(6 * devicePixelRatio), lastContentPixel, Math.floor(baseline.extent / 2)]
+      const card = document.querySelector(`[data-demo="${demo}"]`).closest('.tuning-card')
+      const cornerSize = Math.ceil(parseFloat(getComputedStyle(card).borderTopLeftRadius) * devicePixelRatio)
+      const activeCard = await read(blurredCard), baselineCard = await read(plainCard)
+      let cornerDelta = 0
+      for (const x of [0, baselineCard.width - cornerSize]) for (const y of [0, baselineCard.height - cornerSize]) {
+        const a = activeCard.context.getImageData(x, y, cornerSize, cornerSize).data
+        const b = baselineCard.context.getImageData(x, y, cornerSize, cornerSize).data
+        for (let index = 0; index < a.length; index++) cornerDelta = Math.max(cornerDelta, Math.abs(a[index] - b[index]))
+      }
+      return { blurred: positions.map((offset) => at(active, offset)), faded: positions.map((offset) => at(opacity, offset)), plain: positions.map((offset) => at(baseline, offset)), cornerDelta }
+    }, { blurred: blurred.toString('base64'), faded: faded.toString('base64'), plain: plain.toString('base64'), blurredCard: blurredCard.toString('base64'), plainCard: plainCard.toString('base64'), axis, demo })
+    for (const [index, edge] of ['leading', 'trailing', 'last pixel'].entries()) {
+      const replacesSharpEdge = pixels.plain[index][0] > 230 && pixels.blurred[index][0] > 80 && pixels.blurred[index][0] < 220
+      assert(replacesSharpEdge, `${label}: ${demo} blur covers the ${edge} edge through the decorated card`, JSON.stringify(pixels))
+    }
+    assert([0, 1].every((edge) => pixels.faded[edge][0] < pixels.plain[edge][0] - 10), `${label}: ${demo} fade changes opacity at both edges`, JSON.stringify(pixels))
+    assert(pixels.faded[3].every((value, index) => Math.abs(value - pixels.plain[3][index]) <= 1), `${label}: ${demo} fade preserves the center`, JSON.stringify(pixels))
+    assert(pixels.blurred[3].every((value, index) => Math.abs(value - pixels.plain[3][index]) <= 1), `${label}: ${demo} blur keeps the center edge crisp`, JSON.stringify(pixels))
+    assert(pixels.cornerDelta <= 1, `${label}: ${demo} blur preserves the rounded card corners`, JSON.stringify(pixels))
+    await selectEffect('Blur')
+  }
 }
 
 async function checkAdvancedEffects(page, label) {
@@ -330,7 +445,7 @@ async function checkAdvancedEffects(page, label) {
     }, { faded, blurred }, { timeout: 3000 })
     const state = await specimen.evaluate((element) => ({
       position: [element.scrollTop, element.scrollLeft],
-      classes: [...element.parentElement.classList].filter((name) => name === 'fade' || name.startsWith('fade-')).join(' '),
+      classes: [...element.parentElement.classList].filter((name) => name === 'fade' || (name.startsWith('fade-') && name !== 'fade-blur-frame')).join(' '),
     }))
     assert(state.position.every((value, index) => Math.abs(value - position[index]) <= 1), `${label}: advanced ${mode} preserves both scroll axes`, state)
     assert(await page.locator('[data-fade-option-label]').getAttribute('aria-label') === state.classes, `${label}: advanced ${mode} readout matches the active utilities`)
@@ -339,13 +454,17 @@ async function checkAdvancedEffects(page, label) {
   await controls.locator('input[value="fade"]').focus()
   await page.keyboard.press('ArrowRight')
   assert(await controls.locator('input[value="blur"]').isChecked(), `${label}: advanced effects support native keyboard selection`)
-  await strength.focus()
-  for (const [key, filter, token] of [['End', 'blur(6px)', 'fade-blur-lg'], ['Home', 'blur(2px)', 'fade-blur-sm']]) {
-    await page.keyboard.press(key)
-    await page.waitForFunction((filter) => getComputedStyle(document.querySelector('[data-demo="type-specimen"]').parentElement, '::after').backdropFilter === filter, filter)
-    assert((await page.locator('[data-fade-option-label]').getAttribute('aria-label')).includes(token), `${label}: strength updates the public class readout`)
+  for (const [key, pixels] of [['End', 12], ['Home', 3]]) {
+    await strength.focus()
+    await Promise.all([
+      page.waitForURL(url => url.pathname.includes(`-${pixels}-`)),
+      page.keyboard.press(key),
+    ])
+    await page.waitForFunction(pixels => document.querySelector('[data-blur-strength-value]').textContent === `${pixels}px`, pixels)
+    assert(Number(await page.locator('body').getAttribute('data-blur-strength')) === pixels, `${label}: strength loads the requested generated configuration`)
+    assert(await controls.locator('input[value="blur"]').isChecked(), `${label}: changing generated strength preserves the selected effect`)
   }
-  assert(await page.locator('[data-chat-effects] input[value="fade"]').isChecked(), `${label}: advanced settings do not change chat settings`)
+  assert(await page.locator('[data-example-effects] input[value="fade"]').isChecked(), `${label}: advanced settings do not change the shared examples`)
   await controls.getByText('Fade', { exact: true }).click()
 }
 
@@ -631,7 +750,7 @@ async function smokePage(browser, options) {
   })
 
   const state = await readPageState(page)
-  assert(errors.length === 0, `${label}: no browser errors`, errors.join('; '))
+  assert(errors.length === 0, `${label}: no unexpected browser errors`, errors.join('; '))
   assert(state.bodyIsScroller, `${label}: body remains the page scroller`)
   assert(state.scriptsLoaded, `${label}: demo animation API loaded`)
   assert(
@@ -651,7 +770,7 @@ async function smokePage(browser, options) {
     )
   }
   assert(state.verticalRows >= 5, `${label}: vertical list rendered`, String(state.verticalRows))
-  assert(state.advancedLabel === 'fade-blur-frame fade fade-size-2xl fade-travel-lg', `${label}: advanced controls initialize class readout`, state.advancedLabel)
+  assert(state.advancedLabel === 'fade fade-travel-lg', `${label}: advanced controls initialize class readout`, state.advancedLabel)
   assert(state.edgePressed === 'true,true,true,true', `${label}: all edge toggles initialize on`, state.edgePressed)
   assert(state.advancedScrollLeft === 100 && state.advancedScrollTop === 100, `${label}: advanced content starts scrolled 100px on both axes`, `${state.advancedScrollLeft},${state.advancedScrollTop}`)
   assert(state.easedLine && state.scrollAwareThumb && state.composableTokens >= 3, `${label}: key animated graphics rendered`)
@@ -728,22 +847,31 @@ async function smokePage(browser, options) {
     await runInteractions(page, label)
     await checkInstallCopy(page, label)
   }
-  await checkChatEffects(page, label)
+  await checkExampleEffects(page, label)
   await checkAdvancedEffects(page, label)
+  if (browser.browserType().name() === 'chromium') await checkExampleBlurPixels(page, label)
+  assert(errors.length === 0, `${label}: no browser errors after interactions`, errors.join('; '))
   await context.close()
 }
 
 const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tw-fade-runtime-'))
 const exportRoot = path.join(tmpRoot, 'public')
-await exportDemoStatic({ outDir: exportRoot })
+const previewUrl = process.env.TW_FADE_DEMO_URL
+if (!previewUrl) await exportDemoStatic({ outDir: exportRoot })
 
 const browser = await chromium.launch()
 const webkitBrowser = await webkit.launch()
 try {
-  await smokePage(browser, {
-    label: 'file desktop',
-    url: pathToFileURL(path.join(demoDir, 'index.html')).href,
-    viewport: { width: 1280, height: 1100 },
+  if (previewUrl) {
+    await smokePage(browser, { label: 'local desktop', url: previewUrl, viewport: {width:1280,height:1100} })
+    await smokePage(webkitBrowser, { label: 'local WebKit desktop', url: previewUrl, viewport: {width:1280,height:1100} })
+  } else {
+  await withStaticServer(demoDir, async (baseUrl) => {
+    await smokePage(browser, {
+      label: 'source desktop',
+      url: baseUrl,
+      viewport: { width: 1280, height: 1100 },
+    })
   })
 
   await withStaticServer(exportRoot, async (baseUrl) => {
@@ -790,6 +918,7 @@ try {
       })
     }
   })
+  }
 } finally {
   await browser.close()
   await webkitBrowser.close()
@@ -803,4 +932,4 @@ if (failures.length) {
   process.exit(1)
 }
 
-console.log('PASS  file, exported, mobile, WebKit iPhone, reduced-motion, keyboard, accessibility, compositing, and theme-picker Motion checks')
+console.log(previewUrl ? 'PASS  local Chromium and WebKit desktop controls, keyboard, scrolling, and pixels' : 'PASS  source HTTP, exported, mobile, WebKit iPhone, reduced-motion, keyboard, accessibility, compositing, and theme-picker Motion checks')

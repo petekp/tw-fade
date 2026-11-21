@@ -25,7 +25,8 @@ async function probe(selector, { top, left, noSnap } = {}) {
       if (scrollLeft != null) el.scrollLeft = scrollLeft
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
       const cs = getComputedStyle(el)
-      const num = (v) => Number(cs.getPropertyValue(v).trim() || 'NaN')
+      const effectStyle = getComputedStyle(el.parentElement)
+      const num = (v) => Number(effectStyle.getPropertyValue(v).trim() || 'NaN')
       const result = {
         className: el.className,
         scrollTop: el.scrollTop,

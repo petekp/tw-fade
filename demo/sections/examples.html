@@ -1,0 +1,174 @@
+<section class="space-y-6" aria-label="Scroll effect examples" id="examples">
+
+
+                <div class="min-w-0 space-y-[4.5rem]">
+                    <section
+                        class="space-y-4"
+                        aria-label="Horizontal item list demo"
+                        data-hero-reveal="2"
+                    >
+                        <div class="flex items-baseline justify-between gap-4">
+                            <div>
+                                <h2
+                                    class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
+                                >
+                                    Horizontal
+                                    <code
+                                        class="mono-copy font-mono text-[1rem] font-normal leading-6 text-neutral-500"
+                                        data-example-class="x"
+                                        >fade-x</code
+                                    >
+                                </h2>
+                            </div>
+                        </div>
+                        <div class="tuning-card example-card overflow-hidden rounded-lg">
+                            {{> sections/horizontal-example.html}}
+                        </div>
+                    </section>
+
+                    <section
+                        class="min-w-0 space-y-4"
+                        aria-labelledby="vertical-title"
+                    >
+                        <div>
+                            <h2
+                                id="vertical-title"
+                                class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
+                            >
+                                Vertical
+                                <code
+                                    class="mono-copy font-mono text-[1rem] font-normal leading-6 text-neutral-500"
+                                    data-example-class="y"
+                                    >fade-y</code
+                                >
+                            </h2>
+                        </div>
+
+                        <div class="grid gap-5 lg:grid-cols-2">
+                            {{> sections/chat-example.html}}
+
+                            <div class="min-w-0 space-y-3" id="chat-demo">
+                                <div
+                                    class="tuning-card example-card chat-card overflow-hidden rounded-lg"
+                                >
+                                    <div class="example-frame fade-blur-frame fade-y" data-example-axis="y">
+                                    <div
+                                        class="demo-scrollport chat-thread thin-scroll overflow-y-auto"
+                                        data-demo="chat"
+                                        role="log"
+                                        aria-label="Scrollable messages"
+                                        tabindex="0"
+                                    >
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                how'd you get the messages to fade out at the top
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-out">
+                                            <p class="chat-bubble">
+                                                fade-y on the scroll container
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                no wrapper?
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-out">
+                                            <p class="chat-bubble">
+                                                fade needs no wrapper. for blur, generate the frame at build time
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                ok moved it
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                but the top fade went away?
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-out">
+                                            <p class="chat-bubble">
+                                                you're at the top. nothing above you, so nothing to hint at
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                and when i'm at the bottom
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-out">
+                                            <p class="chat-bubble">
+                                                same. the newest message is always readable
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                js?
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-out">
+                                            <p class="chat-bubble">
+                                                no. just css
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                can i do that on the tab strip too
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-out">
+                                            <p class="chat-bubble">
+                                                yep, just add fade-x
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                ok that's kind of lovely
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-out">
+                                            <p class="chat-bubble">
+                                                right?
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                unrelated but go outside
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-out">
+                                            <p class="chat-bubble">
+                                                why
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                the moon is huge right now
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-out">
+                                            <p class="chat-bubble">
+                                                the moon is always the same size
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-in">
+                                            <p class="chat-bubble">
+                                                just go look
+                                            </p>
+                                        </div>
+                                        <div class="chat-msg chat-msg-out">
+                                            <p class="chat-bubble">
+                                                ok going
+                                            </p>
+                                        </div>
+                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>

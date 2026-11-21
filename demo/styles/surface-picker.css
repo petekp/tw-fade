@@ -1,0 +1,300 @@
+@media (max-width: 640px) {
+    /* Multi-edge selections push the class list to ~60ch, too wide for one line
+       on phones. Below sm, drop the whole label onto its own full-width row under
+       "Advanced" and let it wrap there as a block — never orphaning the first
+       token beside the heading, and never overflowing the viewport. */
+    .fade-option-label {
+        flex-basis: 100%;
+        white-space: normal;
+    }
+
+    .demo-hero {
+        min-height: 56vh;
+        min-height: 56svh;
+    }
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.install-snippet {
+    --demo-inner-border-light-alpha: 0.2;
+    --demo-inner-border-dark-alpha: 0.2;
+    position: relative;
+    display: inline-flex;
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    align-items: stretch;
+    gap: 0.375rem;
+    margin-top: 1.5rem;
+    padding: 0.25rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--demo-radius-md);
+    background-color: color-mix(
+        in oklab,
+        color-mix(
+                in oklab,
+                var(--demo-page-bg) 86%,
+                var(--demo-text-primary) 14%
+            )
+            95%,
+        transparent
+    );
+    box-shadow: var(--demo-container-shadow);
+    isolation: isolate;
+    transition:
+        background-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.install-snippet-sweep {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+        105deg,
+        transparent 0%,
+        transparent 24%,
+        color-mix(in oklab, var(--demo-accent-text) 18%, transparent) 42%,
+        color-mix(in oklab, var(--demo-accent-text-strong) 28%, transparent) 50%,
+        color-mix(in oklab, var(--demo-accent-text) 16%, transparent) 58%,
+        transparent 76%,
+        transparent 100%
+    );
+    transform: translate3d(-320px, 0, 0);
+    will-change: opacity, transform;
+}
+
+.install-command {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    padding: 0.625rem 0.75rem;
+    color: var(--demo-text-strong);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    /* Fade the copy illumination back to the resting color over 1.5s.
+          Linear, not ease-out: ease-out front-loads the change so the visible
+          warm tint vanishes early and the rest is an imperceptible near-white
+          tail (reads as "too fast"). Linear dims evenly across the duration. */
+    transition: color 1500ms linear;
+}
+
+.install-command.is-flashing {
+    /* The darker, more saturated base accent (not the pale -strong tint),
+          so the fade back to the near-white resting color covers real
+          perceptual distance and stays visible across the full 2.5s. */
+    color: var(--demo-accent-text);
+    /* Snap the illumination on quickly; the slow fade-back lives on the
+          base rule above (CSS uses each state's own transition timing). */
+    transition: color 120ms ease-out;
+}
+
+.install-copy-button {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    place-items: center;
+    border: 0;
+    border-radius: var(--demo-radius-sm);
+    color: var(--demo-text-muted);
+    background: transparent;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1;
+    cursor: default;
+    transition:
+        transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+        color 160ms ease,
+        background-color 160ms ease;
+}
+
+.install-copy-icon-stack {
+    --install-icon-stack-scale: 1;
+    position: relative;
+    display: grid;
+    width: 1.25rem;
+    height: 1.25rem;
+    place-items: center;
+    scale: var(--install-icon-stack-scale);
+    transform: translateZ(0);
+    will-change: scale;
+}
+
+.install-copy-button svg {
+    grid-area: 1 / 1;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    transition:
+        opacity 160ms ease,
+        transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.install-copy-check-icon {
+    margin-left: -3px;
+    margin-top: -2px;
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(0.125rem);
+}
+
+.install-copy-button[data-copied="true"] .install-copy-icon {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(0rem) scale(1.2);
+}
+
+.install-copy-button[data-copied="true"] .install-copy-check-icon {
+    opacity: 1;
+    transform: translateY(0) translateX(-1px) scale(1.2);
+    filter: blur(0px);
+}
+
+.install-copy-button:active {
+    transform: scale(0.98);
+}
+
+.install-copy-button:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px
+        color-mix(in oklab, var(--demo-focus) 78%, transparent);
+}
+
+.install-copy-button[data-copied="true"] {
+    color: var(--demo-accent-text-strong);
+    background: color-mix(in oklab, var(--demo-focus) 18%, transparent);
+}
+
+.install-copy-error {
+    max-width: calc(100% - 1rem);
+    margin: 0.5rem 0 0 1rem;
+    color: var(--demo-warning-text);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .install-copy-button:hover {
+        color: var(--demo-text-strong);
+        background: var(--demo-control-active);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .install-snippet-sweep {
+        display: none;
+    }
+
+    .install-copy-button svg {
+        transition: none;
+    }
+}
+
+.masthead-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.masthead-lockup {
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.masthead-plugin-label {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--demo-text-muted);
+    font-size: 1rem;
+    line-height: 1.5rem;
+}
+
+.masthead-plugin-label svg {
+    flex: 0 0 auto;
+}
+
+.masthead-social-links {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+    padding-right: 4px;
+}
+
+.footer-social {
+    border-color: var(--demo-border) !important;
+}
+
+.footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.footer-browser-support {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+}
+
+.footer-social-links {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+@media (max-width: 640px) {
+    .footer-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-browser-support {
+        position: relative;
+        width: 100%;
+    }
+
+    .footer-social-links {
+        align-self: flex-end;
+        margin-left: 0;
+    }
+}
+

@@ -1,0 +1,320 @@
+@property --hero-scroll {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --kin-blur {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 6;
+}
+
+@property --install-icon-stack-scale {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --surface-button-scale {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --surface-swatch-scale {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0.54;
+}
+
+@property --swatch-scale {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --rail-card-scale {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --edge-toggle-active {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@property --edge-toggle-hover {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@property --edge-toggle-scale {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --rail-letter-scale {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --rail-letter-active {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --lex-word-scale {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --lex-bar-scale {
+    syntax: "<number>";
+    /* Inherits so the value we animate on .lexicon-row reaches its ::before
+       notch (a non-inheriting property would leave the pseudo at initial 0). */
+    inherits: true;
+    initial-value: 0;
+}
+
+.hero-title {
+    font-family:
+        "Climate Crisis", "Arial Black", Impact, ui-sans-serif, system-ui,
+        sans-serif;
+    font-size: clamp(3rem, 15.2vw, 8rem);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 0.92;
+}
+
+.hero-title-stack {
+    display: inline-grid;
+    max-width: 100%;
+    --hero-scroll: 0;
+    --hero-entrance-progress: 1;
+    --hero-pointer-x: 0;
+    --hero-pointer-y: 0;
+}
+
+.hero-title-stack > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transform-origin: left center;
+}
+
+.hero-title-stack[data-hero-entrance] {
+    display: grid;
+    width: 5.542em;
+    height: 0.92em;
+}
+
+.hero-wordmark {
+    --hero-pointer-weight: calc(
+        var(--hero-layer-depth, 0) * var(--hero-entrance-progress)
+    );
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform-origin: center;
+    transform: perspective(10em)
+        translate(
+            calc(var(--hero-pointer-x) * var(--hero-pointer-weight) * 0.065em),
+            calc(var(--hero-pointer-y) * var(--hero-pointer-weight) * 0.05em)
+        )
+        rotateX(calc(var(--hero-pointer-y) * var(--hero-pointer-weight) * -2.4deg))
+        rotateY(calc(var(--hero-pointer-x) * var(--hero-pointer-weight) * 2.4deg));
+}
+
+.hero-title-depth {
+    color: var(--demo-text-strong);
+    opacity: calc(
+        var(--depth-opacity) + var(--hero-scroll) * var(--depth-scroll-opacity)
+    );
+    pointer-events: none;
+    transform: translate(
+            calc(
+                var(--hero-entrance-progress) * var(--hero-scroll) *
+                    var(--depth-scroll-x)
+            ),
+            calc(
+                (1 - var(--hero-entrance-progress)) * 0.292em +
+                    var(--hero-entrance-progress) *
+                    (var(--depth-y) + var(--hero-scroll) * var(--depth-scroll-y))
+            )
+        )
+        scale(
+            calc(
+                0.91 + var(--hero-entrance-progress) *
+                    (var(--depth-scale) - 0.91 -
+                        var(--hero-scroll) * var(--depth-scroll-scale))
+            )
+        );
+}
+
+.hero-title-main {
+    position: relative;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-hero-reveal] {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    [data-hero-reveal]:focus-within {
+        opacity: 1 !important;
+        pointer-events: auto;
+    }
+
+    .hero-title-stack[data-hero-entrance=""] {
+        --hero-entrance-progress: 0;
+        opacity: var(--hero-entrance-progress);
+        filter: brightness(calc(0.14 + 0.86 * var(--hero-entrance-progress)));
+    }
+
+    .hero-title-stack[data-hero-entrance=""] .hero-title-main {
+        transform: translateY(calc((1 - var(--hero-entrance-progress)) * 0.292em))
+            scale(calc(0.91 + 0.09 * var(--hero-entrance-progress)));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-hero-reveal] {
+        opacity: 1 !important;
+        pointer-events: auto;
+    }
+
+    .hero-title-stack {
+        --hero-scroll: 0 !important;
+        --hero-entrance-progress: 1 !important;
+        --hero-pointer-x: 0 !important;
+        --hero-pointer-y: 0 !important;
+    }
+}
+
+@keyframes hero-depth-scroll {
+    to {
+        --hero-scroll: 1;
+    }
+}
+
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .hero-title-stack {
+            animation: hero-depth-scroll linear both;
+            animation-timeline: scroll(nearest block);
+            animation-range: 0 520px;
+        }
+    }
+}
+
+.mono-copy {
+    font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.creator-note-link {
+    --shimmer-color: var(--demo-text-strong);
+    --shimmer-speed: 40;
+    --shimmer-repeat-delay: 1400;
+    --shimmer-spread: 96px;
+    --shimmer-track-width: 220px;
+    position: relative;
+    display: inline-block;
+    color: color-mix(in oklab, var(--demo-text-primary) 68%, transparent);
+    text-decoration: none;
+    transition:
+        color 160ms ease;
+}
+
+.creator-note-link:hover {
+    color: color-mix(in oklab, var(--demo-text-primary) 82%, transparent);
+}
+
+.creator-note-tooltip-root {
+    vertical-align: baseline;
+}
+
+.creator-note-tooltip {
+    left: 50%;
+    width: min(16rem, calc(100vw - 2rem));
+    transform: translateX(-50%) translateY(0.25rem);
+}
+
+.creator-note-tooltip-root:hover .creator-note-tooltip,
+.creator-note-tooltip-root:focus-within .creator-note-tooltip {
+    transform: translateX(-50%) translateY(0);
+}
+
+.creator-note-underline {
+    --shimmer-color: color-mix(
+        in oklab,
+        var(--demo-text-strong) 48%,
+        transparent
+    );
+    --shimmer-speed: 40;
+    --shimmer-repeat-delay: 1400;
+    --shimmer-spread: 96px;
+    --shimmer-track-width: 220px;
+    position: absolute;
+    right: 0;
+    bottom: 0.08em;
+    left: 0;
+    height: 1px;
+    border-radius: 999px;
+    background-color: color-mix(
+        in oklab,
+        var(--demo-text-primary) 18%,
+        transparent
+    );
+    color: var(--demo-text-primary);
+    pointer-events: none;
+}
+
+.creator-note-link:focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--demo-focus) 78%, transparent);
+    outline-offset: 3px;
+    border-radius: 0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .creator-note-link.shimmer {
+        animation: none;
+        background: none;
+        -webkit-text-fill-color: currentColor;
+    }
+
+    .creator-note-underline.shimmer-bg {
+        background-image: none;
+        animation: none;
+    }
+}
+
+.fade-option-label {
+    color: var(--demo-text-subtle);
+    white-space: nowrap;
+}
+
+.fade-option-label[torph-root] {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+}
+
+/* Torph renders each morph segment as a [torph-item] span. Entering segments get a
+   brief accent flash that decays over the long color transition. */
+.fade-option-label [torph-item] {
+    transition: color 1800ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fade-option-label [torph-item].is-flashing {
+    color: var(--demo-accent-text-strong);
+}
+

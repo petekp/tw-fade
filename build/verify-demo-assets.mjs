@@ -81,7 +81,49 @@ const exportedLabFiles = [
 ].filter((fileName) => {
   return fileExists(path.join(exportResult.targetDir, fileName))
 })
+const generatedSourceFiles = fs.readdirSync(path.join(demoDir, 'generated'))
+  .filter((name) => /\.(html|css|png|svg)$/.test(name))
+const changedGeneratedFiles = generatedSourceFiles.filter((name) => {
+  const source = path.join(demoDir, 'generated', name)
+  const target = path.join(exportResult.targetDir, 'generated', name)
+  return !fileExists(target) || !fs.readFileSync(source).equals(fs.readFileSync(target))
+})
+const missingPageAssets = []
+const exportedPages = exportResult.files.filter((fileName) => fileName.endsWith('.html'))
+for (const fileName of exportedPages) {
+  const pageUrl = new URL(path.relative(tmpRoot, fileName), 'https://demo.test/')
+  const pageHtml = fs.readFileSync(fileName, 'utf8')
+  for (const [, reference] of pageHtml.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+    const assetUrl = new URL(reference, pageUrl)
+    if (assetUrl.origin !== pageUrl.origin) continue
+    if (!fileExists(path.join(tmpRoot, decodeURIComponent(assetUrl.pathname)))) {
+      missingPageAssets.push(`${path.basename(fileName)}: ${reference}`)
+    }
+  }
+}
+for (const fileName of exportResult.files.filter((name) => name.endsWith('.css'))) {
+  const stylesheetUrl = new URL(path.relative(tmpRoot, fileName), 'https://demo.test/')
+  const stylesheet = fs.readFileSync(fileName, 'utf8')
+  for (const [, reference] of stylesheet.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+    if (reference.startsWith('#') || reference.startsWith('data:') || reference.startsWith('about:')) continue
+    const assetUrl = new URL(reference, stylesheetUrl)
+    if (assetUrl.origin !== stylesheetUrl.origin) continue
+    if (!fileExists(path.join(tmpRoot, decodeURIComponent(assetUrl.pathname)))) {
+      missingPageAssets.push(`${path.basename(fileName)}: ${reference}`)
+    }
+  }
+}
+const missingManifestFiles = exportResult.files.filter((fileName) => !fileExists(fileName))
 fs.rmSync(tmpRoot, { recursive: true, force: true })
+
+check('generated blur pages, styles, and assets are copied without changes',
+  generatedSourceFiles.length > 0 && changedGeneratedFiles.length === 0,
+  changedGeneratedFiles.join(', '))
+check('every exported page and stylesheet resolves its local asset references',
+  missingPageAssets.length === 0, missingPageAssets.join(', '))
+check('export manifest includes existing generated pages and assets',
+  exportResult.files.length === demoStaticFiles.length + generatedSourceFiles.length && missingManifestFiles.length === 0,
+  missingManifestFiles.join(', '))
 
 check(
   'all local relative asset references exist',

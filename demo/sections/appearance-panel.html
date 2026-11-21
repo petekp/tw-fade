@@ -1,0 +1,109 @@
+        <div
+            class="floating-surface-palette"
+            data-floating-surface-palette
+            data-visible="false"
+            role="group"
+            aria-label="Demo appearance"
+            aria-hidden="true"
+        >
+            <div class="palette-surfaces" role="radiogroup" aria-label="Component surface" data-surface-group>
+            <button
+                class="surface-float-button"
+                type="button"
+                role="radio"
+                aria-checked="true"
+                aria-label="Graphite surface"
+                data-surface-option="graphite"
+                tabindex="-1"
+            >
+                <span
+                    class="surface-swatch"
+                    style="
+                        --surface-swatch: rgb(23 23 23);
+                        --surface-swatch: oklch(23.929% 0 0);
+                        --surface-swatch: color(display-p3 0.09 0.09 0.09);
+                    "
+                    aria-hidden="true"
+                ></span>
+            </button>
+            <button
+                class="surface-float-button"
+                type="button"
+                role="radio"
+                aria-checked="false"
+                aria-label="Cobalt surface"
+                data-surface-option="cobalt"
+                tabindex="-1"
+            >
+                <span
+                    class="surface-swatch"
+                    style="
+                        --surface-swatch: rgb(0 87 255);
+                        --surface-swatch: oklch(59% 0.285 263);
+                        --surface-swatch: color(display-p3 0.2 0.38 1);
+                    "
+                    aria-hidden="true"
+                ></span>
+            </button>
+            <button
+                class="surface-float-button"
+                type="button"
+                role="radio"
+                aria-checked="false"
+                aria-label="Pine surface"
+                data-surface-option="pine"
+                tabindex="-1"
+            >
+                <span
+                    class="surface-swatch"
+                    style="
+                        --surface-swatch: rgb(0 196 126);
+                        --surface-swatch: oklch(72% 0.23 157);
+                        --surface-swatch: color(display-p3 0 0.78 0.45);
+                    "
+                    aria-hidden="true"
+                ></span>
+            </button>
+            <button
+                class="surface-float-button"
+                type="button"
+                role="radio"
+                aria-checked="false"
+                aria-label="Berry surface"
+                data-surface-option="berry"
+                tabindex="-1"
+            >
+                <span
+                    class="surface-swatch"
+                    style="
+                        --surface-swatch: rgb(255 24 86);
+                        --surface-swatch: oklch(64% 0.28 18);
+                        --surface-swatch: color(display-p3 1 0.05 0.28);
+                    "
+                    aria-hidden="true"
+                ></span>
+            </button>
+            </div>
+            <div class="palette-divider" aria-hidden="true"></div>
+            <div class="palette-effects" data-example-effects hidden>
+                <fieldset class="palette-effect-group">
+                    <legend class="sr-only">Example effect</legend>
+                    <label class="palette-effect">
+                        <input type="radio" name="example-effect" value="fade" aria-label="Fade" aria-describedby="example-fade-tip" tabindex="-1" checked>
+                        <span class="palette-effect-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14"/><path d="M5 12h14" opacity=".55"/><path d="M5 18h14" opacity=".18"/></svg></span>
+                        <span class="palette-effect-tooltip" role="tooltip" id="example-fade-tip">Opacity fade</span>
+                    </label>
+                    <label class="palette-effect">
+                        <input type="radio" name="example-effect" value="blur" aria-label="Blur" aria-describedby="example-blur-tip" tabindex="-1">
+                        <span class="palette-effect-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8" opacity=".14"/><circle cx="12" cy="12" r="5.5" opacity=".4"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg></span>
+                        <span class="palette-effect-tooltip" role="tooltip" id="example-blur-tip">Edge blur</span>
+                    </label>
+                    <label class="palette-effect">
+                        <input type="radio" name="example-effect" value="both" aria-label="Both" aria-describedby="example-both-tip" tabindex="-1">
+                        <span class="palette-effect-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h8"/><path d="M3 12h8" opacity=".55"/><path d="M3 18h8" opacity=".18"/><circle cx="16" cy="12" r="6" opacity=".2"/><circle cx="16" cy="12" r="3" opacity=".65"/><circle cx="16" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span>
+                        <span class="palette-effect-tooltip" role="tooltip" id="example-both-tip">Fade + blur</span>
+                    </label>
+                </fieldset>
+                <p class="palette-support" id="example-blur-support" data-example-blur-support hidden>Blur isn’t available in this browser.</p>
+            </div>
+        </div>

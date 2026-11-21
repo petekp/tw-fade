@@ -11,6 +11,7 @@ export const defaultDemoBasePath = '/tw-fade'
 export const demoStaticFiles = [
   'index.html',
   'styles.css',
+  'generated-blur.css',
   'demo.css',
   'torph.js',
   'demo-animations.js',
@@ -47,10 +48,22 @@ export async function exportDemoStatic({
     ? path.join(outDir, normalizedBasePath.slice(1))
     : outDir
 
+  const generatedEntries = await fs.readdir(path.join(demoDir, 'generated'), { withFileTypes: true })
+  const generatedFiles = generatedEntries
+    .filter((entry) => {
+      const isConfiguration = /^(standard|progressive)-\d+-\d+\.(html|css)$/.test(entry.name)
+      const isAsset = /^[a-f0-9]{64}\.(png|svg)$/.test(entry.name)
+      return entry.isFile() && (isConfiguration || isAsset)
+    })
+    .map((entry) => `generated/${entry.name}`)
+    .sort()
+  const files = [...demoStaticFiles, ...generatedFiles]
+
   await fs.rm(targetDir, { recursive: true, force: true })
   await fs.mkdir(targetDir, { recursive: true })
+  await fs.mkdir(path.join(targetDir, 'generated'), { recursive: true })
 
-  for (const fileName of demoStaticFiles) {
+  for (const fileName of files) {
     const source = path.join(demoDir, fileName)
     const target = path.join(targetDir, fileName)
     if (fileName === 'index.html') {
@@ -65,6 +78,6 @@ export async function exportDemoStatic({
     basePath: normalizedBasePath,
     outDir,
     targetDir,
-    files: demoStaticFiles.map((fileName) => path.join(targetDir, fileName)),
+    files: files.map((fileName) => path.join(targetDir, fileName)),
   }
 }

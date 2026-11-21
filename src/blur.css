@@ -1,0 +1,147 @@
+@property --tw-blur-generated-source {
+  syntax: "<url>";
+  inherits: true;
+  initial-value: url("about:blank");
+}
+
+.tw-fade-generated {
+  contain: layout;
+  overflow: visible;
+  --tw-blur-selected-top: 0;
+  --tw-blur-selected-bottom: 0;
+  --tw-blur-selected-start: 0;
+  --tw-blur-selected-end: 0;
+  --tw-blur-selected-left: var(--tw-blur-selected-start);
+  --tw-blur-selected-right: var(--tw-blur-selected-end);
+  --tw-blur-progress-top: 1;
+  --tw-blur-progress-bottom: 1;
+  --tw-blur-progress-left: 1;
+  --tw-blur-progress-right: 1;
+  --tw-blur-mode-top: var(
+    --tw-fade-blur-mode-top,
+    var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1))
+  );
+  --tw-blur-mode-bottom: var(
+    --tw-fade-blur-mode-bottom,
+    var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1))
+  );
+  --tw-blur-mode-left: var(
+    --tw-fade-blur-mode-start,
+    var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1))
+  );
+  --tw-blur-mode-right: var(
+    --tw-fade-blur-mode-end,
+    var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1))
+  );
+  --tw-blur-amount-top: calc(
+    var(--tw-blur-selected-top) *
+      (
+        max(0, var(--tw-blur-mode-top)) +
+          max(0, calc(-1 * var(--tw-blur-mode-top))) *
+          var(--tw-blur-progress-top)
+      )
+  );
+  --tw-blur-amount-bottom: calc(
+    var(--tw-blur-selected-bottom) *
+      (
+        max(0, var(--tw-blur-mode-bottom)) +
+          max(0, calc(-1 * var(--tw-blur-mode-bottom))) *
+          var(--tw-blur-progress-bottom)
+      )
+  );
+  --tw-blur-amount-left: calc(
+    var(--tw-blur-selected-left) *
+      (
+        max(0, var(--tw-blur-mode-left)) +
+          max(0, calc(-1 * var(--tw-blur-mode-left))) *
+          var(--tw-blur-progress-left)
+      )
+  );
+  --tw-blur-amount-right: calc(
+    var(--tw-blur-selected-right) *
+      (
+        max(0, var(--tw-blur-mode-right)) +
+          max(0, calc(-1 * var(--tw-blur-mode-right))) *
+          var(--tw-blur-progress-right)
+      )
+  );
+  --tw-blur-generated-t: min(
+    1,
+    calc(var(--tw-blur-amount-top) * var(--tw-fade-onset, 8))
+  );
+  --tw-blur-generated-b: min(
+    1,
+    calc(var(--tw-blur-amount-bottom) * var(--tw-fade-onset, 8))
+  );
+  --tw-blur-generated-l: min(
+    1,
+    calc(var(--tw-blur-amount-left) * var(--tw-fade-onset, 8))
+  );
+  --tw-blur-generated-r: min(
+    1,
+    calc(var(--tw-blur-amount-right) * var(--tw-fade-onset, 8))
+  );
+  --tw-blur-filter: var(--tw-blur-generated-convolve-filter);
+}
+.tw-fade-generated::after {
+  display: none !important;
+  content: none !important;
+}
+.tw-fade-generated > .tw-fade-scroll {
+  overflow: auto;
+  border-radius: 0;
+  filter: var(--tw-blur-filter);
+}
+.tw-fade-generated > .tw-fade-definitions {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tw-fade-generated:dir(rtl) {
+  --tw-blur-selected-left: var(--tw-blur-selected-end);
+  --tw-blur-selected-right: var(--tw-blur-selected-start);
+  --tw-blur-mode-left: var(
+    --tw-fade-blur-mode-end,
+    var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1))
+  );
+  --tw-blur-mode-right: var(
+    --tw-fade-blur-mode-start,
+    var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1))
+  );
+}
+.tw-fade-generated:is(.fade-blur, .fade-blur-y, .fade-blur-top) {
+  --tw-blur-selected-top: 1;
+}
+.tw-fade-generated:is(.fade-blur, .fade-blur-y, .fade-blur-bottom) {
+  --tw-blur-selected-bottom: 1;
+}
+.tw-fade-generated:is(.fade-blur, .fade-blur-x, .fade-blur-start) {
+  --tw-blur-selected-start: 1;
+}
+.tw-fade-generated:is(.fade-blur, .fade-blur-x, .fade-blur-end) {
+  --tw-blur-selected-end: 1;
+}
+@supports (-moz-appearance: none) {
+  .tw-fade-generated {
+    --tw-blur-filter: var(--tw-blur-generated-geometry-filter);
+  }
+}
+@supports (-webkit-app-region: drag) {
+  .tw-fade-generated {
+    --tw-blur-filter: var(--tw-blur-generated-source) var(--tw-blur-generated-native-filter);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .tw-fade-generated {
+    --tw-blur-progress-top: var(--tw-fade-t);
+    --tw-blur-progress-bottom: var(--tw-fade-b);
+    --tw-blur-progress-left: var(--tw-fade-l);
+    --tw-blur-progress-right: var(--tw-fade-r);
+  }
+}
+
+.tw-fade-generated:not(:is(.fade-blur, .fade-blur-x, .fade-blur-y, .fade-blur-top, .fade-blur-bottom, .fade-blur-start, .fade-blur-end)) > .tw-fade-scroll {
+  filter: none;
+}

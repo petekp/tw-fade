@@ -1,0 +1,294 @@
+<!doctype html>
+<html
+    lang="en"
+    class="dark h-full overflow-hidden bg-neutral-950"
+    data-surface="graphite"
+>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>tw-fade - Tailwind CSS scroll-edge fading with CSS masks</title>
+        <meta
+            name="description"
+            content="tw-fade is a Tailwind CSS v4 plugin for scroll-edge fading with CSS masks. Add fade-y or fade-x so content dissolves into any surface with zero JavaScript."
+        />
+        <meta name="author" content="Pete Petrash" />
+        <meta name="application-name" content="tw-fade" />
+        <meta name="apple-mobile-web-app-title" content="tw-fade" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta name="theme-color" content="#020617" />
+        <link rel="canonical" href="https://pete.design/tw-fade" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Pete Design" />
+        <meta
+            property="og:title"
+            content="tw-fade - Tailwind CSS scroll-edge fading"
+        />
+        <meta
+            property="og:description"
+            content="A Tailwind CSS v4 plugin for CSS mask fades on scroll containers. Add one class and content edges dissolve into any surface."
+        />
+        <meta property="og:url" content="https://pete.design/tw-fade" />
+        <meta
+            property="og:image"
+            content="https://pete.design/tw-fade/og-image.png"
+        />
+        <meta
+            property="og:image:secure_url"
+            content="https://pete.design/tw-fade/og-image.png"
+        />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="tw-fade wordmark with scroll-edge fade utility classes on a dark waved surface."
+        />
+        <meta property="og:locale" content="en_US" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@petekp" />
+        <meta name="twitter:creator" content="@petekp" />
+        <meta
+            name="twitter:title"
+            content="tw-fade - Tailwind CSS scroll-edge fading"
+        />
+        <meta
+            name="twitter:description"
+            content="CSS mask fades for Tailwind scroll containers. Content edges dissolve into any surface with zero JavaScript."
+        />
+        <meta
+            name="twitter:image"
+            content="https://pete.design/tw-fade/og-image.png"
+        />
+        <meta
+            name="twitter:image:alt"
+            content="tw-fade wordmark with scroll-edge fade utility classes on a dark waved surface."
+        />
+        <link rel="icon" href="./favicon.ico" sizes="any" />
+        <link
+            rel="icon"
+            type="image/svg+xml"
+            href="./favicon.svg"
+            data-theme-favicon
+        />
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="16x16"
+            href="./favicon-16.png"
+        />
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="./favicon-32.png"
+        />
+        <link
+            rel="apple-touch-icon"
+            sizes="180x180"
+            href="./apple-touch-icon.png"
+        />
+        <link rel="manifest" href="./site.webmanifest" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bokor&family=Zalando+Sans+SemiExpanded:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="./styles.css" />
+        <link rel="stylesheet" href="./demo.css" />
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "WebPage",
+                        "@id": "https://pete.design/tw-fade#webpage",
+                        "url": "https://pete.design/tw-fade",
+                        "name": "tw-fade - Tailwind CSS scroll-edge fading",
+                        "description": "tw-fade is a Tailwind CSS v4 plugin for scroll-edge fading with CSS masks. Add fade-y or fade-x so content dissolves into any surface with zero JavaScript.",
+                        "isPartOf": {
+                            "@type": "WebSite",
+                            "name": "Pete Design",
+                            "url": "https://pete.design"
+                        },
+                        "primaryImageOfPage": {
+                            "@type": "ImageObject",
+                            "url": "https://pete.design/tw-fade/og-image.png",
+                            "width": 1200,
+                            "height": 630
+                        },
+                        "mainEntity": {
+                            "@id": "https://pete.design/tw-fade#software"
+                        }
+                    },
+                    {
+                        "@type": "SoftwareSourceCode",
+                        "@id": "https://pete.design/tw-fade#software",
+                        "name": "tw-fade",
+                        "description": "Tailwind CSS v4 utilities for scroll-edge fading with CSS masks and zero JavaScript.",
+                        "url": "https://pete.design/tw-fade",
+                        "codeRepository": "https://github.com/petekp/tw-fade",
+                        "programmingLanguage": ["CSS", "HTML"],
+                        "runtimePlatform": "Tailwind CSS v4",
+                        "license": "https://github.com/petekp/tw-fade/blob/main/LICENSE",
+                        "author": {
+                            "@type": "Person",
+                            "name": "Pete Petrash",
+                            "url": "https://pete.design",
+                            "sameAs": [
+                                "https://github.com/petekp",
+                                "https://x.com/petekp"
+                            ]
+                        }
+                    }
+                ]
+            }
+        </script>
+    </head>
+    <body
+        class="thin-scroll h-full overflow-y-auto text-neutral-200 antialiased"
+    >
+        <div class="demo-wave-field" data-demo-wave-field aria-hidden="true">
+            <svg class="demo-wave-svg" focusable="false">
+                <defs>
+                    <pattern
+                        id="demo-wave-pattern"
+                        data-demo-wave-pattern
+                        patternUnits="userSpaceOnUse"
+                        width="128"
+                        height="1629"
+                    >
+                        <path
+                            data-demo-wave-path
+                            fill="none"
+                            stroke="#ffffff"
+                            stroke-opacity="0.075"
+                            stroke-width="1"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            shape-rendering="geometricPrecision"
+                            vector-effect="non-scaling-stroke"
+                        />
+                    </pattern>
+                </defs>
+                <g
+                    class="demo-wave-strips"
+                    data-demo-wave-strips
+                ></g>
+                <rect
+                    class="demo-wave-lines"
+                    width="100%"
+                    height="100%"
+                    fill="url(#demo-wave-pattern)"
+                />
+            </svg>
+        </div>
+
+        <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
+            <header
+                class="demo-hero flex min-h-[75vh] max-w-[45rem] flex-col justify-center"
+            >
+                {{> sections/hero.html}}
+                <p
+                    class="ml-4 mt-11 max-w-[40rem] text-balance text-lg leading-8 text-neutral-300/85 sm:text-xl"
+                    data-hero-reveal="0"
+                >
+                    Scroll-driven fades and blur. Zero JavaScript.
+                    <br />
+                    By one of the creators of
+                    <span class="creator-note-tooltip-root support-tooltip-root">
+                        <a
+                            class="creator-note-link shimmer"
+                            href="https://www.npmjs.com/package/tw-shimmer"
+                            rel="noreferrer"
+                            aria-describedby="tw-shimmer-tooltip"
+                            >tw-shimmer<span
+                                class="creator-note-underline shimmer shimmer-bg"
+                                aria-hidden="true"
+                            ></span></a
+                        >
+                        <span
+                            id="tw-shimmer-tooltip"
+                            class="creator-note-tooltip support-tooltip"
+                            role="tooltip"
+                            >CSS-only shimmer effects, with 500k+ weekly npm
+                            downloads.</span
+                        >
+                    </span>.
+                </p>
+                <div class="install-snippet ml-4" data-install-snippet data-hero-reveal="1">
+                    <span
+                        class="install-snippet-sweep"
+                        aria-hidden="true"
+                        data-install-sweep
+                    ></span>
+                    <code
+                        class="install-command mono-copy font-mono"
+                        data-install-command
+                        >npm i tw-fade</code
+                    >
+                    <button
+                        class="install-copy-button"
+                        type="button"
+                        aria-label="Copy npm install command"
+                        data-copy-install
+                    >
+                        <span
+                            class="install-copy-icon-stack"
+                            aria-hidden="true"
+                        >
+                            <svg class="install-copy-icon" viewBox="0 0 20 20">
+                                <rect
+                                    x="8"
+                                    y="8"
+                                    width="10"
+                                    height="10"
+                                    rx="2"
+                                />
+                                <path
+                                    d="M6 14H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1"
+                                />
+                            </svg>
+                            <svg
+                                class="install-copy-check-icon"
+                                viewBox="0 0 20 20"
+                            >
+                                <path d="m5 12 4 4 10-10" />
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+                <p class="install-copy-error" data-copy-install-error hidden>
+                    Copy failed. Select the command and copy it.
+                </p>
+                <p
+                    class="visually-hidden"
+                    aria-live="polite"
+                    data-copy-install-status
+                ></p>
+            </header>
+
+            {{> sections/examples.html}}
+
+            {{> sections/advanced-demo.html}}
+
+            {{> sections/features.html}}
+
+            {{> sections/pattern-example.html}}
+
+            {{> sections/footer-social.html}}
+        </main>
+
+        {{> sections/appearance-panel.html}}
+
+        <script src="./torph.js"></script>
+        <script src="./demo-animations.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/motion@13.2.0/dist/motion.js"
+            defer
+        ></script>
+        <script src="./demo-controls.js"></script>
+    </body>
+</html>

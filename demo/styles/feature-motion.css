@@ -1,0 +1,411 @@
+@media (prefers-reduced-motion: reduce) {
+    .dir-toggle-option {
+        transition: none;
+    }
+}
+
+.type-scale-sample {
+    container-type: inline-size;
+    padding: 2.5rem;
+    /* Keep the chosen scroll offset when the display font loads. */
+    overflow-anchor: none;
+}
+
+.type-scale-content {
+    width: max-content;
+    min-width: 100%;
+    /* Trailing breathing room follows the inline direction so the fade
+       dissolves over space, not glyphs, in both LTR and RTL. */
+    padding-inline-end: 5rem;
+}
+
+.type-scale-row {
+    width: max-content;
+}
+
+.type-scale-word {
+    font-family: "Bokor", ui-serif, Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(
+        var(--type-min),
+        calc(var(--type-min) + var(--type-fluid) * 1cqw),
+        var(--type-max)
+    );
+    white-space: nowrap;
+}
+
+.feature-column {
+    --demo-inner-border-light-alpha: 0.16;
+    --demo-inner-border-mid-alpha: 0.035;
+    --demo-inner-border-dark-alpha: 0.18;
+    --demo-inner-border-opacity: 0.828;
+    --feature-card-bg: color-mix(
+        in oklab,
+        color-mix(
+                in oklab,
+                var(--demo-page-bg) 86%,
+                var(--demo-text-primary) 14%
+            )
+            95%,
+        transparent
+    );
+    /* Opaque twin of --feature-card-bg (same color resolved over the page).
+  The scroll-aware edge fades paint with this so they dissolve content
+  into the card surface without the double-exposure that a translucent
+  fill produces when layered over the already-translucent card. */
+    --feature-fade-bg: color-mix(
+        in oklab,
+        color-mix(
+                in oklab,
+                var(--demo-page-bg) 86%,
+                var(--demo-text-primary) 14%
+            )
+            95%,
+        var(--demo-page-bg)
+    );
+
+    /* Shared feature-graphic palette — one neutral ramp + one accent, theme-aware.
+  Every graphic (scroll-aware, eased, composable) draws only from these. */
+    --feature-ink-1: color-mix(
+        in oklab,
+        var(--demo-text-primary) 68%,
+        transparent
+    );
+    --feature-ink-2: color-mix(
+        in oklab,
+        var(--demo-text-primary) 46%,
+        transparent
+    );
+    --feature-ink-3: color-mix(
+        in oklab,
+        var(--demo-text-primary) 30%,
+        transparent
+    );
+    --feature-ink-4: color-mix(
+        in oklab,
+        var(--demo-text-primary) 15%,
+        transparent
+    );
+    --feature-accent: var(--demo-accent-text);
+    --feature-accent-soft: color-mix(
+        in oklab,
+        var(--demo-accent-text) 50%,
+        transparent
+    );
+
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.5rem;
+    border-radius: var(--demo-radius-lg);
+    background-color: var(--feature-card-bg);
+    box-shadow: var(--demo-container-shadow);
+    transition:
+        background-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.feature-graphic {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 1rem;
+    overflow: visible;
+    color: var(--demo-text-primary);
+    transition: color 180ms ease;
+}
+
+.feature-graphic svg {
+    display: block;
+    width: var(--feature-graphic-width, 100%);
+    max-width: 100%;
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 4 / 3;
+}
+
+.feature-column > h3 {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.feature-column > p {
+    max-width: 30ch;
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+
+.feature-graphic-scroll {
+    --feature-graphic-width: 100%;
+}
+
+.feature-graphic-eased {
+    --feature-graphic-width: 100%;
+}
+
+.feature-graphic-compose {
+    --feature-graphic-width: 100%;
+}
+
+.feature-muted-fill {
+    fill: var(--feature-ink-2);
+}
+
+.feature-accent-fill {
+    fill: var(--feature-accent);
+}
+
+.feature-line-muted {
+    stroke: var(--feature-ink-3);
+}
+
+.feature-line-accent {
+    stroke: var(--feature-accent);
+}
+
+.feature-line-accent-soft {
+    stroke: var(--feature-accent-soft);
+}
+
+.scroll-aware-rows,
+.scroll-aware-thumb,
+.eased-curve-active {
+    transform-box: fill-box;
+    transform-origin: center;
+    will-change: transform;
+}
+
+.scroll-aware-frame {
+    fill: none;
+    stroke: var(--feature-ink-3);
+    stroke-width: 4;
+    opacity: 0.52;
+}
+
+.scroll-aware-scrollbar-track {
+    fill: none;
+    stroke: var(--feature-ink-3);
+    stroke-width: 4;
+    stroke-linecap: round;
+    opacity: 0.52;
+}
+
+.scroll-aware-block,
+.scroll-aware-block-head {
+    fill: var(--feature-ink-3);
+    opacity: 0.52;
+}
+
+.scroll-aware-rows {
+    transform: translate3d(0, 0, 0);
+}
+
+.scroll-aware-top-fade {
+    opacity: 0;
+    will-change: opacity;
+}
+
+.scroll-aware-bottom-fade {
+    opacity: 1;
+    will-change: opacity;
+}
+
+.scroll-aware-thumb {
+    transform: translate3d(0, 0, 0);
+}
+
+.eased-curve-base,
+.eased-curve-active {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.eased-curve-base {
+    stroke-width: 4;
+    opacity: 0.52;
+}
+
+.eased-curve-active {
+    stroke-width: 4;
+    stroke-dasharray: 76 430;
+    stroke-dashoffset: 0;
+}
+
+.eased-handle-line {
+    fill: none;
+    stroke-dasharray: 4 6;
+    stroke-linecap: round;
+    opacity: 0.72;
+    /* Very subtle marching ants: one dash period (10u) over 4s. */
+    animation: eased-handle-march 4s linear infinite;
+}
+
+@keyframes eased-handle-march {
+    to {
+        stroke-dashoffset: -10;
+    }
+}
+
+/* Lift the gray anchor nodes above the compositing layer that
+      .eased-curve-active creates via will-change: transform. Without their
+      own stacking context they paint beneath the animated curve and dashed
+      handle lines despite coming later in document order. */
+.feature-graphic-eased .feature-muted-fill {
+    will-change: transform;
+    /* Fully opaque (the shared ink is 46% alpha) so the illuminated curve
+          can't bleed through the gray anchor nodes — composited over the page
+          background to stay opaque while keeping the same gray tone per theme. */
+    fill: color-mix(
+        in oklab,
+        var(--demo-text-primary) 46%,
+        var(--demo-page-bg)
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .eased-handle-line {
+        animation: none;
+    }
+}
+
+/* Composable graphic — a class string that recomposes itself.
+Each "fade-" is a static anchor; the amber suffix odometer-rolls
+(old rolls up & out, new rolls up from below), and the second
+class drawers up from below when composed / drops away when removed. */
+.kin-line {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.kin-mut {
+    fill: var(--feature-ink-2);
+}
+
+.kin-amb {
+    fill: var(--feature-accent);
+}
+
+.kin-tok {
+    --kin-blur: 6;
+
+    filter: blur(calc(var(--kin-blur) * 1px));
+    opacity: 0;
+    transform: translate3d(0, 11px, 0);
+    transform-box: fill-box;
+    transform-origin: center;
+    backface-visibility: hidden;
+    will-change: transform, opacity, filter;
+}
+
+@media (max-width: 640px) {
+    .option-card-body {
+        grid-template-columns: 1fr;
+    }
+
+    .option-demo-panel {
+        min-height: 26.25rem;
+    }
+
+    .option-controls-panel {
+        border-top: 1px solid
+            color-mix(in oklab, var(--demo-border-strong) 42%, transparent);
+        border-left: 0;
+        padding: 1rem;
+    }
+
+    .option-slider-control {
+        width: 100%;
+    }
+
+    .type-scale-content {
+        padding-inline-end: 3rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-aware-rows {
+        transform: translate3d(0, -40px, 0);
+    }
+
+    .scroll-aware-top-fade {
+        opacity: 0.7;
+    }
+
+    .scroll-aware-bottom-fade {
+        opacity: 0.5;
+    }
+
+    .scroll-aware-thumb {
+        transform: translate3d(0, 50px, 0);
+    }
+
+    .eased-curve-active {
+        opacity: 1;
+        stroke-dasharray: none;
+    }
+
+    .kin-tok {
+        --kin-blur: 0;
+
+        filter: none;
+        opacity: 0;
+        transform: none;
+    }
+
+    .kin-s-t,
+    .kin-l2p,
+    .kin-s-range {
+        opacity: 1;
+    }
+}
+
+.ui-row {
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .ui-row:hover {
+        background: rgb(255 255 255 / 0.06);
+    }
+}
+
+.blur-setup {
+    padding: 1rem;
+    border: 1px solid var(--demo-border);
+    border-radius: 1rem;
+    color: var(--demo-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+.blur-setup summary {
+    width: fit-content;
+    cursor: pointer;
+    color: var(--demo-text-primary);
+}
+
+.blur-setup p,
+.blur-setup pre {
+    margin-block-start: 1rem;
+}
+
+.blur-setup pre {
+    overflow-x: auto;
+    font-size: 0.75rem;
+}
+
+.blur-setup-link {
+    color: var(--demo-text-muted);
+    font-size: 0.75rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}

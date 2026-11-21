@@ -12,7 +12,6 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   exportDemoStatic,
-  demoStaticFiles,
   defaultDemoBasePath,
 } from '../build/demo-static.mjs'
 
@@ -75,13 +74,14 @@ if (skipBuild) {
 // 2. Export the static demo (base-path /tw-fade) to a scratch dir.
 log('Exporting static demo…')
 const outDir = path.join(rootDir, '.tmp', 'demo-static')
-const { targetDir } = await exportDemoStatic({ outDir, basePath: defaultDemoBasePath })
+const { targetDir, files } = await exportDemoStatic({ outDir, basePath: defaultDemoBasePath })
 
 // 3. Mirror the exported files into the site's public/tw-fade/.
-log(`Syncing ${demoStaticFiles.length} files → ${path.relative(rootDir, publicTarget) || publicTarget}`)
-await fs.mkdir(publicTarget, { recursive: true })
-for (const fileName of demoStaticFiles) {
-  await fs.copyFile(path.join(targetDir, fileName), path.join(publicTarget, fileName))
+log(`Syncing ${files.length} files → ${path.relative(rootDir, publicTarget) || publicTarget}`)
+for (const source of files) {
+  const destination = path.join(publicTarget, path.relative(targetDir, source))
+  await fs.mkdir(path.dirname(destination), { recursive: true })
+  await fs.copyFile(source, destination)
 }
 
 // 4. Stage and check for a real change before committing.

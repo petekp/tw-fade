@@ -26,16 +26,12 @@
     --font-weight-medium: 500;
     --radius-md: 0.375rem;
     --radius-lg: 0.5rem;
-    --radius-xl: 0.75rem;
     --default-font-family: var(--font-sans);
     --default-mono-font-family: var(--font-mono);
     --fade-size-sm: calc(var(--spacing, 0.25rem) * 8);
     --fade-size-md: calc(var(--spacing, 0.25rem) * 12);
     --fade-size-lg: calc(var(--spacing, 0.25rem) * 16);
-    --fade-size-xl: calc(var(--spacing, 0.25rem) * 20);
     --fade-size-2xl: calc(var(--spacing, 0.25rem) * 24);
-    --fade-size-3xl: calc(var(--spacing, 0.25rem) * 32);
-    --fade-size-4xl: calc(var(--spacing, 0.25rem) * 40);
     --fade-travel-sm: calc(var(--spacing, 0.25rem) * 8);
     --fade-travel-md: calc(var(--spacing, 0.25rem) * 12);
     --fade-travel-lg: calc(var(--spacing, 0.25rem) * 16);
@@ -2498,14 +2494,14 @@
   .hidden {
     display: none;
   }
+  .table {
+    display: table;
+  }
   .aspect-\[3\/4\] {
     aspect-ratio: 3/4;
   }
   .h-72 {
     height: calc(var(--spacing) * 72);
-  }
-  .h-80 {
-    height: calc(var(--spacing) * 80);
   }
   .h-full {
     height: 100%;
@@ -2674,9 +2670,6 @@
   }
   .rounded-md {
     border-radius: var(--radius-md);
-  }
-  .rounded-xl {
-    border-radius: var(--radius-xl);
   }
   .border {
     border-style: var(--tw-border-style);
@@ -4446,23 +4439,11 @@
   .fade-size-2xl {
     --tw-fade-size: var(--fade-size-2xl);
   }
-  .fade-size-3xl {
-    --tw-fade-size: var(--fade-size-3xl);
-  }
-  .fade-size-4xl {
-    --tw-fade-size: var(--fade-size-4xl);
-  }
   .fade-size-lg {
     --tw-fade-size: var(--fade-size-lg);
   }
-  .fade-size-md {
-    --tw-fade-size: var(--fade-size-md);
-  }
   .fade-size-sm {
     --tw-fade-size: var(--fade-size-sm);
-  }
-  .fade-size-xl {
-    --tw-fade-size: var(--fade-size-xl);
   }
   .fade-travel-2xl {
     --tw-fade-travel: var(--fade-travel-2xl);
@@ -4978,6 +4959,151 @@
     display: none;
   }
 }
+@property --tw-blur-generated-source {
+  syntax: "<url>";
+  inherits: true;
+  initial-value: url("about:blank");
+}
+.tw-fade-generated {
+  contain: layout;
+  overflow: visible;
+  --tw-blur-selected-top: 0;
+  --tw-blur-selected-bottom: 0;
+  --tw-blur-selected-start: 0;
+  --tw-blur-selected-end: 0;
+  --tw-blur-selected-left: var(--tw-blur-selected-start);
+  --tw-blur-selected-right: var(--tw-blur-selected-end);
+  --tw-blur-progress-top: 1;
+  --tw-blur-progress-bottom: 1;
+  --tw-blur-progress-left: 1;
+  --tw-blur-progress-right: 1;
+  --tw-blur-mode-top: var(
+    --tw-fade-blur-mode-top,
+    var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1))
+  );
+  --tw-blur-mode-bottom: var(
+    --tw-fade-blur-mode-bottom,
+    var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1))
+  );
+  --tw-blur-mode-left: var(
+    --tw-fade-blur-mode-start,
+    var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1))
+  );
+  --tw-blur-mode-right: var(
+    --tw-fade-blur-mode-end,
+    var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1))
+  );
+  --tw-blur-amount-top: calc(
+    var(--tw-blur-selected-top) *
+      (
+        max(0, var(--tw-blur-mode-top)) +
+          max(0, calc(-1 * var(--tw-blur-mode-top))) *
+          var(--tw-blur-progress-top)
+      )
+  );
+  --tw-blur-amount-bottom: calc(
+    var(--tw-blur-selected-bottom) *
+      (
+        max(0, var(--tw-blur-mode-bottom)) +
+          max(0, calc(-1 * var(--tw-blur-mode-bottom))) *
+          var(--tw-blur-progress-bottom)
+      )
+  );
+  --tw-blur-amount-left: calc(
+    var(--tw-blur-selected-left) *
+      (
+        max(0, var(--tw-blur-mode-left)) +
+          max(0, calc(-1 * var(--tw-blur-mode-left))) *
+          var(--tw-blur-progress-left)
+      )
+  );
+  --tw-blur-amount-right: calc(
+    var(--tw-blur-selected-right) *
+      (
+        max(0, var(--tw-blur-mode-right)) +
+          max(0, calc(-1 * var(--tw-blur-mode-right))) *
+          var(--tw-blur-progress-right)
+      )
+  );
+  --tw-blur-generated-t: min(
+    1,
+    calc(var(--tw-blur-amount-top) * var(--tw-fade-onset, 8))
+  );
+  --tw-blur-generated-b: min(
+    1,
+    calc(var(--tw-blur-amount-bottom) * var(--tw-fade-onset, 8))
+  );
+  --tw-blur-generated-l: min(
+    1,
+    calc(var(--tw-blur-amount-left) * var(--tw-fade-onset, 8))
+  );
+  --tw-blur-generated-r: min(
+    1,
+    calc(var(--tw-blur-amount-right) * var(--tw-fade-onset, 8))
+  );
+  --tw-blur-filter: var(--tw-blur-generated-convolve-filter);
+}
+.tw-fade-generated::after {
+  display: none !important;
+  content: none !important;
+}
+.tw-fade-generated > .tw-fade-scroll {
+  overflow: auto;
+  border-radius: 0;
+  filter: var(--tw-blur-filter);
+}
+.tw-fade-generated > .tw-fade-definitions {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tw-fade-generated:dir(rtl) {
+  --tw-blur-selected-left: var(--tw-blur-selected-end);
+  --tw-blur-selected-right: var(--tw-blur-selected-start);
+  --tw-blur-mode-left: var(
+    --tw-fade-blur-mode-end,
+    var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1))
+  );
+  --tw-blur-mode-right: var(
+    --tw-fade-blur-mode-start,
+    var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1))
+  );
+}
+.tw-fade-generated:is(.fade-blur, .fade-blur-y, .fade-blur-top) {
+  --tw-blur-selected-top: 1;
+}
+.tw-fade-generated:is(.fade-blur, .fade-blur-y, .fade-blur-bottom) {
+  --tw-blur-selected-bottom: 1;
+}
+.tw-fade-generated:is(.fade-blur, .fade-blur-x, .fade-blur-start) {
+  --tw-blur-selected-start: 1;
+}
+.tw-fade-generated:is(.fade-blur, .fade-blur-x, .fade-blur-end) {
+  --tw-blur-selected-end: 1;
+}
+@supports (-moz-appearance: none) {
+  .tw-fade-generated {
+    --tw-blur-filter: var(--tw-blur-generated-geometry-filter);
+  }
+}
+@supports (-webkit-app-region: drag) {
+  .tw-fade-generated {
+    --tw-blur-filter: var(--tw-blur-generated-source) var(--tw-blur-generated-native-filter);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .tw-fade-generated {
+    --tw-blur-progress-top: var(--tw-fade-t);
+    --tw-blur-progress-bottom: var(--tw-fade-b);
+    --tw-blur-progress-left: var(--tw-fade-l);
+    --tw-blur-progress-right: var(--tw-fade-r);
+  }
+}
+.tw-fade-generated:not(:is(.fade-blur, .fade-blur-x, .fade-blur-y, .fade-blur-top, .fade-blur-bottom, .fade-blur-start, .fade-blur-end)) > .tw-fade-scroll {
+  filter: none;
+}
 @property --shimmer-track-height {
   syntax: '<length>';
   inherits: true;
@@ -5163,6 +5289,7 @@
       --tw-fade-blur-b: 0;
       --tw-fade-blur-l: 0;
       --tw-fade-blur-r: 0;
+      --tw-blur-generated-source: url("about:blank");
       --shimmer-track-height: 200px;
       --shimmer-angle: 15deg;
       --glass-bg-opacity: 0.08;

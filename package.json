@@ -1,7 +1,7 @@
 {
   "name": "tw-fade",
-  "version": "0.10.0",
-  "description": "Elegant, CSS-driven scroll-edge fade masking for Tailwind CSS v4. Add fade-y, fade-x, fade-start, or fade-end to any scroll container to fade content into its surface at the edges — scroll-gated with zero JavaScript.",
+  "version": "0.11.0",
+  "description": "Elegant, CSS-driven scroll-edge fade masking for Tailwind CSS v4. Add fade-y, fade-x, fade-start, or fade-end to any scroll container to fade content into its surface at the edges \u2014 scroll-gated with zero JavaScript.",
   "keywords": [
     "tailwindcss",
     "tailwind-plugin",
@@ -29,11 +29,27 @@
     "url": "https://github.com/petekp/tw-fade/issues"
   },
   "style": "./dist/tw-fade.css",
+  "bin": {
+    "tw-fade": "./src/init/cli.mjs"
+  },
   "exports": {
     ".": "./src/tw-fade.css",
     "./css": "./dist/tw-fade.css",
     "./dist/tw-fade.css": "./dist/tw-fade.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./blur": {
+      "types": "./src/blur/index.d.mts",
+      "import": "./src/blur/index.mjs"
+    },
+    "./blur.css": "./src/blur.css",
+    "./vite": {
+      "types": "./src/init/vite.d.mts",
+      "node": "./src/init/vite.mjs"
+    },
+    "./presets": {
+      "types": "./src/init/config.d.mts",
+      "import": "./src/init/config.mjs"
+    }
   },
   "files": [
     "src",
@@ -41,11 +57,18 @@
     "README.md",
     "MIGRATING.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "BLUR.md",
+    "BLUR-SETUP.md",
+    "docs/blur-manual.md",
+    "docs/stylesheet-blur.md",
+    "docs/utilities.md",
+    "docs/migrate-0.7-inventory.md",
+    "docs/migrate-0.7-apply.md"
   ],
   "scripts": {
     "build": "node scripts/build-css.mjs",
-    "build:demo": "tailwindcss -i demo/input.css -o demo/styles.css",
+    "build:demo": "node scripts/build-demo-blur.mjs && tailwindcss -i demo/input.css -o demo/styles.css",
     "debug": "node scripts/build-debug.mjs",
     "export:demo": "node scripts/export-demo-static.mjs",
     "ship-demo": "node scripts/ship-demo.mjs",
@@ -54,13 +77,18 @@
     "test": "node --test",
     "verify": "node build/verify.mjs && node build/verify-horizontal-rtl.mjs && node build/verify-dist.mjs && node build/verify-stale-state.mjs && node build/verify-scrollbar.mjs && node build/verify-fade.mjs && node build/verify-demo-assets.mjs && node build/verify-page.mjs && node build/verify-demo-runtime.mjs && node build/verify-favicon.mjs && node build/verify-seo.mjs",
     "verify:blur-lab": "node build/verify-blur-lab.mjs",
-    "prepublishOnly": "node scripts/build-css.mjs && node --test"
+    "prepublishOnly": "node scripts/build-css.mjs && node --test",
+    "verify:generator": "node build/verify-generator.mjs"
   },
   "peerDependencies": {
-    "tailwindcss": ">=4.0.0"
+    "tailwindcss": ">=4.0.0",
+    "vite": ">=8.0.0 <9"
   },
   "peerDependenciesMeta": {
     "tailwindcss": {
+      "optional": true
+    },
+    "vite": {
       "optional": true
     }
   },
@@ -69,5 +97,11 @@
     "playwright": "^1.61.0",
     "tailwindcss": "^4.3.1",
     "tw-shimmer": "^0.4.11"
+  },
+  "dependencies": {
+    "parse5": "^8.0.1"
+  },
+  "engines": {
+    "node": ">=20.19"
   }
 }

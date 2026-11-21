@@ -1,0 +1,161 @@
+<section
+                class="mt-[7.5rem] space-y-6"
+                aria-labelledby="tuning-title"
+                id="advanced-demo"
+            >
+                <div class="min-w-0 space-y-4">
+                    <h2
+                        id="tuning-title"
+                        class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
+                    >
+                        Advanced
+                        <code
+                            class="fade-option-label mono-copy font-mono text-[1rem] font-normal leading-6"
+                            data-fade-option-label
+                            aria-label="fade fade-travel-lg"
+                            >fade fade-travel-lg</code
+                        >
+                    </h2>
+
+                    <div class="grid gap-4">
+                        <div class="tuning-card advanced-card overflow-hidden rounded-lg">
+                            <div class="option-card-body">
+                                {{> sections/advanced-specimen.html}}
+                                <div class="option-controls-panel">
+                                    <div class="option-control" data-advanced-effects hidden>
+                                        <span class="option-control-label">Effect</span>
+                                        <fieldset class="effect-picker advanced-effect-picker" aria-label="Advanced effect">
+                                            <label class="effect-option">
+                                                <input class="sr-only" type="radio" name="advanced-effect" value="fade" checked />
+                                                <span>Fade</span>
+                                            </label>
+                                            <label class="effect-option">
+                                                <input class="sr-only" type="radio" name="advanced-effect" value="blur" />
+                                                <span>Blur</span>
+                                            </label>
+                                            <label class="effect-option">
+                                                <input class="sr-only" type="radio" name="advanced-effect" value="both" />
+                                                <span>Both</span>
+                                            </label>
+                                        </fieldset>
+                                        <p class="effect-support" id="advanced-blur-support" data-advanced-blur-support hidden>Blur isn’t available in this browser.</p>
+                                    </div>
+                                    {{> sections/edge-picker.html}}
+                                    <div class="option-control">
+                                        <span
+                                            class="option-control-label select-none"
+                                            id="fade-dir-control-label"
+                                            >Direction</span
+                                        >
+                                        <div
+                                            class="dir-toggle-group select-none"
+                                            role="radiogroup"
+                                            aria-labelledby="fade-dir-control-label"
+                                            data-fade-dir-group
+                                        >
+                                            <button
+                                                class="dir-toggle-option"
+                                                type="button"
+                                                role="radio"
+                                                aria-checked="true"
+                                                aria-label="LTR, left to right"
+                                                data-fade-dir="ltr"
+                                            >
+                                                LTR
+                                            </button>
+                                            <button
+                                                class="dir-toggle-option"
+                                                type="button"
+                                                role="radio"
+                                                aria-checked="false"
+                                                aria-label="RTL, right to left"
+                                                data-fade-dir="rtl"
+                                            >
+                                                RTL
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <label
+                                        class="option-control"
+                                        for="fade-depth-control"
+                                    >
+                                        <span class="option-control-heading">
+                                            <span
+                                                class="option-control-label select-none"
+                                                >Edge size</span
+                                            >
+                                            <output
+                                                class="fade-control-value mono-copy select-none font-mono"
+                                                for="fade-depth-control"
+                                                data-fade-depth-value
+                                                >20%</output
+                                            >
+                                        </span>
+                                        <span class="option-slider-control">
+                                            <input
+                                                id="fade-depth-control"
+                                                class="fade-control-slider shrink-0"
+                                                type="range"
+                                                min="0"
+                                                max="6"
+                                                step="1"
+                                                value="2"
+                                                aria-valuetext="20 percent"
+                                                data-fade-depth-slider
+                                            />
+                                        </span>
+                                    </label>
+                                    <label class="option-control" for="blur-progression-control">
+                                        <span class="option-control-label">Blur progression</span>
+                                        <select id="blur-progression-control" data-blur-progressive-control>
+                                            <option value="false">Standard</option>
+                                            <option value="true">Progressive</option>
+                                        </select>
+                                    </label>
+                                    <label class="option-control" for="blur-strength-control">
+                                        <span class="option-control-heading">
+                                            <span class="option-control-label select-none">Blur strength</span>
+                                            <output class="fade-control-value mono-copy select-none font-mono" for="blur-strength-control" data-blur-strength-value>6px</output>
+                                        </span>
+                                        <span class="option-slider-control">
+                                            <input id="blur-strength-control" class="fade-control-slider shrink-0" type="range" min="0" max="2" step="1" value="1" aria-valuetext="6 pixels" data-blur-strength-slider disabled />
+                                        </span>
+                                    </label>
+                                    <label
+                                        class="option-control"
+                                        for="fade-travel-control"
+                                    >
+                                        <span class="option-control-heading">
+                                            <span
+                                                class="option-control-label select-none"
+                                                >Travel</span
+                                            >
+                                            <output
+                                                class="fade-control-value mono-copy select-none font-mono"
+                                                for="fade-travel-control"
+                                                data-fade-travel-value
+                                                >lg</output
+                                            >
+                                        </span>
+                                        <span class="option-slider-control">
+                                            <input
+                                                id="fade-travel-control"
+                                                class="fade-control-slider shrink-0"
+                                                type="range"
+                                                min="0"
+                                                max="6"
+                                                step="1"
+                                                value="2"
+                                                aria-valuetext="large"
+                                                data-fade-travel-slider
+                                                data-fade-travel-options="fade-travel-sm fade-travel-md fade-travel-lg fade-travel-xl fade-travel-2xl fade-travel-3xl fade-travel-4xl"
+                                            />
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p><a class="blur-setup-link" href="https://github.com/petekp/tw-fade#readme">Documentation on GitHub ↗</a></p>
+                </div>
+            </section>

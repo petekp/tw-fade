@@ -1,0 +1,378 @@
+.social-icon-link {
+    --demo-inner-border-light-alpha: 0.2;
+    --demo-inner-border-dark-alpha: 0.2;
+    --social-icon-bg: color-mix(
+        in oklab,
+        color-mix(
+                in oklab,
+                var(--demo-page-bg) 92%,
+                var(--demo-text-primary) 8%
+            )
+            96%,
+        transparent
+    );
+    --social-icon-bg-hover: color-mix(
+        in oklab,
+        color-mix(
+                in oklab,
+                var(--demo-page-bg) 84%,
+                var(--demo-text-primary) 16%
+            )
+            96%,
+        transparent
+    );
+    position: relative;
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 2.25rem;
+    place-items: center;
+    border: 0;
+    border-radius: 9999px;
+    background-color: var(--social-icon-bg);
+    box-shadow: var(--demo-container-shadow);
+    color: color-mix(in oklab, var(--demo-text-strong) 68%, transparent);
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition:
+        color 180ms ease,
+        background-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.social-icon-link:hover {
+    background-color: var(--social-icon-bg-hover);
+    color: var(--demo-text-strong);
+}
+
+.social-icon-link svg {
+    position: relative;
+    z-index: 2;
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+    pointer-events: none;
+}
+
+.surface-panel {
+    border-color: var(--demo-border) !important;
+    background-color: var(--demo-panel-bg) !important;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+
+.surface-panel-strong {
+    border-color: var(--demo-border-strong) !important;
+    background-color: var(--demo-panel-strong) !important;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+
+.surface-panel-soft {
+    border-color: var(--demo-border) !important;
+    background-color: var(--demo-panel-soft) !important;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+
+:is(
+        .install-snippet,
+        .social-icon-link,
+        .tuning-card,
+        .feature-column,
+        .support-tooltip,
+        .floating-surface-palette
+    ) {
+    position: relative;
+    isolation: isolate;
+}
+
+/* Inner bevel highlight, drawn as two uniform-color borders rather than one per-side
+   border. Why a border at all: a border is the only ring primitive that follows the box's
+   corner-shape — round OR superellipse(1.35) — so it tracks the squircle exactly (a mask /
+   box-shadow ring always corners as a circle and mismatches the host). corner-shape is NOT
+   inherited and border-radius: inherit copies only the radius, so corner-shape: inherit is
+   required here; unsupported browsers drop it and both host + highlight stay round.
+   Why two layers + masks: a per-side border meets its top/side/bottom colors at a hard
+   miter seam at each corner. Instead, ::before paints a uniform light border and ::after a
+   uniform dark one, each faded with a linear-gradient mask so the top catch and bottom
+   shadow taper off smoothly as they wrap the corner. */
+:is(
+        .install-snippet,
+        .social-icon-link,
+        .tuning-card,
+        .feature-column,
+        .support-tooltip,
+        .floating-surface-palette
+    )::before,
+:is(
+        .install-snippet,
+        .social-icon-link,
+        .tuning-card,
+        .feature-column,
+        .support-tooltip,
+        .floating-surface-palette
+    )::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+    border: var(--demo-inner-border-size) solid transparent;
+    mix-blend-mode: var(--demo-inner-border-blend-mode);
+    opacity: var(--demo-inner-border-opacity);
+}
+
+/* Light catch on the top edge, easing out as it rounds the top corners. */
+:is(
+        .install-snippet,
+        .social-icon-link,
+        .tuning-card,
+        .feature-column,
+        .support-tooltip,
+        .floating-surface-palette
+    )::before {
+    border-color: rgb(255 255 255 / var(--demo-inner-border-light-alpha));
+    mask-image: linear-gradient(
+        to bottom,
+        #000,
+        transparent var(--demo-inner-border-taper)
+    );
+}
+
+/* Shadow on the bottom edge, easing out as it rounds the bottom corners. */
+:is(
+        .install-snippet,
+        .social-icon-link,
+        .tuning-card,
+        .feature-column,
+        .support-tooltip,
+        .floating-surface-palette
+    )::after {
+    border-color: rgb(0 0 0 / var(--demo-inner-border-dark-alpha));
+    mask-image: linear-gradient(
+        to top,
+        #000,
+        transparent var(--demo-inner-border-taper)
+    );
+}
+
+.tuning-card {
+    --demo-inner-border-light-alpha: 0.2;
+    --demo-inner-border-dark-alpha: 0.2;
+    border: 0;
+    background-color: color-mix(
+        in oklab,
+        color-mix(
+                in oklab,
+                var(--demo-page-bg) 86%,
+                var(--demo-text-primary) 14%
+            )
+            95%,
+        transparent
+    );
+    box-shadow: var(--demo-container-shadow);
+    transition:
+        background-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.tuning-card-header {
+    border: 0;
+}
+
+.tuning-card-divider {
+    border-width: 0 !important;
+    border-color: transparent !important;
+}
+
+.lexicon-list {
+    height: clamp(25rem, 56vh, 33rem);
+    outline: none;
+    /* Snap so a row always settles on the center "reading band" rather than
+       resting half-cut under the fade. proximity keeps free scrolling fluid
+       while still anchoring to the nearest row when the user lets go. Keep this
+       a plain block scroller: a grid scroll container snaps mandatorily, which
+       would jerk small scrolls back to the top. */
+    scroll-snap-type: y proximity;
+}
+
+/* Each entry: a big fade-vocabulary word the user can spotlight. The word is
+   dim by default and lights up in the accent color when selected, so scrolling
+   the column reads as words materializing and dissolving past the fade-y edge. */
+.lexicon-row {
+    --lex-word-scale: 1;
+    --lex-bar-scale: 0;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    /* Fixed leading column (sized in .lexicon-word's em so it tracks the
+       responsive word size) keeps the definition column aligned across rows
+       without subgrid — subgrid would make each row a grid item, which turns
+       the list's gentle proximity snap into hard per-row snapping. */
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.5rem;
+    width: 100%;
+    min-height: 5.75rem;
+    padding: 1.15rem 1.25rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+    scroll-snap-align: center;
+}
+
+@media (min-width: 640px) {
+    .lexicon-row {
+        min-height: 6.25rem;
+        padding-inline: 1.75rem;
+    }
+}
+
+.lexicon-row:focus-visible {
+    outline: 2px solid var(--demo-focus);
+    outline-offset: -2px;
+}
+
+/* Accent tint that rises into the active row from the edge nearest the
+   previously-active row (direction set via data-tint-from in JS): move down
+   the list and it descends from the top, move up and it rises from the
+   bottom. A solid fill, masked to the row's box, that wipes in via scaleY. */
+.lexicon-row::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    background: color-mix(in oklab, var(--demo-accent-text) 11%, transparent);
+    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lexicon-row[data-tint-from="top"]::after {
+    transform-origin: top;
+}
+
+.lexicon-row:not([data-tint-from="top"])::after {
+    transform-origin: bottom;
+}
+
+.lexicon-row[aria-selected="true"]::after {
+    transform: scaleY(1);
+}
+
+/* Accent notch driven by a JS spring on --lex-bar-scale: entering, it expands
+   outward from its center and fades in; exiting, it collapses back toward the
+   center and fades out. scaleY about the center origin does the expand/collapse;
+   binding opacity to the same value fades it in lockstep. */
+.lexicon-row::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: 2;
+    width: 3px;
+    height: 2.4rem;
+    border-radius: 0 3px 3px 0;
+    background: var(--demo-accent-text);
+    opacity: var(--lex-bar-scale);
+    transform: translateY(-50%) scaleY(var(--lex-bar-scale));
+    transform-origin: center;
+}
+
+.lexicon-word {
+    position: relative;
+    z-index: 1;
+    grid-column: 1;
+    align-self: center;
+    /* Floor the word box at the widest entry ("Evanesce" ≈ 4.86em) so every
+       definition starts at the same x. em is relative to this element's own
+       font-size, so the column tracks the responsive clamp below. */
+    min-width: 5.25em;
+    color: color-mix(in oklab, var(--demo-text-primary) 46%, transparent);
+    font-family: "Zalando Sans SemiExpanded", ui-sans-serif, system-ui,
+        sans-serif;
+    font-size: clamp(1.75rem, 1.05rem + 2.6vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    transform: scale(var(--lex-word-scale));
+    transform-origin: left center;
+    transition: color 200ms ease;
+    will-change: transform;
+}
+
+.lexicon-def {
+    grid-column: 2;
+    align-self: center;
+    min-width: 0;
+    color: var(--demo-text-soft);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    opacity: 0.34;
+    transition:
+        opacity 200ms ease,
+        color 200ms ease;
+}
+
+.lexicon-index {
+    position: relative;
+    z-index: 1;
+    grid-column: 3;
+    align-self: center;
+    justify-self: end;
+    color: var(--demo-text-soft);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    letter-spacing: 0.06em;
+    transition: color 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lexicon-row:hover .lexicon-word {
+        color: var(--demo-text-primary);
+    }
+
+    .lexicon-row:hover .lexicon-def {
+        opacity: 0.72;
+    }
+}
+
+.lexicon-row[aria-selected="true"] .lexicon-word {
+    color: var(--demo-accent-text);
+}
+
+.lexicon-row[aria-selected="true"] .lexicon-def {
+    color: var(--demo-text-muted);
+    opacity: 1;
+}
+
+.lexicon-row[aria-selected="true"] .lexicon-index {
+    color: var(--demo-accent-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lexicon-row::after {
+        transition: none;
+    }
+}
+
+.example-card,
+.advanced-card {
+    corner-shape: round;
+    isolation: auto;
+}
+
