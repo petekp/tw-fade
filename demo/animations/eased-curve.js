@@ -104,12 +104,18 @@ function initEasedCurveGraphic() {
   let curveGeometryDirty = false;
   let lastCurveMeasure = 0;
   let lastCurveFrame = 0;
+  let lastDriftFrame = 0;
+  let dashFrame = 0;
+  let isActive = false;
+  let resumeDrift = null;
   let phase = 0;
 
   const markCurveGeometryDirty = () => {
     curveGeometryDirty = true;
   };
   const animateCurveDash = (now) => {
+    dashFrame = 0;
+    if (!isActive) return;
     if (!lastCurveFrame) lastCurveFrame = now;
     const dt = Math.min(40, Math.max(0, now - lastCurveFrame));
     lastCurveFrame = now;
@@ -127,11 +133,32 @@ function initEasedCurveGraphic() {
       curve.style.strokeDashoffset = `${(-distance).toFixed(3)}px`;
     }
 
-    requestAnimationFrame(animateCurveDash);
+    dashFrame = requestAnimationFrame(animateCurveDash);
+  };
+  const waitUntilActive = () => {
+    if (isActive) return Promise.resolve();
+    return new Promise((resolve) => {
+      resumeDrift = resolve;
+    });
   };
 
   curve.style.strokeDashoffset = "0px";
-  requestAnimationFrame(animateCurveDash);
+  observeGraphicActivity(curve.closest("svg") ?? curve, (active) => {
+    isActive = active;
+    lastDriftFrame = 0;
+    if (active) {
+      lastCurveFrame = 0;
+      if (!dashFrame) dashFrame = requestAnimationFrame(animateCurveDash);
+      if (resumeDrift) {
+        const resolve = resumeDrift;
+        resumeDrift = null;
+        resolve();
+      }
+    } else if (dashFrame) {
+      cancelAnimationFrame(dashFrame);
+      dashFrame = 0;
+    }
+  });
 
   mountEasedCurveTuner(curve, config, markCurveGeometryDirty);
 
@@ -200,9 +227,18 @@ function initEasedCurveGraphic() {
     }));
   const driftHandles = (from, to, duration) =>
     new Promise((resolve) => {
-      const startedAt = performance.now();
-      const step = (now) => {
-        const progress = Math.min(1, (now - startedAt) / duration);
+      let elapsed = 0;
+      lastDriftFrame = 0;
+      const step = async (now) => {
+        if (!isActive) {
+          await waitUntilActive();
+          lastDriftFrame = 0;
+          requestAnimationFrame(step);
+          return;
+        }
+        if (lastDriftFrame) elapsed += Math.max(0, now - lastDriftFrame);
+        lastDriftFrame = now;
+        const progress = Math.min(1, elapsed / duration);
         setHandles(mixHandles(from, to, springStep(progress)));
         if (progress < 1) {
           requestAnimationFrame(step);
@@ -218,6 +254,7 @@ function initEasedCurveGraphic() {
     let index = 0;
     await sleep(1800);
     while (true) {
+      await waitUntilActive();
       const next = (index + 1) % variants.length;
       await driftHandles(variants[index], variants[next], 4200);
       index = next;

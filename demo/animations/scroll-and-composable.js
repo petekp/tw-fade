@@ -32,42 +32,50 @@ function initScrollAwareGraphic() {
       bottomFade: 1 - 0.75 * smoothstep(Math.max(0, progress - 0.74) / 0.26),
     };
   });
-  const animateProgress = (element, keyframes) => {
+  const animateProgress = (element, keyframes) =>
     element.animate(keyframes, {
       duration,
       easing: "linear",
       iterations: Infinity,
     });
-  };
 
-  animateProgress(
-    rows,
-    frames.map((frame) => ({
-      offset: frame.offset,
-      transform: `translate3d(0, ${frame.rowsY.toFixed(3)}px, 0)`,
-    })),
-  );
-  animateProgress(
-    thumb,
-    frames.map((frame) => ({
-      offset: frame.offset,
-      transform: `translate3d(0, ${frame.thumbY.toFixed(3)}px, 0)`,
-    })),
-  );
-  animateProgress(
-    topFade,
-    frames.map((frame) => ({
-      offset: frame.offset,
-      opacity: frame.topFade.toFixed(3),
-    })),
-  );
-  animateProgress(
-    bottomFade,
-    frames.map((frame) => ({
-      offset: frame.offset,
-      opacity: frame.bottomFade.toFixed(3),
-    })),
-  );
+  const animations = [
+    animateProgress(
+      rows,
+      frames.map((frame) => ({
+        offset: frame.offset,
+        transform: `translate3d(0, ${frame.rowsY.toFixed(3)}px, 0)`,
+      })),
+    ),
+    animateProgress(
+      thumb,
+      frames.map((frame) => ({
+        offset: frame.offset,
+        transform: `translate3d(0, ${frame.thumbY.toFixed(3)}px, 0)`,
+      })),
+    ),
+    animateProgress(
+      topFade,
+      frames.map((frame) => ({
+        offset: frame.offset,
+        opacity: frame.topFade.toFixed(3),
+      })),
+    ),
+    animateProgress(
+      bottomFade,
+      frames.map((frame) => ({
+        offset: frame.offset,
+        opacity: frame.bottomFade.toFixed(3),
+      })),
+    ),
+  ];
+
+  observeGraphicActivity(rows.closest("svg") ?? rows, (active) => {
+    for (const animation of animations) {
+      if (active) animation.play();
+      else animation.pause();
+    }
+  });
 }
 
 function initComposableGraphic() {
@@ -105,33 +113,64 @@ function initComposableGraphic() {
   }
   setToken(tokens.y, 1, 0, 0);
 
+  let isActive = true;
+  let resumeGate = null;
+  observeGraphicActivity(
+    tokens.y.closest(".feature-graphic-composable") ?? tokens.y,
+    (active) => {
+      isActive = active;
+      if (active && resumeGate) {
+        const resolve = resumeGate;
+        resumeGate = null;
+        resolve();
+      }
+    },
+  );
+  const waitUntilActive = () => {
+    if (isActive) return Promise.resolve();
+    return new Promise((resolve) => {
+      resumeGate = resolve;
+    });
+  };
+  const pauseAwareStep = async (delayMs, run) => {
+    await waitUntilActive();
+    await sleep(delayMs);
+    await waitUntilActive();
+    await run();
+  };
+
   const loop = async () => {
     while (true) {
-      await sleep(1100);
-      await together([hide(tokens.y), show(tokens.xy)]);
-      await sleep(950);
-      await together([
-        hide(tokens.xy),
-        show(tokens.t),
-        show(tokens.l2p, 14),
-        show(tokens.r, 14),
-      ]);
-      await sleep(1100);
-      await together([hide(tokens.r), show(tokens.range)]);
-      await sleep(950);
-      await together([
-        hide(tokens.t),
-        show(tokens.x),
-        hide(tokens.range),
-        show(tokens.size),
-      ]);
-      await sleep(1150);
-      await together([
-        hide(tokens.x),
-        show(tokens.y),
-        hide(tokens.l2p, 14),
-        hide(tokens.size, 14),
-      ]);
+      await pauseAwareStep(1100, () =>
+        together([hide(tokens.y), show(tokens.xy)]),
+      );
+      await pauseAwareStep(950, () =>
+        together([
+          hide(tokens.xy),
+          show(tokens.t),
+          show(tokens.l2p, 14),
+          show(tokens.r, 14),
+        ]),
+      );
+      await pauseAwareStep(1100, () =>
+        together([hide(tokens.r), show(tokens.range)]),
+      );
+      await pauseAwareStep(950, () =>
+        together([
+          hide(tokens.t),
+          show(tokens.x),
+          hide(tokens.range),
+          show(tokens.size),
+        ]),
+      );
+      await pauseAwareStep(1150, () =>
+        together([
+          hide(tokens.x),
+          show(tokens.y),
+          hide(tokens.l2p, 14),
+          hide(tokens.size, 14),
+        ]),
+      );
     }
   };
   void loop();

@@ -37,6 +37,17 @@ if (exampleControls) {
   picker.querySelector("input:checked")?.dispatchEvent(new Event("change"));
 }
 
+for (const tooltipRoot of document.querySelectorAll(".support-tooltip-root")) {
+  const revealTooltip = () => {
+    delete tooltipRoot.dataset.tooltipDismissed;
+  };
+  tooltipRoot.addEventListener("pointerenter", revealTooltip);
+  tooltipRoot.addEventListener("focusin", revealTooltip);
+  tooltipRoot.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") tooltipRoot.dataset.tooltipDismissed = "true";
+  });
+}
+
 const chatThread = document.querySelector('[data-demo="chat"]');
 if (chatThread) {
   // Start pinned to the newest message so the fade-y edge reads immediately:
@@ -137,6 +148,15 @@ if (installCopyButton) {
   });
 }
 
+let lastInstallCopyAnnouncement = "";
+const announceInstallCopy = (text) => {
+  if (!installCopyStatus) return;
+  let message = text;
+  if (message === lastInstallCopyAnnouncement) message += "\u00A0";
+  lastInstallCopyAnnouncement = message;
+  installCopyStatus.textContent = message;
+};
+
 installCopyButton?.addEventListener("click", async () => {
   const command = installCommand?.textContent.trim() || "npm i tw-fade";
   window.clearTimeout(installCopyResetTimer);
@@ -149,12 +169,12 @@ installCopyButton?.addEventListener("click", async () => {
     bounceInstallCheckIcon();
     installCopyButton.dataset.copied = "true";
     installCopyButton.setAttribute("aria-label", "Copied npm install command");
-    installCopyStatus.textContent = `Copied ${command}`;
+    announceInstallCopy(`Copied ${command}`);
   } catch {
     installCopyButton.dataset.copied = "false";
     installCopyButton.setAttribute("aria-label", "Copy npm install command");
     if (installCopyError) {
-      installCopyStatus.textContent = installCopyError.textContent.trim();
+      announceInstallCopy(installCopyError.textContent.trim());
       installCopyError.hidden = false;
     }
     return;
@@ -163,6 +183,7 @@ installCopyButton?.addEventListener("click", async () => {
   installCopyResetTimer = window.setTimeout(() => {
     installCopyButton.dataset.copied = "false";
     installCopyButton.setAttribute("aria-label", "Copy npm install command");
+    if (installCopyStatus) installCopyStatus.textContent = "";
   }, 2000);
 });
 

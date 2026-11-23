@@ -3,6 +3,7 @@
    the top edge only. Height matches the lexicon so the two cards balance. */
 .chat-thread {
     height: clamp(25rem, 56vh, 33rem);
+    height: clamp(25rem, 56svh, 33rem);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -378,7 +379,7 @@
     display: block;
     width: 2.125rem;
     height: 2.125rem;
-    color: var(--demo-text-secondary);
+    color: var(--demo-text-primary);
 }
 
 .palette-effect input {
@@ -422,6 +423,7 @@
     transform: translateY(-50%);
     width: max-content;
     max-width: calc(100vw - 6rem);
+    max-width: calc(100dvw - 6rem);
     border: 1px solid rgb(255 255 255 / 0.1);
     border-radius: 0.5rem;
     padding: 0.5rem 0.625rem;

@@ -214,6 +214,20 @@
     color: var(--demo-text-primary);
     padding: 0.375rem;
     font-size: 0.8125rem;
+    outline: none;
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+}
+
+.option-control select:focus-visible {
+    border-color: var(--demo-focus);
+    box-shadow: 0 0 0 3px
+        color-mix(in oklab, var(--demo-focus) 24%, transparent);
+    @media (forced-colors: active) {
+        outline: 2px solid CanvasText;
+        outline-offset: 2px;
+    }
 }
 
 label.option-control {

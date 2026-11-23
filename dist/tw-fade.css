@@ -39,6 +39,16 @@
           }
           border-radius: 999px;
         }
+        @media (prefers-contrast: more) {
+          &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+            background: var(--tw-fade-scrollbar-thumb, currentColor);
+          }
+        }
+        @media (forced-colors: active) {
+          &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+            background: var(--tw-fade-scrollbar-thumb, CanvasText);
+          }
+        }
       }
       @supports not selector(::-webkit-scrollbar) {
         &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
@@ -46,6 +56,12 @@
           scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
           @supports (color: color-mix(in lab, red, red)) {
             scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
+          }
+          @media (prefers-contrast: more) {
+            scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+          }
+          @media (forced-colors: active) {
+            scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
           }
         }
       }
@@ -86,6 +102,16 @@
           }
           border-radius: 999px;
         }
+        @media (prefers-contrast: more) {
+          &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+            background: var(--tw-fade-scrollbar-thumb, currentColor);
+          }
+        }
+        @media (forced-colors: active) {
+          &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+            background: var(--tw-fade-scrollbar-thumb, CanvasText);
+          }
+        }
       }
       @supports not selector(::-webkit-scrollbar) {
         &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
@@ -93,6 +119,12 @@
           scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
           @supports (color: color-mix(in lab, red, red)) {
             scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
+          }
+          @media (prefers-contrast: more) {
+            scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+          }
+          @media (forced-colors: active) {
+            scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
           }
         }
       }
@@ -130,6 +162,16 @@
           }
           border-radius: 999px;
         }
+        @media (prefers-contrast: more) {
+          &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+            background: var(--tw-fade-scrollbar-thumb, currentColor);
+          }
+        }
+        @media (forced-colors: active) {
+          &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+            background: var(--tw-fade-scrollbar-thumb, CanvasText);
+          }
+        }
       }
       @supports not selector(::-webkit-scrollbar) {
         &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
@@ -137,6 +179,12 @@
           scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
           @supports (color: color-mix(in lab, red, red)) {
             scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
+          }
+          @media (prefers-contrast: more) {
+            scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+          }
+          @media (forced-colors: active) {
+            scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
           }
         }
       }
@@ -1658,6 +1706,10 @@
         z-index: calc(1000 + var(--tw-fade-blur-order));
         backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
         -webkit-backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
+        @media (forced-colors: active) {
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+        }
         mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient( to bottom, transparent 0 var(--tw-fade-blur-clear-t), rgb(0 0 0 / var(--tw-fade-blur-alpha-t)) var(--tw-fade-blur-clear-t) calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-end)) ), linear-gradient( to top, transparent 0 var(--tw-fade-blur-clear-b), rgb(0 0 0 / var(--tw-fade-blur-alpha-b)) var(--tw-fade-blur-clear-b) calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-end)) ), linear-gradient( to right, transparent 0 var(--tw-fade-blur-clear-l), rgb(0 0 0 / var(--tw-fade-blur-alpha-l)) var(--tw-fade-blur-clear-l) calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-end)) ), linear-gradient( to left, transparent 0 var(--tw-fade-blur-clear-r), rgb(0 0 0 / var(--tw-fade-blur-alpha-r)) var(--tw-fade-blur-clear-r) calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-end)) );
         mask-composite: intersect, intersect, add, add, add, add;
         mask-mode: alpha;

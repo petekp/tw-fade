@@ -89,6 +89,33 @@ const spring = {
   },
 };
 const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+const observeGraphicActivity = (element, onChange) => {
+  if (!element || typeof IntersectionObserver !== "function") {
+    onChange(true);
+    return;
+  }
+  let intersecting = true;
+  let lastActive = null;
+  const sync = () => {
+    const next = intersecting && document.visibilityState !== "hidden";
+    if (next === lastActive) return;
+    lastActive = next;
+    onChange(next);
+  };
+  const root =
+    document.body && getComputedStyle(document.body).overflowY !== "visible"
+      ? document.body
+      : null;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) intersecting = entry.isIntersecting;
+      sync();
+    },
+    { root, rootMargin: "200px 0px" },
+  );
+  observer.observe(element);
+  document.addEventListener("visibilitychange", sync);
+};
 const finish = (control) =>
   control?.finished?.catch(() => {}) ?? Promise.resolve();
 const setNumber = (element, property, value) => {

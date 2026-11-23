@@ -105,6 +105,7 @@
     left: 0;
     z-index: 30;
     width: min(13rem, calc(100vw - 2rem));
+    width: min(13rem, calc(100dvw - 2rem));
     pointer-events: none;
     border-radius: var(--demo-radius-sm);
     border: 0;
@@ -124,9 +125,24 @@
     visibility: hidden;
 }
 
-.support-tooltip-root:hover .support-tooltip,
-.support-tooltip-root:focus-within .support-tooltip {
+.support-tooltip::after {
+    content: "";
+    position: absolute;
+    inset: 100% auto auto 0;
+    width: 100%;
+    height: 0.5rem;
+    border: 0;
+    border-radius: 0;
+    mask-image: none;
+    mix-blend-mode: normal;
     opacity: 1;
+    pointer-events: auto;
+}
+
+.support-tooltip-root:hover:not([data-tooltip-dismissed]) .support-tooltip,
+.support-tooltip-root:focus-within:not([data-tooltip-dismissed]) .support-tooltip {
+    opacity: 1;
+    pointer-events: auto;
     transform: translateY(0);
     visibility: visible;
 }
@@ -164,16 +180,27 @@
 }
 
 .thin-scroll {
+    --scrollbar-thumb: var(--demo-border-strong);
     scrollbar-width: thin;
-    scrollbar-color: var(--demo-border-strong) transparent;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
 }
-.thin-scroll::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+@media (prefers-contrast: more) {
+    .thin-scroll {
+        --scrollbar-thumb: var(--demo-text-primary);
+    }
 }
-.thin-scroll::-webkit-scrollbar-thumb {
-    background: var(--demo-border-strong);
-    border-radius: 9999px;
+@supports not (scrollbar-color: auto) {
+    .thin-scroll {
+        scrollbar-width: auto;
+    }
+    .thin-scroll::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 9999px;
+    }
 }
 
 @supports selector(:has(*)) {

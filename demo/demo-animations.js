@@ -89,6 +89,33 @@ const spring = {
   },
 };
 const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+const observeGraphicActivity = (element, onChange) => {
+  if (!element || typeof IntersectionObserver !== "function") {
+    onChange(true);
+    return;
+  }
+  let intersecting = true;
+  let lastActive = null;
+  const sync = () => {
+    const next = intersecting && document.visibilityState !== "hidden";
+    if (next === lastActive) return;
+    lastActive = next;
+    onChange(next);
+  };
+  const root =
+    document.body && getComputedStyle(document.body).overflowY !== "visible"
+      ? document.body
+      : null;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) intersecting = entry.isIntersecting;
+      sync();
+    },
+    { root, rootMargin: "200px 0px" },
+  );
+  observer.observe(element);
+  document.addEventListener("visibilitychange", sync);
+};
 const finish = (control) =>
   control?.finished?.catch(() => {}) ?? Promise.resolve();
 const setNumber = (element, property, value) => {
@@ -620,10 +647,22 @@ function initWaveBackground() {
   scroller.addEventListener("scroll", queueRender, {
     passive: true,
   });
-  window.addEventListener("resize", () => {
-    measureField();
-    queueRender();
-  });
+  if (typeof ResizeObserver === "function" && svg) {
+    const observer = new ResizeObserver(() => {
+      measureField();
+      queueRender();
+    });
+    observer.observe(svg);
+  } else {
+    window.addEventListener(
+      "resize",
+      () => {
+        measureField();
+        queueRender();
+      },
+      { passive: true },
+    );
+  }
 }
 
 if (!prefersReducedMotion) {
@@ -664,42 +703,50 @@ function initScrollAwareGraphic() {
       bottomFade: 1 - 0.75 * smoothstep(Math.max(0, progress - 0.74) / 0.26),
     };
   });
-  const animateProgress = (element, keyframes) => {
+  const animateProgress = (element, keyframes) =>
     element.animate(keyframes, {
       duration,
       easing: "linear",
       iterations: Infinity,
     });
-  };
 
-  animateProgress(
-    rows,
-    frames.map((frame) => ({
-      offset: frame.offset,
-      transform: `translate3d(0, ${frame.rowsY.toFixed(3)}px, 0)`,
-    })),
-  );
-  animateProgress(
-    thumb,
-    frames.map((frame) => ({
-      offset: frame.offset,
-      transform: `translate3d(0, ${frame.thumbY.toFixed(3)}px, 0)`,
-    })),
-  );
-  animateProgress(
-    topFade,
-    frames.map((frame) => ({
-      offset: frame.offset,
-      opacity: frame.topFade.toFixed(3),
-    })),
-  );
-  animateProgress(
-    bottomFade,
-    frames.map((frame) => ({
-      offset: frame.offset,
-      opacity: frame.bottomFade.toFixed(3),
-    })),
-  );
+  const animations = [
+    animateProgress(
+      rows,
+      frames.map((frame) => ({
+        offset: frame.offset,
+        transform: `translate3d(0, ${frame.rowsY.toFixed(3)}px, 0)`,
+      })),
+    ),
+    animateProgress(
+      thumb,
+      frames.map((frame) => ({
+        offset: frame.offset,
+        transform: `translate3d(0, ${frame.thumbY.toFixed(3)}px, 0)`,
+      })),
+    ),
+    animateProgress(
+      topFade,
+      frames.map((frame) => ({
+        offset: frame.offset,
+        opacity: frame.topFade.toFixed(3),
+      })),
+    ),
+    animateProgress(
+      bottomFade,
+      frames.map((frame) => ({
+        offset: frame.offset,
+        opacity: frame.bottomFade.toFixed(3),
+      })),
+    ),
+  ];
+
+  observeGraphicActivity(rows.closest("svg") ?? rows, (active) => {
+    for (const animation of animations) {
+      if (active) animation.play();
+      else animation.pause();
+    }
+  });
 }
 
 function initComposableGraphic() {
@@ -737,33 +784,64 @@ function initComposableGraphic() {
   }
   setToken(tokens.y, 1, 0, 0);
 
+  let isActive = true;
+  let resumeGate = null;
+  observeGraphicActivity(
+    tokens.y.closest(".feature-graphic-composable") ?? tokens.y,
+    (active) => {
+      isActive = active;
+      if (active && resumeGate) {
+        const resolve = resumeGate;
+        resumeGate = null;
+        resolve();
+      }
+    },
+  );
+  const waitUntilActive = () => {
+    if (isActive) return Promise.resolve();
+    return new Promise((resolve) => {
+      resumeGate = resolve;
+    });
+  };
+  const pauseAwareStep = async (delayMs, run) => {
+    await waitUntilActive();
+    await sleep(delayMs);
+    await waitUntilActive();
+    await run();
+  };
+
   const loop = async () => {
     while (true) {
-      await sleep(1100);
-      await together([hide(tokens.y), show(tokens.xy)]);
-      await sleep(950);
-      await together([
-        hide(tokens.xy),
-        show(tokens.t),
-        show(tokens.l2p, 14),
-        show(tokens.r, 14),
-      ]);
-      await sleep(1100);
-      await together([hide(tokens.r), show(tokens.range)]);
-      await sleep(950);
-      await together([
-        hide(tokens.t),
-        show(tokens.x),
-        hide(tokens.range),
-        show(tokens.size),
-      ]);
-      await sleep(1150);
-      await together([
-        hide(tokens.x),
-        show(tokens.y),
-        hide(tokens.l2p, 14),
-        hide(tokens.size, 14),
-      ]);
+      await pauseAwareStep(1100, () =>
+        together([hide(tokens.y), show(tokens.xy)]),
+      );
+      await pauseAwareStep(950, () =>
+        together([
+          hide(tokens.xy),
+          show(tokens.t),
+          show(tokens.l2p, 14),
+          show(tokens.r, 14),
+        ]),
+      );
+      await pauseAwareStep(1100, () =>
+        together([hide(tokens.r), show(tokens.range)]),
+      );
+      await pauseAwareStep(950, () =>
+        together([
+          hide(tokens.t),
+          show(tokens.x),
+          hide(tokens.range),
+          show(tokens.size),
+        ]),
+      );
+      await pauseAwareStep(1150, () =>
+        together([
+          hide(tokens.x),
+          show(tokens.y),
+          hide(tokens.l2p, 14),
+          hide(tokens.size, 14),
+        ]),
+      );
     }
   };
   void loop();
@@ -1076,12 +1154,18 @@ function initEasedCurveGraphic() {
   let curveGeometryDirty = false;
   let lastCurveMeasure = 0;
   let lastCurveFrame = 0;
+  let lastDriftFrame = 0;
+  let dashFrame = 0;
+  let isActive = false;
+  let resumeDrift = null;
   let phase = 0;
 
   const markCurveGeometryDirty = () => {
     curveGeometryDirty = true;
   };
   const animateCurveDash = (now) => {
+    dashFrame = 0;
+    if (!isActive) return;
     if (!lastCurveFrame) lastCurveFrame = now;
     const dt = Math.min(40, Math.max(0, now - lastCurveFrame));
     lastCurveFrame = now;
@@ -1099,11 +1183,32 @@ function initEasedCurveGraphic() {
       curve.style.strokeDashoffset = `${(-distance).toFixed(3)}px`;
     }
 
-    requestAnimationFrame(animateCurveDash);
+    dashFrame = requestAnimationFrame(animateCurveDash);
+  };
+  const waitUntilActive = () => {
+    if (isActive) return Promise.resolve();
+    return new Promise((resolve) => {
+      resumeDrift = resolve;
+    });
   };
 
   curve.style.strokeDashoffset = "0px";
-  requestAnimationFrame(animateCurveDash);
+  observeGraphicActivity(curve.closest("svg") ?? curve, (active) => {
+    isActive = active;
+    lastDriftFrame = 0;
+    if (active) {
+      lastCurveFrame = 0;
+      if (!dashFrame) dashFrame = requestAnimationFrame(animateCurveDash);
+      if (resumeDrift) {
+        const resolve = resumeDrift;
+        resumeDrift = null;
+        resolve();
+      }
+    } else if (dashFrame) {
+      cancelAnimationFrame(dashFrame);
+      dashFrame = 0;
+    }
+  });
 
   mountEasedCurveTuner(curve, config, markCurveGeometryDirty);
 
@@ -1172,9 +1277,18 @@ function initEasedCurveGraphic() {
     }));
   const driftHandles = (from, to, duration) =>
     new Promise((resolve) => {
-      const startedAt = performance.now();
-      const step = (now) => {
-        const progress = Math.min(1, (now - startedAt) / duration);
+      let elapsed = 0;
+      lastDriftFrame = 0;
+      const step = async (now) => {
+        if (!isActive) {
+          await waitUntilActive();
+          lastDriftFrame = 0;
+          requestAnimationFrame(step);
+          return;
+        }
+        if (lastDriftFrame) elapsed += Math.max(0, now - lastDriftFrame);
+        lastDriftFrame = now;
+        const progress = Math.min(1, elapsed / duration);
         setHandles(mixHandles(from, to, springStep(progress)));
         if (progress < 1) {
           requestAnimationFrame(step);
@@ -1190,6 +1304,7 @@ function initEasedCurveGraphic() {
     let index = 0;
     await sleep(1800);
     while (true) {
+      await waitUntilActive();
       const next = (index + 1) % variants.length;
       await driftHandles(variants[index], variants[next], 4200);
       index = next;

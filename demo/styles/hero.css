@@ -245,11 +245,12 @@
 .creator-note-tooltip {
     left: 50%;
     width: min(16rem, calc(100vw - 2rem));
+    width: min(16rem, calc(100dvw - 2rem));
     transform: translateX(-50%) translateY(0.25rem);
 }
 
-.creator-note-tooltip-root:hover .creator-note-tooltip,
-.creator-note-tooltip-root:focus-within .creator-note-tooltip {
+.creator-note-tooltip-root:hover:not([data-tooltip-dismissed]) .creator-note-tooltip,
+.creator-note-tooltip-root:focus-within:not([data-tooltip-dismissed]) .creator-note-tooltip {
     transform: translateX(-50%) translateY(0);
 }
 

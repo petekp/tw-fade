@@ -104,16 +104,17 @@
     const [a, b, c, d] = boxes;
 
     function rows(el, n) {
-      el.innerHTML = '';
+      const items = [];
       for (let i = 1; i <= n; i++) {
         const row = document.createElement('div');
         row.className = 'item';
         row.textContent = 'Row ' + i;
-        el.appendChild(row);
+        items.push(row);
       }
+      el.replaceChildren(...items);
     }
     function grid(el, r, cols) {
-      el.innerHTML = '';
+      const items = [];
       for (let i = 1; i <= r; i++) {
         const row = document.createElement('div');
         row.className = 'row';
@@ -123,8 +124,9 @@
           cell.textContent = 'R' + i + 'C' + j;
           row.appendChild(cell);
         }
-        el.appendChild(row);
+        items.push(row);
       }
+      el.replaceChildren(...items);
     }
 
     rows(a, 30); rows(b, 30); rows(c, 12); grid(d, 30, 8);

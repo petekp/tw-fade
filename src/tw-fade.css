@@ -868,6 +868,10 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
         z-index: calc(1000 + var(--tw-fade-blur-order));
         backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
         -webkit-backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
+        @media (forced-colors: active) {
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
         mask-image:
             linear-gradient(#000, #000),
             linear-gradient(#000, #000),
@@ -1268,25 +1272,47 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
     --tw-fade-blur-strength: var(--fade-blur-lg, 6px);
 }
 
+@utility tw-fade-scrollbar-webkit {
+    &::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
+    &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 999px; }
+    &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 999px; }
+    @media (prefers-contrast: more) {
+        &::-webkit-scrollbar-thumb,
+        &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, currentColor); }
+    }
+    @media (forced-colors: active) {
+        &::-webkit-scrollbar-thumb,
+        &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, CanvasText); }
+    }
+}
+
+@utility tw-fade-scrollbar-native {
+    &:where(:not(.fade-blur-frame)),
+    &:where(.fade-blur-frame) > :first-child {
+        scrollbar-width: thin;
+        scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
+        @media (prefers-contrast: more) {
+            scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+        }
+        @media (forced-colors: active) {
+            scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
+        }
+    }
+}
+
 @utility fade-scrollbar-safe-y {
     @supports (animation-timeline: scroll()) {
         &:where(:not(.fade-blur-frame)),
         &:where(.fade-blur-frame) > :first-child { scrollbar-gutter: stable; }
         @supports selector(::-webkit-scrollbar) {
             --tw-fade-scrollbar: max(0px, var(--tw-fade-scrollbar-width, 15px));
-            &::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
-            &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
-            &::-webkit-scrollbar-track { background: transparent; }
-            &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-track { background: transparent; }
-            &::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 999px; }
-            &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 999px; }
+            @apply tw-fade-scrollbar-webkit;
         }
         @supports not selector(::-webkit-scrollbar) {
-            &:where(:not(.fade-blur-frame)),
-            &:where(.fade-blur-frame) > :first-child {
-                scrollbar-width: thin;
-                scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
-            }
+            @apply tw-fade-scrollbar-native;
         }
     }
 }
@@ -1295,19 +1321,10 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
     @supports (animation-timeline: scroll()) {
         @supports selector(::-webkit-scrollbar) {
             --tw-fade-scrollbar-block: max(0px, var(--tw-fade-scrollbar-width, 15px));
-            &::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
-            &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
-            &::-webkit-scrollbar-track { background: transparent; }
-            &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-track { background: transparent; }
-            &::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 999px; }
-            &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 999px; }
+            @apply tw-fade-scrollbar-webkit;
         }
         @supports not selector(::-webkit-scrollbar) {
-            &:where(:not(.fade-blur-frame)),
-            &:where(.fade-blur-frame) > :first-child {
-                scrollbar-width: thin;
-                scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
-            }
+            @apply tw-fade-scrollbar-native;
         }
     }
 }
@@ -1319,19 +1336,10 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
         @supports selector(::-webkit-scrollbar) {
             --tw-fade-scrollbar: max(0px, var(--tw-fade-scrollbar-width, 15px));
             --tw-fade-scrollbar-block: max(0px, var(--tw-fade-scrollbar-width, 15px));
-            &::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
-            &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
-            &::-webkit-scrollbar-track { background: transparent; }
-            &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-track { background: transparent; }
-            &::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 999px; }
-            &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 999px; }
+            @apply tw-fade-scrollbar-webkit;
         }
         @supports not selector(::-webkit-scrollbar) {
-            &:where(:not(.fade-blur-frame)),
-            &:where(.fade-blur-frame) > :first-child {
-                scrollbar-width: thin;
-                scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
-            }
+            @apply tw-fade-scrollbar-native;
         }
     }
 }

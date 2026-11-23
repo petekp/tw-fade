@@ -249,10 +249,22 @@ function initWaveBackground() {
   scroller.addEventListener("scroll", queueRender, {
     passive: true,
   });
-  window.addEventListener("resize", () => {
-    measureField();
-    queueRender();
-  });
+  if (typeof ResizeObserver === "function" && svg) {
+    const observer = new ResizeObserver(() => {
+      measureField();
+      queueRender();
+    });
+    observer.observe(svg);
+  } else {
+    window.addEventListener(
+      "resize",
+      () => {
+        measureField();
+        queueRender();
+      },
+      { passive: true },
+    );
+  }
 }
 
 if (!prefersReducedMotion) {

@@ -1,3 +1,5 @@
+@import "./blur-lab-scrollbars.css";
+
 /* Progressive blur review lab. This file is experimental and is not exported. */
 
 :root {
@@ -35,6 +37,7 @@ html {
 
 body {
     min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
     color: var(--lab-ink);
     background-color: var(--lab-paper);
@@ -570,23 +573,6 @@ input[type="range"] {
     color: var(--specimen-ink);
     overscroll-behavior: contain;
     scroll-behavior: auto;
-}
-
-.lab-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: rgb(127 127 127 / 0.35) transparent;
-}
-
-.lab-scrollbar::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-.lab-scrollbar::-webkit-scrollbar-thumb {
-    border: 2px solid transparent;
-    border-radius: 999px;
-    background: rgb(127 127 127 / 0.38);
-    background-clip: padding-box;
 }
 
 html[data-surface="paper"] {

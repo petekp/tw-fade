@@ -195,6 +195,7 @@
 
 .lexicon-list {
     height: clamp(25rem, 56vh, 33rem);
+    height: clamp(25rem, 56svh, 33rem);
     outline: none;
     /* Snap so a row always settles on the center "reading band" rather than
        resting half-cut under the fade. proximity keeps free scrolling fluid
@@ -318,7 +319,7 @@
     grid-column: 2;
     align-self: center;
     min-width: 0;
-    color: var(--demo-text-soft);
+    color: var(--demo-text-subtle);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.875rem;
     line-height: 1.4;
@@ -334,7 +335,7 @@
     grid-column: 3;
     align-self: center;
     justify-self: end;
-    color: var(--demo-text-soft);
+    color: var(--demo-text-subtle);
     font-size: 0.8125rem;
     line-height: 1.35;
     letter-spacing: 0.06em;

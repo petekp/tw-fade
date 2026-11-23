@@ -1,0 +1,29 @@
+.lab-scrollbar {
+    --lab-scrollbar-thumb: rgb(127 127 127 / 0.35);
+    scrollbar-width: thin;
+    scrollbar-color: var(--lab-scrollbar-thumb) transparent;
+}
+
+@media (prefers-contrast: more) {
+    .lab-scrollbar {
+        --lab-scrollbar-thumb: var(--specimen-ink);
+    }
+}
+
+@supports not (scrollbar-color: auto) {
+    .lab-scrollbar {
+        scrollbar-width: auto;
+    }
+
+    .lab-scrollbar::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .lab-scrollbar::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background: var(--lab-scrollbar-thumb);
+        background-clip: padding-box;
+    }
+}
