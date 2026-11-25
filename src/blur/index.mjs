@@ -47,6 +47,7 @@ function mergeClassNames(...values) {
 
 export function renderFadeBlur({
   scrollerHtml,
+  key,
   strength = 3,
   progressive = false,
   className = "fade-blur-y",
@@ -55,12 +56,22 @@ export function renderFadeBlur({
   attributes = {},
   assetBase = "./tw-fade-assets/",
 } = {}) {
+  const validKey =
+    key === undefined || (typeof key === "string" && key.trim().length > 0);
+  if (!validKey)
+    throw new TypeError("key must be a non-empty string when provided");
   const validAttributes =
     attributes !== null &&
     typeof attributes === "object" &&
     !Array.isArray(attributes);
   if (!validAttributes)
     throw new TypeError("attributes must be an object of string values");
+  for (const [name, value] of Object.entries(attributes)) {
+    const isSupportedAttribute =
+      /^(id|dir|lang|role|title|aria-[a-z-]+|data-[a-z-]+)$/.test(name);
+    if (!isSupportedAttribute || typeof value !== "string")
+      throw new TypeError(`Unsupported frame attribute: ${name}`);
+  }
   if (!isValidAssetBase(assetBase))
     throw new TypeError(
       "assetBase must be a relative path, root path, or HTTPS URL ending in /",
@@ -141,20 +152,41 @@ export function renderFadeBlur({
     throw new TypeError(
       `${unsupportedScrollerGeometry} is not supported on the scroller; use the generation options`,
     );
+  const placeholder = "blur-__tw_fade_placeholder__";
+  if (key !== undefined) {
+    const inputs = [
+      key,
+      scrollerHtml,
+      className,
+      assetBase,
+      ...Object.entries(attributes).flat(),
+    ];
+    if (inputs.some((value) => value.includes(placeholder)))
+      throw new TypeError("Input must not contain internal placeholder");
+  }
   const scrollerDirection = getAttribute(scroller, "dir");
-  const frameDirection = attributes?.dir ?? scrollerDirection;
-  const normalizedFrameDirection = String(frameDirection).toLowerCase();
-  const hasAutomaticScroller = scrollerDirection?.toLowerCase() === "auto";
-  const hasExplicitFrameDirection = ["ltr", "rtl"].includes(
-    normalizedFrameDirection,
-  );
+  const normalizedScrollerDirection = scrollerDirection?.toLowerCase();
+  if (
+    normalizedScrollerDirection !== undefined &&
+    !["ltr", "rtl", "auto"].includes(normalizedScrollerDirection)
+  )
+    throw new TypeError("scroller dir must be ltr, rtl, or auto");
+  const normalizedAttributeDirection = attributes.dir?.toLowerCase();
   const hasUnsupportedAutomaticDirection =
-    normalizedFrameDirection === "auto" ||
-    (hasAutomaticScroller && !hasExplicitFrameDirection);
+    normalizedAttributeDirection === "auto" ||
+    (normalizedScrollerDirection === "auto" &&
+      normalizedAttributeDirection === undefined);
   if (hasUnsupportedAutomaticDirection)
     throw new TypeError(
       "Automatic direction is not supported reliably in Safari; provide attributes.dir as ltr or rtl",
     );
+  if (
+    normalizedAttributeDirection !== undefined &&
+    !["ltr", "rtl"].includes(normalizedAttributeDirection)
+  )
+    throw new TypeError("attributes.dir must be ltr or rtl");
+  const normalizedFrameDirection =
+    normalizedAttributeDirection ?? normalizedScrollerDirection;
   const sourceData = Buffer.from(renderSourceFilter(strength));
   const sourceDigest = createHash("sha256").update(sourceData).digest("hex");
   const sourceFileName = `${sourceDigest}.svg`;
@@ -165,6 +197,7 @@ export function renderFadeBlur({
       stops,
       easing,
       band: size,
+      id: key !== undefined ? placeholder : undefined,
     }),
   );
   const frame = generated.childNodes.find((node) => node.tagName === "div");
@@ -180,37 +213,27 @@ export function renderFadeBlur({
     "class",
     mergeClassNames("tw-fade-generated", "fade-blur-frame", className),
   );
-  const generatedStyle = getAttribute(frame, "style").replace(
-    /--scroll-height:[^;]+;/,
-    "",
-  );
+  const generatedStyle = getAttribute(frame, "style");
   setAttribute(
     frame,
     "style",
     `${generatedStyle};--tw-blur-generated-source:url("${assetBase}${sourceFileName}#source");--tw-fade-blur-strength:${strength}px;border-radius:${cornerRadius}px`,
   );
-  frame.attrs = frame.attrs.filter(
-    (attribute) => attribute.name !== "data-axis",
-  );
   setAttribute(definitions, "class", "tw-fade-definitions");
-  if (frameDirection !== undefined) setAttribute(frame, "dir", frameDirection);
+  if (normalizedFrameDirection !== undefined)
+    setAttribute(frame, "dir", normalizedFrameDirection);
   const shouldInheritFrameDirection =
     scrollerDirection !== undefined &&
-    normalizedFrameDirection !== scrollerDirection.toLowerCase();
+    normalizedFrameDirection !== normalizedScrollerDirection;
   if (shouldInheritFrameDirection)
     scroller.attrs = scroller.attrs.filter(
       (attribute) => attribute.name !== "dir",
     );
+  else if (scrollerDirection !== undefined)
+    setAttribute(scroller, "dir", normalizedScrollerDirection);
   for (const [name, value] of Object.entries(attributes)) {
-    const isSupportedAttribute =
-      /^(id|dir|lang|role|title|aria-[a-z-]+|data-[a-z-]+)$/.test(name);
-    if (!isSupportedAttribute || typeof value !== "string")
-      throw new TypeError(`Unsupported frame attribute: ${name}`);
-    setAttribute(frame, name, value);
+    setAttribute(frame, name, name === "dir" ? normalizedFrameDirection : value);
   }
-  frame.childNodes = [scroller, definitions];
-  scroller.parentNode = frame;
-  definitions.parentNode = frame;
   const rules = [];
   const assets = new Map([
     [
@@ -271,6 +294,47 @@ export function renderFadeBlur({
     for (const child of node.childNodes ?? []) extractGeneratedResources(child);
   }
   extractGeneratedResources(frame);
+  if (key !== undefined) {
+    const finalId =
+      "blur-" +
+      createHash("sha256")
+        .update(JSON.stringify([key, serialize(definitions), rules.join("\n")]))
+        .digest("hex")
+        .slice(0, 16);
+    for (const attributeName of ["class", "id", "style"]) {
+      const current = getAttribute(frame, attributeName);
+      if (current !== undefined) {
+        setAttribute(
+          frame,
+          attributeName,
+          current.replaceAll(placeholder, finalId),
+        );
+      }
+    }
+    const scrollerClass = getAttribute(scroller, "class");
+    if (scrollerClass !== undefined) {
+      setAttribute(
+        scroller,
+        "class",
+        scrollerClass.replaceAll(placeholder, finalId),
+      );
+    }
+    function replaceInDefinitions(node) {
+      for (const attribute of node.attrs ?? []) {
+        if (attribute.value.includes(placeholder)) {
+          attribute.value = attribute.value.replaceAll(placeholder, finalId);
+        }
+      }
+      for (const child of node.childNodes ?? []) replaceInDefinitions(child);
+    }
+    replaceInDefinitions(definitions);
+    for (let index = 0; index < rules.length; index++) {
+      rules[index] = rules[index].replaceAll(placeholder, finalId);
+    }
+  }
+  frame.childNodes = [scroller, definitions];
+  scroller.parentNode = frame;
+  definitions.parentNode = frame;
   return {
     html: serialize(generated),
     css: rules.join("\n"),

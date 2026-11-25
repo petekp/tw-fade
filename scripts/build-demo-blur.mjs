@@ -29,7 +29,7 @@ for (const progressive of [false, true]) {
       const prefix = isDefault ? "./" : "../";
       const replacements = [];
       const styles = [];
-      for (const frame of frames) {
+      for (const [frameIndex, frame] of frames.entries()) {
         const classes = frame.attrs
           .find((attribute) => attribute.name === "class")
           .value.split(/\s+/);
@@ -43,6 +43,7 @@ for (const progressive of [false, true]) {
         );
         const isAdvanced = classes.includes("option-demo-panel");
         const output = renderFadeBlur({
+          key: `demo-frame-${frameIndex}`,
           scrollerHtml: serializeOuter(scroller),
           className: classes
             .filter(

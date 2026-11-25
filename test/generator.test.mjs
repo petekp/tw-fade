@@ -117,3 +117,117 @@ test("invalid sizing, progression, and geometry controls fail instead of silentl
     RangeError,
   );
 });
+
+test("key produces deterministic identifiers that stay stable across scroller edits and change across generated CSS or SVG changes", () => {
+  const first = renderFadeBlur({
+    key: "messages-list",
+    scrollerHtml: '<div data-note="keep-me">First message</div>',
+    strength: 6,
+    cornerRadius: 12,
+  });
+  const repeat = renderFadeBlur({
+    key: "messages-list",
+    scrollerHtml: '<div data-note="keep-me">First message</div>',
+    strength: 6,
+    cornerRadius: 12,
+  });
+  assert.equal(first.html, repeat.html);
+  assert.equal(first.css, repeat.css);
+  assert.equal(first.html.includes("placeholder"), false);
+  assert.equal(first.css.includes("placeholder"), false);
+
+  const filterId = (output) =>
+    elements(parseFragment(output.html))
+      .find((node) => node.tagName === "filter")
+      .attrs.find((entry) => entry.name === "id").value;
+
+  const baseId = filterId(first);
+  assert.match(baseId, /^blur-[a-f0-9]{16}$/);
+
+  const editedText = renderFadeBlur({
+    key: "messages-list",
+    scrollerHtml: '<div data-note="keep-me"><p>Updated message body</p></div>',
+    strength: 6,
+    cornerRadius: 12,
+  });
+  assert.equal(filterId(editedText), baseId);
+  assert.equal(editedText.css, first.css);
+  const editedScroller = parseFragment(editedText.html).childNodes[0].childNodes[0];
+  assert.equal(attribute(editedScroller, "data-note"), "keep-me");
+  assert.equal(serialize(editedScroller), "<p>Updated message body</p>");
+
+  for (const overrides of [
+    { key: "other-list" },
+    { strength: 8 },
+    { size: 0.3 },
+    { cornerRadius: 4 },
+    { progressive: true },
+    { assetBase: "/other-assets/" },
+  ]) {
+    const changed = renderFadeBlur({
+      key: "messages-list",
+      scrollerHtml: "<div>First message</div>",
+      strength: 6,
+      cornerRadius: 12,
+      ...overrides,
+    });
+    assert.notEqual(filterId(changed), baseId);
+  }
+
+  const withIdOne = renderFadeBlur({
+    scrollerHtml: "<div>One</div>",
+    attributes: { id: "shared-frame-id" },
+  });
+  const withIdTwo = renderFadeBlur({
+    scrollerHtml: "<div>One</div>",
+    attributes: { id: "shared-frame-id" },
+  });
+  assert.notEqual(filterId(withIdOne), filterId(withIdTwo));
+});
+
+test("renderFadeBlur validates key, placeholder collisions, and normalized dir values", () => {
+  const placeholder = "blur-__tw_fade_placeholder__";
+  for (const badOptions of [
+    { key: "" },
+    { key: "   " },
+    { key: 42 },
+    { key: placeholder },
+    { key: "valid", scrollerHtml: `<div>${placeholder}</div>` },
+    { key: "valid", className: `fade-blur-y ${placeholder}` },
+    { key: "valid", assetBase: `/${placeholder}/` },
+    { key: "valid", attributes: { "data-test": placeholder } },
+    { scrollerHtml: '<div dir="invalid">Text</div>' },
+    { scrollerHtml: '<div dir="">Text</div>' },
+    { attributes: { dir: "invalid" } },
+    { attributes: { dir: "" } },
+  ]) {
+    assert.throws(
+      () => renderFadeBlur({ scrollerHtml: "<div>Text</div>", ...badOptions }),
+      TypeError,
+    );
+  }
+
+  assert.throws(
+    () =>
+      renderFadeBlur({
+        scrollerHtml: '<div dir="ltr">Text</div>',
+        attributes: { dir: "auto" },
+      }),
+    /Automatic direction is not supported reliably in Safari/,
+  );
+
+  const upperScroller = renderFadeBlur({
+    scrollerHtml: '<div dir="RTL">مرحبا</div>',
+  });
+  const upperFrame = parseFragment(upperScroller.html).childNodes[0];
+  assert.equal(attribute(upperFrame, "dir"), "rtl");
+  assert.equal(attribute(upperFrame.childNodes[0], "dir"), "rtl");
+
+  const upperAttr = renderFadeBlur({
+    scrollerHtml: '<div dir="AUTO">مرحبا</div>',
+    attributes: { dir: "LTR" },
+  });
+  const attrFrame = parseFragment(upperAttr.html).childNodes[0];
+  assert.equal(attribute(attrFrame, "dir"), "ltr");
+  assert.equal(attribute(attrFrame.childNodes[0], "dir"), undefined);
+});

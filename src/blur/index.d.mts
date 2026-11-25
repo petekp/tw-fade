@@ -5,6 +5,7 @@ export interface ProgressiveBlurOptions {
 
 export interface FadeBlurOptions {
   scrollerHtml: string;
+  key?: string;
   strength?: number;
   progressive?: boolean | ProgressiveBlurOptions;
   className?: string;

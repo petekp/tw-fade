@@ -146,8 +146,15 @@ function nativeSourcePrimitives(radius) {
   return primitives;
 }
 
-export function renderBlurFrame({ radius, band, progressive, stops, easing, axis }) {
-  const id = `blur-${randomUUID()}`;
+export function renderBlurFrame({
+  radius,
+  band,
+  progressive,
+  stops,
+  easing,
+  axis,
+  id = `blur-${randomUUID()}`,
+}) {
   const count = progressive ? stops : 1;
   const totalConvolutionPasses = Array.from({ length: count }, (_, index) =>
     Math.max(
