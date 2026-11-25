@@ -50,12 +50,78 @@ test("compileArtifacts deduplicates identical filter banks, extracts PNG masks, 
   const nodes = walk(svgRoot);
   const filters = nodes.filter((node) => node.tagName === "filter");
   const distinctBankCount = 3;
-  const stepsPerBank = 33;
-  const engineModesPerStep = 3;
+  const stepsPerBank = 17;
+  const engineModesPerStep = 2;
   assert.equal(filters.length, distinctBankCount * stepsPerBank * engineModesPerStep);
 
   const ids = nodes.map((node) => attr(node, "id")).filter(Boolean);
   assert.equal(ids.length, new Set(ids).size, "all emitted SVG IDs must be unique");
+  const inlineIdSet = new Set(ids);
+
+  const stylesheet = result.files.get(result.cssFileName);
+  assert.equal(stylesheet.includes("__TW_NATIVE_ASSET__"), false);
+  const inlineRefs = [...stylesheet.matchAll(/url\(["']?#([^"')]+)["']?\)/g)].map(
+    (match) => match[1],
+  );
+  assert.ok(inlineRefs.length > 0);
+  for (const refId of inlineRefs) {
+    assert.ok(inlineIdSet.has(refId), `missing inline SVG target #${refId}`);
+  }
+
+  const nativeIdCache = new Map();
+  const nativeRefs = [
+    ...stylesheet.matchAll(/url\(["']?\.\/(native-[a-f0-9]{16}\.svg)#([^"')]+)["']?\)/g),
+  ];
+  assert.ok(nativeRefs.length > 0);
+  for (const [, svgName, targetId] of nativeRefs) {
+    if (!nativeIdCache.has(svgName)) {
+      const svgText = result.files.get(svgName);
+      assert.equal(typeof svgText, "string", `missing external SVG ${svgName}`);
+      assert.equal(svgText.includes("data:image/png;base64,"), true);
+      const parsedNative = parseFragment(svgText).childNodes[0];
+      nativeIdCache.set(
+        svgName,
+        new Set(walk(parsedNative).map((node) => attr(node, "id")).filter(Boolean)),
+      );
+    }
+    assert.ok(
+      nativeIdCache.get(svgName).has(targetId),
+      `missing #${targetId} inside ${svgName}`,
+    );
+  }
+
+  const tableSizes = new Set(
+    nodes
+      .filter((node) => node.tagName === "feFuncA" && attr(node, "type") === "table")
+      .map((node) => attr(node, "tableValues").trim().split(/\s+/).length),
+  );
+  assert.deepEqual([...tableSizes].sort((a, b) => a - b), [17, 65]);
+
+  const eightStop = await compileArtifacts({
+    version: 1,
+    profiles: { default: { axis: "y", strength: 6, progressive: true } },
+  });
+  const eightStopNodes = walk(
+    parseFragment(`<svg xmlns="http://www.w3.org/2000/svg">${eightStop.definitions}</svg>`).childNodes[0],
+  );
+  const eightStopTable = eightStopNodes.find(
+    (node) => node.tagName === "feFuncA" && attr(node, "type") === "table",
+  );
+  assert.equal(attr(eightStopTable, "tableValues").trim().split(/\s+/).length, 129);
+
+  await assert.rejects(
+    compileArtifacts({
+      version: 1,
+      profiles: {
+        one: {},
+        two: {},
+        three: {},
+        four: {},
+        five: {},
+      },
+    }),
+    /1–4 profiles/,
+  );
 
   for (const image of nodes.filter((node) => node.tagName === "feImage")) {
     const href = attr(image, "href");

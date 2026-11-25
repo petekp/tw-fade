@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import { parseFragment } from "parse5";
 import { chromium } from "playwright";
 import { compileArtifacts } from "../src/init/artifacts.mjs";
+
+const walk = (node) => [node, ...(node.childNodes ?? []).flatMap(walk)];
+const getAttr = (node, name) =>
+  node.attrs?.find((entry) => entry.name === name)?.value;
 
 const artifacts = await compileArtifacts(
   {
@@ -12,6 +17,19 @@ const artifacts = await compileArtifacts(
   },
   { assetBase: "/tw-fade/" },
 );
+
+const nativeFloodMap = {};
+for (const [fileName, content] of artifacts.files) {
+  if (!/^native-[a-f0-9]{16}\.svg$/.test(fileName)) continue;
+  const root = parseFragment(String(content)).childNodes[0];
+  for (const filter of walk(root).filter((node) => node.tagName === "filter")) {
+    const id = getAttr(filter, "id");
+    const floods = walk(filter)
+      .filter((node) => node.tagName === "feFlood" && getAttr(node, "flood-opacity") !== undefined)
+      .map((node) => Number(getAttr(node, "flood-opacity")));
+    nativeFloodMap[`${fileName}#${id}`] = floods;
+  }
+}
 
 const html = `<!doctype html>
 <html>
@@ -114,17 +132,35 @@ try {
   await page.goto("http://tw-fade.local/", { waitUntil: "load" });
   await page.waitForTimeout(120);
 
-  const activeFloods = (selector) =>
-    page.locator(selector).evaluate((el) => {
+  const activeFloods = async (selector) => {
+    const resolved = await page.locator(selector).evaluate((el) => {
       const filter = getComputedStyle(el).filter;
-      const match = filter.match(/#(tw-bank-[a-z0-9-]+)/);
-      const node = match ? document.getElementById(match[1]) : null;
-      return node
+      const match = filter.match(
+        /(?:\/tw-fade\/(native-[a-f0-9]{16}\.svg))?#(tw-bank-[a-z0-9-]+)/,
+      );
+      if (!match) return null;
+      const [, svgFile, id] = match;
+      const inlineId = id.replace(/-native$/, "");
+      const node = document.getElementById(inlineId);
+      const inlineFloods = node
         ? [...node.querySelectorAll("feFlood[flood-opacity]")].map((n) =>
             Number(n.getAttribute("flood-opacity")),
           )
         : null;
+      return { svgFile: svgFile ?? null, id, inlineFloods };
     });
+    if (!resolved) return null;
+    if (resolved.svgFile) {
+      const externalFloods = nativeFloodMap[`${resolved.svgFile}#${resolved.id}`];
+      assert.ok(
+        externalFloods,
+        `missing ${resolved.svgFile}#${resolved.id} in compiled native SVG`,
+      );
+      assert.deepEqual(externalFloods, resolved.inlineFloods);
+      return externalFloods;
+    }
+    return resolved.inlineFloods;
+  };
 
   assert.deepEqual(await activeFloods("#v"), [0, 1], "vertical start: trailing only");
   await page.locator("#v").evaluate((el) => {
@@ -191,6 +227,18 @@ try {
   await page.locator("#hframe").evaluate((el) => el.setAttribute("dir", "rtl"));
   await page.waitForTimeout(80);
   assert.deepEqual(await activeFloods("#h"), [1, 0], "horizontal RTL start: physical left edge blurred");
+  await page.locator("#h").evaluate((el) => {
+    el.parentElement.style.width = "220.4px";
+    el.style.width = "220.4px";
+    el.firstElementChild.style.width = "760.7px";
+    el.scrollLeft = -1e9;
+  });
+  await page.waitForTimeout(80);
+  assert.deepEqual(
+    await activeFloods("#h"),
+    [0, 1],
+    "subpixel horizontal RTL max-scroll reaches 0 physical left-edge blur",
+  );
 
   assert.deepEqual(await activeFloods("#text-only"), [0, 1], "pseudo-element timeline gates top at scrollTop=0");
 

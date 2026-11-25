@@ -35,8 +35,8 @@ export function normalizeConfig(input) {
   const entries = Object.entries(input.profiles).sort(([a], [b]) =>
     a.localeCompare(b),
   );
-  if (entries.length < 1 || entries.length > 8)
-    throw new Error("tw-fade supports 1–8 profiles");
+  if (entries.length < 1 || entries.length > 4)
+    throw new Error("tw-fade supports 1–4 profiles");
   const profiles = Object.fromEntries(
     entries.map(([name, profile]) => {
       if (

@@ -4,9 +4,18 @@ import { createHash } from 'node:crypto';
 import { compactDefinitions } from './compact.mjs';
 
 const walk = node => [node, ...(node.childNodes ?? []).flatMap(walk)];
-export function compileBlur({ strength = 6, stops = 8, steps = 16, axis = 'y', selector = '.fade-blur-y', viewportSelector = selector, progressive = true } = {}) {
+export function compileBlur({ strength = 6, stops = 8, steps = 8, axis = 'y', selector = '.fade-blur-y', viewportSelector = selector, progressive = true } = {}) {
   const prefix = 'tw-bank-' + createHash('sha256').update(JSON.stringify({ strength, stops, steps, axis, progressive })).digest('hex').slice(0, 10);
   const template = renderBlurFrame({ radius: strength, band: .2, progressive, stops, easing: 'smoothstep', axis });
+  const count = progressive ? stops : 1;
+  const knots = count * 16;
+  const compactTables = Array.from({ length: count }, (_, levelIndex) => {
+    const level = levelIndex + 1;
+    return Array.from({ length: knots + 1 }, (__, knotIndex) => {
+      const fraction = Math.max(0, Math.min(1, (knotIndex / knots) * count - level + 1));
+      return Number((fraction * fraction * (3 - 2 * fraction)).toFixed(4));
+    }).join(' ');
+  });
   const bank = { portable: [], geometry: [], native: [] };
   const declarations = { portable: [], geometry: [], native: [] };
   const rtlDeclarations = { portable: [], geometry: [], native: [] };
@@ -37,10 +46,20 @@ export function compileBlur({ strength = 6, stops = 8, steps = 16, axis = 'y', s
       if (selectedEdges.size !== Object.keys(activation).length) {
         throw new Error('The renderer does not expose all four blur activation fields');
       }
+      const tableFunctions = walk(filter).filter(
+        node => node.tagName === 'feFuncA' && node.attrs?.some(attribute => attribute.name === 'type' && attribute.value === 'table'),
+      );
+      if (tableFunctions.length !== count) {
+        throw new Error('Unexpected coverage transfer table count');
+      }
+      for (const [levelIndex, fn] of tableFunctions.entries()) {
+        fn.attrs.find(attribute => attribute.name === 'tableValues').value = compactTables[levelIndex];
+      }
       bank[mode].push(serializeOuter(filter));
+      const assetPrefix = mode === 'native' ? '__TW_NATIVE_ASSET__' : '';
       const sourceReference = mode === 'native' ? `var(--${prefix}-source) ` : '';
-      declarations[mode].push(`--${prefix}-${index}:${sourceReference}url("#${id}");`);
-      rtlDeclarations[mode].push(`--${prefix}-${index}:${sourceReference}url("#${prefix}-${mirror}${suffix}");`);
+      declarations[mode].push(`--${prefix}-${index}:${sourceReference}url("${assetPrefix}#${id}");`);
+      rtlDeclarations[mode].push(`--${prefix}-${index}:${sourceReference}url("${assetPrefix}#${prefix}-${mirror}${suffix}");`);
     }
   }
   const reference = index => strength === 0 ? 'none' : `var(--${prefix}-${index})`;
@@ -58,6 +77,25 @@ export function compileBlur({ strength = 6, stops = 8, steps = 16, axis = 'y', s
   };
   const sampling = strength === 0 ? 'none' : `var(--${prefix}-sampling-shadow,none)`;
   const activeSelector = `:where(:root:has(#${prefix}-ready)) ${selector}`;
+  const animationRanges = [
+    'var(--tw-fade-animation-range-t,normal)',
+    'var(--tw-fade-animation-range-b,normal)',
+    'var(--tw-fade-animation-range-l,normal)',
+    'var(--tw-fade-animation-range-r,normal)',
+    '0.1px 100%',
+    '0px min(50%,var(--tw-blur-onset-distance,8px))',
+    'max(50%,calc(100% - var(--tw-blur-onset-distance,8px))) 100%',
+    'exit-crossing 0px exit-crossing var(--tw-blur-onset-distance,8px)',
+    'entry-crossing calc(100% - var(--tw-blur-onset-distance,8px)) entry-crossing 100%',
+    'entry-crossing calc(100% - var(--tw-blur-onset-distance,8px)) entry-crossing 100%',
+    'exit-crossing 0px exit-crossing var(--tw-blur-onset-distance,8px)',
+    'exit-crossing 0px exit-crossing var(--tw-blur-onset-distance,8px)',
+    'entry-crossing calc(100% - var(--tw-blur-onset-distance,8px)) entry-crossing 100%',
+  ];
+  const rtlAnimationRanges = animationRanges.with(
+    6,
+    'max(50%,calc(100% - var(--tw-blur-onset-distance,8px) - 1px)) max(50%,calc(100% - 1px))',
+  );
   let css = `${renderSamplingStyles(viewportSelector, activeSelector)}
 @property --${prefix}-current{syntax:"*";inherits:false;initial-value:none}
 @property --${prefix}-current-shadow{syntax:"*";inherits:false;initial-value:none}
@@ -87,7 +125,8 @@ animation-duration:auto;
 animation-timing-function:linear,linear,linear,linear,steps(1,end),steps(1,end),steps(1,end),steps(1,end),steps(1,end),steps(1,end),steps(1,end),steps(1,end),steps(1,end);
 animation-fill-mode:both,both,both,both,both,backwards,forwards,both,both,both,both,both,both;
 animation-timeline:var(--tw-fade-timeline-t,none),var(--tw-fade-timeline-b,none),var(--tw-fade-timeline-l,none),var(--tw-fade-timeline-r,none),scroll(self ${direction}),scroll(self ${direction}),scroll(self ${direction}),--${prefix}-start,--${prefix}-end,--${prefix}-start,--${prefix}-end,--${prefix}-pseudo-start,--${prefix}-pseudo-end;
-animation-range:var(--tw-fade-animation-range-t,normal),var(--tw-fade-animation-range-b,normal),var(--tw-fade-animation-range-l,normal),var(--tw-fade-animation-range-r,normal),0.1px 100%,0px min(50%,var(--tw-blur-onset-distance,8px)),max(50%,calc(100% - var(--tw-blur-onset-distance,8px))) 100%,exit-crossing 0px exit-crossing var(--tw-blur-onset-distance,8px),entry-crossing calc(100% - var(--tw-blur-onset-distance,8px)) entry-crossing 100%,entry-crossing calc(100% - var(--tw-blur-onset-distance,8px)) entry-crossing 100%,exit-crossing 0px exit-crossing var(--tw-blur-onset-distance,8px),exit-crossing 0px exit-crossing var(--tw-blur-onset-distance,8px),entry-crossing calc(100% - var(--tw-blur-onset-distance,8px)) entry-crossing 100%;}
+animation-range:${animationRanges.join(',')};}
+${axis === 'x' ? `${selector}:dir(rtl){animation-range:${rtlAnimationRanges.join(',')}}` : ''}
  :where(${selector}){position:relative}
 ${selector}::before,${selector}::after{content:"";display:${axis === 'y' ? 'block' : 'inline-block'};position:absolute;${axis === 'y' ? 'inset-inline-start' : 'inset-block-start'}:0;width:0;height:0;padding:0;border:0;margin:0;opacity:0;pointer-events:none;background:none;box-shadow:none}
 ${selector}::before{view-timeline-name:--${prefix}-pseudo-start;view-timeline-axis:${direction}}
@@ -104,9 +143,9 @@ ${strength===0?`${selector}{box-shadow:none}`:''}
 `;
   const assets = [];
   const sourceFilter = walk(parseFragment(sourceMarkup)).find(node => node.tagName === 'filter');
-  const nativeSvg = `<svg xmlns="http://www.w3.org/2000/svg"><defs>${serializeOuter(sourceFilter)}</defs></svg>`;
+  const nativeSvg = `<svg xmlns="http://www.w3.org/2000/svg"><defs>${compactDefinitions(serializeOuter(sourceFilter) + bank.native.join(''))}</defs></svg>`;
   const fileName = 'native-' + createHash('sha256').update(nativeSvg).digest('hex').slice(0, 16) + '.svg';
   css = css.replaceAll('__TW_NATIVE_ASSET__', './' + fileName);
   assets.push({ fileName, contentType: 'image/svg+xml', data: nativeSvg });
-  return { css, assets, definitions: compactDefinitions(Object.values(bank).flat().join('')), readyId: `${prefix}-ready`, prefix, configuration: { strength, stops, steps, axis, selector, progressive, externalSource: true } };
+  return { css, assets, definitions: compactDefinitions([...bank.portable, ...bank.geometry].join('')), readyId: `${prefix}-ready`, prefix, configuration: { strength, stops, steps, axis, selector, progressive, externalSource: true } };
 }
