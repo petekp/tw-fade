@@ -807,153 +807,159 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
         calc(100% - var(--tw-fade-scroll-epsilon));
     --tw-fade-rtl-end-animation-range: min(
             calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
+            calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
         )
-        calc(100% - var(--tw-fade-scroll-epsilon));
+        calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
 }
 
 @utility tw-fade-overlay {
-    anchor-scope: --tw-fade-blur;
+    @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and selector(:nth-child(1 of .fade-blur-layer)) {
+        &:where(:not(.tw-fade-generated)) {
+            anchor-scope: --tw-fade-blur;
 
-    --tw-fade-blur-size-t: var(--tw-fade-edge-size-t, 0px);
-    --tw-fade-blur-size-b: var(--tw-fade-edge-size-b, 0px);
-    --tw-fade-blur-size-l: var(--tw-fade-edge-size-l, 0px);
-    --tw-fade-blur-size-r: var(--tw-fade-edge-size-r, 0px);
-    --tw-fade-blur-clear-t: var(--tw-fade-edge-clear-t, 0px);
-    --tw-fade-blur-clear-b: var(--tw-fade-edge-clear-b, 0px);
-    --tw-fade-blur-clear-l: var(--tw-fade-edge-clear-l, 0px);
-    --tw-fade-blur-clear-r: var(--tw-fade-edge-clear-r, 0px);
-    --tw-fade-blur-onset: var(--tw-fade-onset, 8);
-    --tw-fade-blur-scrollbar: var(--tw-fade-scrollbar, 0px);
-    --tw-fade-blur-scrollbar-block: var(--tw-fade-scrollbar-block, 0px);
-    --tw-fade-blur-gutter-position: 0% 0%;
-    --tw-fade-blur-mask-size-l: var(--tw-fade-mask-size-l, 100% 100%);
-    --tw-fade-blur-mask-size-r: var(--tw-fade-mask-size-r, 100% 100%);
-    --tw-fade-blur-mask-pos-l: var(--tw-fade-mask-pos-l, 0% 0%);
-    --tw-fade-blur-mask-pos-r: var(--tw-fade-mask-pos-r, 0% 0%);
-    --tw-fade-blur-radius: var(--tw-fade-blur-strength, var(--fade-blur-md, 3px));
-    &:where(:dir(rtl)) {
-        --tw-fade-blur-gutter-position: 100% 0%;
-    }
-    &::after,
-    &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) > .fade-blur-layer {
-        --tw-fade-blur-radius-factor: 1;
-        --tw-fade-blur-solid: 0.5;
-        --tw-fade-blur-end: 1;
-        --tw-fade-blur-order: 0;
-        --tw-fade-blur-alpha-t: min(1, calc(var(--tw-fade-blur-t) * var(--tw-fade-blur-onset)));
-        --tw-fade-blur-alpha-b: min(1, calc(var(--tw-fade-blur-b) * var(--tw-fade-blur-onset)));
-        --tw-fade-blur-alpha-l: min(1, calc(var(--tw-fade-blur-l) * var(--tw-fade-blur-onset)));
-        --tw-fade-blur-alpha-r: min(1, calc(var(--tw-fade-blur-r) * var(--tw-fade-blur-onset)));
-        --tw-fade-blur-band-t: calc(var(--tw-fade-blur-size-t) * var(--tw-fade-blur-t));
-        --tw-fade-blur-band-b: calc(var(--tw-fade-blur-size-b) * var(--tw-fade-blur-b));
-        --tw-fade-blur-band-l: calc(var(--tw-fade-blur-size-l) * var(--tw-fade-blur-l));
-        --tw-fade-blur-band-r: calc(var(--tw-fade-blur-size-r) * var(--tw-fade-blur-r));
-        position: absolute;
-        position-anchor: --tw-fade-blur;
+            --tw-fade-blur-size-t: var(--tw-fade-edge-size-t, 0px);
+            --tw-fade-blur-size-b: var(--tw-fade-edge-size-b, 0px);
+            --tw-fade-blur-size-l: var(--tw-fade-edge-size-l, 0px);
+            --tw-fade-blur-size-r: var(--tw-fade-edge-size-r, 0px);
+            --tw-fade-blur-clear-t: var(--tw-fade-edge-clear-t, 0px);
+            --tw-fade-blur-clear-b: var(--tw-fade-edge-clear-b, 0px);
+            --tw-fade-blur-clear-l: var(--tw-fade-edge-clear-l, 0px);
+            --tw-fade-blur-clear-r: var(--tw-fade-edge-clear-r, 0px);
+            --tw-fade-blur-onset: var(--tw-fade-onset, 8);
+            --tw-fade-blur-scrollbar: var(--tw-fade-scrollbar, 0px);
+            --tw-fade-blur-scrollbar-block: var(--tw-fade-scrollbar-block, 0px);
+            --tw-fade-blur-gutter-position: 0% 0%;
+            --tw-fade-blur-mask-size-l: var(--tw-fade-mask-size-l, 100% 100%);
+            --tw-fade-blur-mask-size-r: var(--tw-fade-mask-size-r, 100% 100%);
+            --tw-fade-blur-mask-pos-l: var(--tw-fade-mask-pos-l, 0% 0%);
+            --tw-fade-blur-mask-pos-r: var(--tw-fade-mask-pos-r, 0% 0%);
+            --tw-fade-blur-radius: var(--tw-fade-blur-strength, var(--fade-blur-md, 3px));
+            &:where(:dir(rtl)) {
+                --tw-fade-blur-gutter-position: 100% 0%;
+            }
+            &::after,
+            &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) > .fade-blur-layer {
+                --tw-fade-blur-radius-factor: 1;
+                --tw-fade-blur-solid: 0.5;
+                --tw-fade-blur-end: 1;
+                --tw-fade-blur-order: 0;
+                --tw-fade-blur-alpha-t: min(1, calc(var(--tw-fade-blur-t) * var(--tw-fade-blur-onset)));
+                --tw-fade-blur-alpha-b: min(1, calc(var(--tw-fade-blur-b) * var(--tw-fade-blur-onset)));
+                --tw-fade-blur-alpha-l: min(1, calc(var(--tw-fade-blur-l) * var(--tw-fade-blur-onset)));
+                --tw-fade-blur-alpha-r: min(1, calc(var(--tw-fade-blur-r) * var(--tw-fade-blur-onset)));
+                --tw-fade-blur-band-t: calc(var(--tw-fade-blur-size-t) * var(--tw-fade-blur-t));
+                --tw-fade-blur-band-b: calc(var(--tw-fade-blur-size-b) * var(--tw-fade-blur-b));
+                --tw-fade-blur-band-l: calc(var(--tw-fade-blur-size-l) * var(--tw-fade-blur-l));
+                --tw-fade-blur-band-r: calc(var(--tw-fade-blur-size-r) * var(--tw-fade-blur-r));
+                position: absolute;
+                position-anchor: --tw-fade-blur;
 
-        top: anchor(top, 0px);
-        left: anchor(left, 0px);
-        width: anchor-size(width, 0px);
-        height: anchor-size(height, 0px);
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        border-style: solid;
-        border-width: 0;
-        border-color: transparent;
-        border-radius: 0;
-        background: transparent;
-        pointer-events: none;
-        z-index: calc(1000 + var(--tw-fade-blur-order));
-        backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
-        -webkit-backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
-        @media (forced-colors: active) {
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
+                top: anchor(top, 0px);
+                left: anchor(left, 0px);
+                width: anchor-size(width, 0px);
+                height: anchor-size(height, 0px);
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                border-style: solid;
+                border-width: 0;
+                border-color: transparent;
+                border-radius: 0;
+                background: transparent;
+                pointer-events: none;
+                z-index: calc(1000 + var(--tw-fade-blur-order));
+                backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
+                -webkit-backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
+                @media (forced-colors: active) {
+                    backdrop-filter: none;
+                    -webkit-backdrop-filter: none;
+                }
+                mask-image:
+                    linear-gradient(#000, #000),
+                    linear-gradient(#000, #000),
+                    linear-gradient(
+                        to bottom,
+                        transparent 0 var(--tw-fade-blur-clear-t),
+                        rgb(0 0 0 / var(--tw-fade-blur-alpha-t)) var(--tw-fade-blur-clear-t)
+                            calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-solid)),
+                        transparent calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-end))
+                    ),
+                    linear-gradient(
+                        to top,
+                        transparent 0 var(--tw-fade-blur-clear-b),
+                        rgb(0 0 0 / var(--tw-fade-blur-alpha-b)) var(--tw-fade-blur-clear-b)
+                            calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-solid)),
+                        transparent calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-end))
+                    ),
+                    linear-gradient(
+                        to right,
+                        transparent 0 var(--tw-fade-blur-clear-l),
+                        rgb(0 0 0 / var(--tw-fade-blur-alpha-l)) var(--tw-fade-blur-clear-l)
+                            calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-solid)),
+                        transparent calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-end))
+                    ),
+                    linear-gradient(
+                        to left,
+                        transparent 0 var(--tw-fade-blur-clear-r),
+                        rgb(0 0 0 / var(--tw-fade-blur-alpha-r)) var(--tw-fade-blur-clear-r)
+                            calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-solid)),
+                        transparent calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-end))
+                    );
+
+                mask-composite: intersect, intersect, add, add, add, add;
+                mask-mode: alpha;
+                mask-repeat: no-repeat;
+                mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box;
+                mask-size:
+                    calc(100% - var(--tw-fade-blur-scrollbar)) 100%,
+                    100% calc(100% - var(--tw-fade-blur-scrollbar-block)),
+                    100% 100%,
+                    100% calc(100% - var(--tw-fade-blur-scrollbar-block)),
+                    var(--tw-fade-blur-mask-size-l),
+                    var(--tw-fade-blur-mask-size-r);
+                mask-position:
+                    var(--tw-fade-blur-gutter-position),
+                    0% 0%,
+                    0% 0%,
+                    0% 0%,
+                    var(--tw-fade-blur-mask-pos-l),
+                    var(--tw-fade-blur-mask-pos-r);
+                content: "";
+            }
+            &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) {
+                &::after {
+                    --tw-fade-blur-radius-factor: 0.4;
+                    --tw-fade-blur-solid: 0.8;
+                }
+                & > .fade-blur-layer {
+                    display: block;
+                }
+            }
+            & > .fade-blur-layer:nth-child(1 of .fade-blur-layer) {
+                --tw-fade-blur-radius-factor: 0.69282032;
+                --tw-fade-blur-solid: 0.6;
+                --tw-fade-blur-end: 0.8;
+                --tw-fade-blur-order: 1;
+            }
+            & > .fade-blur-layer:nth-child(2 of .fade-blur-layer) {
+                --tw-fade-blur-radius-factor: 0.89442719;
+                --tw-fade-blur-solid: 0.4;
+                --tw-fade-blur-end: 0.6;
+                --tw-fade-blur-order: 2;
+            }
+            & > .fade-blur-layer:nth-child(3 of .fade-blur-layer) {
+                --tw-fade-blur-radius-factor: 1.05830052;
+                --tw-fade-blur-solid: 0.2;
+                --tw-fade-blur-end: 0.4;
+                --tw-fade-blur-order: 3;
+            }
+            & > .fade-blur-layer:nth-child(4 of .fade-blur-layer) {
+                --tw-fade-blur-radius-factor: 1.2;
+                --tw-fade-blur-solid: 0;
+                --tw-fade-blur-end: 0.2;
+                --tw-fade-blur-order: 4;
+            }
         }
-        mask-image:
-            linear-gradient(#000, #000),
-            linear-gradient(#000, #000),
-            linear-gradient(
-                to bottom,
-                transparent 0 var(--tw-fade-blur-clear-t),
-                rgb(0 0 0 / var(--tw-fade-blur-alpha-t)) var(--tw-fade-blur-clear-t)
-                    calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-solid)),
-                transparent calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-end))
-            ),
-            linear-gradient(
-                to top,
-                transparent 0 var(--tw-fade-blur-clear-b),
-                rgb(0 0 0 / var(--tw-fade-blur-alpha-b)) var(--tw-fade-blur-clear-b)
-                    calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-solid)),
-                transparent calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-end))
-            ),
-            linear-gradient(
-                to right,
-                transparent 0 var(--tw-fade-blur-clear-l),
-                rgb(0 0 0 / var(--tw-fade-blur-alpha-l)) var(--tw-fade-blur-clear-l)
-                    calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-solid)),
-                transparent calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-end))
-            ),
-            linear-gradient(
-                to left,
-                transparent 0 var(--tw-fade-blur-clear-r),
-                rgb(0 0 0 / var(--tw-fade-blur-alpha-r)) var(--tw-fade-blur-clear-r)
-                    calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-solid)),
-                transparent calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-end))
-            );
-
-        mask-composite: intersect, intersect, add, add, add, add;
-        mask-mode: alpha;
-        mask-repeat: no-repeat;
-        mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box;
-        mask-size:
-            calc(100% - var(--tw-fade-blur-scrollbar)) 100%,
-            100% calc(100% - var(--tw-fade-blur-scrollbar-block)),
-            100% 100%,
-            100% calc(100% - var(--tw-fade-blur-scrollbar-block)),
-            var(--tw-fade-blur-mask-size-l),
-            var(--tw-fade-blur-mask-size-r);
-        mask-position:
-            var(--tw-fade-blur-gutter-position),
-            0% 0%,
-            0% 0%,
-            0% 0%,
-            var(--tw-fade-blur-mask-pos-l),
-            var(--tw-fade-blur-mask-pos-r);
-        content: "";
-    }
-    &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer)))::after {
-        --tw-fade-blur-radius-factor: 0.4;
-        --tw-fade-blur-solid: 0.8;
-    }
-    &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) > .fade-blur-layer {
-        display: block;
-    }
-    & > .fade-blur-layer:nth-child(1 of .fade-blur-layer) {
-        --tw-fade-blur-radius-factor: 0.69282032;
-        --tw-fade-blur-solid: 0.6;
-        --tw-fade-blur-end: 0.8;
-        --tw-fade-blur-order: 1;
-    }
-    & > .fade-blur-layer:nth-child(2 of .fade-blur-layer) {
-        --tw-fade-blur-radius-factor: 0.89442719;
-        --tw-fade-blur-solid: 0.4;
-        --tw-fade-blur-end: 0.6;
-        --tw-fade-blur-order: 2;
-    }
-    & > .fade-blur-layer:nth-child(3 of .fade-blur-layer) {
-        --tw-fade-blur-radius-factor: 1.05830052;
-        --tw-fade-blur-solid: 0.2;
-        --tw-fade-blur-end: 0.4;
-        --tw-fade-blur-order: 3;
-    }
-    & > .fade-blur-layer:nth-child(4 of .fade-blur-layer) {
-        --tw-fade-blur-radius-factor: 1.2;
-        --tw-fade-blur-solid: 0;
-        --tw-fade-blur-end: 0.2;
-        --tw-fade-blur-order: 4;
     }
 }
 
@@ -1009,8 +1015,6 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
         & > :first-child {
             scroll-timeline: --tw-fade-y y, --tw-fade-inline inline;
             anchor-name: --tw-fade-blur;
-            --tw-fade-scrollbar: inherit;
-            --tw-fade-scrollbar-block: inherit;
         }
 
         @supports not (timeline-scope: --tw-fade-y) {
@@ -1020,10 +1024,27 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
             --tw-fade-r: 1;
         }
     }
+
+    :where(.fade-blur-frame > :first-child) {
+        --tw-fade-scrollbar: inherit;
+        --tw-fade-scrollbar-block: inherit;
+    }
+
+    .fade-blur-layer {
+        display: none;
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+        .fade-blur-frame::after,
+        .fade-blur-frame > .fade-blur-layer {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+    }
 }
 
 @utility fade-blur {
-    @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) and selector(:nth-child(1 of .fade-blur-layer)) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
         &:where(.fade-blur-frame) {
             @apply tw-fade-base tw-fade-overlay tw-fade-raw-top tw-fade-raw-bottom tw-fade-raw-start tw-fade-raw-end;
             --tw-fade-blur-select-top: 1;
@@ -1035,7 +1056,7 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
 }
 
 @utility fade-blur-y {
-    @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) and selector(:nth-child(1 of .fade-blur-layer)) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
         &:where(.fade-blur-frame) {
             @apply tw-fade-base tw-fade-overlay tw-fade-raw-top tw-fade-raw-bottom;
             --tw-fade-blur-select-top: 1;
@@ -1045,7 +1066,7 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
 }
 
 @utility fade-blur-x {
-    @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) and selector(:nth-child(1 of .fade-blur-layer)) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
         &:where(.fade-blur-frame) {
             @apply tw-fade-base tw-fade-overlay tw-fade-raw-start tw-fade-raw-end;
             --tw-fade-blur-select-start: 1;
@@ -1055,7 +1076,7 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
 }
 
 @utility fade-blur-top {
-    @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) and selector(:nth-child(1 of .fade-blur-layer)) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
         &:where(.fade-blur-frame) {
             @apply tw-fade-base tw-fade-overlay tw-fade-raw-top;
             --tw-fade-blur-select-top: 1;
@@ -1064,7 +1085,7 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
 }
 
 @utility fade-blur-bottom {
-    @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) and selector(:nth-child(1 of .fade-blur-layer)) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
         &:where(.fade-blur-frame) {
             @apply tw-fade-base tw-fade-overlay tw-fade-raw-bottom;
             --tw-fade-blur-select-bottom: 1;
@@ -1073,7 +1094,7 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
 }
 
 @utility fade-blur-start {
-    @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) and selector(:nth-child(1 of .fade-blur-layer)) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
         &:where(.fade-blur-frame) {
             @apply tw-fade-base tw-fade-overlay tw-fade-raw-start;
             --tw-fade-blur-select-start: 1;
@@ -1082,7 +1103,7 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
 }
 
 @utility fade-blur-end {
-    @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) and selector(:nth-child(1 of .fade-blur-layer)) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
         &:where(.fade-blur-frame) {
             @apply tw-fade-base tw-fade-overlay tw-fade-raw-end;
             --tw-fade-blur-select-end: 1;
@@ -1275,30 +1296,33 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
 @utility tw-fade-scrollbar-webkit {
     &::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
     &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
-    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-track,
     &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-track { background: transparent; }
-    &::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 999px; }
-    &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 999px; }
-    @media (prefers-contrast: more) {
-        &::-webkit-scrollbar-thumb,
-        &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, currentColor); }
-    }
-    @media (forced-colors: active) {
-        &::-webkit-scrollbar-thumb,
-        &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb { background: var(--tw-fade-scrollbar-thumb, CanvasText); }
+    &::-webkit-scrollbar-thumb,
+    &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+        background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
+        border-radius: 999px;
+        @media (prefers-contrast: more) {
+            background: var(--tw-fade-scrollbar-thumb, currentColor);
+        }
+        @media (forced-colors: active) {
+            background: var(--tw-fade-scrollbar-thumb, CanvasText);
+        }
     }
 }
 
 @utility tw-fade-scrollbar-native {
-    &:where(:not(.fade-blur-frame)),
-    &:where(.fade-blur-frame) > :first-child {
-        scrollbar-width: thin;
-        scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
-        @media (prefers-contrast: more) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
-        }
-        @media (forced-colors: active) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
+    @supports not selector(::-webkit-scrollbar) {
+        &:where(:not(.fade-blur-frame)),
+        &:where(.fade-blur-frame) > :first-child {
+            scrollbar-width: thin;
+            scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
+            @media (prefers-contrast: more) {
+                scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+            }
+            @media (forced-colors: active) {
+                scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
+            }
         }
     }
 }
@@ -1311,9 +1335,7 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
             --tw-fade-scrollbar: max(0px, var(--tw-fade-scrollbar-width, 15px));
             @apply tw-fade-scrollbar-webkit;
         }
-        @supports not selector(::-webkit-scrollbar) {
-            @apply tw-fade-scrollbar-native;
-        }
+        @apply tw-fade-scrollbar-native;
     }
 }
 
@@ -1323,9 +1345,7 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
             --tw-fade-scrollbar-block: max(0px, var(--tw-fade-scrollbar-width, 15px));
             @apply tw-fade-scrollbar-webkit;
         }
-        @supports not selector(::-webkit-scrollbar) {
-            @apply tw-fade-scrollbar-native;
-        }
+        @apply tw-fade-scrollbar-native;
     }
 }
 
@@ -1338,10 +1358,6 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
             --tw-fade-scrollbar-block: max(0px, var(--tw-fade-scrollbar-width, 15px));
             @apply tw-fade-scrollbar-webkit;
         }
-        @supports not selector(::-webkit-scrollbar) {
-            @apply tw-fade-scrollbar-native;
-        }
+        @apply tw-fade-scrollbar-native;
     }
 }
-
-@layer utilities { .fade-blur-layer { display: none; } }

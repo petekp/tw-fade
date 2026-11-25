@@ -39,7 +39,7 @@ export async function compileArtifacts(
     profiles.push({ name, className, ...profile });
   }
   css.push(
-    `.fade-blur-frame:has(> .fade-blur-scroll){contain:layout;overflow:visible;border-radius:var(--fade-blur-corner-radius,0px)}:where(${viewport}){position:relative;overflow:auto;border-radius:0;clip-path:inset(0 round var(--fade-blur-corner-radius,0px))}.fade-blur-frame:has(> :where(.fade-blur-scroll):focus-visible){outline:auto}:where(${viewport}):focus-visible{outline:none}`,
+    `.fade-blur-frame:has(> .fade-blur-scroll){contain:layout;overflow:visible;border-radius:var(--fade-blur-corner-radius,0px)}:where(${viewport}){position:relative;overflow:auto;border-radius:0;clip-path:inset(0 round var(--fade-blur-corner-radius,0px))}.fade-blur-frame:has(> :where(.fade-blur-scroll):focus-visible){outline:auto}:where(${viewport}):focus-visible{outline:none}@media(forced-colors:active){.fade-blur-frame > .fade-blur-scroll{filter:none!important;box-shadow:none!important}}`,
   );
   const configHash = createHash("sha256")
     .update(JSON.stringify(config))

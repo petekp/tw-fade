@@ -99,6 +99,7 @@ ${selector}>:only-child{view-timeline-name:--${prefix}-start,--${prefix}-end;vie
 }
 ${selector}:is(.fade-blur-always,.fade-blur-always-${axis}){filter:${reference(steps)};box-shadow:var(--${prefix}-available) var(--${prefix}-shadow,none)}
 ${selector}:is(.fade-blur-none,.fade-blur-none-${axis}){filter:none;box-shadow:none}
+@media(prefers-reduced-transparency:reduce){${selector}{filter:none!important;box-shadow:none!important}}
 ${strength===0?`${selector}{box-shadow:none}`:''}
 `;
   const assets = [];

@@ -96,6 +96,7 @@ ${frameSelector} {
 }
 .fade-blur-frame:has(> :where(.fade-blur-scroll):focus-visible) { outline: auto; }
 :where(${viewportSelector}):focus-visible { outline: none; }
+@media(forced-colors:active){.fade-blur-frame > .fade-blur-scroll{filter:none!important;box-shadow:none!important}}
 `;
   const definitions = `<defs>${profile.definitions}</defs><metadata id="${profile.readyId}"></metadata>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="tw-fade-filter-bank" aria-hidden="true" focusable="false" width="0" height="0">${definitions}</svg>`;

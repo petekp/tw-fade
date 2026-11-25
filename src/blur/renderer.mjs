@@ -17,8 +17,7 @@ export const samplingShadow = '-5px 0 0 #fff,0 -5px 0 #fff';
 
 export function renderSamplingStyles(selector, activeSelector = selector) {
   return `@supports (-moz-appearance:none) or (-webkit-app-region:drag){${activeSelector}{box-shadow:${samplingShadow}}
-@layer utilities{:where(${selector}){mask-image:linear-gradient(#000,#000);mask-repeat:no-repeat}}}
-@media(forced-colors:active){${selector}{filter:none!important;box-shadow:none!important}}`;
+@layer utilities{:where(${selector}){mask-image:linear-gradient(#000,#000);mask-repeat:no-repeat}}}`;
 }
 
 function samplingPrimitives(padding = null) {

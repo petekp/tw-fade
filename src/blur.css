@@ -133,7 +133,7 @@
     --tw-blur-filter: var(--tw-blur-generated-source) var(--tw-blur-generated-native-filter);
   }
 }
-@supports (animation-timeline: scroll()) {
+@supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
   .tw-fade-generated {
     --tw-blur-progress-top: var(--tw-fade-t);
     --tw-blur-progress-bottom: var(--tw-fade-b);
@@ -144,4 +144,18 @@
 
 .tw-fade-generated:not(:is(.fade-blur, .fade-blur-x, .fade-blur-y, .fade-blur-top, .fade-blur-bottom, .fade-blur-start, .fade-blur-end)) > .tw-fade-scroll {
   filter: none;
+}
+
+@media (forced-colors: active) {
+  .tw-fade-generated > .tw-fade-scroll {
+    filter: none !important;
+    box-shadow: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tw-fade-generated > .tw-fade-scroll {
+    filter: none !important;
+    box-shadow: none !important;
+  }
 }
