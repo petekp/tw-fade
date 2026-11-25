@@ -20,21 +20,27 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 ## [0.11.0] - 2026-11-14
 
-**Migration:** Generated blur is opt-in. Existing blur containers need the [generated blur setup](./MIGRATING.md#adopting-generated-blur); updating alone keeps the stylesheet-only renderer. Opacity-only usages are unchanged.
+**Migration:** Build-time blur is opt-in. Updating the package alone leaves existing opacity fades and `0.10.0` CSS-only blur unchanged. Follow [adopting generated blur](./MIGRATING.md#adopting-generated-blur) when you want rounded blur containers to clip cleanly without the `0.10.0` corner rim.
 
 ### Added
 
-- `tw-fade init` configures npm + Vite HTML apps, generating assets and inserting the shared SVG bank during normal builds. Settings JSON is optional; named profiles support standard and progressive blur.
-- `tw-fade/vite` supports direct build-plugin integration, and `tw-fade/presets` exports validated settings codes.
-- `tw-fade generate` prepares CSS and SVG for plain HTML blur wrappers. The setup preserves native interactive children and requires no framework or browser JavaScript.
-- `tw-fade/blur` generates per-instance markup, styles and same-origin assets during a build or server render. Standard blur is the default; progressive blur supports configurable stop counts and easing.
+- `tw-fade init` and `tw-fade/vite` generate edge-blur CSS and shared SVG filter banks during Vite builds for single-page `spa` and multi-page `mpa` HTML apps. `tw-fade.config.json` is optional and supports 1 to 4 named profiles. `tw-fade/presets` encodes and validates shareable settings codes.
+- `tw-fade generate` writes standalone CSS and SVG files for plain HTML blur wrappers with no framework or browser JavaScript. Passing `--asset-base <url>` writes separate PNG mask files so strict `img-src 'self'` Content Security Policies can block inline `data:` images.
+- `renderFadeBlur` in `tw-fade/blur` generates per-instance blur markup, CSS, and same-origin assets during a build or server render. Passing an optional `key` string keeps generated CSS class and SVG filter names stable across builds when only inner HTML text changes.
+- `tw-fade` prints usage and exits cleanly on bare `tw-fade`, `--help`, and `-h`, including subcommand help flags.
+- `@media (prefers-reduced-transparency: reduce)` disables edge blur in Chromium browsers while keeping opacity fades active. Safari does not yet expose the operating system Reduced Transparency setting to CSS. `@media (forced-colors: active)` disables blur in High Contrast modes across browsers.
 
 ### Changed
 
-- Precompiled blur omits unused-axis filters, shortens equivalent SVG values, and shares PNG masks in the Vite integration.
+- Precompiled blur uses 8 onset steps, compacts SVG transfer tables, and moves Chromium's native filter bank into the external `native-*.svg` asset to shrink inline HTML definitions.
+- Precompiled scrollers match literal unprefixed `fade-blur-always` and `fade-blur-none` mode classes on the scrolling child and use a fixed `8px` onset ramp.
+- Generated blur uses a dedicated Safari filter alongside geometry-corrected filters for Chromium and Firefox. SVG blur still blurs space-consuming classic scrollbars inside the scroller. Fractional sizes can show edge color shifts in Firefox and Safari, and multiple progressive blur scrollers can slow scrolling. See [rendering limits](./BLUR.md#browser-rendering-limits).
+- The demo site uses deterministic generated blur keys and shared Fade, Blur, and Both controls.
 
-- The homepage uses generated blur and exports its configuration pages and assets. Horizontal and vertical examples share Fade, Blur and Both controls.
-- Generated blur uses a separate Safari renderer while applying the edge correction in Chromium and Firefox. Fractional sizes and positions can still produce edge-color artifacts in Firefox and Safari. Several large progressive scrollers can slow scrolling; see the [rendering limits](./BLUR.md#browser-rendering-limits).
+### Fixed
+
+- `fade-scrollbar-safe-y`, `fade-scrollbar-safe-x`, and `fade-scrollbar-safe-xy` protect opacity fades whether placed on `fade-blur-frame` or directly on its scrolling child.
+- Horizontal right-to-left scrollers clear their trailing opacity fade and precompiled blur at maximum scroll on fractional pixel widths.
 
 ### Security
 

@@ -1,0 +1,209 @@
+// Touch must not drive the lexicon's hover/press springs. On Android the
+// browser fires pointerenter/pointerdown on the finger's target BEFORE it knows
+// the gesture is a scroll, so ungated hover/press feedback springs every word a
+// flick grazes ("chars dancing") and strands enlarged words mid-list. Assert a
+// touch pointer leaves the word scale inert, while a real mouse pointer still
+// animates it and a tap still selects — so the guard can't pass by simply
+// disabling the springs.
+export async function checkTouchHoverInert(page, label, assert) {
+  const result = await page.evaluate(async () => {
+    const rows = Array.from(document.querySelectorAll('.lexicon-row'))
+    const idle = rows.find((r) => r.getAttribute('aria-selected') !== 'true')
+    const word = idle.querySelector('.lexicon-word')
+    const scale = () => parseFloat(getComputedStyle(word).getPropertyValue('--lex-word-scale')) || 1
+    const frame = () => new Promise((res) => requestAnimationFrame(res))
+    const peakDeviation = async (pointerType) => {
+      const rest = scale()
+      idle.dispatchEvent(new PointerEvent('pointerenter', { pointerType, bubbles: true }))
+      idle.dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true }))
+      let peak = 0
+      for (let i = 0; i < 18; i++) {
+        peak = Math.max(peak, Math.abs(scale() - rest))
+        await frame()
+      }
+      // Release and clear state so the next probe starts from rest.
+      idle.dispatchEvent(new PointerEvent('pointerup', { pointerType, bubbles: true }))
+      idle.dispatchEvent(new PointerEvent('pointerleave', { pointerType, bubbles: true }))
+      for (let i = 0; i < 18; i++) await frame()
+      return peak
+    }
+    const touch = await peakDeviation('touch')
+    const mouse = await peakDeviation('mouse')
+    const tapTarget = rows.find((r) => r.getAttribute('aria-selected') !== 'true')
+    tapTarget.click()
+    return { touch, mouse, tapSelected: tapTarget.getAttribute('aria-selected') === 'true' }
+  })
+  assert(result.touch < 0.005, `${label}: touch does not spring lexicon hover/press`, `peak ${result.touch.toFixed(3)}`)
+  assert(result.mouse > 0.005, `${label}: mouse still springs lexicon hover/press`, `peak ${result.mouse.toFixed(3)}`)
+  assert(result.tapSelected, `${label}: tap still selects a lexicon row`)
+}
+
+export async function checkTouchSurfacePickerIsSteady(page, label, assert) {
+  const result = await page.evaluate(async () => {
+    const palette = document.querySelector('[data-floating-surface-palette]')
+    const cobalt = document.querySelector('[data-surface-option="cobalt"]')
+    if (!palette || !cobalt) return null
+
+    palette.dataset.visible = 'true'
+    palette.setAttribute('aria-hidden', 'false')
+    for (const button of palette.querySelectorAll('[data-surface-option]')) {
+      button.tabIndex = 0
+    }
+
+    const readScale = () => ({
+      button: parseFloat(getComputedStyle(cobalt).getPropertyValue('--surface-button-scale')) || 1,
+      swatch: parseFloat(getComputedStyle(cobalt).getPropertyValue('--surface-swatch-scale')) || 0,
+    })
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+
+    cobalt.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }))
+    cobalt.click()
+
+    const first = readScale()
+    let maxButtonDrift = 0
+    let maxSwatchDrift = 0
+    for (let i = 0; i < 18; i++) {
+      await frame()
+      const current = readScale()
+      maxButtonDrift = Math.max(maxButtonDrift, Math.abs(current.button - first.button))
+      maxSwatchDrift = Math.max(maxSwatchDrift, Math.abs(current.swatch - first.swatch))
+    }
+
+    return {
+      surface: document.documentElement.dataset.surface,
+      checked: cobalt.getAttribute('aria-checked'),
+      buttonScale: first.button,
+      swatchScale: first.swatch,
+      maxButtonDrift,
+      maxSwatchDrift,
+    }
+  })
+
+  assert(result, `${label}: touch surface picker exists`)
+  if (!result) return
+  assert(
+    result.surface === 'cobalt' && result.checked === 'true',
+    `${label}: touch tap changes surface`,
+    JSON.stringify(result),
+  )
+  assert(
+    result.maxButtonDrift < 0.005 && result.maxSwatchDrift < 0.005,
+    `${label}: touch tap keeps surface picker scale steady`,
+    JSON.stringify(result),
+  )
+}
+
+export async function checkSurfacePickerMotion(browser, url, {
+  label,
+  slowFrames = false,
+  motionUnavailable = false,
+}, { assert, exposePalette }) {
+  const context = await browser.newContext({ viewport: { width: 900, height: 700 } })
+  if (slowFrames) {
+    await context.addInitScript(() => {
+      window.requestAnimationFrame = (callback) => {
+        return window.setTimeout(() => callback(performance.now()), 1000 / 30)
+      }
+      window.cancelAnimationFrame = (id) => window.clearTimeout(id)
+    })
+  }
+  if (motionUnavailable) {
+    await context.route('https://cdn.jsdelivr.net/npm/motion@*/dist/motion.js', (route) => {
+      return route.fulfill({ contentType: 'application/javascript', body: '' })
+    })
+  }
+  const page = await context.newPage()
+  try {
+    await page.goto(url, { waitUntil: 'load' })
+    await exposePalette(page)
+    const result = await page.evaluate(async () => {
+      const buttons = [...document.querySelectorAll('[data-surface-option]')]
+      const find = (theme) => buttons.find((button) => button.dataset.surfaceOption === theme)
+      const cobalt = find('cobalt')
+      const read = (button) => {
+        const style = getComputedStyle(button)
+        return {
+          button: Number(style.getPropertyValue('--surface-button-scale')),
+          swatch: Number(style.getPropertyValue('--surface-swatch-scale')),
+        }
+      }
+      const pointer = (button, type, pointerType = 'mouse') => {
+        button.dispatchEvent(new PointerEvent(type, { pointerType, bubbles: true }))
+      }
+      const mouseSelect = (button) => {
+        buttons
+          .filter((other) => other !== button)
+          .forEach((other) => pointer(other, 'pointerleave'))
+        pointer(button, 'pointerenter')
+        pointer(button, 'pointerdown')
+        pointer(button, 'pointerup')
+        button.click()
+      }
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+      const samples = []
+      let frame = 0
+      const sample = () => {
+        samples.push(...buttons.map(read))
+        frame = requestAnimationFrame(sample)
+      }
+      sample()
+      try {
+        mouseSelect(cobalt)
+        await wait(550)
+        pointer(cobalt, 'pointerleave')
+        pointer(find('pine'), 'pointerdown', 'touch')
+        find('pine').click()
+
+        const hoverStart = read(cobalt).swatch
+        const hoverSamples = []
+        pointer(cobalt, 'pointerenter')
+        for (let i = 0; i < 9; i++) {
+          await new Promise((resolve) => requestAnimationFrame(resolve))
+          hoverSamples.push(read(cobalt).swatch)
+        }
+
+        for (const theme of ['berry', 'graphite', 'pine', 'cobalt']) {
+          mouseSelect(find(theme))
+          await wait(55)
+        }
+        await wait(700)
+        return {
+          motionLoaded: typeof window.Motion?.animate === 'function',
+          stable: samples.every(({ button, swatch }) => (
+            Number.isFinite(button) && button > 0.85 && button < 1.18 &&
+            Number.isFinite(swatch) && swatch > 0.4 && swatch < 1.15
+          )),
+          scaleRange: {
+            button: [
+              Math.min(...samples.map((sample) => sample.button)),
+              Math.max(...samples.map((sample) => sample.button)),
+            ],
+            swatch: [
+              Math.min(...samples.map((sample) => sample.swatch)),
+              Math.max(...samples.map((sample) => sample.swatch)),
+            ],
+          },
+          hoverResumesFromTouch: Math.abs(hoverStart - 0.54) < 0.005 &&
+            hoverSamples.every((value) => value >= 0.53 && value <= 0.72),
+          hoverAnimated: Math.max(...hoverSamples) - Math.min(...hoverSamples) > 0.002,
+          finalSurface: document.documentElement.dataset.surface,
+          settled: buttons.every((button) => {
+            const current = read(button)
+            const selected = button.getAttribute('aria-checked') === 'true'
+            return Math.abs(current.button - (selected ? 1.05 : 1)) < 0.005 &&
+              Math.abs(current.swatch - (selected ? 0.92 : 0.54)) < 0.005
+          }),
+        }
+      } finally {
+        cancelAnimationFrame(frame)
+      }
+    })
+    assert(result.motionLoaded === !motionUnavailable, `${label}: Motion availability matches the scenario`, JSON.stringify(result))
+    assert(result.stable, `${label}: rapid selections keep scales bounded`, JSON.stringify(result))
+    assert(result.hoverResumesFromTouch, `${label}: mouse hover resumes from the visible touch state`, JSON.stringify(result))
+    assert(result.hoverAnimated === !motionUnavailable, `${label}: hover animates when Motion is available`, JSON.stringify(result))
+    assert(result.finalSurface === 'cobalt' && result.settled, `${label}: final selection settles correctly`, JSON.stringify(result))
+  } finally {
+    await context.close()
+  }
+}

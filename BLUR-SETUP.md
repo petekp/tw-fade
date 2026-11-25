@@ -38,11 +38,13 @@ Automatic setup supports npm projects with a root `index.html`, ordinary Vite de
 
 The frame owns backgrounds, equal-radius round corners, shadows, and the scroller's keyboard focus outline. The inner div owns scrolling and clips the effect. The renderer adds no background, padding, or rim. Keep padding and borders off these structural elements; place content spacing inside the scroller.
 
-Add `fade-y` beside `fade-blur-y` for both effects. Use `fade-blur-none` to disable blur. The renderer owns the scroller's `filter`, `box-shadow`, pseudo-elements, and its first/last children's view-timeline properties. Put authored shadows on the frame. Style its focus outline with `.card:has(> .messages:focus-visible)`.
+Add `fade-y` beside `fade-blur-y` for both effects. Precompiled scrollers match literal unprefixed `fade-blur-always` and `fade-blur-none` mode classes, along with `-x` and `-y` axis forms, directly on the scrolling child. `fade-scrollbar-safe-*` shields classic scrollbars from opacity masks on either wrapper element, while SVG blur still blurs space-consuming classic scrollbars inside the scrolling child. The renderer owns the scroller's `filter`, `box-shadow`, pseudo-elements, and its first and last children's view-timeline properties. Put authored shadows on the frame. Style its focus outline with `.card:has(> .messages:focus-visible)`.
+
+`@media (prefers-reduced-transparency: reduce)` disables blur in Chromium while keeping opacity fades active. Safari does not yet expose the operating system Reduced Transparency setting to CSS. `@media (forced-colors: active)` disables blur in High Contrast modes.
 
 ## Configure strength and progressive blur
 
-Standard blur defaults to strength 3. To customize it, optionally create `tw-fade.config.json`:
+Standard blur defaults to strength 3. To customize it, optionally create `tw-fade.config.json` with 1 to 4 named profiles:
 
 ```json
 {
@@ -55,9 +57,9 @@ Standard blur defaults to strength 3. To customize it, optionally create `tw-fad
 }
 ```
 
-Use `fade-blur-y`, `fade-blur-reading`, or `fade-blur-rail` on the scrolling child. Choose one profile per scroller. Profiles can share a page. `progressive: true` selects eight stops; an object accepts 2 through 12. Standard blur uses one radius. Progressive blur blends increasing radii toward the edges.
+Use `fade-blur-y`, `fade-blur-reading`, or `fade-blur-rail` on the scrolling child. Choose one profile per scroller. Profiles can share a page. `progressive: true` selects eight stops, and an object accepts 2 through 12. Standard blur uses one radius. Progressive blur blends increasing radii toward the edges.
 
-Strength accepts finite, nonnegative values in nominal CSS pixels. Combinations exceeding the renderer's work budget are rejected. Bands occupy 20% of each selected edge. Onset uses discrete precompiled states. Corner radius and container sizing remain CSS settings. Rebuild to change profiles; the dev server reloads when the settings file changes.
+Strength accepts finite, nonnegative values in nominal CSS pixels. Combinations exceeding the renderer's work budget are rejected. Bands occupy 20% of each selected edge. Onset uses a fixed `8px` ramp across 8 precompiled steps. Corner radius and container sizing remain CSS settings. Rebuild to change profiles. The dev server reloads when the settings file changes.
 
 For horizontal profiles, set explicit `dir="ltr"` or `dir="rtl"` on the frame. CSS direction alone and `dir="auto"` are unsupported. This setup supports one axis per scroller. Use the [per-instance generator](./BLUR.md) for individual edges, different band sizes, or configurable easing.
 
@@ -72,7 +74,7 @@ import twFade from 'tw-fade/vite';
 export default defineConfig({ plugins: [twFade()] });
 ```
 
-This needs no helper file or installer metadata. Pass a configuration object to `twFade(...)` or use the optional JSON file; using both is rejected. Keep your other plugins and options. The plugin supports Vite client-side HTML entries and same-origin absolute base paths such as `/` or `/app/`.
+This needs no helper file or installer metadata. Pass a configuration object to `twFade(...)` or use the optional JSON file. Using both is rejected. Keep your other plugins and options. The plugin supports Vite client-side `spa` and `mpa` HTML apps and same-origin absolute base paths such as `/` or `/app/`.
 
 ## Share settings
 

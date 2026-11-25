@@ -14,13 +14,14 @@ After installing `tw-fade`:
 npx tw-fade generate --out public/tw-fade --strength 6
 ```
 
-Add `--progressive --stops 8` to opt into progressive blur. Use `--axis x` for a horizontal profile; the default is `y`.
+Add `--progressive --stops 8` to opt into progressive blur. Use `--axis x` for a horizontal profile. The default axis is `y`. Add `--asset-base /tw-fade/` to extract PNG masks into external files for strict `img-src 'self'` policies.
 
 The command writes:
 
 - `blur.css`, including the base fade CSS and prepared blur rules.
 - `filters.svg`, containing the shared filter definitions to insert into the document.
 - A named native SVG asset that Chromium loads from beside the stylesheet.
+- With `--asset-base <url>`, hashed `mask-*.png` files referenced by `filters.svg` and `filters.json`.
 - With `--json`, `filters.json` provides definitions for server templates.
 - `tw-fade-manifest.json`, recording generated files so subsequent runs can protect local edits.
 
@@ -75,6 +76,6 @@ Rebuild when strength, progressive mode, stop count or axis changes. Corner roun
 
 Automatic onset uses the inner scroller's `::before` and `::after` pseudo-elements and its first and last children's view-timeline properties. Avoid assigning competing effects to those properties. The setup does not provide responsive or state variants of blur strength, nor simultaneous two-axis blur on one scroller.
 
-The shared definitions contain embedded PNG masks. A policy using this setup must allow their `data:` image URLs, the generated stylesheet, and the same-origin SVG asset. The command never changes your security policy. For a strict self-only image policy, use the [markup generator](../BLUR.md), which emits separate PNG assets.
+By default, `filters.svg` embeds PNG masks as `data:` URLs. Pass `--asset-base <url>` to write those masks as separate `.png` files in `--out` so a strict `img-src 'self'` Content Security Policy can block `data:` images. Because `filters.svg` is inlined into HTML documents, its PNG URLs resolve relative to each page URL while `native-*.svg` resolves relative to `blur.css`. Use a root-relative path such as `/tw-fade/` when pages live at multiple URL depths. The command never changes your security policy.
 
 The generated assets preserve normal HTML children. An application's own controls may use JavaScript; tw-fade adds none for blur. The local plain-HTML preview also demonstrates native controls with page scripting disabled.
