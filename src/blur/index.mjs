@@ -1,5 +1,6 @@
 import { parseFragment, serialize } from "parse5";
 import { createHash } from "node:crypto";
+import { isValidAssetBase } from "./compact.mjs";
 import { renderBlurFrame, renderSourceFilter, renderSamplingStyles } from "./renderer.mjs";
 
 const nativeScrollElements = new Set([
@@ -60,12 +61,7 @@ export function renderFadeBlur({
     !Array.isArray(attributes);
   if (!validAttributes)
     throw new TypeError("attributes must be an object of string values");
-  const validAssetBase =
-    typeof assetBase === "string" &&
-    /^(?:\.\.?\/|\/(?!\/)|https:\/\/)/.test(assetBase) &&
-    assetBase.endsWith("/") &&
-    !/[\s<>"'?#\\]/.test(assetBase);
-  if (!validAssetBase)
+  if (!isValidAssetBase(assetBase))
     throw new TypeError(
       "assetBase must be a relative path, root path, or HTTPS URL ending in /",
     );

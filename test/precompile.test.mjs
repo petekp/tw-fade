@@ -158,3 +158,51 @@ test("tw-fade check validates configuration and rejects directories without conf
   const { stdout } = await execute(process.execPath, [cli, "check"], { cwd: tmp });
   assert.match(stdout, /fade-blur-reading/);
 });
+
+test("tw-fade generate --asset-base extracts binary PNG masks idempotently and leaves native SVG relative", async (t) => {
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-asset-base-"));
+  t.after(() => fs.rm(tmp, { recursive: true, force: true }));
+  const outDir = path.join(tmp, "out");
+
+  for (const badBase of ["assets/no-leading/", "/missing-slash"]) {
+    await assert.rejects(
+      execute(process.execPath, [cli, "generate", "--out", outDir, "--asset-base", badBase]),
+      /--asset-base/,
+    );
+  }
+
+  const args = [
+    cli,
+    "generate",
+    "--out",
+    outDir,
+    "--strength",
+    "5",
+    "--asset-base",
+    "/tw-fade/",
+    "--json",
+  ];
+  await execute(process.execPath, args);
+  await execute(process.execPath, args);
+
+  const files = (await fs.readdir(outDir)).sort();
+  const masks = files.filter((name) => /^mask-[a-f0-9]{16}\.png$/.test(name));
+  const nativeFile = files.find((name) => /^native-[a-f0-9]{16}\.svg$/.test(name));
+  assert.ok(masks.length > 0);
+  assert.ok(nativeFile);
+
+  const svg = await fs.readFile(path.join(outDir, "filters.svg"), "utf8");
+  const json = JSON.parse(await fs.readFile(path.join(outDir, "filters.json"), "utf8"));
+  const css = await fs.readFile(path.join(outDir, "blur.css"), "utf8");
+  assert.equal(svg.includes("data:image/png;base64,"), false);
+  assert.equal(json.definitions.includes("data:image/png;base64,"), false);
+  assert.ok(svg.includes("/tw-fade/" + masks[0]));
+  assert.ok(css.includes(`./${nativeFile}#`));
+  assert.equal(css.includes(`/tw-fade/${nativeFile}`), false);
+
+  await execute(process.execPath, [cli, "generate", "--out", outDir, "--strength", "5"]);
+  const afterDrop = await fs.readdir(outDir);
+  assert.equal(afterDrop.some((name) => name.startsWith("mask-")), false);
+  const inlineSvg = await fs.readFile(path.join(outDir, "filters.svg"), "utf8");
+  assert.equal(inlineSvg.includes("data:image/png;base64,"), true);
+});

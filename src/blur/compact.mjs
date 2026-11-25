@@ -44,6 +44,14 @@ export function compactDefinitions(markup) {
   }
   return fragment.childNodes.map(serializeOuter).join("");
 }
+export function isValidAssetBase(value) {
+  return (
+    typeof value === "string" &&
+    /^(?:\.\.?\/|\/(?!\/)|https:\/\/)/.test(value) &&
+    value.endsWith("/") &&
+    !/[\s<>"'?#\\]/.test(value)
+  );
+}
 export function extractMaskImages(markup, assetBase) {
   const images = new Map();
   const definitions = markup.replace(

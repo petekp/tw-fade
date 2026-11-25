@@ -44,7 +44,9 @@
     "./blur.css": "./src/blur.css",
     "./vite": {
       "types": "./src/init/vite.d.mts",
-      "node": "./src/init/vite.mjs"
+      "node": "./src/init/vite.mjs",
+      "import": "./src/init/vite.mjs",
+      "default": "./src/init/vite.mjs"
     },
     "./presets": {
       "types": "./src/init/config.d.mts",

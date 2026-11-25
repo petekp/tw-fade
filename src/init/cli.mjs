@@ -48,16 +48,19 @@ async function projectConfiguration() {
 }
 async function main() {
   const command = process.argv[2];
-  if (command === "--help" || command === "-h") {
+  if (!command || command === "--help" || command === "-h") {
     console.log(
       "tw-fade init [--yes] [--dry-run] [--preset tf1.…]\ntw-fade preset [--decode tf1.…]\ntw-fade check\n\nVite setup supports npm client-side HTML apps.\nFor other build systems: tw-fade generate --help",
     );
     return;
   }
-  if (!["init", "preset", "check"].includes(command)) {
-    if (command === "generate") process.argv.splice(2, 1);
+  if (command === "generate") {
+    process.argv.splice(2, 1);
     await import("../blur/prepare.mjs");
     return;
+  }
+  if (!["init", "preset", "check"].includes(command)) {
+    throw new Error(`Unknown command: ${command}`);
   }
   const { values } = parseArgs({
     args: process.argv.slice(3),
@@ -67,8 +70,20 @@ async function main() {
       preset: { type: "string" },
       decode: { type: "string" },
       "package-source": { type: "string" },
+      help: { type: "boolean", short: "h" },
     },
   });
+  if (values.help) {
+    const usage = {
+      init: "Usage: tw-fade init [--yes] [--dry-run] [--preset tf1.…]\n\nConfigure an npm + Vite client-side HTML app to generate blur CSS and SVG banks.",
+      preset:
+        "Usage: tw-fade preset [--decode tf1.…]\n\nExport the current tw-fade configuration as a preset code, or decode one to JSON.",
+      check:
+        "Usage: tw-fade check\n\nValidate tw-fade.config.json or verified installer defaults and compile their assets.",
+    };
+    console.log(usage[command]);
+    return;
+  }
   if (command === "preset") {
     console.log(
       values.decode
@@ -160,14 +175,24 @@ async function main() {
   const originalScripts = {},
     installedScripts = {};
   for (const [name, expected] of [
-    ["dev", /^vite(?: (?:--[A-Za-z-]+(?: [A-Za-z0-9.:/-]+)?))*$/],
-    ["build", /^vite build(?: (?:--[A-Za-z-]+(?: [A-Za-z0-9.:/-]+)?))*$/],
+    [
+      "dev",
+      /^vite(?:\s+dev)?(?:\s+(?:--[A-Za-z-]+(?:[= ][A-Za-z0-9.:/_][A-Za-z0-9.:/_-]*)?|-[A-Za-z](?:[= ][A-Za-z0-9.:/_][A-Za-z0-9.:/_-]*)?))*$/,
+    ],
+    [
+      "build",
+      /^(?:(?:vue-)?tsc(?:\s+-b(?:\s+--[A-Za-z-]+)*)?\s*&&\s*)?vite\s+build(?:\s+(?:--[A-Za-z-]+(?:[= ][A-Za-z0-9.:/_][A-Za-z0-9.:/_-]*)?|-[A-Za-z](?:[= ][A-Za-z0-9.:/_][A-Za-z0-9.:/_-]*)?))*$/,
+    ],
   ]) {
     const current = pkg.scripts?.[name];
     if (receipt && current !== receipt.installedScripts?.[name])
       throw new Error(`${name} was edited after init; no files changed`);
     const original = receipt ? receipt.originalScripts[name] : current;
-    if (!original || !expected.test(original) || original.includes("--config"))
+    if (
+      !original ||
+      !expected.test(original) ||
+      /(?:^|\s)(?:--config|-c)(?:$|[=\s])/.test(original)
+    )
       throw new Error(
         `Unsupported ${name} script. Automatic setup will not rewrite custom shell commands.`,
       );

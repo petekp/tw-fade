@@ -141,3 +141,57 @@ test("preset decoding rejects executable or unsupported configuration", () => {
   assert.throws(() => decodePreset("tf1." + "a".repeat(4096)));
   assert.throws(() => decodePreset("tf1.!!!"));
 });
+
+test("cli prints usage on bare invocation and help flags and rejects unknown commands", async (t) => {
+  const directory = await project(t);
+  const before = await snapshot(directory);
+  for (const args of [
+    [],
+    ["--help"],
+    ["-h"],
+    ["init", "--help"],
+    ["preset", "-h"],
+    ["check", "--help"],
+  ]) {
+    const { stdout } = await run(directory, ...args);
+    assert.match(stdout, /tw-fade/);
+  }
+  await assert.rejects(run(directory, "unknown"), /Unknown command: unknown/);
+  assert.deepEqual(await snapshot(directory), before);
+});
+
+test("init accepts common Vite dev and TypeScript build scripts and rejects config flags", async (t) => {
+  for (const scripts of [
+    {
+      dev: "vite dev --port=5173 -l info",
+      build: "tsc -b && vite build --sourcemap",
+    },
+    {
+      dev: "vite --host 127.0.0.1",
+      build: "vue-tsc -b --force && vite build -m production",
+    },
+  ]) {
+    const directory = await project(t, scripts);
+    await run(directory, "init", "--yes");
+    const pkg = JSON.parse(
+      await fs.readFile(path.join(directory, "package.json"), "utf8"),
+    );
+    assert.equal(pkg.scripts.dev, `${scripts.dev} --config ./tw-fade.vite.mjs`);
+    assert.equal(
+      pkg.scripts.build,
+      `${scripts.build} --config ./tw-fade.vite.mjs`,
+    );
+  }
+
+  for (const scripts of [
+    { dev: "vite -c custom.config.mjs", build: "vite build" },
+    { dev: "vite", build: "vite build --config=custom.config.mjs" },
+    { dev: "vite --port=-p", build: "vite build" },
+  ]) {
+    const directory = await project(t, scripts);
+    await assert.rejects(
+      run(directory, "init", "--yes"),
+      /Unsupported (?:dev|build) script/,
+    );
+  }
+});

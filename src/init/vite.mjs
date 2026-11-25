@@ -28,7 +28,7 @@ export default function twFade(options) {
   return {
     name: "tw-fade",
     async configResolved(config) {
-      if (config.build.ssr || config.appType !== "spa")
+      if (config.build.ssr || !["spa", "mpa"].includes(config.appType))
         throw new Error("tw-fade supports Vite client-side HTML apps only");
       if (
         config.plugins.filter((plugin) => plugin.name === "tw-fade").length !==

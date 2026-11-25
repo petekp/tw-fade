@@ -62,6 +62,21 @@ test("tw-fade/vite enforces SPA, single-instance, same-origin base, option exclu
     twFade({ version: 1, profiles: { default: {} } }).configResolved(resolvedConfig(root)),
     /not both/,
   );
+
+  const mpaPlugin = twFade();
+  await mpaPlugin.configResolved(resolvedConfig(root, { appType: "mpa" }));
+  const mpaTags = mpaPlugin.transformIndexHtml.handler(
+    "<!doctype html><html><head></head><body></body></html>",
+  );
+  assert.equal(mpaTags.length, 2);
+
+  const pkg = JSON.parse(
+    await fs.readFile(new URL("../package.json", import.meta.url), "utf8"),
+  );
+  assert.equal(pkg.exports["./vite"].import, "./src/init/vite.mjs");
+  assert.equal(pkg.exports["./vite"].default, "./src/init/vite.mjs");
+  assert.equal(pkg.exports["./vite"].node, "./src/init/vite.mjs");
+  assert.equal(pkg.exports["./vite"].types, "./src/init/vite.d.mts");
 });
 
 test("tw-fade/vite serves dev assets, injects stylesheet and filter bank, reloads on config edits, and emits build assets", async (t) => {
