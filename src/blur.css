@@ -1,9 +1,3 @@
-@property --tw-blur-generated-source {
-  syntax: "<url>";
-  inherits: true;
-  initial-value: url("about:blank");
-}
-
 .tw-fade-generated {
   contain: layout;
   overflow: visible;
@@ -83,6 +77,9 @@
   );
   --tw-blur-filter: var(--tw-blur-generated-convolve-filter);
 }
+:where(.tw-fade-generated) {
+  min-inline-size: 0;
+}
 .tw-fade-generated::after {
   display: none !important;
   content: none !important;
@@ -130,7 +127,7 @@
 }
 @supports (-webkit-app-region: drag) {
   .tw-fade-generated {
-    --tw-blur-filter: var(--tw-blur-generated-source) var(--tw-blur-generated-native-filter);
+    --tw-blur-filter: var(--tw-blur-generated-native-filter);
   }
 }
 @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {

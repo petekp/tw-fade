@@ -82,7 +82,7 @@ const exportedLabFiles = [
   return fileExists(path.join(exportResult.targetDir, fileName))
 })
 const generatedSourceFiles = fs.readdirSync(path.join(demoDir, 'generated'))
-  .filter((name) => /\.(html|css|png|svg)$/.test(name))
+  .filter((name) => /\.(html|css|png)$/.test(name))
 const changedGeneratedFiles = generatedSourceFiles.filter((name) => {
   const source = path.join(demoDir, 'generated', name)
   const target = path.join(exportResult.targetDir, 'generated', name)

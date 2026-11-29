@@ -4,6 +4,7 @@ import { chromium, firefox, webkit } from "playwright";
 import http from "node:http";
 import bundle from "../node_modules/playwright-core/lib/utilsBundle.js";
 import { renderFadeBlur as generate } from "tw-fade/blur";
+import { verifyChromiumSlowScrollAndCompact } from "./verify-generator-chromium.mjs";
 const progressive = process.env.TW_FADE_PROGRESSIVE !== "0";
 const fadeClasses =
   process.env.TW_FADE_WITH_FADE === "1" ? "fade fade-always" : "";
@@ -33,6 +34,7 @@ const server = http.createServer((request, response) => {
     "Content-Security-Policy",
     "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'none'; style-src-attr 'none'",
   );
+  response.setHeader("Cache-Control", "no-store");
   const isCss = request.url === "/styles.css";
   const asset = assets.get(request.url);
   response.setHeader(
@@ -212,66 +214,20 @@ try {
         await page.close();
       }
       if (browserName === "chrome") {
-        for (const kind of ["blue", "stripe"]) {
-          const page = await browser.newPage({
-            viewport: { width: 400, height: 350 },
-            javaScriptEnabled: false,
-          });
-          const cdp = await page.context().newCDPSession(page);
-          let releaseSvg, receivedSvg;
-          const released = new Promise((resolve) => {
-            releaseSvg = resolve;
-          });
-          const received = new Promise((resolve) => {
-            receivedSvg = resolve;
-          });
-          await page.route("**/*.svg", async (route) => {
-            receivedSvg();
-            await released;
-            await route.continue();
-          });
-          const capturePendingLoad = async () => {
-            const { data } = await cdp.send("Page.captureScreenshot", {
-              format: "png",
-              captureBeyondViewport: true,
-              clip: { x: 0, y: 0, width: 400, height: 350, scale: 1 },
-            });
-            return PNG.sync.read(Buffer.from(data, "base64"));
-          };
-          try {
-            fixtureHtml = base + '<div class="stage">' + html(kind) + "</div>";
-            await page.goto(fixtureUrl, { waitUntil: "domcontentloaded" });
-            await Promise.race([
-              received,
-              page.waitForTimeout(5000).then(() => { throw new Error("SVG was not requested"); }),
-            ]);
-            await page.waitForTimeout(160);
-            const pending = await capturePendingLoad();
-            await page.locator(".scroll").evaluate((node) => node.classList.add("disable-filter"));
-            const sharp = await capturePendingLoad();
-            const bounds = { x: 28, y: 28, w: 328, h: 268 };
-            const pendingDelta = delta(pending, sharp, bounds);
-            assert.ok(
-              pendingDelta.max <= 1,
-              `${kind}: pending SVG preserves sharp content ${JSON.stringify(pendingDelta)}`,
-            );
-            await page.locator(".scroll").evaluate((node) => node.classList.remove("disable-filter"));
-            releaseSvg();
-            await page.waitForLoadState("load");
-            const loaded = await capturePendingLoad();
-            const edge = delta(loaded, sharp, { x: 64, y: 34, w: 256, h: 10 });
-            if (kind === "blue") {
-              assert.ok(delta(loaded, sharp, bounds).max <= 1, "loaded SVG preserves solid color");
-            } else {
-              assert.ok(edge.mean > 1, "blur starts after SVG loads");
-            }
-            assert.ok(delta(loaded, sharp, { x: 132, y: 122, w: 100, h: 80 }).max <= 1);
-            results.push({ browser: browserName, kind, delayedSvg: true, edge });
-          } finally {
-            releaseSvg();
-            await page.close();
-          }
-        }
+        await verifyChromiumSlowScrollAndCompact({
+          browser,
+          browserName,
+          progressive,
+          base,
+          appendCss: (cssText) => {
+            generatedCss += cssText;
+          },
+          results,
+          load,
+          delta,
+          PNG,
+          renderFadeBlur,
+        });
       }
       generatedCss +=
         ".sizing.frame{width:calc(100vw - 64px)}.sizing .scroll{height:calc(100vh - 64px)}";

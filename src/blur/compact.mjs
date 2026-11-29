@@ -42,12 +42,15 @@ export function compactDefinitions(markup) {
           attr.value = attr.value.replace(/(^|[\s,-])(-?)0\.(\d+)/g, "$1$2.$3");
       }
   }
-  return fragment.childNodes.map(serializeOuter).join("");
+  return fragment.childNodes
+    .map(serializeOuter)
+    .join("")
+    .replace(/<([A-Za-z][A-Za-z0-9-]*)([^>]*)><\/\1>/g, "<$1$2/>");
 }
 export function isValidAssetBase(value) {
   return (
     typeof value === "string" &&
-    /^(?:\.\.?\/|\/(?!\/)|https:\/\/)/.test(value) &&
+    /^(?:\.\.?\/|\/(?!\/)|https:\/\/[^/\s<>"'?#\\]+\/)/.test(value) &&
     value.endsWith("/") &&
     !/[\s<>"'?#\\]/.test(value)
   );

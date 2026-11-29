@@ -1,5 +1,5 @@
 import { parseFragment, serializeOuter } from 'parse5';
-import { renderBlurFrame, renderSourceFilter, renderSamplingStyles, samplingShadow } from './renderer.mjs';
+import { renderBlurFrame, renderSamplingStyles, samplingShadow } from './renderer.mjs';
 import { createHash } from 'node:crypto';
 import { compactDefinitions } from './compact.mjs';
 
@@ -19,8 +19,6 @@ export function compileBlur({ strength = 6, stops = 8, steps = 8, axis = 'y', se
   const bank = { portable: [], geometry: [], native: [] };
   const declarations = { portable: [], geometry: [], native: [] };
   const rtlDeclarations = { portable: [], geometry: [], native: [] };
-  const sourceMarkup = renderSourceFilter(strength);
-  const source = '__TW_NATIVE_ASSET__#source';
   const states = Array.from({ length: steps + 1 }, (_, index) => [index / steps, 1]).concat(Array.from({ length: steps }, (_, index) => [1, 1 - (index + 1) / steps]));
   for (const [index, [leading, trailing]] of states.entries()) {
     const mirror = steps * 2 - index;
@@ -56,10 +54,8 @@ export function compileBlur({ strength = 6, stops = 8, steps = 8, axis = 'y', se
         fn.attrs.find(attribute => attribute.name === 'tableValues').value = compactTables[levelIndex];
       }
       bank[mode].push(serializeOuter(filter));
-      const assetPrefix = mode === 'native' ? '__TW_NATIVE_ASSET__' : '';
-      const sourceReference = mode === 'native' ? `var(--${prefix}-source) ` : '';
-      declarations[mode].push(`--${prefix}-${index}:${sourceReference}url("${assetPrefix}#${id}");`);
-      rtlDeclarations[mode].push(`--${prefix}-${index}:${sourceReference}url("${assetPrefix}#${prefix}-${mirror}${suffix}");`);
+      declarations[mode].push(`--${prefix}-${index}:url("#${id}");`);
+      rtlDeclarations[mode].push(`--${prefix}-${index}:url("#${prefix}-${mirror}${suffix}");`);
     }
   }
   const reference = index => strength === 0 ? 'none' : `var(--${prefix}-${index})`;
@@ -108,7 +104,7 @@ ${selector}{--${prefix}-sampling-shadow:none;${declarations.portable.join('')}fi
 ${activeSelector}{--${prefix}-available: ;--${prefix}-shadow:${sampling}}
 ${axis === 'x' ? `${selector}:dir(rtl){${rtlDeclarations.portable.join('')}}` : ''}
 @supports(-moz-appearance:none){${selector}{--${prefix}-sampling-shadow:${samplingShadow};${declarations.geometry.join('')}}${axis === 'x' ? `${selector}:dir(rtl){${rtlDeclarations.geometry.join('')}}` : ''}}
-@supports(-webkit-app-region:drag){${selector}{--${prefix}-sampling-shadow:${samplingShadow};--${prefix}-source:url("${source}");${declarations.native.join('')}}${axis === 'x' ? `${selector}:dir(rtl){${rtlDeclarations.native.join('')}}` : ''}}
+@supports(-webkit-app-region:drag){${selector}{--${prefix}-sampling-shadow:${samplingShadow};${declarations.native.join('')}}${axis === 'x' ? `${selector}:dir(rtl){${rtlDeclarations.native.join('')}}` : ''}}
 @keyframes ${prefix}-base{from,to{--${prefix}-current:${reference(steps)};--${prefix}-current-shadow:${sampling}}}
 @keyframes ${prefix}-enter{${entering}}
 @keyframes ${prefix}-exit{${exiting}}
@@ -141,11 +137,12 @@ ${selector}:is(.fade-blur-none,.fade-blur-none-${axis}){filter:none;box-shadow:n
 @media(prefers-reduced-transparency:reduce){${selector}{filter:none!important;box-shadow:none!important}}
 ${strength===0?`${selector}{box-shadow:none}`:''}
 `;
-  const assets = [];
-  const sourceFilter = walk(parseFragment(sourceMarkup)).find(node => node.tagName === 'filter');
-  const nativeSvg = `<svg xmlns="http://www.w3.org/2000/svg"><defs>${compactDefinitions(serializeOuter(sourceFilter) + bank.native.join(''))}</defs></svg>`;
-  const fileName = 'native-' + createHash('sha256').update(nativeSvg).digest('hex').slice(0, 16) + '.svg';
-  css = css.replaceAll('__TW_NATIVE_ASSET__', './' + fileName);
-  assets.push({ fileName, contentType: 'image/svg+xml', data: nativeSvg });
-  return { css, assets, definitions: compactDefinitions([...bank.portable, ...bank.geometry].join('')), readyId: `${prefix}-ready`, prefix, configuration: { strength, stops, steps, axis, selector, progressive, externalSource: true } };
+  return {
+    css,
+    assets: [],
+    definitions: compactDefinitions([...bank.portable, ...bank.geometry, ...bank.native].join('')),
+    readyId: `${prefix}-ready`,
+    prefix,
+    configuration: { strength, stops, steps, axis, selector, progressive, externalSource: false },
+  };
 }

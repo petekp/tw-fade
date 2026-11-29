@@ -52,7 +52,7 @@ export async function exportDemoStatic({
   const generatedFiles = generatedEntries
     .filter((entry) => {
       const isConfiguration = /^(standard|progressive)-\d+-\d+\.(html|css)$/.test(entry.name)
-      const isAsset = /^[a-f0-9]{64}\.(png|svg)$/.test(entry.name)
+      const isAsset = /^[a-f0-9]{64}\.png$/.test(entry.name)
       return entry.isFile() && (isConfiguration || isAsset)
     })
     .map((entry) => `generated/${entry.name}`)

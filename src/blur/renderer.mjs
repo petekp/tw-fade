@@ -4,12 +4,14 @@ import { randomUUID } from "node:crypto";
 const roundSvgNumber = (value) => Number(value.toFixed(6));
 
 const maxRadiusPerPass = 128;
+const maxDilatePerPass = 80;
 const kernelWeightTotal = 65536;
 const maximumFilterPrimitives = 199;
 const filterBudgetError =
   "This configuration exceeds the supported filter budget; use fewer stops or a lower strength";
 
 const paddingForRadius = (radius) => Math.max(6, Math.ceil(radius * 4) + 2);
+const nativeSpanForPadding = (padding) => 16384 + padding * 2;
 const viewportBounds = 'x="0" y="0" width="100%" height="100%"';
 const nativeBounds = 'x="0" y="0" width="200%" height="200%"';
 
@@ -22,14 +24,13 @@ export function renderSamplingStyles(selector, activeSelector = selector) {
 
 function samplingPrimitives(padding = null) {
   const native = padding !== null;
-  const box = native
-    ? 'x="0" y="0" width="calc(100% + 1px)" height="calc(100% + 1px)"'
-    : viewportBounds;
+  const span = native ? nativeSpanForPadding(padding) : null;
+  const box = native ? nativeBounds : viewportBounds;
   const verticalBounds = native
-    ? `x="${-padding}" y="0" width="calc(100% + ${padding * 2}px)" height="calc(100% + 1px)"`
+    ? `x="${-padding}" y="0" width="${span}" height="200%"`
     : box;
   const horizontalBounds = native
-    ? `x="0" y="${-padding}" width="calc(100% + 1px)" height="calc(100% + ${padding * 2}px)"`
+    ? `x="0" y="${-padding}" width="200%" height="${span}"`
     : box;
   const primitives = [
     '<feComposite in="SourceGraphic" in2="SourceGraphic" operator="arithmetic" k2="1" x="-4" y="0" width="1" height="200%" result="verticalStrip"/>',
@@ -40,15 +41,29 @@ function samplingPrimitives(padding = null) {
     `<feTile in="horizontalMoved" ${horizontalBounds} result="${native ? "horizontalDomainRaw" : "horizontalDomain"}"/>`,
   ];
   if (native) {
-    for (const axis of ['vertical', 'horizontal']) {
-      primitives.push(`<feComponentTransfer in="${axis}DomainRaw" result="${axis}Domain"><feFuncA type="gamma" amplitude="1" exponent=".000001"/></feComponentTransfer>`);
+    for (const [axis, domainBounds] of [
+      ['vertical', verticalBounds],
+      ['horizontal', horizontalBounds],
+    ]) {
+      primitives.push(`<feComponentTransfer in="${axis}DomainRaw" ${domainBounds} result="${axis}Domain"><feFuncA type="gamma" amplitude="1" exponent=".000001"/></feComponentTransfer>`);
     }
   }
   primitives.push(
     `<feComposite in="horizontalDomain" in2="verticalDomain" operator="in" ${box} result="viewportCoverage"/>`,
-    `<feComposite in="SourceGraphic" in2="SourceGraphic" operator="arithmetic" k2="1" ${box} result="content"/>`,
+    `<feComposite in="SourceGraphic" in2="SourceGraphic" operator="arithmetic" k2="1" ${box} result="${native ? "rawContent" : "content"}"/>`,
   );
-  if (native) return primitives;
+  if (native) {
+    primitives.push(
+      '<feMorphology in="viewportCoverage" operator="dilate" radius="1" x="0" y="0" width="1" height="1" result="geometryProbe"/>',
+      `<feTile in="geometryProbe" ${box} result="geometryReadyRaw"/>`,
+      `<feComponentTransfer in="geometryReadyRaw" ${box} result="ReadyCoverage"><feFuncA type="gamma" amplitude="1" exponent=".000001"/></feComponentTransfer>`,
+      `<feFlood flood-color="white" ${box} result="opaqueDomain"/>`,
+      `<feComposite in="opaqueDomain" in2="ReadyCoverage" operator="out" ${box} result="notReady"/>`,
+      `<feComposite in="viewportCoverage" in2="notReady" operator="over" ${box} result="effectiveDomain"/>`,
+      `<feComposite in="rawContent" in2="effectiveDomain" operator="in" ${box} result="content"/>`,
+    );
+    return primitives;
+  }
   primitives.push(
     `<feConvolveMatrix in="content" order="3 1" targetX="1" targetY="0" kernelMatrix="1 0 1" divisor="1" edgeMode="none" preserveAlpha="false" ${box} result="horizontalNeighbors"/>`,
     `<feComposite in="horizontalNeighbors" in2="horizontalDomain" operator="out" ${box} result="horizontalMissing"/>`,
@@ -60,88 +75,61 @@ function samplingPrimitives(padding = null) {
   return primitives;
 }
 
-function paddingPrimitives(padding) {
-  const wide = `x="${-padding}" y="0" width="calc(100% + ${padding * 2}px)" height="calc(100% + 1px)"`;
-  const full = `x="${-padding}" y="${-padding}" width="calc(100% + ${padding * 2}px)" height="calc(100% + ${padding * 2}px)"`;
+function dilatePrimitives(input, output, padding, vertical, bounds) {
+  const passes = Math.max(1, Math.ceil(padding / maxDilatePerPass));
   const primitives = [];
-  for (const [side, kernel, targetX] of [
-    ['Left', '0 0 1', String(-padding)],
-    ['Right', '1 0 0', 'calc(100% - 1px)'],
+  let remaining = padding;
+  for (let pass = 0; pass < passes; pass++) {
+    const step = Math.min(maxDilatePerPass, remaining);
+    remaining -= step;
+    const source = pass === 0 ? input : `${output}Pass${pass - 1}`;
+    const target = pass === passes - 1 ? output : `${output}Pass${pass}`;
+    const radius = vertical ? `0 ${step}` : `${step} 0`;
+    primitives.push(
+      `<feMorphology in="${source}" operator="dilate" radius="${radius}" ${bounds} result="${target}"/>`,
+    );
+  }
+  return primitives;
+}
+
+function paddingPrimitives(padding) {
+  const span = nativeSpanForPadding(padding);
+  const wide = `x="${-padding}" y="0" width="${span}" height="200%"`;
+  const full = `x="${-padding}" y="${-padding}" width="${span}" height="${span}"`;
+  const primitives = [];
+  for (const [side, kernel, subBounds] of [
+    ['Left', '0 0 1', `x="${-padding}" y="0" width="${padding + 1}" height="200%"`],
+    ['Right', '1 0 0', `x="0" y="0" width="${span}" height="200%"`],
   ]) {
     primitives.push(
       `<feConvolveMatrix in="horizontalDomain" order="3 1" targetX="1" targetY="0" kernelMatrix="${kernel}" divisor="1" edgeMode="none" preserveAlpha="false" ${wide} result="shifted${side}Domain"/>`,
       `<feComposite in="horizontalDomain" in2="shifted${side}Domain" operator="out" ${wide} result="${side}Edge"/>`,
-      `<feComposite in="content" in2="${side}Edge" operator="in" ${wide} result="${side}Sample"/>`,
-      `<feMorphology in="${side}Sample" operator="dilate" radius="${padding} 0" ${wide} result="${side}Extended"/>`,
-      `<feComposite in="${side}Extended" in2="horizontalDomain" operator="out" x="${targetX}" y="0" width="${padding + 1}" height="calc(100% + 1px)" result="padding${side}"/>`,
+      `<feComposite in="rawContent" in2="${side}Edge" operator="in" ${wide} result="${side}Sample"/>`,
+      ...dilatePrimitives(`${side}Sample`, `${side}Extended`, padding, false, wide),
+      `<feComposite in="${side}Extended" in2="horizontalDomain" operator="out" ${subBounds} result="padding${side}"/>`,
     );
   }
   primitives.push(
-    `<feComposite in="content" in2="horizontalDomain" operator="in" ${wide} result="paddingCenterX"/>`,
+    `<feComposite in="rawContent" in2="horizontalDomain" operator="in" ${wide} result="paddingCenterX"/>`,
     `<feComposite in="paddingCenterX" in2="paddingLeft" operator="arithmetic" k2="1" k3="1" ${wide} result="paddingX1"/>`,
     `<feComposite in="paddingX1" in2="paddingRight" operator="arithmetic" k2="1" k3="1" ${wide} result="paddedX"/>`,
   );
-  for (const [side, kernel, targetY] of [
-    ['Top', '0 0 1', String(-padding)],
-    ['Bottom', '1 0 0', 'calc(100% - 1px)'],
+  for (const [side, kernel, subBounds] of [
+    ['Top', '0 0 1', `x="${-padding}" y="${-padding}" width="${span}" height="${padding + 1}"`],
+    ['Bottom', '1 0 0', `x="${-padding}" y="0" width="${span}" height="${span}"`],
   ]) {
     primitives.push(
       `<feConvolveMatrix in="verticalDomain" order="1 3" targetX="0" targetY="1" kernelMatrix="${kernel}" divisor="1" edgeMode="none" preserveAlpha="false" ${full} result="shifted${side}Domain"/>`,
       `<feComposite in="verticalDomain" in2="shifted${side}Domain" operator="out" ${full} result="${side}Edge"/>`,
       `<feComposite in="paddedX" in2="${side}Edge" operator="in" ${full} result="${side}Sample"/>`,
-      `<feMorphology in="${side}Sample" operator="dilate" radius="0 ${padding}" ${full} result="${side}Extended"/>`,
-      `<feComposite in="${side}Extended" in2="verticalDomain" operator="out" x="${-padding}" y="${targetY}" width="calc(100% + ${padding * 2}px)" height="${padding + 1}" result="padding${side}"/>`,
+      ...dilatePrimitives(`${side}Sample`, `${side}Extended`, padding, true, full),
+      `<feComposite in="${side}Extended" in2="verticalDomain" operator="out" ${subBounds} result="padding${side}"/>`,
     );
   }
   primitives.push(
     `<feComposite in="paddedX" in2="verticalDomain" operator="in" ${full} result="paddingCenterY"/>`,
     `<feComposite in="paddingCenterY" in2="paddingTop" operator="arithmetic" k2="1" k3="1" ${full} result="paddingY1"/>`,
     `<feComposite in="paddingY1" in2="paddingBottom" operator="arithmetic" k2="1" k3="1" ${full} result="paddedContent"/>`,
-  );
-  return primitives;
-}
-
-export function renderSourceFilter(radius) {
-  const padding = paddingForRadius(radius);
-  const offset = padding + 4;
-  const extent = padding + 8;
-  const primitives = [...samplingPrimitives(padding), ...paddingPrimitives(padding)];
-  primitives.push(
-    '<feMorphology in="viewportCoverage" operator="dilate" radius="1" x="0" y="0" width="1" height="1" result="geometryProbe"/>',
-    '<feTile in="geometryProbe" result="geometryReadyRaw"/>',
-    '<feComponentTransfer in="geometryReadyRaw" result="geometryReady"><feFuncA type="gamma" amplitude="1" exponent=".000001"/></feComponentTransfer>',
-    `<feOffset in="verticalDomain" dx="${-offset}" dy="0" x="${-offset}" y="0" width="4" height="200%" result="storedY"/>`,
-    `<feOffset in="horizontalDomain" dx="0" dy="${-offset}" x="0" y="${-offset}" width="200%" height="4" result="storedX"/>`,
-    `<feComposite in="geometryReady" in2="geometryReady" operator="arithmetic" k2="1" x="${-offset}" y="${-offset}" width="4" height="4" result="storedReady"/>`,
-    '<feMerge result="prepared"><feMergeNode in="paddedContent"/><feMergeNode in="storedY"/><feMergeNode in="storedX"/><feMergeNode in="storedReady"/></feMerge>',
-    '<feComposite in="prepared" in2="geometryReady" operator="in" result="preparedPixels"/>',
-    '<feComposite in="SourceGraphic" in2="geometryReady" operator="out" result="originalPixels"/>',
-    '<feComposite in="preparedPixels" in2="originalPixels" operator="arithmetic" k2="1" k3="1"/>',
-  );
-  return `<svg xmlns="http://www.w3.org/2000/svg"><defs><filter id="source" filterUnits="userSpaceOnUse" x="${-extent}" y="${-extent}" width="calc(100% + ${extent * 2}px)" height="calc(100% + ${extent * 2}px)" color-interpolation-filters="sRGB">${primitives.join('')}</filter></defs></svg>`;
-}
-
-function nativeSourcePrimitives(radius) {
-  const offset = paddingForRadius(radius) + 4;
-  const primitives = [];
-  for (const [axis, dx, dy, x, y, width, height] of [
-    ['Y', offset, 0, 1, 0, '2', '200%'],
-    ['X', 0, offset, 0, 1, '200%', '2'],
-    ['Ready', offset, offset, 1, 1, '2', '2'],
-  ]) {
-    primitives.push(
-      `<feOffset in="SourceGraphic" dx="${dx}" dy="${dy}" result="shifted${axis}Metadata"/>`,
-      `<feComposite in="shifted${axis}Metadata" in2="shifted${axis}Metadata" operator="arithmetic" k2="1" x="${x}" y="${y}" width="${width}" height="${height}" result="${axis}Metadata"/>`,
-      `<feTile in="${axis}Metadata" ${nativeBounds} result="${axis}CoverageRaw"/>`,
-      `<feComponentTransfer in="${axis}CoverageRaw" result="${axis}Coverage"><feFuncA type="gamma" amplitude="1" exponent=".000001"/></feComponentTransfer>`,
-    );
-  }
-  primitives.push(
-    '<feComposite in="XCoverage" in2="YCoverage" operator="in" result="viewportCoverage"/>',
-    '<feFlood flood-color="white" result="opaqueDomain"/>',
-    '<feComposite in="opaqueDomain" in2="ReadyCoverage" operator="out" result="notReady"/>',
-    '<feComposite in="viewportCoverage" in2="notReady" operator="over" result="effectiveDomain"/>',
-    '<feComposite in="SourceGraphic" in2="effectiveDomain" operator="in" result="content"/>',
   );
   return primitives;
 }
@@ -169,23 +157,36 @@ export function renderBlurFrame({
   const renderFilter = (mode) => {
     const useNativeGaussian = mode === "native";
     const useSamplingGeometry = mode !== "portable";
+    const primitiveBounds = useNativeGaussian ? ` ${nativeBounds}` : "";
     const contentSource = useSamplingGeometry ? "content" : "SourceGraphic";
     let sourcePrimitives = [];
-    if (useNativeGaussian) sourcePrimitives = nativeSourcePrimitives(radius);
-    else if (useSamplingGeometry) sourcePrimitives = samplingPrimitives();
+    if (useNativeGaussian) {
+      const padding = paddingForRadius(radius);
+      sourcePrimitives = [
+        ...samplingPrimitives(padding),
+        ...paddingPrimitives(padding),
+      ];
+    } else if (useSamplingGeometry) {
+      sourcePrimitives = samplingPrimitives();
+    }
     const activationPrimitives = [
-      `<feFlood flood-color="white" style="flood-opacity:var(--tw-blur-generated-t,1)" result="leading"/>`,
-      `<feFlood flood-color="white" style="flood-opacity:var(--tw-blur-generated-b,1)" result="trailing"/>`,
-      `<feFlood flood-color="white" style="flood-opacity:var(--tw-blur-generated-l,1)" result="horizontalLeading"/>`,
-      `<feFlood flood-color="white" style="flood-opacity:var(--tw-blur-generated-r,1)" result="horizontalTrailing"/>`,
+      `<feFlood flood-color="white"${primitiveBounds} style="flood-opacity:var(--tw-blur-generated-t,1)" result="leading"/>`,
+      `<feFlood flood-color="white"${primitiveBounds} style="flood-opacity:var(--tw-blur-generated-b,1)" result="trailing"/>`,
+      `<feFlood flood-color="white"${primitiveBounds} style="flood-opacity:var(--tw-blur-generated-l,1)" result="horizontalLeading"/>`,
+      `<feFlood flood-color="white"${primitiveBounds} style="flood-opacity:var(--tw-blur-generated-r,1)" result="horizontalTrailing"/>`,
     ].filter(primitive => !axis || (axis === "y" ? !primitive.includes('result="horizontal') : primitive.includes('result="horizontal')));
     const primitives = [...sourcePrimitives, ...activationPrimitives];
     for (let level = 1; level <= count; level++) {
       const currentRadius = (radius * level) / count;
-      const blurSource = mode === "geometry" ? "sampleContent" : "SourceGraphic";
+      const blurSource =
+        mode === "geometry"
+          ? "sampleContent"
+          : useNativeGaussian
+            ? "paddedContent"
+            : "SourceGraphic";
       if (useNativeGaussian) {
         primitives.push(
-          `<feGaussianBlur in="${blurSource}" stdDeviation="${roundSvgNumber(currentRadius)}" result="blur${level}"/>`,
+          `<feGaussianBlur in="${blurSource}" stdDeviation="${roundSvgNumber(currentRadius)}"${primitiveBounds} result="blur${level}"/>`,
         );
       } else {
         const sigma = currentRadius;
@@ -223,16 +224,16 @@ export function renderBlurFrame({
     ] of edges.entries()) {
       primitives.push(
         `<feImage href="${maskImage(edgeAxis, trailingEdge, edgeBand, easing, useNativeGaussian ? 2 : 1)}" ${useNativeGaussian ? nativeBounds : viewportBounds} preserveAspectRatio="none" result="field${index}"/>`,
-        `<feComposite in="field${index}" in2="${activation}" operator="in" result="activeField${index}"/>`,
+        `<feComposite in="field${index}" in2="${activation}" operator="in"${primitiveBounds} result="activeField${index}"/>`,
       );
       if (index > 0)
         primitives.push(
-          `<feComposite in="${index === 1 ? "activeField0" : `combinedField${index - 1}`}" in2="activeField${index}" operator="over" result="combinedField${index}"/>`,
+          `<feComposite in="${index === 1 ? "activeField0" : `combinedField${index - 1}`}" in2="activeField${index}" operator="over"${primitiveBounds} result="combinedField${index}"/>`,
         );
     }
     const combinedField = `combinedField${edges.length - 1}`;
     if (useSamplingGeometry) primitives.push(
-      `<feComposite in="${combinedField}" in2="${useNativeGaussian ? "ReadyCoverage" : "viewportCoverage"}" operator="in" result="readyField"/>`,
+      `<feComposite in="${combinedField}" in2="${useNativeGaussian ? "ReadyCoverage" : "viewportCoverage"}" operator="in"${primitiveBounds} result="readyField"/>`,
     );
     const coverageField = useSamplingGeometry ? "readyField" : combinedField;
     for (let level = 1; level <= count; level++) {
@@ -248,30 +249,30 @@ export function renderBlurFrame({
         );
       }).join(" ");
       primitives.push(
-        `<feComponentTransfer in="${coverageField}" result="coverage${level}"><feFuncA type="table" tableValues="${table}"/></feComponentTransfer>`,
+        `<feComponentTransfer in="${coverageField}"${primitiveBounds} result="coverage${level}"><feFuncA type="table" tableValues="${table}"/></feComponentTransfer>`,
       );
     }
     for (let level = 1; level <= count; level++) {
       const hasNextLevel = level < count;
       primitives.push(
         hasNextLevel
-          ? `<feComposite in="coverage${level}" in2="coverage${level + 1}" operator="arithmetic" k2="1" k3="-1" result="mask${level}"/>`
-          : `<feColorMatrix in="coverage${level}" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="mask${level}"/>`,
+          ? `<feComposite in="coverage${level}" in2="coverage${level + 1}" operator="arithmetic" k2="1" k3="-1"${primitiveBounds} result="mask${level}"/>`
+          : `<feColorMatrix in="coverage${level}" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"${primitiveBounds} result="mask${level}"/>`,
       );
       primitives.push(
-        `<feComposite in="blur${level}" in2="mask${level}" operator="in" result="filtered${level}"/>`,
+        `<feComposite in="blur${level}" in2="mask${level}" operator="in"${primitiveBounds} result="filtered${level}"/>`,
       );
       if (level > 1)
         primitives.push(
-          `<feComposite in="${level === 2 ? "filtered1" : `filteredSum${level - 1}`}" in2="filtered${level}" operator="arithmetic" k2="1" k3="1" result="filteredSum${level}"/>`,
+          `<feComposite in="${level === 2 ? "filtered1" : `filteredSum${level - 1}`}" in2="filtered${level}" operator="arithmetic" k2="1" k3="1"${primitiveBounds} result="filteredSum${level}"/>`,
         );
     }
     if (useNativeGaussian) primitives.push(
-      `<feComposite in="${count === 1 ? "filtered1" : `filteredSum${count}`}" in2="effectiveDomain" operator="in" result="clippedBlur"/>`,
+      `<feComposite in="${count === 1 ? "filtered1" : `filteredSum${count}`}" in2="effectiveDomain" operator="in"${primitiveBounds} result="clippedBlur"/>`,
     );
     primitives.push(
-      `<feComposite in="${contentSource}" in2="coverage1" operator="out" result="sharp"/>`,
-      `<feComposite in="sharp" in2="${useNativeGaussian ? "clippedBlur" : count === 1 ? "filtered1" : `filteredSum${count}`}" operator="arithmetic" k2="1" k3="1" result="mixed"/>`,
+      `<feComposite in="${contentSource}" in2="coverage1" operator="out"${primitiveBounds} result="sharp"/>`,
+      `<feComposite in="sharp" in2="${useNativeGaussian ? "clippedBlur" : count === 1 ? "filtered1" : `filteredSum${count}`}" operator="arithmetic" k2="1" k3="1"${primitiveBounds} result="mixed"/>`,
     );
     if (!useNativeGaussian) {
       primitives.push(
@@ -300,8 +301,9 @@ export function renderBlurFrame({
         `<feComposite in="changedPixels" in2="unchangedPixels" operator="arithmetic" k2="1" k3="1"/>`,
       );
     }
+    const padding = paddingForRadius(radius);
     const bounds = useNativeGaussian
-      ? 'filterUnits="userSpaceOnUse" x="0" y="0" width="200%" height="200%"'
+      ? `filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="${-padding}" y="${-padding}" width="${nativeSpanForPadding(padding)}" height="${nativeSpanForPadding(padding)}"`
       : useSamplingGeometry
         ? 'filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse" x="-1" y="-1" width="3" height="3"'
         : 'primitiveUnits="objectBoundingBox" x="0" y="0" width="100%" height="100%"';

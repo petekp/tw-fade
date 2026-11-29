@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import { createRequire } from "node:module";
 import { parseFragment, serialize } from "parse5";
 import { renderFadeBlur } from "tw-fade/blur";
 
@@ -39,6 +41,12 @@ test("generated styles and PNG masks can be served under a strict policy", () =>
     ),
     false,
   );
+  assert.ok(
+    result.assets.length > 0 &&
+      result.assets.every(
+        (asset) => asset.contentType === "image/png" && asset.fileName.endsWith(".png"),
+      ),
+  );
   const images = nodes.filter((node) => node.tagName === "feImage");
   assert.ok(images.length > 0);
   for (const image of images) {
@@ -52,6 +60,19 @@ test("generated styles and PNG masks can be served under a strict policy", () =>
       [137, 80, 78, 71, 13, 10, 26, 10],
     );
   }
+  const filters = nodes.filter((node) => node.tagName === "filter");
+  const primaryId = attribute(filters[0], "id");
+  assert.ok(filters.some((node) => attribute(node, "id") === `${primaryId}-native`));
+  assert.equal(filters.some((node) => attribute(node, "id").endsWith("-source")), false);
+  assert.equal(
+    nodes.some((node) =>
+      (node.attrs ?? []).some((entry) => entry.value.includes("calc(")),
+    ),
+    false,
+  );
+  assert.equal(result.css.includes(`--tw-blur-generated-native-filter:url(#${primaryId}-native)`), true);
+  assert.equal(result.css.includes("--tw-blur-generated-source"), false);
+  assert.equal(/\.svg/i.test(result.css), false);
   assert.ok(result.css.length > 0);
 });
 
@@ -143,6 +164,9 @@ test("key produces deterministic identifiers that stay stable across scroller ed
 
   const baseId = filterId(first);
   assert.match(baseId, /^blur-[a-f0-9]{16}$/);
+  assert.equal(first.html.includes(`id="${baseId}-native"`), true);
+  assert.equal(first.css.includes(`url(#${baseId}-native)`), true);
+  assert.equal(first.html.includes("-source"), false);
 
   const editedText = renderFadeBlur({
     key: "messages-list",
@@ -185,7 +209,7 @@ test("key produces deterministic identifiers that stay stable across scroller ed
   assert.notEqual(filterId(withIdOne), filterId(withIdTwo));
 });
 
-test("renderFadeBlur validates key, placeholder collisions, and normalized dir values", () => {
+test("renderFadeBlur validates key, placeholder collisions, and normalized dir values", async () => {
   const placeholder = "blur-__tw_fade_placeholder__";
   for (const badOptions of [
     { key: "" },
@@ -230,4 +254,13 @@ test("renderFadeBlur validates key, placeholder collisions, and normalized dir v
   const attrFrame = parseFragment(upperAttr.html).childNodes[0];
   assert.equal(attribute(attrFrame, "dir"), "ltr");
   assert.equal(attribute(attrFrame.childNodes[0], "dir"), undefined);
+
+  const blurCss = await fs.readFile(new URL("../src/blur.css", import.meta.url), "utf8");
+  assert.match(blurCss, /:where\(\.tw-fade-generated\)\s*\{\s*min-inline-size:\s*0;/);
+
+  const cjsRequire = createRequire(import.meta.url);
+  const cjsBlur = cjsRequire("tw-fade/blur");
+  const cjsPresets = cjsRequire("tw-fade/presets");
+  assert.equal(typeof cjsBlur.renderFadeBlur, "function");
+  assert.equal(typeof cjsPresets.encodePreset, "function");
 });

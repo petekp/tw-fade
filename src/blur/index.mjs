@@ -1,7 +1,7 @@
 import { parseFragment, serialize } from "parse5";
 import { createHash } from "node:crypto";
 import { isValidAssetBase } from "./compact.mjs";
-import { renderBlurFrame, renderSourceFilter, renderSamplingStyles } from "./renderer.mjs";
+import { renderBlurFrame, renderSamplingStyles } from "./renderer.mjs";
 
 const nativeScrollElements = new Set([
   "div",
@@ -187,9 +187,6 @@ export function renderFadeBlur({
     throw new TypeError("attributes.dir must be ltr or rtl");
   const normalizedFrameDirection =
     normalizedAttributeDirection ?? normalizedScrollerDirection;
-  const sourceData = Buffer.from(renderSourceFilter(strength));
-  const sourceDigest = createHash("sha256").update(sourceData).digest("hex");
-  const sourceFileName = `${sourceDigest}.svg`;
   const generated = parseFragment(
     renderBlurFrame({
       radius: strength,
@@ -217,7 +214,7 @@ export function renderFadeBlur({
   setAttribute(
     frame,
     "style",
-    `${generatedStyle};--tw-blur-generated-source:url("${assetBase}${sourceFileName}#source");--tw-fade-blur-strength:${strength}px;border-radius:${cornerRadius}px`,
+    `${generatedStyle};--tw-fade-blur-strength:${strength}px;border-radius:${cornerRadius}px`,
   );
   setAttribute(definitions, "class", "tw-fade-definitions");
   if (normalizedFrameDirection !== undefined)
@@ -235,12 +232,7 @@ export function renderFadeBlur({
     setAttribute(frame, name, name === "dir" ? normalizedFrameDirection : value);
   }
   const rules = [];
-  const assets = new Map([
-    [
-      sourceFileName,
-      { fileName: sourceFileName, contentType: "image/svg+xml", data: sourceData },
-    ],
-  ]);
+  const assets = new Map();
   const instance = definitions.childNodes[0].childNodes
     .find((node) => node.tagName === "filter")
     .attrs.find((attribute) => attribute.name === "id").value;

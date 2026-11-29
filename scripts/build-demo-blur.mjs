@@ -91,6 +91,15 @@ for (const progressive of [false, true]) {
 }
 for (const [fileName, data] of assets)
   await fs.writeFile(new URL(fileName, generatedDirectory), data);
+for (const entry of await fs.readdir(generatedDirectory, { withFileTypes: true })) {
+  if (
+    entry.isFile() &&
+    /^[a-f0-9]{64}\.(png|svg)$/.test(entry.name) &&
+    !assets.has(entry.name)
+  ) {
+    await fs.rm(new URL(entry.name, generatedDirectory), { force: true });
+  }
+}
 console.log(
   `Built 42 demo configurations with ${frames.length} generated frames and ${assets.size} shared assets`,
 );
