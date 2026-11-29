@@ -1395,13 +1395,58 @@
 }
 @layer utilities {
   :is(.fade, .fade-x, .fade-y, .fade-top, .fade-bottom, .fade-start, .fade-end) {
+    --tw-fade-dither-unit: 2px;
+    @media (min-resolution: 1.5dppx) {
+      --tw-fade-dither-unit: 1px;
+    }
+    --tw-fade-dither-a: conic-gradient(
+        rgb(0 0 0 / 0.032) 0 25%,
+        rgb(0 0 0 / 0.016) 0 50%,
+        rgb(0 0 0 / 0.048) 0 75%,
+        rgb(0 0 0 / 0) 0
+    );
+    --tw-fade-dither-b: conic-gradient(
+        rgb(0 0 0 / 0.008) 0 25%,
+        rgb(0 0 0 / 0.004) 0 50%,
+        rgb(0 0 0 / 0.012) 0 75%,
+        rgb(0 0 0 / 0) 0
+    );
+    --tw-fade-guard-t: linear-gradient(
+        to bottom,
+        #000 0 var(--tw-fade-edge-clear-t),
+        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-t)) * 34)) var(--tw-fade-edge-clear-t),
+        #000 calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.1108)
+    );
+    --tw-fade-guard-b: linear-gradient(
+        to top,
+        #000 0 var(--tw-fade-edge-clear-b),
+        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-b)) * 34)) var(--tw-fade-edge-clear-b),
+        #000 calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.1108)
+    );
+    --tw-fade-guard-l: linear-gradient(
+        to right,
+        #000 0 var(--tw-fade-edge-clear-l),
+        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-l)) * 34)) var(--tw-fade-edge-clear-l),
+        #000 calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.1108)
+    );
+    --tw-fade-guard-r: linear-gradient(
+        to left,
+        #000 0 var(--tw-fade-edge-clear-r),
+        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-r)) * 34)) var(--tw-fade-edge-clear-r),
+        #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
+    );
+    @supports (-webkit-app-region: drag) {
+      :where(&:not(.fade-blur-frame)), :where(&.fade-blur-frame > :first-child) {
+        backdrop-filter: opacity(1);
+      }
+    }
     &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
-      mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
-      mask-composite: add, add, intersect, intersect, intersect, intersect;
-      mask-repeat: no-repeat;
-      mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box;
-      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
-      mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
+      mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
+      mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
+      mask-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box;
+      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), var(--tw-fade-dither-unit, 2px) var(--tw-fade-dither-unit, 2px), calc(var(--tw-fade-dither-unit, 2px) * 2) calc(var(--tw-fade-dither-unit, 2px) * 2), 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
+      mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r), 0 0, 0 0, 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
     }
     --tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
     --tw-fade-travel-active: var(--tw-fade-travel, var(--fade-travel-sm, calc(var(--spacing, 0.25rem) * 8)));
@@ -1426,112 +1471,108 @@
     --tw-fade-gradient-t: linear-gradient(
         to bottom,
         #000 0 var(--tw-fade-edge-clear-t),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.983))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.08333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.933))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t)
+            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.1108),
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.962))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.854))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.88))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.75))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.773))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.629))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.649))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.5))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.515))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.371))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.382))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.25))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.258))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.146))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.151))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.067))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.069))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.017))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.018))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.91667),
         rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t))
     );
     --tw-fade-gradient-b: linear-gradient(
         to top,
         #000 0 var(--tw-fade-edge-clear-b),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.983))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.08333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.933))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b)
+            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.1108),
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.962))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.854))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.88))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.75))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.773))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.629))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.649))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.5))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.515))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.371))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.382))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.25))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.258))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.146))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.151))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.067))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.069))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.017))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.018))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.91667),
         rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b))
     );
     --tw-fade-gradient-l: linear-gradient(
         to right,
         #000 0 var(--tw-fade-edge-clear-l),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.983))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.08333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.933))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l)
+            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.1108),
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.962))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.854))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.88))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.75))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.773))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.629))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.649))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.5))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.515))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.371))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.382))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.25))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.258))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.146))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.151))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.067))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.069))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.017))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.018))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.91667),
         rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l))
     );
     --tw-fade-gradient-r: linear-gradient(
         to left,
         #000 0 var(--tw-fade-edge-clear-r),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.983))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.08333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.933))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r)
+            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108),
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.962))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.854))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.88))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.75))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.773))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.629))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.649))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.5))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.515))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.371))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.382))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.25))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.258))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.146))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.151))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.067))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.069))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.017))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.018))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.91667),
         rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r))
     );
@@ -1737,112 +1778,108 @@
       --tw-fade-gradient-t: linear-gradient(
         to bottom,
         #000 0 var(--tw-fade-edge-clear-t),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.983))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.08333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.933))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t)
+            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.1108),
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.962))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.854))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.88))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.75))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.773))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.629))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.649))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.5))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.515))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.371))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.382))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.25))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.258))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.146))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.151))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.067))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.069))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.017))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.018))
             calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.91667),
         rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t))
     );
       --tw-fade-gradient-b: linear-gradient(
         to top,
         #000 0 var(--tw-fade-edge-clear-b),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.983))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.08333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.933))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b)
+            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.1108),
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.962))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.854))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.88))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.75))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.773))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.629))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.649))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.5))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.515))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.371))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.382))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.25))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.258))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.146))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.151))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.067))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.069))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.017))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.018))
             calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.91667),
         rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b))
     );
       --tw-fade-gradient-l: linear-gradient(
         to right,
         #000 0 var(--tw-fade-edge-clear-l),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.983))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.08333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.933))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l)
+            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.1108),
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.962))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.854))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.88))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.75))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.773))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.629))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.649))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.5))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.515))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.371))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.382))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.25))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.258))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.146))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.151))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.067))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.069))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.017))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.018))
             calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.91667),
         rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l))
     );
       --tw-fade-gradient-r: linear-gradient(
         to left,
         #000 0 var(--tw-fade-edge-clear-r),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.983))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.08333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.933))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r)
+            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108),
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.962))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.854))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.88))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.75))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.773))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.629))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.649))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.5))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.515))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.371))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.382))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.25))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.258))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.146))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.151))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.067))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.069))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.017))
+        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.018))
             calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.91667),
         rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r))
     );

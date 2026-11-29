@@ -1,0 +1,398 @@
+@utility fade {
+    @apply tw-fade-base tw-fade-mask tw-fade-raw-top tw-fade-raw-bottom tw-fade-raw-start tw-fade-raw-end;
+    --tw-fade-select-top: 1;
+    --tw-fade-select-bottom: 1;
+    --tw-fade-select-start: 1;
+    --tw-fade-select-end: 1;
+}
+
+@utility fade-y {
+    @apply tw-fade-base tw-fade-mask tw-fade-raw-top tw-fade-raw-bottom;
+    --tw-fade-select-top: 1;
+    --tw-fade-select-bottom: 1;
+}
+
+@utility fade-x {
+    @apply tw-fade-base tw-fade-mask tw-fade-raw-start tw-fade-raw-end;
+    --tw-fade-select-start: 1;
+    --tw-fade-select-end: 1;
+}
+
+@utility fade-top {
+    @apply tw-fade-base tw-fade-mask tw-fade-raw-top;
+    --tw-fade-select-top: 1;
+}
+
+@utility fade-bottom {
+    @apply tw-fade-base tw-fade-mask tw-fade-raw-bottom;
+    --tw-fade-select-bottom: 1;
+}
+
+@utility fade-start {
+    @apply tw-fade-base tw-fade-mask tw-fade-raw-start;
+    --tw-fade-select-start: 1;
+}
+
+@utility fade-end {
+    @apply tw-fade-base tw-fade-mask tw-fade-raw-end;
+    --tw-fade-select-end: 1;
+}
+
+@layer utilities {
+    .fade-blur-frame {
+        position: relative;
+        contain: paint;
+        overflow: hidden;
+        timeline-scope: --tw-fade-y, --tw-fade-inline;
+        --tw-fade-scroll-y: --tw-fade-y;
+        --tw-fade-scroll-inline: --tw-fade-inline;
+
+        & > :first-child {
+            scroll-timeline: --tw-fade-y y, --tw-fade-inline inline;
+            anchor-name: --tw-fade-blur;
+        }
+
+        @supports not (timeline-scope: --tw-fade-y) {
+            --tw-fade-t: 1;
+            --tw-fade-b: 1;
+            --tw-fade-l: 1;
+            --tw-fade-r: 1;
+        }
+    }
+
+    :where(.fade-blur-frame > :first-child) {
+        --tw-fade-scrollbar: inherit;
+        --tw-fade-scrollbar-block: inherit;
+    }
+
+    .fade-blur-layer {
+        display: none;
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+        .fade-blur-frame::after,
+        .fade-blur-frame > .fade-blur-layer {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+    }
+}
+
+@utility fade-blur {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+        &:where(.fade-blur-frame) {
+            @apply tw-fade-base tw-fade-overlay tw-fade-raw-top tw-fade-raw-bottom tw-fade-raw-start tw-fade-raw-end;
+            --tw-fade-blur-select-top: 1;
+            --tw-fade-blur-select-bottom: 1;
+            --tw-fade-blur-select-start: 1;
+            --tw-fade-blur-select-end: 1;
+        }
+    }
+}
+
+@utility fade-blur-y {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+        &:where(.fade-blur-frame) {
+            @apply tw-fade-base tw-fade-overlay tw-fade-raw-top tw-fade-raw-bottom;
+            --tw-fade-blur-select-top: 1;
+            --tw-fade-blur-select-bottom: 1;
+        }
+    }
+}
+
+@utility fade-blur-x {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+        &:where(.fade-blur-frame) {
+            @apply tw-fade-base tw-fade-overlay tw-fade-raw-start tw-fade-raw-end;
+            --tw-fade-blur-select-start: 1;
+            --tw-fade-blur-select-end: 1;
+        }
+    }
+}
+
+@utility fade-blur-top {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+        &:where(.fade-blur-frame) {
+            @apply tw-fade-base tw-fade-overlay tw-fade-raw-top;
+            --tw-fade-blur-select-top: 1;
+        }
+    }
+}
+
+@utility fade-blur-bottom {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+        &:where(.fade-blur-frame) {
+            @apply tw-fade-base tw-fade-overlay tw-fade-raw-bottom;
+            --tw-fade-blur-select-bottom: 1;
+        }
+    }
+}
+
+@utility fade-blur-start {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+        &:where(.fade-blur-frame) {
+            @apply tw-fade-base tw-fade-overlay tw-fade-raw-start;
+            --tw-fade-blur-select-start: 1;
+        }
+    }
+}
+
+@utility fade-blur-end {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+        &:where(.fade-blur-frame) {
+            @apply tw-fade-base tw-fade-overlay tw-fade-raw-end;
+            --tw-fade-blur-select-end: 1;
+        }
+    }
+}
+
+/* Mode values: -1 follows raw progress, 0 disables, 1 forces the selected effect.
+   Each mode writes one property so Tailwind orders always, auto, none consistently. */
+@utility fade-always {
+    --tw-fade-mode: 1;
+}
+
+@utility fade-auto {
+    --tw-fade-mode: -1;
+}
+
+@utility fade-none {
+    --tw-fade-mode: 0;
+}
+
+@utility fade-always-x {
+    --tw-fade-mode-x: 1;
+}
+
+@utility fade-auto-x {
+    --tw-fade-mode-x: -1;
+}
+
+@utility fade-none-x {
+    --tw-fade-mode-x: 0;
+}
+
+@utility fade-always-y {
+    --tw-fade-mode-y: 1;
+}
+
+@utility fade-auto-y {
+    --tw-fade-mode-y: -1;
+}
+
+@utility fade-none-y {
+    --tw-fade-mode-y: 0;
+}
+
+@utility fade-always-top {
+    --tw-fade-mode-top: 1;
+}
+
+@utility fade-auto-top {
+    --tw-fade-mode-top: -1;
+}
+
+@utility fade-none-top {
+    --tw-fade-mode-top: 0;
+}
+
+@utility fade-always-bottom {
+    --tw-fade-mode-bottom: 1;
+}
+
+@utility fade-auto-bottom {
+    --tw-fade-mode-bottom: -1;
+}
+
+@utility fade-none-bottom {
+    --tw-fade-mode-bottom: 0;
+}
+
+@utility fade-always-start {
+    --tw-fade-mode-start: 1;
+}
+
+@utility fade-auto-start {
+    --tw-fade-mode-start: -1;
+}
+
+@utility fade-none-start {
+    --tw-fade-mode-start: 0;
+}
+
+@utility fade-always-end {
+    --tw-fade-mode-end: 1;
+}
+
+@utility fade-auto-end {
+    --tw-fade-mode-end: -1;
+}
+
+@utility fade-none-end {
+    --tw-fade-mode-end: 0;
+}
+
+@utility fade-blur-always {
+    --tw-fade-blur-mode: 1;
+}
+
+@utility fade-blur-auto {
+    --tw-fade-blur-mode: -1;
+}
+
+@utility fade-blur-none {
+    --tw-fade-blur-mode: 0;
+}
+
+@utility fade-blur-always-x {
+    --tw-fade-blur-mode-x: 1;
+}
+
+@utility fade-blur-auto-x {
+    --tw-fade-blur-mode-x: -1;
+}
+
+@utility fade-blur-none-x {
+    --tw-fade-blur-mode-x: 0;
+}
+
+@utility fade-blur-always-y {
+    --tw-fade-blur-mode-y: 1;
+}
+
+@utility fade-blur-auto-y {
+    --tw-fade-blur-mode-y: -1;
+}
+
+@utility fade-blur-none-y {
+    --tw-fade-blur-mode-y: 0;
+}
+
+@utility fade-blur-always-top {
+    --tw-fade-blur-mode-top: 1;
+}
+
+@utility fade-blur-auto-top {
+    --tw-fade-blur-mode-top: -1;
+}
+
+@utility fade-blur-none-top {
+    --tw-fade-blur-mode-top: 0;
+}
+
+@utility fade-blur-always-bottom {
+    --tw-fade-blur-mode-bottom: 1;
+}
+
+@utility fade-blur-auto-bottom {
+    --tw-fade-blur-mode-bottom: -1;
+}
+
+@utility fade-blur-none-bottom {
+    --tw-fade-blur-mode-bottom: 0;
+}
+
+@utility fade-blur-always-start {
+    --tw-fade-blur-mode-start: 1;
+}
+
+@utility fade-blur-auto-start {
+    --tw-fade-blur-mode-start: -1;
+}
+
+@utility fade-blur-none-start {
+    --tw-fade-blur-mode-start: 0;
+}
+
+@utility fade-blur-always-end {
+    --tw-fade-blur-mode-end: 1;
+}
+
+@utility fade-blur-auto-end {
+    --tw-fade-blur-mode-end: -1;
+}
+
+@utility fade-blur-none-end {
+    --tw-fade-blur-mode-end: 0;
+}
+
+@utility fade-blur-sm {
+    --tw-fade-blur-strength: var(--fade-blur-sm, 2px);
+}
+
+@utility fade-blur-md {
+    --tw-fade-blur-strength: var(--fade-blur-md, 3px);
+}
+
+@utility fade-blur-lg {
+    --tw-fade-blur-strength: var(--fade-blur-lg, 6px);
+}
+
+@utility tw-fade-scrollbar-webkit {
+    &::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
+    &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar { width: max(0px, var(--tw-fade-scrollbar-width, 15px)); height: max(0px, var(--tw-fade-scrollbar-width, 15px)); }
+    &::-webkit-scrollbar-track,
+    &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb,
+    &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+        background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
+        border-radius: 999px;
+        @media (prefers-contrast: more) {
+            background: var(--tw-fade-scrollbar-thumb, currentColor);
+        }
+        @media (forced-colors: active) {
+            background: var(--tw-fade-scrollbar-thumb, CanvasText);
+        }
+    }
+}
+
+@utility tw-fade-scrollbar-native {
+    @supports not selector(::-webkit-scrollbar) {
+        &:where(:not(.fade-blur-frame)),
+        &:where(.fade-blur-frame) > :first-child {
+            scrollbar-width: thin;
+            scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
+            @media (prefers-contrast: more) {
+                scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+            }
+            @media (forced-colors: active) {
+                scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
+            }
+        }
+    }
+}
+
+@utility fade-scrollbar-safe-y {
+    @supports (animation-timeline: scroll()) {
+        &:where(:not(.fade-blur-frame)),
+        &:where(.fade-blur-frame) > :first-child { scrollbar-gutter: stable; }
+        @supports selector(::-webkit-scrollbar) {
+            --tw-fade-scrollbar: max(0px, var(--tw-fade-scrollbar-width, 15px));
+            @apply tw-fade-scrollbar-webkit;
+        }
+        @apply tw-fade-scrollbar-native;
+    }
+}
+
+@utility fade-scrollbar-safe-x {
+    @supports (animation-timeline: scroll()) {
+        @supports selector(::-webkit-scrollbar) {
+            --tw-fade-scrollbar-block: max(0px, var(--tw-fade-scrollbar-width, 15px));
+            @apply tw-fade-scrollbar-webkit;
+        }
+        @apply tw-fade-scrollbar-native;
+    }
+}
+
+@utility fade-scrollbar-safe-xy {
+    @supports (animation-timeline: scroll()) {
+        &:where(:not(.fade-blur-frame)),
+        &:where(.fade-blur-frame) > :first-child { scrollbar-gutter: stable; }
+        @supports selector(::-webkit-scrollbar) {
+            --tw-fade-scrollbar: max(0px, var(--tw-fade-scrollbar-width, 15px));
+            --tw-fade-scrollbar-block: max(0px, var(--tw-fade-scrollbar-width, 15px));
+            @apply tw-fade-scrollbar-webkit;
+        }
+        @apply tw-fade-scrollbar-native;
+    }
+}

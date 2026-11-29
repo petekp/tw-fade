@@ -1,0 +1,311 @@
+/* tw-fade - CSS scroll-edge fade masking for Tailwind v4. MIT - github.com/petekp/tw-fade */
+
+/* Raw scroll progress interpolates independently of effect selection and activation. */
+@property --tw-fade-scroll-y { syntax: "*"; inherits: false; }
+@property --tw-fade-scroll-inline { syntax: "*"; inherits: false; }
+
+@property --tw-fade-t {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+@property --tw-fade-b {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+@property --tw-fade-l {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+@property --tw-fade-r {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+/*
+Config: keep "*" with NO initial-value. A typed <length> rejects the rem
+fallback and drops the registration in browsers; inherits:false stops nested
+fades from leaking size, travel, clearance, mask, or routing state.
+*/
+@property --tw-fade-size {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-size-y {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-size-x {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-size-top {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-size-bottom {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-size-start {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-size-end {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-travel {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-clear {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-clear-y {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-clear-x {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-clear-top {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-clear-bottom {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-clear-start {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-clear-end {
+    syntax: "*";
+    inherits: false;
+}
+/*
+Opt-in scrollbar protection. Width of the opaque mask strip that shields a
+space-consuming (classic) scrollbar's inline-end column from the fade. Default
+0px = inert (no extra coverage), so base fades are byte-for-byte unchanged.
+fade-scrollbar-safe-y / -xy set it; users may also set --tw-fade-scrollbar directly.
+
+Typed <length>, unlike the "*" properties above, because this one is substituted
+into mask-size -- and a single bad component makes the WHOLE declaration invalid
+at computed-value time, so all six layers fall back to `auto`, which on a
+gradient means the full positioning area. An opaque layer then covers the entire
+element and the fade vanishes. A typed property with an initial value can't do
+that: a value that doesn't parse as a <length> (`11` instead of `11px`) is
+dropped at computed-value time and, with inherits:false, the property falls back
+to its initial value. So the failure mode of a typo is an inert strip rather
+than a silently disabled plugin.
+*/
+@property --tw-fade-scrollbar {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+/*
+Block-axis counterpart, for the horizontal bar along the block end. Separate
+from --tw-fade-scrollbar and separately opt-in because the two gutters are NOT
+equally knowable. scrollbar-gutter:stable reserves the inline gutter whether or
+not the box currently overflows, so the inline strip is safe to apply blind.
+It reserves nothing on the block axis: measured across Chromium and WebKit, the
+block gutter is 0 unless content actually overflows horizontally, and no
+scrollbar-gutter value changes that. A blind block strip would therefore paint
+an opaque band over real CONTENT on every vertical-only scroller.
+
+CSS cannot detect horizontal overflow, but the author knows. So this stays 0
+until fade-scrollbar-safe-x / -xy (or a direct declaration) assert it -- the same
+move as pinning the width: declare the one bit that cannot be derived.
+*/
+@property --tw-fade-scrollbar-block {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+/*
+Public knob for the pinned bar size. Registered rather than left as a bare
+custom property so a malformed value degrades to the initial value instead of
+reaching ::-webkit-scrollbar { width: <garbage> } -- which would drop that
+declaration, un-pin the bar, and leave the strip shielding a column of the
+wrong width.
+
+<length> still admits negative values. That is harmless for the property itself
+but invalid in mask-size, where one negative layer invalidates the whole six-layer
+declaration and silently removes the fade. Every consumption therefore clamps
+the public value with max(0px, ...) -- the bar and both strips all read the same
+sanitized length, so a negative arbitrary utility, theme token, or direct value
+degrades to an inert 0px bar/strip instead.
+
+inherits:true is REQUIRED here, unlike every other property in this file.
+::-webkit-scrollbar is a pseudo-element, and pseudo-elements only see a custom
+property through inheritance from their originating element. Registered with
+inherits:false the pin silently reads the INITIAL value instead of the author's:
+measured, declaring 24px produced an 11px bar in both Chromium and WebKit while
+the strip -- read from the element itself, where the declaration is visible --
+correctly became 24px. That is a 13px opaque slab over content, which is exactly
+the misalignment the pin exists to make impossible.
+
+Inheriting is also what makes fade-scrollbar-width-* useful on an ancestor --
+set it once on <body> and every opted-in scroller below picks it up. The cost of
+that reach is real and worth stating: a nested scroller that has opted in gets
+retuned by an ancestor's setting, since it inherits the value like any other
+custom property. It is inert on elements that never read it (no fade-scrollbar
+utility => no pin, no strip), so the blast radius is "scrollers you already
+opted in", not "the whole page". Override it on the nested scroller to opt out.
+
+15px matches the macOS classic bar. The pin REPLACES the native bar rather than
+decorating it, so this value is the actual hit target the user gets; defaulting
+below native trades pointer accuracy for looks, which is not a default's call.
+*/
+@property --tw-fade-scrollbar-width {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 15px;
+}
+@property --tw-fade-ltr-start-animation {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-end-animation {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-start-animation {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-end-animation {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-start-timeline {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-end-timeline {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-start-timeline {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-end-timeline {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-start-animation-range {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-end-animation-range {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-start-animation-range {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-end-animation-range {
+    syntax: "*";
+    inherits: false;
+}
+
+@theme {
+    --fade-size-xs: calc(var(--spacing, 0.25rem) * 6);
+    --fade-size-sm: calc(var(--spacing, 0.25rem) * 8);
+    --fade-size-md: calc(var(--spacing, 0.25rem) * 12);
+    --fade-size-lg: calc(var(--spacing, 0.25rem) * 16);
+    --fade-size-xl: calc(var(--spacing, 0.25rem) * 20);
+    --fade-size-2xl: calc(var(--spacing, 0.25rem) * 24);
+    --fade-size-3xl: calc(var(--spacing, 0.25rem) * 32);
+    --fade-size-4xl: calc(var(--spacing, 0.25rem) * 40);
+    --fade-travel-xs: calc(var(--spacing, 0.25rem) * 6);
+    --fade-travel-sm: calc(var(--spacing, 0.25rem) * 8);
+    --fade-travel-md: calc(var(--spacing, 0.25rem) * 12);
+    --fade-travel-lg: calc(var(--spacing, 0.25rem) * 16);
+    --fade-travel-xl: calc(var(--spacing, 0.25rem) * 20);
+    --fade-travel-2xl: calc(var(--spacing, 0.25rem) * 24);
+    --fade-travel-3xl: calc(var(--spacing, 0.25rem) * 32);
+    --fade-travel-4xl: calc(var(--spacing, 0.25rem) * 40);
+    --fade-clear-xs: calc(var(--spacing, 0.25rem) * 6);
+    --fade-clear-sm: calc(var(--spacing, 0.25rem) * 8);
+    --fade-clear-md: calc(var(--spacing, 0.25rem) * 12);
+    --fade-clear-lg: calc(var(--spacing, 0.25rem) * 16);
+    --fade-clear-xl: calc(var(--spacing, 0.25rem) * 20);
+    --fade-clear-2xl: calc(var(--spacing, 0.25rem) * 24);
+    --fade-clear-3xl: calc(var(--spacing, 0.25rem) * 32);
+    --fade-clear-4xl: calc(var(--spacing, 0.25rem) * 40);
+    /*
+    Absolute px, not the spacing ramp the scales above use: a scrollbar is device
+    chrome, not typographic rhythm, and it should not resize with the root font.
+    Three steps, each a real native bar width, because there are only about three
+    defensible widths for a scrollbar.
+
+    Deliberately NOT named thin / auto / none. Those are the literal keywords of
+    the real scrollbar-width property -- which this plugin must never set, since
+    setting it makes Blink discard ::-webkit-scrollbar and cancels the pin. A
+    token named `thin` would read like that property and do something else.
+    Unmatched suffixes emit nothing, so fade-scrollbar-width-thin is inert.
+    */
+    --fade-scrollbar-width-sm: 11px; /* slim, below native, for dense chrome */
+    --fade-scrollbar-width-md: 15px; /* the default; macOS classic          */
+    --fade-scrollbar-width-lg: 17px; /* Windows classic / Fluent            */
+}
+
+@keyframes tw-fade-travel-t {
+    from {
+        --tw-fade-t: 0;
+    }
+    to {
+        --tw-fade-t: 1;
+    }
+}
+@keyframes tw-fade-travel-b {
+    from {
+        --tw-fade-b: 1;
+    }
+    to {
+        --tw-fade-b: 0;
+    }
+}
+@keyframes tw-fade-travel-l {
+    from {
+        --tw-fade-l: 0;
+    }
+    to {
+        --tw-fade-l: 1;
+    }
+}
+@keyframes tw-fade-travel-r {
+    from {
+        --tw-fade-r: 1;
+    }
+    to {
+        --tw-fade-r: 0;
+    }
+}
+@keyframes tw-fade-travel-r-leading {
+    from {
+        --tw-fade-r: 0;
+    }
+    to {
+        --tw-fade-r: 1;
+    }
+}
+@keyframes tw-fade-travel-l-trailing {
+    from {
+        --tw-fade-l: 1;
+    }
+    to {
+        --tw-fade-l: 0;
+    }
+}

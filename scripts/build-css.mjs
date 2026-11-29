@@ -108,6 +108,15 @@ const BANNER =
   '/*! tw-fade — framework-free build for plain HTML / CDN.\n' +
   ' * Generated from src/tw-fade.css; do not edit by hand. */\n'
 
+function readBundledSource(filePath) {
+  const dir = path.dirname(filePath)
+  return fs
+    .readFileSync(filePath, 'utf8')
+    .replace(/^@import\s+["'](\.[^"']+)["']\s*;\s*$/gm, (_, rel) =>
+      readBundledSource(path.resolve(dir, rel)),
+    )
+}
+
 /**
  * Compile src/tw-fade.css to a self-contained stylesheet and return it as a
  * string. No files are written — callers (the CLI block below, the test suite)
@@ -121,7 +130,7 @@ export function compileCss({ classes = CLASSES } = {}) {
     let sourcePath = src
     if (classes === CLASSES) {
       sourcePath = path.join(tmp, 'shared-source.css')
-      fs.writeFileSync(sourcePath, sharedPrebuiltSource(fs.readFileSync(src, 'utf8')))
+      fs.writeFileSync(sourcePath, sharedPrebuiltSource(readBundledSource(src)))
     }
     fs.writeFileSync(
       entry,

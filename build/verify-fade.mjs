@@ -22,6 +22,7 @@
  * Usage: node build/verify-fade.mjs [path-to-css]   (defaults to the shipped dist)
  */
 import { chromium } from 'playwright'
+import { runAntiBandingChecks } from './verify-fade-banding.mjs'
 import { fileURLToPath } from 'node:url'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -46,7 +47,10 @@ const HARNESS = `
 
 const blocks = (cls, n) => Array.from({ length: n }, () => `<div class="${cls}"></div>`).join('')
 
-const browser = await chromium.launch()
+const launchArgs = ['--use-gl=angle', '--use-angle=metal', '--enable-gpu-rasterization']
+const browser = await chromium
+  .launch({ args: launchArgs })
+  .catch(() => chromium.launch({ channel: 'chrome', args: launchArgs }))
 
 /**
  * Render `body`, scroll every `[data-scroll]` container to its midpoint (so BOTH
@@ -222,6 +226,8 @@ const nestedSingle = await samplePanel({
   body: `<div class="fade-y" style="padding: 120px 0"><div id="nested-single" data-scroll class="fade-top panel-v">${blocks('vb', 40)}</div></div>`,
 })
 
+const antiBandingChecks = await runAntiBandingChecks({ browser, css })
+
 await browser.close()
 
 const checks = [
@@ -263,6 +269,8 @@ const checks = [
   ['nested fade-top: top edge masked toward background', nestedSingle.top < 60, `top≈${nestedSingle.top.toFixed(0)}`],
   ['nested fade-top: bottom edge remains unmasked', nestedSingle.bottom > 200, `bottom≈${nestedSingle.bottom.toFixed(0)}`],
   ['nested fade-top: middle stays bright', nestedSingle.mid > 200, `mid≈${nestedSingle.mid.toFixed(0)}`],
+
+  ...antiBandingChecks,
 ]
 
 console.log(`CSS: ${path.relative(path.resolve(__dirname, '..'), cssPath)}`)
