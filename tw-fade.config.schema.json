@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unpkg.com/tw-fade/tw-fade.config.schema.json",
+  "title": "tw-fade configuration",
+  "description": "Configuration schema for tw-fade.config.json and twFade() inline Vite plugin options.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "profiles"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional JSON Schema reference."
+    },
+    "version": {
+      "const": 1,
+      "description": "Configuration schema version."
+    },
+    "profiles": {
+      "type": "object",
+      "description": "1 to 4 named blur profiles. A profile named \"default\" maps to fade-blur-{axis}; any other name maps to fade-blur-{name}.",
+      "minProperties": 1,
+      "maxProperties": 4,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(?!^(?:x|y|top|bottom|start|end|frame|scroll|layer|none|always|auto|sm|md|lg|constructor)$)(?!^(?:auto|always|none)-(?:x|y|top|bottom|start|end)$)[a-z][a-z0-9-]{0,31}$": {
+          "$ref": "#/$defs/profile"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "axis": {
+          "type": "string",
+          "enum": ["x", "y"],
+          "default": "y",
+          "description": "Scroll axis for this profile. Horizontal profiles require an explicit HTML dir=\"ltr\" or dir=\"rtl\" on .fade-blur-frame."
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0,
+          "default": 3,
+          "description": "Maximum blur radius in nominal CSS pixels (finite nonnegative number)."
+        },
+        "progressive": {
+          "default": false,
+          "description": "Single-radius blur when false, or multi-stop progressive blur when true (8 stops) or an object.",
+          "oneOf": [
+            { "type": "boolean" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "stops": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 12,
+                  "default": 8,
+                  "description": "Number of progressive blur levels toward the edge (2 through 12)."
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

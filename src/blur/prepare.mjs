@@ -3,8 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
-import { compileBlur } from './precompile.mjs';
-import { extractMaskImages, isValidAssetBase } from './compact.mjs';
+import { isValidAssetBase } from './compact.mjs';
+import { compileArtifacts } from '../init/artifacts.mjs';
 
 const manifestName = 'tw-fade-manifest.json';
 const manifestFormat = 'tw-fade-precompiled-v1';
@@ -29,9 +29,11 @@ async function readOptional(file) {
 }
 
 async function main() {
-  const { values } = parseArgs({
+  const { values, tokens } = parseArgs({
+    tokens: true,
     options: {
       out: { type: 'string', default: 'public/tw-fade' },
+      config: { type: 'string' },
       axis: { type: 'string', default: 'y' },
       strength: { type: 'string', default: '3' },
       progressive: { type: 'boolean', default: false },
@@ -47,80 +49,106 @@ async function main() {
 Generate CSS and SVG for a plain HTML blur wrapper.
 
   --out <directory>   Output directory (default: public/tw-fade)
-  --axis <x|y>        Scroll axis (default: y)
-  --strength <px>     Maximum blur radius (default: 3)
-  --progressive       Use multiple blur radii toward the edges
-  --stops <2..12>     Progressive blur levels (default: 8)
+  --config <path>     Read 1-4 named profiles from tw-fade.config.json (auto-detected if present)
+  --axis <x|y>        Single-profile scroll axis (default: y)
+  --strength <px>     Single-profile maximum blur radius (default: 3)
+  --progressive       Single-profile progressive blur toward the edges
+  --stops <2..12>     Single-profile progressive blur levels (default: 8)
   --asset-base <url>  Extract PNG masks to external files under this URL base
   --json              Also write filters.json for server templates
   --help              Show this help
 
-Serve the output over HTTP(S). Load blur.css and inline filters.svg once
-per document. Use fade-blur-frame on the outer div and fade-blur-scroll plus the axis
-class on its scrolling child.`);
+Load blur.css and inline filters.svg once per document. With --asset-base,
+serve the output over HTTP(S). Use fade-blur-frame on the outer div and
+fade-blur-scroll plus each profile class (for example fade-blur-y) on its scrolling child.
+Docs: docs/blur-manual.md`);
     return;
   }
 
   const directory = path.resolve(values.out);
-  const strength = Number(values.strength);
-  const stops = values.stops === undefined ? 8 : Number(values.stops);
   const assetBase = values['asset-base'];
   if (!values.out.trim()) throw new Error('--out must name a directory');
   if (assetBase !== undefined && !isValidAssetBase(assetBase)) {
     throw new Error('--asset-base must be a relative path, root path, or HTTPS URL ending in /');
   }
-  if (!values.strength.trim() || !Number.isFinite(strength) || strength < 0) {
-    throw new Error('--strength must be a finite nonnegative number');
+
+  const singleProfileFlags = new Set(['axis', 'strength', 'progressive', 'stops']);
+  const usedSingleProfileFlags = tokens.some(
+    token => token.kind === 'option' && singleProfileFlags.has(token.name),
+  );
+  const defaultConfigPath = path.resolve('tw-fade.config.json');
+  const defaultConfigBytes = values.config === undefined ? await readOptional(defaultConfigPath) : null;
+
+  if (values.config !== undefined && usedSingleProfileFlags) {
+    throw new Error(
+      'Cannot combine --config with single-profile flags (--axis, --strength, --progressive, --stops). Edit the config file or omit --config.',
+    );
   }
-  if (!['x', 'y'].includes(values.axis)) throw new Error('--axis must be x or y');
-  if (values.stops !== undefined && !values.progressive) {
-    throw new Error('--stops requires --progressive');
-  }
-  if (!Number.isInteger(stops) || stops < 2 || stops > 12) {
-    throw new Error('--stops must be an integer from 2 through 12');
+  if (values.config === undefined && defaultConfigBytes !== null && usedSingleProfileFlags) {
+    throw new Error(
+      'Found tw-fade.config.json in the current directory. Pass --config ./tw-fade.config.json to use it, or remove --axis/--strength/--progressive/--stops so tw-fade.config.json is not silently ignored.',
+    );
   }
 
-  const selector = `.fade-blur-frame > .fade-blur-scroll.fade-blur-${values.axis}`;
-  const frameSelector = '.fade-blur-frame:has(> .fade-blur-scroll)';
-  const viewportSelector = '.fade-blur-frame > .fade-blur-scroll';
-  const profile = compileBlur({
-    strength,
-    stops,
-    axis: values.axis,
-    selector,
-    viewportSelector,
-    progressive: values.progressive,
+  let configInput;
+  if (values.config !== undefined) {
+    const raw = await readOptional(path.resolve(values.config));
+    if (raw === null) {
+      throw new Error(`Configuration file not found: ${values.config}`);
+    }
+    configInput = JSON.parse(raw.toString('utf8'));
+  } else if (defaultConfigBytes !== null && !usedSingleProfileFlags) {
+    configInput = JSON.parse(defaultConfigBytes.toString('utf8'));
+  } else {
+    const strength = Number(values.strength);
+    const stops = values.stops === undefined ? 8 : Number(values.stops);
+    if (!values.strength.trim() || !Number.isFinite(strength) || strength < 0) {
+      throw new Error('--strength must be a finite nonnegative number');
+    }
+    if (!['x', 'y'].includes(values.axis)) throw new Error('--axis must be x or y');
+    if (values.stops !== undefined && !values.progressive) {
+      throw new Error('--stops requires --progressive');
+    }
+    if (!Number.isInteger(stops) || stops < 2 || stops > 12) {
+      throw new Error('--stops must be an integer from 2 through 12');
+    }
+    configInput = {
+      version: 1,
+      profiles: {
+        default: {
+          axis: values.axis,
+          strength,
+          progressive: values.progressive ? { stops } : false,
+        },
+      },
+    };
+  }
+
+  const artifacts = await compileArtifacts(configInput, {
+    assetBase,
+    extractMasks: assetBase !== undefined,
+    stylesheetName: 'blur.css',
   });
-  const baseCss = await fs.readFile(new URL('../../dist/tw-fade.css', import.meta.url), 'utf8');
-  const wrapperCss = `
-${frameSelector} {
-  contain: layout;
-  overflow: visible;
-  border-radius: var(--fade-blur-corner-radius, 0px);
-}
-:where(${viewportSelector}) {
-  position: relative;
-  overflow: auto;
-  border-radius: 0;
-  clip-path: inset(0 round var(--fade-blur-corner-radius, 0px));
-}
-.fade-blur-frame:has(> :where(.fade-blur-scroll):focus-visible) { outline: auto; }
-:where(${viewportSelector}):focus-visible { outline: none; }
-@media(forced-colors:active){.fade-blur-frame > .fade-blur-scroll{filter:none!important;box-shadow:none!important}}
-`;
-  const rawDefinitions = `<defs>${profile.definitions}</defs><metadata id="${profile.readyId}"></metadata>`;
-  const extracted =
-    assetBase === undefined
-      ? { definitions: rawDefinitions, images: new Map() }
-      : extractMaskImages(rawDefinitions, assetBase);
-  const { definitions } = extracted;
+
+  const { definitions } = artifacts;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="tw-fade-filter-bank" aria-hidden="true" focusable="false" width="0" height="0">${definitions}</svg>`;
+  const primaryConfiguration = artifacts.configurations[0];
   const files = new Map([
-    ['blur.css', baseCss + '\n' + profile.css + wrapperCss],
+    ['blur.css', artifacts.stylesheet],
     ['filters.svg', svg],
-    ...(values.json ? [['filters.json', JSON.stringify({ definitions, configuration: profile.configuration }) + '\n']] : []),
-    ...profile.assets.map(asset => [asset.fileName, asset.data]),
-    ...extracted.images,
+    ...(values.json
+      ? [
+          [
+            'filters.json',
+            JSON.stringify({
+              definitions,
+              configuration: primaryConfiguration,
+              profiles: artifacts.profiles,
+            }) + '\n',
+          ],
+        ]
+      : []),
+    ...artifacts.images,
   ]);
 
   const manifestFile = path.join(directory, manifestName);
@@ -149,12 +177,15 @@ ${frameSelector} {
   }
   await fs.writeFile(manifestFile, JSON.stringify({
     format: manifestFormat,
-    configuration: profile.configuration,
+    assetBase: assetBase ?? null,
+    configuration: primaryConfiguration,
+    profiles: artifacts.profiles,
     files: Object.fromEntries([...files].map(([name, content]) => [name, hash(content)])),
   }, null, 2) + '\n');
-  console.log(`Generated ${selector} in ${directory}.`);
+  const classList = artifacts.profiles.map(profile => `.fade-blur-scroll.${profile.className}`).join(', ');
+  console.log(`Generated .fade-blur-frame > ${classList} in ${directory}.`);
   console.log('Load blur.css and inline filters.svg once per document.');
-  console.log('Set --fade-blur-corner-radius, backgrounds and shadows on the outer frame. Set the scrolling height on its child.');
+  console.log('Set --fade-blur-corner-radius, backgrounds and shadows on the outer frame. Set scrolling size on its child.');
 }
 
 main().catch(error => {

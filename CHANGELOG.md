@@ -18,13 +18,14 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 **Migration:** None.
 
-## [0.11.0] - 2026-11-14
+## [0.11.0] - 2026-11-29
 
 **Migration:** Build-time blur is opt-in. Updating the package alone leaves existing opacity fades and `0.10.0` CSS-only blur unchanged. Follow [adopting generated blur](./MIGRATING.md#adopting-generated-blur) when you want rounded blur containers to clip cleanly without the `0.10.0` corner rim.
 
 ### Added
 
-- `tw-fade init` and `tw-fade/vite` generate edge-blur CSS and shared SVG filter banks during Vite builds for single-page `spa` and multi-page `mpa` HTML apps. `tw-fade.config.json` is optional and supports 1 to 4 named profiles. `tw-fade/presets` encodes and validates shareable settings codes.
+- `tw-fade init`, `tw-fade/vite`, and `tw-fade generate` compile shared precompiled edge-blur CSS and compacted SVG filter banks from `tw-fade.config.json` (1 to 4 profiles, optional `$schema`), supporting Vite 5 through 8 `spa`/`mpa` builds, SSR frameworks via `--config`, `init --undo`, `tw-fade check [--dist <dir>] [--json]`, `--version`, and `AGENTS.md` agent setup routing. `tw-fade/presets` encodes and validates shareable settings codes.
+- `tw-fade/blur` and `tw-fade/presets` support both ESM `import` and Node 20.19+ CommonJS `require()`.
 - `tw-fade generate` writes standalone CSS and SVG files for plain HTML blur wrappers with no framework or browser JavaScript. Passing `--asset-base <url>` writes separate PNG mask files so strict `img-src 'self'` Content Security Policies can block inline `data:` images.
 - `renderFadeBlur` in `tw-fade/blur` generates per-instance blur markup, CSS, and same-origin assets during a build or server render. Passing an optional `key` string keeps generated CSS class and SVG filter names stable across builds when only inner HTML text changes.
 - `tw-fade` prints usage and exits cleanly on bare `tw-fade`, `--help`, and `-h`, including subcommand help flags.
@@ -32,7 +33,7 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 ### Changed
 
-- Precompiled blur uses 8 onset steps, compacts SVG transfer tables, and moves Chromium's native filter bank into the external `native-*.svg` asset to shrink inline HTML definitions.
+- Precompiled blur uses 8 onset steps, compacts SVG transfer tables and self-closing filter tags, sets zero-specificity `min-inline-size: 0` on blur frames so Grid and Flex layouts constrain horizontal scrollers cleanly, and inlines Chromium's native filter bank alongside extracted PNG masks so slow scrolling never re-fetches external SVG assets or flickers.
 - Precompiled scrollers match literal unprefixed `fade-blur-always` and `fade-blur-none` mode classes on the scrolling child and use a fixed `8px` onset ramp.
 - Generated blur uses a dedicated Safari filter alongside geometry-corrected filters for Chromium and Firefox. SVG blur still blurs space-consuming classic scrollbars inside the scroller. Fractional sizes can show edge color shifts in Firefox and Safari, and multiple progressive blur scrollers can slow scrolling. See [rendering limits](./BLUR.md#browser-rendering-limits).
 - The demo site uses deterministic generated blur keys and shared Fade, Blur, and Both controls.
@@ -41,6 +42,7 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 - `fade-scrollbar-safe-y`, `fade-scrollbar-safe-x`, and `fade-scrollbar-safe-xy` protect opacity fades whether placed on `fade-blur-frame` or directly on its scrolling child.
 - Horizontal right-to-left scrollers clear their trailing opacity fade and precompiled blur at maximum scroll on fractional pixel widths.
+- Opacity fades apply zero-bias 4x4 Bayer ordered dithering via pure CSS masks alongside Chromium's zero-specificity single-pass `backdrop-filter: opacity(1)`, eliminating 8-bit contour steps and banding stripes on dark and low-contrast surfaces while preserving strict CSP compatibility and author `backdrop-*` overrides (`backdrop-filter` makes plain Chromium scrollers containing blocks for `position: fixed` descendants; use `backdrop-filter-none` if fixed descendants must escape).
 
 ### Security
 

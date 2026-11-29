@@ -1,6 +1,6 @@
-# Stylesheet-only blur
+# Legacy stylesheet-only blur (`0.10.0`)
 
-The following setup is the existing `0.10.0` renderer. It remains available, but generated blur avoids its backdrop-compositing corner artifacts in the verified Chrome layouts.
+The following setup is the legacy `0.10.0` CSS-only renderer. For new `0.11.0+` projects, start with [AGENTS.md](../AGENTS.md) or the [precompiled setup](../BLUR-SETUP.md), which avoids backdrop-compositing corner artifacts and uses an isolated SVG filter renderer.
 
 Put `fade-blur-frame`, effect selectors, and configuration on the outer frame. Its first child must be the scrolling element. Size that child for your layout and give it `overflow: auto`.
 

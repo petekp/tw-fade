@@ -195,3 +195,107 @@ test("init accepts common Vite dev and TypeScript build scripts and rejects conf
     );
   }
 });
+
+test("init preserves tarball, file:, and workspace dependency declarations when installed version matches, and omits empty Plan on repeat", async (t) => {
+  for (const spec of ["file:../tw-fade-0.11.0.tgz", "workspace:*", `>=${version}`]) {
+    const directory = await project(t);
+    const pkgPath = path.join(directory, "package.json");
+    const pkg = JSON.parse(await fs.readFile(pkgPath, "utf8"));
+    pkg.devDependencies["tw-fade"] = spec;
+    await fs.writeFile(pkgPath, JSON.stringify(pkg));
+
+    const first = await run(directory, "init", "--yes");
+    assert.match(first.stdout, /Plan:\n/);
+    assert.equal(first.stdout.includes("tw-fade dependency:"), false);
+    const updated = JSON.parse(await fs.readFile(pkgPath, "utf8"));
+    assert.equal(updated.devDependencies["tw-fade"], spec);
+    assert.equal(updated.twFade.integration.dependency, spec);
+
+    const repeat = await run(directory, "init", "--yes");
+    assert.equal(repeat.stdout.includes("Plan:"), false);
+    assert.match(repeat.stdout, /Already configured\. No files changed\./);
+  }
+
+  const stale = await project(t);
+  const stalePkgPath = path.join(stale, "package.json");
+  const stalePkg = JSON.parse(await fs.readFile(stalePkgPath, "utf8"));
+  stalePkg.devDependencies["tw-fade"] = "^0.10.0";
+  await fs.writeFile(stalePkgPath, JSON.stringify(stalePkg));
+  const dry = await run(stale, "init", "--dry-run");
+  assert.match(dry.stdout, /tw-fade dependency:/);
+});
+
+test("init detects parent workspace lockfiles, exits 2 without --yes, supports vite serve / tsc --noEmit / --undo / --version", async (t) => {
+  const ver = await run(root, "--version");
+  assert.equal(ver.stdout.trim(), version);
+
+  // Non-TTY without --yes exits 2 with explicit no-change output
+  const nonTty = await project(t);
+  await assert.rejects(run(nonTty, "init"), (err) => {
+    assert.equal(err.code, 2);
+    assert.match(err.stdout, /No files changed\. Re-run with --yes/);
+    return true;
+  });
+
+  // Workspace lockfile in parent dir blocks when install needed, succeeds when pre-installed
+  const wsRoot = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-ws-"));
+  t.after(() => fs.rm(wsRoot, { recursive: true, force: true }));
+  await fs.writeFile(path.join(wsRoot, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+  const appDir = path.join(wsRoot, "apps", "web");
+  await fs.mkdir(path.join(appDir, "node_modules"), { recursive: true });
+  await fs.symlink(root, path.join(appDir, "node_modules/tw-fade"), "dir");
+  await fs.writeFile(path.join(appDir, "index.html"), "<!doctype html><html><body></body></html>");
+  await fs.writeFile(path.join(appDir, "vite.config.mjs"), "export default {};\n");
+  await fs.writeFile(
+    path.join(appDir, "package.json"),
+    JSON.stringify({
+      name: "ws-web",
+      private: true,
+      type: "module",
+      scripts: { dev: "vite serve", build: "tsc --noEmit && vite build" },
+      devDependencies: { vite: "^8.0.0" },
+    }),
+  );
+  await assert.rejects(
+    run(appDir, "init", "--yes"),
+    /Detected pnpm workspace.*pnpm add -D tw-fade.*twFade\(\)/,
+  );
+
+  // Install workspace:* spec -> init succeeds and --undo cleanly reverts while preserving config
+  await fs.writeFile(
+    path.join(appDir, "package.json"),
+    JSON.stringify({
+      name: "ws-web",
+      private: true,
+      type: "module",
+      scripts: { dev: "vite serve", build: "tsc --noEmit && vite build" },
+      devDependencies: { vite: "^8.0.0", "tw-fade": "workspace:*" },
+    }),
+  );
+  await fs.writeFile(
+    path.join(appDir, "tw-fade.config.json"),
+    JSON.stringify({ version: 1, profiles: { default: { axis: "y", strength: 4 } } }),
+  );
+  await run(appDir, "init", "--yes");
+  const applied = JSON.parse(await fs.readFile(path.join(appDir, "package.json"), "utf8"));
+  assert.equal(applied.scripts.dev, "vite serve --config ./tw-fade.vite.mjs");
+  assert.equal(applied.scripts.build, "tsc --noEmit && vite build --config ./tw-fade.vite.mjs");
+
+  await run(appDir, "init", "--undo", "--yes");
+  const reverted = JSON.parse(await fs.readFile(path.join(appDir, "package.json"), "utf8"));
+  assert.equal(reverted.scripts.dev, "vite serve");
+  assert.equal(reverted.scripts.build, "tsc --noEmit && vite build");
+  assert.equal(reverted.twFade, undefined);
+  assert.equal(
+    await fs.stat(path.join(appDir, "tw-fade.vite.mjs")).catch(() => null),
+    null,
+  );
+  assert.ok(await fs.stat(path.join(appDir, "tw-fade.config.json")));
+
+  // Refusals guide SSR & custom-script users to exact fallback paths
+  const nextApp = await project(t);
+  const nextPkg = JSON.parse(await fs.readFile(path.join(nextApp, "package.json"), "utf8"));
+  nextPkg.devDependencies.next = "15.0.0";
+  await fs.writeFile(path.join(nextApp, "package.json"), JSON.stringify(nextPkg));
+  await assert.rejects(run(nextApp, "init", "--yes"), /tw-fade generate --help/);
+});

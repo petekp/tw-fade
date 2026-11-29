@@ -29,14 +29,20 @@ export default function twFade(options) {
     name: "tw-fade",
     async configResolved(config) {
       if (config.build.ssr || !["spa", "mpa"].includes(config.appType))
-        throw new Error("tw-fade supports Vite client-side HTML apps only");
+        throw new Error(
+          "tw-fade supports Vite client-side HTML apps only. For SSR frameworks (Next, Astro, SvelteKit, Nuxt), run `npx tw-fade generate --help` (docs/blur-manual.md) or use renderFadeBlur from `tw-fade/blur` (BLUR.md).",
+        );
       if (
         config.plugins.filter((plugin) => plugin.name === "tw-fade").length !==
         1
       )
-        throw new Error("tw-fade is installed more than once");
+        throw new Error(
+          "tw-fade is installed more than once. Remove the duplicate twFade() call or run `npx tw-fade init --undo`.",
+        );
       if (!config.base.startsWith("/") || config.base.startsWith("//"))
-        throw new Error("tw-fade requires a same-origin absolute base path");
+        throw new Error(
+          "tw-fade requires a same-origin absolute base path such as '/' or '/app/' (not './' or protocol-relative URLs).",
+        );
       base = config.base;
       configFile = path.join(config.root, "tw-fade.config.json");
       if (
@@ -46,7 +52,7 @@ export default function twFade(options) {
           .catch(() => null))
       )
         throw new Error(
-          "public/tw-fade already exists; tw-fade will not shadow its files",
+          "public/tw-fade already exists; tw-fade will not shadow its files. Remove public/tw-fade to let tw-fade/vite manage assets, or remove twFade() if using standalone `tw-fade generate`.",
         );
       artifacts = await generate();
     },
@@ -94,11 +100,9 @@ export default function twFade(options) {
           "Content-Type",
           file.endsWith(".css")
             ? "text/css"
-            : file.endsWith(".svg")
-              ? "image/svg+xml"
-              : file.endsWith(".png")
-                ? "image/png"
-                : "application/json",
+            : file.endsWith(".png")
+              ? "image/png"
+              : "application/json",
         );
         res.setHeader("Cache-Control", "no-store");
         res.end(content);

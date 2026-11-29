@@ -152,6 +152,7 @@ test("tw-fade/vite serves dev assets, injects stylesheet and filter bank, reload
   assert.ok(emitted.some((entry) => /^tw-fade\/blur-[a-f0-9]{16}\.css$/.test(entry.fileName)));
   assert.ok(emitted.some((entry) => entry.fileName === "tw-fade/manifest.json"));
   assert.ok(emitted.some((entry) => /^tw-fade\/mask-[a-f0-9]{16}\.png$/.test(entry.fileName)));
+  assert.equal(emitted.some((entry) => entry.fileName.endsWith(".svg")), false);
 
   httpServer.emit("close");
   assert.equal(watcher.listenerCount("change"), 0);

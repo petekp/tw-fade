@@ -22,14 +22,19 @@ const object = (value) =>
   (Object.getPrototypeOf(value) === Object.prototype ||
     Object.getPrototypeOf(value) === null);
 function keys(value, allowed, label) {
-  if (
-    !object(value) ||
-    Object.keys(value).some((key) => !allowed.includes(key))
-  )
-    throw new Error(`Invalid ${label} fields`);
+  if (!object(value)) throw new Error(`Invalid ${label} fields`);
+  const unexpected = Object.keys(value).filter(
+    (key) => !allowed.includes(key),
+  );
+  if (unexpected.length) {
+    throw new Error(`Invalid ${label} fields: ${unexpected.join(", ")}`);
+  }
 }
 export function normalizeConfig(input) {
-  keys(input, ["version", "profiles"], "configuration");
+  keys(input, ["$schema", "version", "profiles"], "configuration");
+  if (input.$schema !== undefined && typeof input.$schema !== "string") {
+    throw new Error("Expected $schema to be a string");
+  }
   if (input.version !== 1 || !object(input.profiles))
     throw new Error("Expected configuration version 1 and named profiles");
   const entries = Object.entries(input.profiles).sort(([a], [b]) =>

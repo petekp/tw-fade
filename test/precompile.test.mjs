@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { parseFragment } from "parse5";
@@ -51,7 +52,7 @@ test("compileArtifacts deduplicates identical filter banks, extracts PNG masks, 
   const filters = nodes.filter((node) => node.tagName === "filter");
   const distinctBankCount = 3;
   const stepsPerBank = 17;
-  const engineModesPerStep = 2;
+  const engineModesPerStep = 3;
   assert.equal(filters.length, distinctBankCount * stepsPerBank * engineModesPerStep);
 
   const ids = nodes.map((node) => attr(node, "id")).filter(Boolean);
@@ -60,34 +61,19 @@ test("compileArtifacts deduplicates identical filter banks, extracts PNG masks, 
 
   const stylesheet = result.files.get(result.cssFileName);
   assert.equal(stylesheet.includes("__TW_NATIVE_ASSET__"), false);
+  assert.equal(
+    [...result.files.keys()].some((name) => name.endsWith(".svg")),
+    false,
+  );
+  assert.equal(/\.svg/i.test(stylesheet), false);
   const inlineRefs = [...stylesheet.matchAll(/url\(["']?#([^"')]+)["']?\)/g)].map(
     (match) => match[1],
   );
   assert.ok(inlineRefs.length > 0);
+  assert.equal(inlineRefs.some((refId) => refId.endsWith("-source")), false);
+  assert.ok(inlineRefs.some((refId) => refId.endsWith("-native")));
   for (const refId of inlineRefs) {
     assert.ok(inlineIdSet.has(refId), `missing inline SVG target #${refId}`);
-  }
-
-  const nativeIdCache = new Map();
-  const nativeRefs = [
-    ...stylesheet.matchAll(/url\(["']?\.\/(native-[a-f0-9]{16}\.svg)#([^"')]+)["']?\)/g),
-  ];
-  assert.ok(nativeRefs.length > 0);
-  for (const [, svgName, targetId] of nativeRefs) {
-    if (!nativeIdCache.has(svgName)) {
-      const svgText = result.files.get(svgName);
-      assert.equal(typeof svgText, "string", `missing external SVG ${svgName}`);
-      assert.equal(svgText.includes("data:image/png;base64,"), true);
-      const parsedNative = parseFragment(svgText).childNodes[0];
-      nativeIdCache.set(
-        svgName,
-        new Set(walk(parsedNative).map((node) => attr(node, "id")).filter(Boolean)),
-      );
-    }
-    assert.ok(
-      nativeIdCache.get(svgName).has(targetId),
-      `missing #${targetId} inside ${svgName}`,
-    );
   }
 
   const tableSizes = new Set(
@@ -135,12 +121,28 @@ test("compileArtifacts deduplicates identical filter banks, extracts PNG masks, 
   for (const filter of filters) {
     const defined = new Set(["SourceGraphic"]);
     for (const primitive of filter.childNodes.filter((node) => node.tagName)) {
+      for (const entry of primitive.attrs ?? []) {
+        assert.equal(
+          entry.value.includes("calc("),
+          false,
+          `filter ${attr(filter, "id")} must not emit calc() attribute`,
+        );
+      }
       for (const inputAttr of ["in", "in2"]) {
         const ref = attr(primitive, inputAttr);
         if (ref !== undefined) {
           assert.ok(
             defined.has(ref),
             `filter ${attr(filter, "id")} references undefined input "${ref}"`,
+          );
+        }
+      }
+      if (primitive.tagName === "feMerge") {
+        for (const mergeNode of primitive.childNodes.filter((node) => node.tagName === "feMergeNode")) {
+          const ref = attr(mergeNode, "in");
+          assert.ok(
+            ref !== undefined && defined.has(ref),
+            `filter ${attr(filter, "id")} feMergeNode references undefined input "${ref}"`,
           );
         }
       }
@@ -165,12 +167,24 @@ test("tw-fade generate writes owned assets, protects local edits, refuses symlin
     "--json",
   ]);
   const initialFiles = (await fs.readdir(outDir)).sort();
-  const initialNative = initialFiles.find((name) => /^native-[a-f0-9]{16}\.svg$/.test(name));
-  assert.ok(initialNative, "expected native Chromium SVG asset");
   assert.deepEqual(
     initialFiles,
-    ["blur.css", "filters.json", "filters.svg", initialNative, "tw-fade-manifest.json"].sort(),
+    ["blur.css", "filters.json", "filters.svg", "tw-fade-manifest.json"].sort(),
   );
+
+  const legacyNative = "native-0123456789abcdef.svg";
+  const legacyContent = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>";
+  const legacyDigest = createHash("sha256").update(legacyContent).digest("hex");
+  const manifestPath = path.join(outDir, "tw-fade-manifest.json");
+  const manifestData = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+  manifestData.files[legacyNative] = legacyDigest;
+  await fs.writeFile(manifestPath, JSON.stringify(manifestData, null, 2) + "\n");
+  await fs.writeFile(path.join(outDir, legacyNative), legacyContent + " ");
+  await assert.rejects(
+    execute(process.execPath, [prepare, "--out", outDir, "--strength", "4", "--json"]),
+    new RegExp(`Refusing to overwrite local work in ${legacyNative}`),
+  );
+  await fs.writeFile(path.join(outDir, legacyNative), legacyContent);
 
   await execute(process.execPath, [
     prepare,
@@ -183,10 +197,8 @@ test("tw-fade generate writes owned assets, protects local edits, refuses symlin
     "4",
   ]);
   const updatedFiles = (await fs.readdir(outDir)).sort();
-  const updatedNative = updatedFiles.find((name) => /^native-[a-f0-9]{16}\.svg$/.test(name));
-  assert.notEqual(updatedNative, initialNative);
   assert.equal(updatedFiles.includes("filters.json"), false);
-  assert.equal(updatedFiles.includes(initialNative), false);
+  assert.equal(updatedFiles.includes(legacyNative), false);
 
   await fs.appendFile(path.join(outDir, "blur.css"), "\n/* local edit */\n");
   await assert.rejects(
@@ -225,12 +237,12 @@ test("tw-fade check validates configuration and rejects directories without conf
   assert.match(stdout, /fade-blur-reading/);
 });
 
-test("tw-fade generate --asset-base extracts binary PNG masks idempotently and leaves native SVG relative", async (t) => {
+test("tw-fade generate --asset-base extracts binary PNG masks idempotently with inline native SVG", async (t) => {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-asset-base-"));
   t.after(() => fs.rm(tmp, { recursive: true, force: true }));
   const outDir = path.join(tmp, "out");
 
-  for (const badBase of ["assets/no-leading/", "/missing-slash"]) {
+  for (const badBase of ["assets/no-leading/", "/missing-slash", "https://"]) {
     await assert.rejects(
       execute(process.execPath, [cli, "generate", "--out", outDir, "--asset-base", badBase]),
       /--asset-base/,
@@ -253,9 +265,8 @@ test("tw-fade generate --asset-base extracts binary PNG masks idempotently and l
 
   const files = (await fs.readdir(outDir)).sort();
   const masks = files.filter((name) => /^mask-[a-f0-9]{16}\.png$/.test(name));
-  const nativeFile = files.find((name) => /^native-[a-f0-9]{16}\.svg$/.test(name));
   assert.ok(masks.length > 0);
-  assert.ok(nativeFile);
+  assert.equal(files.some((name) => /^native-[a-f0-9]{16}\.svg$/.test(name)), false);
 
   const svg = await fs.readFile(path.join(outDir, "filters.svg"), "utf8");
   const json = JSON.parse(await fs.readFile(path.join(outDir, "filters.json"), "utf8"));
@@ -263,12 +274,138 @@ test("tw-fade generate --asset-base extracts binary PNG masks idempotently and l
   assert.equal(svg.includes("data:image/png;base64,"), false);
   assert.equal(json.definitions.includes("data:image/png;base64,"), false);
   assert.ok(svg.includes("/tw-fade/" + masks[0]));
-  assert.ok(css.includes(`./${nativeFile}#`));
-  assert.equal(css.includes(`/tw-fade/${nativeFile}`), false);
+  assert.equal(/\.svg/i.test(css), false);
+  assert.equal(css.includes("-source"), false);
+  assert.ok(css.includes("-native"));
+  assert.ok(css.includes(":where(.fade-blur-frame:has(> .fade-blur-scroll))"));
+  assert.match(css, /min-inline-size:\s*0/);
+  assert.equal(/<\/fe(?:Flood|Composite|Image|FuncA|GaussianBlur|Offset|Tile|Morphology|ConvolveMatrix|ColorMatrix)>/.test(svg), false);
+  assert.ok(/<feFlood [^>]*\/>/.test(svg));
 
   await execute(process.execPath, [cli, "generate", "--out", outDir, "--strength", "5"]);
   const afterDrop = await fs.readdir(outDir);
   assert.equal(afterDrop.some((name) => name.startsWith("mask-")), false);
   const inlineSvg = await fs.readFile(path.join(outDir, "filters.svg"), "utf8");
   assert.equal(inlineSvg.includes("data:image/png;base64,"), true);
+});
+
+test("tw-fade generate supports --config, refuses mixed config+flags, and tw-fade check --dist --json verifies emitted assets", async (t) => {
+  const { normalizeConfig, encodePreset } = await import("tw-fade/presets");
+  assert.throws(
+    () => normalizeConfig({ version: 1, badKey: true, profiles: { default: {} } }),
+    /Invalid configuration fields: badKey/,
+  );
+  const withSchema = normalizeConfig({
+    $schema: "https://unpkg.com/tw-fade/tw-fade.config.schema.json",
+    version: 1,
+    profiles: { default: { axis: "y", strength: 4 }, rail: { axis: "x", strength: 3 } },
+  });
+  assert.equal("$schema" in withSchema, false);
+  assert.equal(encodePreset({ $schema: "x", version: 1, profiles: { default: {} } }).startsWith("tf1."), true);
+
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-check-dist-"));
+  t.after(() => fs.rm(tmp, { recursive: true, force: true }));
+  const configPath = path.join(tmp, "tw-fade.config.json");
+  await fs.writeFile(
+    configPath,
+    JSON.stringify({
+      $schema: "https://unpkg.com/tw-fade/tw-fade.config.schema.json",
+      version: 1,
+      profiles: {
+        default: { axis: "y", strength: 5 },
+        rail: { axis: "x", strength: 4 },
+      },
+    }),
+  );
+
+  // Mixing cwd tw-fade.config.json with single-profile flags must fail loudly
+  await assert.rejects(
+    execute(process.execPath, [cli, "generate", "--out", path.join(tmp, "out"), "--strength", "6"], { cwd: tmp }),
+    /Found tw-fade\.config\.json/,
+  );
+
+  const outDir = path.join(tmp, "public", "tw-fade");
+  await execute(
+    process.execPath,
+    [cli, "generate", "--config", configPath, "--out", outDir, "--asset-base", "/tw-fade/", "--json"],
+    { cwd: tmp },
+  );
+  const fJson = JSON.parse(await fs.readFile(path.join(outDir, "filters.json"), "utf8"));
+  assert.deepEqual(
+    fJson.profiles.map((p) => p.className).sort(),
+    ["fade-blur-rail", "fade-blur-y"],
+  );
+  const svgMarkup = await fs.readFile(path.join(outDir, "filters.svg"), "utf8");
+  await fs.writeFile(
+    path.join(outDir, "index.html"),
+    `<!doctype html><html><head><link rel="stylesheet" href="/tw-fade/blur.css"></head><body>${svgMarkup}<div class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-y"></div></div></body></html>`,
+  );
+
+  const okRun = await execute(process.execPath, [cli, "check", "--dist", outDir, "--json"], { cwd: tmp });
+  const okJson = JSON.parse(okRun.stdout);
+  assert.equal(okJson.ok, true);
+  assert.equal(okJson.checkedHtml, 1);
+  assert.deepEqual(okJson.missingAssets, []);
+  assert.deepEqual(okJson.duplicateFilterIds, []);
+
+  // Duplicate SVG bank IDs must fail check --dist --json
+  await fs.writeFile(
+    path.join(outDir, "index.html"),
+    `<!doctype html><html><head><link rel="stylesheet" href="/tw-fade/blur.css"></head><body>${svgMarkup}${svgMarkup}</body></html>`,
+  );
+  await assert.rejects(
+    execute(process.execPath, [cli, "check", "--dist", outDir, "--json"], { cwd: tmp }),
+    (err) => {
+      const res = JSON.parse(err.stdout);
+      assert.equal(res.ok, false);
+      assert.ok(res.duplicateFilterIds.length > 0);
+      assert.ok(res.errors.length > 0);
+      return true;
+    },
+  );
+
+  // Direct tw-fade/vite setup without config file passes check (including .cjs configs)
+  const directDir = path.join(tmp, "direct");
+  await fs.mkdir(directDir, { recursive: true });
+  await fs.writeFile(path.join(directDir, "vite.config.cjs"), `const twFade = require("tw-fade/vite"); module.exports = { plugins: [twFade] };\n`);
+  const directCheck = await execute(process.execPath, [cli, "check", "--json"], { cwd: directDir });
+  assert.equal(JSON.parse(directCheck.stdout).mode, "direct-plugin");
+
+  // Invalid tw-fade.config.json must fail check even if vite.config.* uses direct tw-fade/vite
+  await fs.writeFile(path.join(directDir, "tw-fade.config.json"), "{ invalid json");
+  await assert.rejects(
+    execute(process.execPath, [cli, "check", "--json"], { cwd: directDir }),
+    (err) => {
+      const res = JSON.parse(err.stdout);
+      assert.equal(res.ok, false);
+      assert.ok(res.errors.length > 0);
+      return true;
+    },
+  );
+
+  // Missing --dist directory must return structured JSON error when --json is set
+  await assert.rejects(
+    execute(process.execPath, [cli, "check", "--dist", "does-not-exist", "--json"], { cwd: tmp }),
+    (err) => {
+      const res = JSON.parse(err.stdout);
+      assert.equal(res.ok, false);
+      assert.match(res.errors[0], /Build output directory not found/);
+      return true;
+    },
+  );
+
+  // Arbitrary unknown root prefix must NOT silently resolve dist assets
+  await fs.writeFile(
+    path.join(outDir, "index.html"),
+    `<!doctype html><html><head><link rel="stylesheet" href="/wrong-prefix/blur.css"></head><body>${svgMarkup}</body></html>`,
+  );
+  await assert.rejects(
+    execute(process.execPath, [cli, "check", "--dist", outDir, "--json"], { cwd: tmp }),
+    (err) => {
+      const res = JSON.parse(err.stdout);
+      assert.equal(res.ok, false);
+      assert.ok(res.missingAssets.some((entry) => entry.includes("/wrong-prefix/blur.css")));
+      return true;
+    },
+  );
 });
