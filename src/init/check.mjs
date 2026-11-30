@@ -197,9 +197,9 @@ async function verifyDistOutput(distArg, manifestHint = null) {
 
     const seenIds = new Set();
     for (const node of nodes) {
-      if (node.tagName === "filter") {
+      if (node.tagName === "filter" || node.tagName === "metadata") {
         const id = getAttr(node, "id");
-        if (id) {
+        if (id && (node.tagName === "filter" || id.startsWith("tw-bank-"))) {
           if (seenIds.has(id)) duplicateFilterIds.push(`${relHtml}#${id}`);
           seenIds.add(id);
         }

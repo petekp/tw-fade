@@ -111,7 +111,7 @@ Never place padding (`p-4`), borders (`border`), Tailwind border radius (`rounde
 </div>
 ```
 
-- **Performance default:** Prefer standard blur (`progressive: false`) by default; limit progressive blur to a single visible scroller with 4–6 stops.
+- **Performance default:** Standard (`progressive: false`) or 2-layer precompiled progressive blur works with the 2-div wrapper alone; adding four `<span class="fade-blur-layer" aria-hidden="true"></span>` children inside `.fade-blur-frame` upgrades precompiled progressive blur to 5-layer progressive blur automatically.
 - **CSS Grid parents:** Put `min-w-0` / `grid-template-columns: minmax(0, 1fr)` on parent Grid tracks holding horizontal scrollers.
 
 ## 5. Completion Verification Gate (Required Before Reporting Done)
@@ -125,8 +125,7 @@ Run all three checks on the consumer project before concluding:
    *(Pass `--dist public/tw-fade` for plain HTML standalone `generate` output, or the built static output directory.)* Confirm `"ok": true`, `missingAssets: []`, and `duplicateFilterIds: []`.
 2. **Inspect emitted HTML (for precompiled Vite builds):** Confirm every HTML entry contains one `<link data-tw-fade-css ...>` and one `<svg class="tw-fade-filter-bank" data-tw-fade-bank="...">`.
 3. **Browser pixel/runtime check (when headless browser is available):**
-   - Zero console errors, zero `404` responses for `/tw-fade/blur*.css` or `/tw-fade/mask-*.png`, and zero CSP violations.
+   - Zero console errors, zero `404` responses for `/tw-fade/blur*.css`, and zero CSP violations.
    - With scroller scrolled off `0` and overflowing:
-     - Chromium/Firefox: `getComputedStyle(scroller).filter` resolves to `url("#tw-bank-...-native")` (Chromium) or `url("#tw-bank-...-geometry")` (Firefox), never `none`.
-     - Safari 26+: `getComputedStyle(scroller).filter` is `none` and `getComputedStyle(frame, "::after").backdropFilter` (or `webkitBackdropFilter`) resolves to `blur(...)`; `.fade-blur-frame::after` is reserved for this compositor overlay.
+     - Chromium/Firefox/Safari: `getComputedStyle(scroller).filter` is `none` and `getComputedStyle(frame, "::before").backdropFilter` / `getComputedStyle(frame, "::after").backdropFilter` (or `webkitBackdropFilter`) resolve to `blur(...)`; `.fade-blur-frame::before` and `.fade-blur-frame::after` are reserved for these compositor band overlays (alongside `.fade-blur-scroll::before` / `::after` for zero-DOM 2-layer progressive blur, or four `.fade-blur-layer` spans for 5-layer progressive blur).
    - Every horizontal blur frame carries an explicit `dir="ltr"` or `dir="rtl"` attribute.

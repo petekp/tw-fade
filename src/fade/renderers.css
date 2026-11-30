@@ -189,7 +189,7 @@
                 border-style: solid;
                 border-width: 0;
                 border-color: transparent;
-                border-radius: 0;
+                border-radius: var(--tw-fade-blur-corner-radius, 0px);
                 background: transparent;
                 pointer-events: none;
                 z-index: calc(1000 + var(--tw-fade-blur-order));

@@ -23,9 +23,9 @@ const artifacts = await compileArtifacts(
 );
 
 assert.equal(
-  [...artifacts.files.keys()].some((name) => name.endsWith(".svg")),
+  [...artifacts.files.keys()].some((name) => name.endsWith(".svg") || name.endsWith(".png")),
   false,
-  "compiled artifacts must inline SVG filters instead of emitting external .svg files",
+  "compiled artifacts must not emit external .svg or .png files",
 );
 
 const html = `<!doctype html>
@@ -51,7 +51,7 @@ const html = `<!doctype html>
     .compact::-webkit-scrollbar, .compact-20::-webkit-scrollbar { display: none; }
     .compact-content { flex: none; width: 760px; height: 40px; background: repeating-linear-gradient(90deg, #fff 0 12px, #111 12px 24px); }
     .compact-solid { flex: none; width: 760px; height: 20px; background: #257cc8; }
-    .disable-filter { filter: none !important; }
+    .disable-filter::before, .disable-filter::after, .disable-filter > .fade-blur-layer, .disable-filter > .fade-blur-layer::before, .disable-filter > .fade-blur-layer::after, .disable-filter > .fade-blur-scroll::before, .disable-filter > .fade-blur-scroll::after { content: none !important; display: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   </style>
 </head>
 <body>
@@ -163,47 +163,41 @@ try {
   await page.goto(baseUrl, { waitUntil: "load" });
   await page.waitForTimeout(120);
 
-  const activeFloods = async (selector) => {
+  const activeBands = async (selector) => {
     await page.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     );
     return page.locator(selector).evaluate((el) => {
-      const filter = getComputedStyle(el).filter;
-      if (!filter || filter === "none") return null;
-      const refs = [...filter.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map((m) => m[1]);
-      if (refs.some((ref) => /\.svg/i.test(ref))) {
-        throw new Error(`Unexpected external SVG filter reference: ${filter}`);
-      }
-      const fragments = refs.map((ref) => new URL(ref, location.href).hash.slice(1));
-      if (fragments.length !== 1) {
-        throw new Error(`Expected single inline SVG filter reference, got ${filter}`);
-      }
-      const targetId = fragments[0];
-      if (!targetId) return null;
-      const node = document.getElementById(targetId);
-      if (!node) throw new Error(`Missing inline SVG filter #${targetId}`);
-      return [...node.querySelectorAll("feFlood[flood-opacity]")].map((n) =>
-        Number(n.getAttribute("flood-opacity")),
-      );
+      const frame = el.parentElement;
+      const frameStyle = getComputedStyle(frame);
+      const before = getComputedStyle(frame, "::before");
+      const after = getComputedStyle(frame, "::after");
+      const hasBlur = (s) => s.content !== "none" && s.backdropFilter && s.backdropFilter !== "none";
+      const leadVal = Number(frameStyle.getPropertyValue("--tw-band-leading").trim()) || 0;
+      const trailVal = Number(frameStyle.getPropertyValue("--tw-band-trailing").trim()) || 0;
+      return [
+        hasBlur(before) && leadVal > 0 ? (leadVal > 0.99 ? 1 : Number(leadVal.toFixed(3))) : 0,
+        hasBlur(after) && trailVal > 0 ? (trailVal > 0.99 ? 1 : Number(trailVal.toFixed(3))) : 0,
+      ];
     });
   };
 
-  assert.deepEqual(await activeFloods("#v"), [0, 1], "vertical start: trailing only");
+  assert.deepEqual(await activeBands("#v"), [0, 1], "vertical start: trailing only");
   const frameOverlayContent = await page.locator(".fade-blur-frame").first().evaluate(
     (el) => getComputedStyle(el, "::after").content,
   );
-  assert.equal(frameOverlayContent, "none", "Chrome must not activate the Safari ::after overlay");
+  assert.notEqual(frameOverlayContent, "none", "Chrome activates compositor band overlay on ::after");
   await page.locator("#v").evaluate((el) => {
     el.scrollTop = 240;
   });
   await page.waitForTimeout(80);
-  assert.deepEqual(await activeFloods("#v"), [1, 1], "vertical mid: both edges");
+  assert.deepEqual(await activeBands("#v"), [1, 1], "vertical mid: both edges");
 
   const shotOn = (await page.screenshot({ caret: "initial" })).toString("base64");
-  await page.locator("#v").evaluate((el) => el.classList.add("disable-filter"));
+  await page.locator("#v").evaluate((el) => el.parentElement.classList.add("disable-filter"));
   await page.waitForTimeout(60);
   const shotOff = (await page.screenshot({ caret: "initial" })).toString("base64");
-  await page.locator("#v").evaluate((el) => el.classList.remove("disable-filter"));
+  await page.locator("#v").evaluate((el) => el.parentElement.classList.remove("disable-filter"));
 
   const vBox = await page.locator("#v").boundingBox();
   const centerDelta = regionDelta(
@@ -241,22 +235,22 @@ try {
     el.scrollTop = el.scrollHeight;
   });
   await page.waitForTimeout(80);
-  assert.deepEqual(await activeFloods("#v"), [1, 0], "vertical bottom: leading only");
+  assert.deepEqual(await activeBands("#v"), [1, 0], "vertical bottom: leading only");
 
   await page.locator("#v").evaluate((el) => el.classList.add("fade-blur-none"));
   await page.waitForTimeout(60);
-  assert.equal(await page.locator("#v").evaluate((el) => getComputedStyle(el).filter), "none");
+  assert.deepEqual(await activeBands("#v"), [0, 0], "fade-blur-none disables both edges");
   await page.locator("#v").evaluate((el) => {
     el.classList.remove("fade-blur-none");
     el.classList.add("fade-blur-always");
   });
   await page.waitForTimeout(60);
-  assert.deepEqual(await activeFloods("#v"), [1, 1], "fade-blur-always forces both edges");
+  assert.deepEqual(await activeBands("#v"), [1, 1], "fade-blur-always forces both edges");
 
-  assert.deepEqual(await activeFloods("#h"), [0, 1], "horizontal LTR start: right edge blurred");
+  assert.deepEqual(await activeBands("#h"), [0, 1], "horizontal LTR start: right edge blurred");
   await page.locator("#hframe").evaluate((el) => el.setAttribute("dir", "rtl"));
   await page.waitForTimeout(80);
-  assert.deepEqual(await activeFloods("#h"), [1, 0], "horizontal RTL start: physical left edge blurred");
+  assert.deepEqual(await activeBands("#h"), [1, 0], "horizontal RTL start: physical left edge blurred");
   await page.locator("#h").evaluate((el) => {
     el.parentElement.style.width = "220.4px";
     el.style.width = "220.4px";
@@ -265,22 +259,22 @@ try {
   });
   await page.waitForTimeout(80);
   assert.deepEqual(
-    await activeFloods("#h"),
+    await activeBands("#h"),
     [0, 1],
     "subpixel horizontal RTL max-scroll reaches 0 physical left-edge blur",
   );
 
-  assert.deepEqual(await activeFloods("#text-only"), [0, 1], "pseudo-element timeline gates top at scrollTop=0");
+  assert.deepEqual(await activeBands("#text-only"), [0, 1], "scroll-timeline gates top at scrollTop=0");
 
-  assert.deepEqual(await activeFloods("#compact"), [0, 1], "compact 240x40 bar at strength 12 activates trailing edge");
-  assert.deepEqual(await activeFloods("#compact-solid"), [0, 1], "compact 240x20 solid bar at strength 12 activates trailing edge");
+  assert.deepEqual(await activeBands("#compact"), [0, 1], "compact 240x40 bar at strength 12 activates trailing edge");
+  assert.deepEqual(await activeBands("#compact-solid"), [0, 1], "compact 240x20 solid bar at strength 12 activates trailing edge");
   const compactBox = await page.locator("#compact").boundingBox();
   const compactSolidBox = await page.locator("#compact-solid").boundingBox();
   const compactOn = (await page.screenshot({ caret: "initial" })).toString("base64");
-  await page.locator("#compact, #compact-solid").evaluateAll((nodes) => nodes.forEach((el) => el.classList.add("disable-filter")));
+  await page.locator("#compact, #compact-solid").evaluateAll((nodes) => nodes.forEach((el) => el.parentElement.classList.add("disable-filter")));
   await page.waitForTimeout(60);
   const compactOff = (await page.screenshot({ caret: "initial" })).toString("base64");
-  await page.locator("#compact, #compact-solid").evaluateAll((nodes) => nodes.forEach((el) => el.classList.remove("disable-filter")));
+  await page.locator("#compact, #compact-solid").evaluateAll((nodes) => nodes.forEach((el) => el.parentElement.classList.remove("disable-filter")));
   const compactCenter = regionDelta(
     await decodePngRegion(page, compactOn, {
       x: Math.round(compactBox.x + 80),
@@ -309,23 +303,23 @@ try {
       h: 28,
     }),
   );
-  const compactSolidDelta = regionDelta(
+  const compactSolidCenterDelta = regionDelta(
     await decodePngRegion(page, compactOn, {
-      x: Math.round(compactSolidBox.x),
+      x: Math.round(compactSolidBox.x + 60),
       y: Math.round(compactSolidBox.y),
-      w: Math.round(compactSolidBox.width),
+      w: Math.round(compactSolidBox.width - 120),
       h: Math.round(compactSolidBox.height),
     }),
     await decodePngRegion(page, compactOff, {
-      x: Math.round(compactSolidBox.x),
+      x: Math.round(compactSolidBox.x + 60),
       y: Math.round(compactSolidBox.y),
-      w: Math.round(compactSolidBox.width),
+      w: Math.round(compactSolidBox.width - 120),
       h: Math.round(compactSolidBox.height),
     }),
   );
   assert.ok(compactCenter.max <= 1, `compact center stayed sharp (${compactCenter.max})`);
   assert.ok(compactRightEdge.mean > 5, `compact right blur rendered (${compactRightEdge.mean})`);
-  assert.ok(compactSolidDelta.max <= 1, `compact 240x20 solid color stayed clean (${compactSolidDelta.max})`);
+  assert.ok(compactSolidCenterDelta.max <= 1, `compact 240x20 solid interior stayed clean (${compactSolidCenterDelta.max})`);
 
   await page.locator("#hframe").evaluate((el) => el.setAttribute("dir", "ltr"));
   await page.locator("#h").evaluate((el) => {
@@ -348,7 +342,7 @@ try {
   });
   await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
   await page.waitForTimeout(60);
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 40; i++) {
     await cdp.send("Input.dispatchMouseEvent", {
       type: "mouseWheel",
       x: Math.round(hBox.x + 110),

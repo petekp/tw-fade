@@ -4,7 +4,7 @@ Scroll-aware opacity fades and edge blur for Tailwind CSS v4. Select either effe
 
 > **Using a coding agent?** Point your agent at [AGENTS.md](./AGENTS.md) for stack detection, exact install commands, markup retrofit templates, and automated verification checks.
 
-Opacity fades use a single class. Current (`0.11.0+`) blur uses a plain div wrapper with build-time CSS and SVG assets prepared via Vite or the CLI.
+Opacity fades use a single class. Current (`0.11.0+`) blur uses a plain div wrapper with GPU-composited `backdrop-filter` CSS prepared via Vite, the CLI, or `renderFadeBlur`.
 
 **[Live demo](https://pete.design/tw-fade)**
 
@@ -169,7 +169,7 @@ The package build generates the prebuilt file from an explicit safelist. It excl
 | `tw-fade/dist/tw-fade.css` | `./dist/tw-fade.css` |
 | `tw-fade/vite` | Build plugin for Vite HTML apps |
 | `tw-fade/presets` | Validated preset encoding and decoding |
-| `tw-fade/blur` | Per-instance HTML/CSS/SVG generator |
+| `tw-fade/blur` | Per-instance HTML/CSS blur generator |
 | `tw-fade/blur.css` | Per-instance renderer styles |
 
 `tailwindcss >=4.0.0` (for the source path) and `vite >=5.0.0 <9` (for `tw-fade/vite`) are optional peer dependencies. Neither is required for the prebuilt CSS or standalone generation. Node.js 20.19 or newer is supported across both ESM `import` and CommonJS `require()` callers.

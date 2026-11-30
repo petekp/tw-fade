@@ -1,8 +1,8 @@
 # Build/server blur
 
-Generate blur markup in Node.js during a build or server render. The browser applies the effect through CSS and SVG. No browser JavaScript or React dependency is required.
+Generate blur markup and CSS in Node.js during a build or server render. The browser applies the effect through CSS GPU-composited `backdrop-filter` overlays with no SVG `<filter>` graphs, PNG mask assets, or browser JavaScript required.
 
-For native children with a shared stylesheet and SVG bank, see the [precompiled plain-HTML setup](./BLUR-SETUP.md). The API below generates markup for each instance.
+For native children with a shared stylesheet, see the [precompiled plain-HTML setup](./BLUR-SETUP.md). The API below generates markup and per-instance CSS for each instance.
 
 This generator requires `tw-fade` version `0.11.0` or newer. Both ESM (`import { renderFadeBlur } from 'tw-fade/blur'`) and Node 20.19+ CommonJS (`require('tw-fade/blur')`) are supported. The existing opacity-only CSS interface is unchanged.
 
@@ -23,7 +23,7 @@ const { html, css, assets } = renderFadeBlur({
 });
 ```
 
-Insert `html` into your page. Add `css` to a stylesheet loaded by that page. Write each asset's `data` to `asset.fileName` under the directory served at `assetBase`. Assets with the same filename have the same contents and can be shared between frames. The generator returns output; it does not write files or start a server.
+Insert `html` into your page. Add `css` to a stylesheet loaded by that page. (`assets` is an empty array since compositor overlays emit no PNG mask files.) The generator returns output; it does not write files or start a server.
 
 Load `tw-fade/css` and `tw-fade/blur.css`, then the returned CSS. Tailwind users can load `tw-fade` and `tw-fade/blur.css` instead. Keep the generator import in your build or server code. It requires Node.js 20.19 or later.
 
@@ -33,48 +33,49 @@ The caller supplies one native scroll container and gives it a height or width t
 
 | Option | Meaning | Default |
 | --- | --- | --- |
-| `key` | Optional stable seed for deterministic CSS class and SVG filter names | omitted |
+| `key` | Optional stable seed for deterministic CSS class names | omitted |
 | `strength` | Maximum blur radius, in nominal CSS pixels | `3` |
 | `size` | Fraction of the visible scroller occupied by each edge band | `0.2` |
 | `cornerRadius` | Equal rounded corners, in CSS pixels | `0` |
-| `progressive` | Standard blur, or a progression through multiple blur radii | `false` |
+| `progressive` | Standard blur, or a 5-layer progressive edge ramp | `false` |
 | `className` | Frame styling and fade/blur selection classes | `fade-blur-y` |
 | `attributes` | Frame ID, direction, language, role, title, and accessibility/data attributes | `{}` |
-| `assetBase` | Same-origin URL directory for returned PNG mask assets | `./tw-fade-assets/` |
+| `assetBase` | Validated legacy option retained for caller compatibility (`assets` is empty) | `./tw-fade-assets/` |
 
 `size: 0.2` means 20% of the visible height at each vertical edge and 20% of the visible width at each horizontal edge. It follows resizing without measuring the element in JavaScript. Values must be greater than zero and less than `0.5`, leaving a crisp center. Fixed-pixel bands, clear zones, different sizes per edge, and elliptical corners are not supported by this generator.
 
-`strength` accepts finite, nonnegative numbers, including fractions. There is no preset strength ceiling, but combinations that exceed the renderer's work budget throw an error. More blur levels and higher strength cost more to render. Standard single-pass blur keeps scroll cost low; keep progressive blur to one visible scroller with moderate stops (`4` to `6`), since several simultaneous large `8`-stop progressive scrollers can drop frame rates sharply even on Apple Silicon. Exact blur appearance varies by browser and display density.
+`strength` accepts finite, nonnegative numbers, including fractions. Because Chromium, Firefox, and Safari render blur through GPU-composited `backdrop-filter` overlays rather than SVG convolution kernels, there is no SVG work-budget cap. Exact blur appearance varies by browser and display density.
 
-Use `progressive: true` for eight blur levels with smooth easing. An object accepts `stops` from 2 through 12 and `easing: 'smoothstep'` or `'linear'`. Each level blurs the source content separately. Neighboring levels blend across the edge band. Standard blur uses one radius with a gradual transition to the sharp center.
+Use `progressive: true` (or `{ stops, easing }` with validated `stops` from 2 through 12 and `easing: 'smoothstep'` or `'linear'`) to emit four `.fade-blur-layer` spans inside `.tw-fade-generated`, producing a 5-layer progressive blur ramp (`1` frame pseudo-element tier plus `4` layer span tiers; single-axis frames use band-sized strips). Standard blur uses a single uniform edge blur (`::before` / `::after` band strips for single-axis frames, or a single `::after` overlay for four-edge frames).
 
-Change strength, size, corners, stops, or easing by generating new output. The demo navigates between pre-generated pages for these settings. Existing size, clear-zone, corner, and blur-strength utility classes are rejected on generated frames. Responsive and state variants of effect classes are also rejected. Use your own layout CSS for responsive container dimensions.
+Change strength, size, corners, or progression by generating new output. The demo navigates between pre-generated pages for these settings. Existing size, clear-zone, corner, and blur-strength utility classes are rejected on generated frames. Responsive and state variants of effect classes are also rejected. Use your own layout CSS for responsive container dimensions.
 
-Effect selectors and activation modes remain independent: `fade-y`, `fade-blur-y`, individual edge classes, and their `always`, `auto`, and `none` modes. `fade-travel-*` scales `renderFadeBlur` onset distance from its default of about `4px` without changing band width. Precompiled blur in `tw-fade init` and `tw-fade generate` uses a fixed `8px` onset ramp instead. Browsers without scroll-driven animations keep selected edges active. Fade-only containers can still use the original CSS classes directly without generation.
+Effect selectors and activation modes remain independent: `fade-y`, `fade-blur-y`, individual edge classes, and their `always`, `auto`, and `none` modes. `fade-travel-*` scales onset distance from its default of about `32px` (`fade-travel-sm` = `2rem`) or ~`4px` on four-edge frames without changing band width. Browsers without scroll-driven animations, anchor positioning, or `backdrop-filter` degrade cleanly to opacity fades or unblurred scrolling. Fade-only containers can still use the original CSS classes directly without generation.
 
 Decorate the frame using `className`. The caller owns its background, border, outline and shadow. The generator sets zero-specificity `min-inline-size: 0` on `.tw-fade-generated` so `1fr` CSS Grid and Flex parents can shrink horizontal scrollers cleanly, and adds no background, padding or visible rim; inside CSS Grid, still use explicit `minmax(0, 1fr)` columns or widths rather than implicit `auto` tracks. Keep frame decorations outside the scrolling element's clip.
 
-In Chromium and Firefox, the renderer owns the scroller's `filter` and uses its `box-shadow` for hidden geometry sampling. Put authored shadows on the frame. `fade-scrollbar-safe-*` shields classic scrollbars from opacity masks, while the SVG filter on `.tw-fade-scroll` still blurs space-consuming classic scrollbars inside the scroller. In Safari 26+, `renderFadeBlur` routes blur to a hardware-composited `backdrop-filter` overlay on `.tw-fade-generated::after` (plus four `.fade-blur-layer` spans inside the frame when `progressive` is enabled) so composited descendants (`will-change: transform`, `translateZ(0)`) still blur at frame rate; transparent frame backgrounds also soften within blurred bands and rounded corners can show a subtle `0.10` corner rim. Older Safari versions fall back to opacity fading. Use the effect selectors for fading instead of replacing generated masks. For a focusable scroller, style the frame with a selector such as `.frame:has(> :focus-visible)` so its focus outline remains outside the clip.
+Across Chromium, Firefox, and Safari 26+, `renderFadeBlur` renders blur through hardware-composited `backdrop-filter` overlays (band-sized `::before`/`::after` strips for single-axis frames; `.tw-fade-generated::after` plus four `.fade-blur-layer` spans for multi-axis / 5-layer progressive frames). Composited descendants (`will-change: transform`, `translateZ(0)`, animations, video, and canvas) stay blurred at frame rate. `fade-scrollbar-safe-*` shields classic scrollbars from opacity masks and backdrop blur gutters. Because `backdrop-filter` reads what sits behind the overlay, transparent frame backgrounds also soften within blurred edge bands, and bright-on-dark rounded cards can show a subtle `0.10` corner rim. For a focusable scroller, style the frame with a selector such as `.frame:has(> :focus-visible)` so its focus outline remains outside the clip.
 
 For automatic text direction, including an ancestor with `dir="auto"`, pass `attributes: { dir: 'ltr' }` or `{ dir: 'rtl' }`. Safari can lay out nested automatic content right-to-left while selecting the left-to-right CSS rules. An explicit override applies to both the frame and scroller.
 
-Call the generator separately for each instance on a page. Pass a unique `key` per frame when you want stable class and filter names across builds. Edits inside `scrollerHtml` keep the same generated names, while changes to blur options produce a new hash. When `key` is omitted, each call generates a fresh identifier and ignores `attributes.id`. Copying the same returned `html` twice duplicates its filter identifiers. Cache an instance's HTML and CSS together and retain the referenced assets with them.
+Call the generator separately for each instance on a page. Pass a unique `key` per frame when you want stable deterministic class names across builds. Edits inside `scrollerHtml` keep the same generated class name, while changes to blur options produce a new hash. When `key` is omitted, each call generates a fresh identifier and ignores `attributes.id`. Cache an instance's HTML and CSS together.
 
-`@media (prefers-reduced-transparency: reduce)` disables edge blur in Chromium while keeping opacity fades active. Safari does not yet expose the operating system Reduced Transparency setting to CSS. `@media (forced-colors: active)` disables blur in High Contrast modes across browsers.
+`@media (prefers-reduced-transparency: reduce)` disables edge blur in Chromium and Firefox while keeping opacity fades active. Safari does not yet expose the operating system Reduced Transparency setting to CSS. `@media (forced-colors: active)` disables blur in High Contrast modes across browsers.
 
 ## Browser rendering limits
 
-Chromium uses the GPU-accelerated native SVG filter bank (`-native`) and Firefox uses the geometry-corrected convolution SVG filter bank (`-geometry`). Because SVG filters paint the scroller content directly, transparent frame backgrounds stay sharp in Chromium and Firefox while rounded corners clip cleanly.
+Chromium, Firefox, and Safari 26+ all render blur through GPU-composited `backdrop-filter` overlays anchored to the scrollport bounds, eliminating inline SVG filter banks and PNG mask assets while keeping composited children (`will-change: transform`, `translateZ(0)`, video, canvas) blurred smoothly.
 
-In Safari 26+, WebKit bypasses ancestor SVG filters on composited descendants (such as `will-change: transform`, `transform: translateZ(0)`, active animations, video, or canvas) and evaluates large `feConvolveMatrix` passes synchronously on CPU. Routing Safari 26+ to the compositor `backdrop-filter` overlay keeps composited children blurred at frame rate, with the trade-offs that transparent backgrounds soften in the edge bands and rounded corners can show a subtle corner rim. Ancestors animating `opacity` or `transform` can also isolate `backdrop-filter` sampling during the animation.
+Because `backdrop-filter` samples the rendered surface behind the frame:
+- Transparent frame backgrounds soften inside blurred edge bands alongside the scrolling content.
+- Bright-on-dark opaque rounded cards can show a subtle `0.10` corner rim where `backdrop-filter` samples across the outer border radius.
+- Ancestors with `opacity < 1`, filters, masks, or `transform` animations can isolate `backdrop-filter` sampling.
 
-Fractional container sizes and positions can produce a lighter halo or darker band inside blurred edges in Firefox. This affects both standard and progressive blur; uniform fills and translucent surfaces make the color change easier to see. Check your layouts at the display densities you support, and reserve progressive blur for one visible scroller because Firefox runs multiple CPU passes per stop.
-
-Blur remains active in these browsers, and the browser selects its renderer automatically. The library adds no canvas background of its own. Opacity-only fading is unchanged.
+Browsers without the required CSS anchor positioning, scroll-driven animations, or `backdrop-filter` support (including Safari < 26 and older Firefox releases) fall back cleanly to opacity fading or unmodified scrolling. Blur remains active where supported, and the library adds no canvas background of its own.
 
 ## Content Security Policy
 
-Generated markup uses no inline styles, scripts, or `data:` images. Serve its CSS and PNG mask assets from URLs allowed by your site's policy. A same-origin static page can use:
+Generated markup uses no inline styles, scripts, external SVG filter files, or `data:` images. Serve its CSS from a URL allowed by your site's policy. A same-origin static page can use:
 
 ```text
 Content-Security-Policy: default-src 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; script-src 'none'
@@ -84,8 +85,4 @@ The site owns the policy. The generator never changes it. Your supplied markup a
 
 A server may put the returned CSS in a style element with a nonce permitted by its own policy. Generate that nonce in the application. The generator does not create credentials or policy exceptions.
 
-Serve the page and generated assets over HTTP(S) on the same origin. Opening the HTML through `file://` is unsupported.
-
-`assetBase` validates syntax at build time (`./`, `../`, `/` root path, or `https://.../` ending in `/`); your server/hosting setup is still responsible for keeping assets on the same origin at runtime. PNG references resolve against the HTML document, while SVG filters stay inline in the returned markup.
-
-Serve `.png` files as `image/png`. Keep asset filenames unchanged. Chromium and Firefox resolve their blur filters from the inline SVG definitions, and Safari 26+ renders blur through hardware-composited `backdrop-filter` overlays.
+`assetBase` validates syntax at build time (`./`, `../`, `/` root path, or `https://.../` ending in `/`) for API compatibility, though no `.png` or `.svg` asset files are emitted by `renderFadeBlur`.

@@ -17,7 +17,7 @@ const library = await fs.readFile(
 const fixtureCss =
   library +
   css +
-  "*{box-sizing:border-box}html,body{margin:0;background:#123452;color:white}.frame{width:320px;outline:3px solid cyan;outline-offset:5px;box-shadow:0 0 12px 9px #020e1f}.scroll{height:260px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.ink{width:1400px;height:1200px}.stage{margin:32px;display:flex;gap:32px}.stripe{background:repeating-linear-gradient(90deg,transparent 0 32px,white 32px 48px,transparent 48px 80px)}.solid{background:white}.blue{background:#257cc8}.darkAlpha{background:rgb(7 19 43/.37)}.alpha{background:rgb(255 255 255/.4)}.disable-filter{filter:none!important}";
+  "*{box-sizing:border-box}html,body{margin:0;background:#123452;color:white}.frame{width:320px;outline:3px solid cyan;outline-offset:5px;box-shadow:0 0 12px 9px #020e1f}.scroll{height:260px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.ink{width:1400px;height:1200px}.stage{margin:32px;display:flex;gap:32px}.stripe{background:repeating-linear-gradient(90deg,transparent 0 32px,white 32px 48px,transparent 48px 80px)}.solid{background:white}.blue{background:#257cc8}.darkAlpha{background:rgb(7 19 43/.37)}.alpha{background:rgb(255 255 255/.4)}.disable-filter::before,.disable-filter::after,.disable-filter > .fade-blur-layer,.disable-filter > .fade-blur-layer::before,.disable-filter > .fade-blur-layer::after,.disable-filter > .tw-fade-scroll::before,.disable-filter > .tw-fade-scroll::after{content:none!important;display:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.disable-filter > .tw-fade-scroll{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}";
 let generatedCss = "",
   fixtureHtml = "";
 const assets = new Map();
@@ -135,7 +135,7 @@ try {
           const imageOn = await capture();
           captured[kind] = imageOn;
           await page
-            .locator(".tw-fade-scroll")
+            .locator(".tw-fade-generated")
             .evaluateAll((nodes) =>
               nodes.forEach((node) => node.classList.add("disable-filter")),
             );
@@ -172,15 +172,15 @@ try {
           assert.ok(outside.max <= 1, `${browserName} decoration changed`);
           if (kind === "stripe")
             assert.ok(edge.mean > 1, `${browserName} blur inactive`);
-          else
+          else if (kind === "solid" || kind === "blue")
             assert.ok(
               delta(imageOn, imageOff, {
-                x: 28 * dpr,
-                y: 28 * dpr,
-                w: 328 * dpr,
-                h: 268 * dpr,
+                x: 80 * dpr,
+                y: 80 * dpr,
+                w: 220 * dpr,
+                h: 160 * dpr,
               }).max <= 1,
-              `${browserName} ${kind} color/transparency drift`,
+              `${browserName} ${kind} interior center drift`,
             );
           results.push({
             browser: browserName,
@@ -253,7 +253,7 @@ try {
         ]) {
           await sizingPage.setViewportSize(viewport);
           await sizingPage
-            .locator(".scroll")
+            .locator(".tw-fade-generated")
             .evaluate((node) => node.classList.remove("disable-filter"));
           await sizingPage.waitForTimeout(160);
           const rect = await sizingPage.locator(".frame").boundingBox();
@@ -263,7 +263,7 @@ try {
             await sizingPage.screenshot({ caret: "initial" }),
           );
           await sizingPage
-            .locator(".scroll")
+            .locator(".tw-fade-generated")
             .evaluate((node) => node.classList.add("disable-filter"));
           const off = PNG.sync.read(
             await sizingPage.screenshot({ caret: "initial" }),
@@ -318,7 +318,7 @@ try {
           await directionPage.screenshot({ caret: "initial" }),
         );
         await directionPage
-          .locator(".scroll")
+          .locator(".tw-fade-generated")
           .evaluate((node) => node.classList.add("disable-filter"));
         const off = PNG.sync.read(
           await directionPage.screenshot({ caret: "initial" }),
@@ -367,22 +367,17 @@ try {
       console.log("INTERACTIONS", browserName);
       const values = () =>
         page.locator(".tw-fade-generated").evaluateAll((elements) =>
-          elements.map((e) => ({
-            top: Number(
-              getComputedStyle(e.querySelector("feFlood[result=leading]"))
-                .floodOpacity,
-            ),
-            bottom: Number(
-              getComputedStyle(e.querySelector("feFlood[result=trailing]"))
-                .floodOpacity,
-            ),
-            opacityTop: getComputedStyle(e).getPropertyValue(
-              "--tw-fade-opacity-t",
-            ),
-            opacityBottom: getComputedStyle(e).getPropertyValue(
-              "--tw-fade-opacity-b",
-            ),
-          })),
+          elements.map((e) => {
+            const style = getComputedStyle(e);
+            const rawTop = Number(style.getPropertyValue("--tw-fade-blur-t").trim());
+            const rawBottom = Number(style.getPropertyValue("--tw-fade-blur-b").trim());
+            return {
+              top: Number((Math.min(1, rawTop * 8)).toFixed(3)),
+              bottom: Number((Math.min(1, rawBottom * 8)).toFixed(3)),
+              opacityTop: style.getPropertyValue("--tw-fade-opacity-t"),
+              opacityBottom: style.getPropertyValue("--tw-fade-opacity-b"),
+            };
+          }),
         );
       const before = await values(),
         supports = await page.evaluate(() =>

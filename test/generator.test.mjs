@@ -28,7 +28,7 @@ test("generated markup preserves the native scroller and its accessible children
   );
 });
 
-test("generated styles and PNG masks can be served under a strict policy", () => {
+test("generated markup and styles can be served under a strict policy with zero PNG or SVG assets", () => {
   const result = renderFadeBlur({
     scrollerHtml: "<div>Messages</div>",
     assetBase: "/assets/blur/",
@@ -41,70 +41,37 @@ test("generated styles and PNG masks can be served under a strict policy", () =>
     ),
     false,
   );
-  assert.ok(
-    result.assets.length > 0 &&
-      result.assets.every(
-        (asset) => asset.contentType === "image/png" && asset.fileName.endsWith(".png"),
-      ),
-  );
-  const images = nodes.filter((node) => node.tagName === "feImage");
-  assert.ok(images.length > 0);
-  for (const image of images) {
-    const asset = result.assets.find(
-      (asset) => "/assets/blur/" + asset.fileName === attribute(image, "href"),
-    );
-    assert.ok(asset);
-    assert.equal(asset.contentType, "image/png");
-    assert.deepEqual(
-      [...asset.data.slice(0, 8)],
-      [137, 80, 78, 71, 13, 10, 26, 10],
-    );
-  }
-  const filters = nodes.filter((node) => node.tagName === "filter");
-  const primaryId = attribute(filters[0], "id").replace(/-(?:geometry|native)$/, "");
-  assert.equal(filters.length, 2);
-  assert.ok(filters.some((node) => attribute(node, "id") === `${primaryId}-geometry`));
-  assert.ok(filters.some((node) => attribute(node, "id") === `${primaryId}-native`));
-  assert.equal(filters.some((node) => attribute(node, "id").endsWith("-source")), false);
-  assert.equal(
-    nodes.some((node) =>
-      (node.attrs ?? []).some((entry) => entry.value.includes("calc(")),
-    ),
-    false,
-  );
-  assert.equal(result.css.includes(`--tw-blur-generated-native-filter:url(#${primaryId}-native)`), true);
-  assert.equal(result.css.includes("--tw-blur-generated-convolve-filter"), false);
-  assert.equal(result.css.includes("--tw-blur-generated-source"), false);
-  assert.equal(/\.svg/i.test(result.css), false);
-  assert.ok(result.css.length > 0);
+  assert.deepEqual(result.assets, []);
+  assert.equal(nodes.some((node) => node.tagName === "svg" || node.tagName === "filter" || node.tagName === "feImage"), false);
+  assert.equal(/\.svg|data:image\/png/i.test(result.css), false);
+  assert.ok(result.css.includes("--tw-band-strength:3px"));
+  assert.ok(result.css.includes("--tw-band-size:20%"));
+  assert.ok(result.css.includes("--tw-fade-blur-corner-radius:0px"));
   const layerNodes = (output) =>
     elements(parseFragment(output.html)).filter((node) =>
       (attribute(node, "class") ?? "").split(/\s+/).includes("fade-blur-layer"),
     );
   assert.equal(layerNodes(result).length, 0);
-  assert.equal(
-    layerNodes(renderFadeBlur({ scrollerHtml: "<div>Messages</div>", progressive: true })).length,
-    4,
-  );
-  assert.equal(
-    layerNodes(renderFadeBlur({ scrollerHtml: "<div>Messages</div>", progressive: true, strength: 0 })).length,
-    0,
-  );
+  const prog = renderFadeBlur({ scrollerHtml: "<div>Messages</div>", progressive: true });
+  assert.equal(layerNodes(prog).length, 4);
+  assert.ok(prog.css.includes("--tw-band-layer-display:contents"));
+  const zero = renderFadeBlur({ scrollerHtml: "<div>Messages</div>", progressive: true, strength: 0 });
+  assert.equal(layerNodes(zero).length, 0);
+  assert.ok(zero.css.includes("backdrop-filter:none!important"));
 });
 
-test("separate instances have separate filter identifiers and shared asset filenames", () => {
+test("separate instances have separate instance class identifiers", () => {
   const first = renderFadeBlur({ scrollerHtml: "<div></div>" });
   const second = renderFadeBlur({ scrollerHtml: "<div></div>" });
-  const ids = [first, second].flatMap((output) =>
-    elements(parseFragment(output.html))
-      .map((node) => attribute(node, "id"))
-      .filter(Boolean),
-  );
-  assert.equal(ids.length, new Set(ids).size);
-  assert.deepEqual(
-    first.assets.map((asset) => asset.fileName),
-    second.assets.map((asset) => asset.fileName),
-  );
+  const instanceClass = (output) =>
+    attribute(parseFragment(output.html).childNodes[0], "class")
+      .split(/\s+/)
+      .find((name) => /^blur-[0-9a-f-]+$/.test(name));
+  assert.ok(instanceClass(first));
+  assert.ok(instanceClass(second));
+  assert.notEqual(instanceClass(first), instanceClass(second));
+  assert.deepEqual(first.assets, []);
+  assert.deepEqual(second.assets, []);
 });
 
 test("explicit direction overrides automatic direction on the frame and scroller", () => {
@@ -144,18 +111,15 @@ test("invalid sizing, progression, and geometry controls fail instead of silentl
       () => renderFadeBlur({ scrollerHtml: "<div></div>", ...options }),
       TypeError,
     );
-  assert.throws(
-    () =>
-      renderFadeBlur({
-        scrollerHtml: "<div></div>",
-        strength: 1000000,
-        progressive: true,
-      }),
-    RangeError,
-  );
+  const highStrength = renderFadeBlur({
+    scrollerHtml: "<div></div>",
+    strength: 1000,
+    progressive: true,
+  });
+  assert.ok(highStrength.css.includes("--tw-band-strength:1000px"));
 });
 
-test("key produces deterministic identifiers that stay stable across scroller edits and change across generated CSS or SVG changes", () => {
+test("key produces deterministic identifiers that stay stable across scroller edits and change across generated configuration changes", () => {
   const first = renderFadeBlur({
     key: "messages-list",
     scrollerHtml: '<div data-note="keep-me">First message</div>',
@@ -170,20 +134,15 @@ test("key produces deterministic identifiers that stay stable across scroller ed
   });
   assert.equal(first.html, repeat.html);
   assert.equal(first.css, repeat.css);
-  assert.equal(first.html.includes("placeholder"), false);
-  assert.equal(first.css.includes("placeholder"), false);
 
-  const filterId = (output) =>
-    elements(parseFragment(output.html))
-      .find((node) => node.tagName === "filter")
-      .attrs.find((entry) => entry.name === "id")
-      .value.replace(/-(?:geometry|native)$/, "");
+  const instanceId = (output) =>
+    attribute(parseFragment(output.html).childNodes[0], "class")
+      .split(/\s+/)
+      .find((name) => /^blur-[a-f0-9]{16}$/.test(name));
 
-  const baseId = filterId(first);
+  const baseId = instanceId(first);
   assert.match(baseId, /^blur-[a-f0-9]{16}$/);
-  assert.equal(first.html.includes(`id="${baseId}-native"`), true);
-  assert.equal(first.css.includes(`url(#${baseId}-native)`), true);
-  assert.equal(first.html.includes("-source"), false);
+  assert.equal(first.css.includes(`.${baseId}{`), true);
 
   const editedText = renderFadeBlur({
     key: "messages-list",
@@ -191,7 +150,7 @@ test("key produces deterministic identifiers that stay stable across scroller ed
     strength: 6,
     cornerRadius: 12,
   });
-  assert.equal(filterId(editedText), baseId);
+  assert.equal(instanceId(editedText), baseId);
   assert.equal(editedText.css, first.css);
   const editedScroller = parseFragment(editedText.html).childNodes[0].childNodes[0];
   assert.equal(attribute(editedScroller, "data-note"), "keep-me");
@@ -203,7 +162,6 @@ test("key produces deterministic identifiers that stay stable across scroller ed
     { size: 0.3 },
     { cornerRadius: 4 },
     { progressive: true },
-    { assetBase: "/other-assets/" },
   ]) {
     const changed = renderFadeBlur({
       key: "messages-list",
@@ -212,7 +170,7 @@ test("key produces deterministic identifiers that stay stable across scroller ed
       cornerRadius: 12,
       ...overrides,
     });
-    assert.notEqual(filterId(changed), baseId);
+    assert.notEqual(instanceId(changed), baseId);
   }
 
   const withIdOne = renderFadeBlur({
@@ -223,20 +181,18 @@ test("key produces deterministic identifiers that stay stable across scroller ed
     scrollerHtml: "<div>One</div>",
     attributes: { id: "shared-frame-id" },
   });
-  assert.notEqual(filterId(withIdOne), filterId(withIdTwo));
+  const randomClass = (output) =>
+    attribute(parseFragment(output.html).childNodes[0], "class")
+      .split(/\s+/)
+      .find((name) => /^blur-[a-f0-9-]+$/.test(name));
+  assert.notEqual(randomClass(withIdOne), randomClass(withIdTwo));
 });
 
-test("renderFadeBlur validates key, placeholder collisions, and normalized dir values", async () => {
-  const placeholder = "blur-__tw_fade_placeholder__";
+test("renderFadeBlur validates key and normalized dir values", async () => {
   for (const badOptions of [
     { key: "" },
     { key: "   " },
     { key: 42 },
-    { key: placeholder },
-    { key: "valid", scrollerHtml: `<div>${placeholder}</div>` },
-    { key: "valid", className: `fade-blur-y ${placeholder}` },
-    { key: "valid", assetBase: `/${placeholder}/` },
-    { key: "valid", attributes: { "data-test": placeholder } },
     { scrollerHtml: '<div dir="invalid">Text</div>' },
     { scrollerHtml: '<div dir="">Text</div>' },
     { attributes: { dir: "invalid" } },

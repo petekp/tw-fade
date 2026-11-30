@@ -1,7 +1,7 @@
 import { parseFragment, serialize } from "parse5";
 import { createHash, randomUUID } from "node:crypto";
 import { isValidAssetBase } from "./compact.mjs";
-import { renderBlurFrame, renderSamplingStyles } from "./renderer.mjs";
+import { horizontalBands } from "./precompile.mjs";
 
 const nativeScrollElements = new Set([
   "div",
@@ -152,18 +152,6 @@ export function renderFadeBlur({
     throw new TypeError(
       `${unsupportedScrollerGeometry} is not supported on the scroller; use the generation options`,
     );
-  const placeholder = "blur-__tw_fade_placeholder__";
-  if (key !== undefined) {
-    const inputs = [
-      key,
-      scrollerHtml,
-      className,
-      assetBase,
-      ...Object.entries(attributes).flat(),
-    ];
-    if (inputs.some((value) => value.includes(placeholder)))
-      throw new TypeError("Input must not contain internal placeholder");
-  }
   const scrollerDirection = getAttribute(scroller, "dir");
   const normalizedScrollerDirection = scrollerDirection?.toLowerCase();
   if (
@@ -187,37 +175,12 @@ export function renderFadeBlur({
     throw new TypeError("attributes.dir must be ltr or rtl");
   const normalizedFrameDirection =
     normalizedAttributeDirection ?? normalizedScrollerDirection;
-  const instance = key !== undefined ? placeholder : `blur-${randomUUID()}`;
-  const generated = parseFragment(
-    renderBlurFrame({
-      radius: strength,
-      progressive: progressiveEnabled,
-      stops,
-      easing,
-      band: size,
-      id: instance,
-    }),
-  );
-  const frame = generated.childNodes.find((node) => node.tagName === "div");
-  const definitions = frame.childNodes.find((node) => node.tagName === "svg");
-  const clipStyle = `clip-path:inset(0 round ${cornerRadius}px)`;
-  setAttribute(
-    scroller,
-    "class",
-    mergeClassNames(getAttribute(scroller, "class"), "tw-fade-scroll"),
-  );
-  setAttribute(
-    frame,
-    "class",
-    mergeClassNames("tw-fade-generated", "fade-blur-frame", className),
-  );
-  const generatedStyle = getAttribute(frame, "style");
-  setAttribute(
-    frame,
-    "style",
-    `${generatedStyle};--tw-fade-blur-strength:${strength}px;border-radius:${cornerRadius}px`,
-  );
-  setAttribute(definitions, "class", "tw-fade-definitions");
+  const config = JSON.stringify([key, strength, size, cornerRadius, progressiveEnabled, stops, easing]);
+  const instance = "blur-" + (key === undefined ? randomUUID() : createHash("sha256").update(config).digest("hex").slice(0, 16));
+  const generated = parseFragment("<div></div>");
+  const frame = generated.childNodes[0];
+  setAttribute(scroller, "class", mergeClassNames(getAttribute(scroller, "class"), "tw-fade-scroll"));
+  setAttribute(frame, "class", mergeClassNames("tw-fade-generated", "fade-blur-frame", instance, className));
   if (normalizedFrameDirection !== undefined)
     setAttribute(frame, "dir", normalizedFrameDirection);
   const shouldInheritFrameDirection =
@@ -232,109 +195,18 @@ export function renderFadeBlur({
   for (const [name, value] of Object.entries(attributes)) {
     setAttribute(frame, name, name === "dir" ? normalizedFrameDirection : value);
   }
-  const rules = [];
-  const assets = new Map();
-  const clipClass = `${instance}-clip`;
-  const readyId = `${instance}-ready`;
-  const readyMarker = parseFragment(`<svg><metadata id="${readyId}"></metadata></svg>`).childNodes[0].childNodes[0];
-  readyMarker.parentNode = definitions;
-  definitions.childNodes.push(readyMarker);
-  setAttribute(
-    scroller,
-    "class",
-    mergeClassNames(getAttribute(scroller, "class"), clipClass),
-  );
-  rules.push(`.${clipClass}{${clipStyle}}`);
-  const scrollerSelector = `.tw-fade-generated > .${clipClass}`;
-  const activeSelector = `.tw-fade-generated:has(> .tw-fade-definitions > #${readyId}):is(.fade-blur,.fade-blur-x,.fade-blur-y,.fade-blur-top,.fade-blur-bottom,.fade-blur-start,.fade-blur-end) > .${clipClass}`;
-  rules.push(renderSamplingStyles(scrollerSelector, activeSelector));
-  if (strength === 0) rules.push(`.${clipClass}{filter:none!important;box-shadow:none!important}.${instance}-0::after,.${instance}-0 > .fade-blur-layer{display:none!important;content:none!important}`);
-  let styleIndex = 0;
-  function extractGeneratedResources(node) {
-    if (node === scroller) return;
-    if (node.attrs) {
-      const style = getAttribute(node, "style");
-      if (style !== undefined) {
-        const styleClass = `${instance}-${styleIndex++}`;
-        setAttribute(
-          node,
-          "class",
-          mergeClassNames(getAttribute(node, "class"), styleClass),
-        );
-        rules.push(`.${styleClass}{${style}}`);
-        node.attrs = node.attrs.filter(
-          (attribute) => attribute.name !== "style",
-        );
-      }
-      const image = getAttribute(node, "href");
-      if (
-        node.tagName === "feImage" &&
-        image?.startsWith("data:image/png;base64,")
-      ) {
-        const data = Buffer.from(
-          image.slice("data:image/png;base64,".length),
-          "base64",
-        );
-        const digest = createHash("sha256").update(data).digest("hex");
-        const fileName = `${digest}.png`;
-        assets.set(fileName, { fileName, contentType: "image/png", data });
-        setAttribute(node, "href", assetBase + fileName);
-      }
-    }
-    for (const child of node.childNodes ?? []) extractGeneratedResources(child);
+  const layers = progressiveEnabled && strength > 0
+    ? parseFragment('<span class="fade-blur-layer" aria-hidden="true"></span>'.repeat(4)).childNodes
+    : [];
+  frame.childNodes = [scroller, ...layers];
+  for (const child of frame.childNodes) child.parentNode = frame;
+  const css = `.${instance}{
+    --tw-fade-size:${size * 100}%;--tw-fade-blur-strength:${strength}px;
+    --tw-band-size:${size * 100}%;--tw-band-strength:${strength}px;
+    --tw-band-content:${strength ? '""' : 'none'};--tw-fade-blur-corner-radius:${cornerRadius}px;
+    ${layers.length ? '--tw-band-layer-display:contents;--tw-band-factor:.3;--tw-band-solid:.8;' : ''}
   }
-  extractGeneratedResources(frame);
-  if (key !== undefined) {
-    const finalId =
-      "blur-" +
-      createHash("sha256")
-        .update(JSON.stringify([key, serialize(definitions), rules.join("\n")]))
-        .digest("hex")
-        .slice(0, 16);
-    for (const attributeName of ["class", "id", "style"]) {
-      const current = getAttribute(frame, attributeName);
-      if (current !== undefined) {
-        setAttribute(
-          frame,
-          attributeName,
-          current.replaceAll(placeholder, finalId),
-        );
-      }
-    }
-    const scrollerClass = getAttribute(scroller, "class");
-    if (scrollerClass !== undefined) {
-      setAttribute(
-        scroller,
-        "class",
-        scrollerClass.replaceAll(placeholder, finalId),
-      );
-    }
-    function replaceInDefinitions(node) {
-      for (const attribute of node.attrs ?? []) {
-        if (attribute.value.includes(placeholder)) {
-          attribute.value = attribute.value.replaceAll(placeholder, finalId);
-        }
-      }
-      for (const child of node.childNodes ?? []) replaceInDefinitions(child);
-    }
-    replaceInDefinitions(definitions);
-    for (let index = 0; index < rules.length; index++) {
-      rules[index] = rules[index].replaceAll(placeholder, finalId);
-    }
-  }
-  const layers =
-    progressiveEnabled && strength > 0
-      ? parseFragment(
-          '<span class="fade-blur-layer" aria-hidden="true"></span>'.repeat(4),
-        ).childNodes
-      : [];
-  for (const layer of layers) layer.parentNode = frame;
-  frame.childNodes = [scroller, ...layers, definitions];
-  scroller.parentNode = frame;
-  definitions.parentNode = frame;
-  return {
-    html: serialize(generated),
-    css: rules.join("\n"),
-    assets: [...assets.values()],
-  };
+  .${instance}:is(.fade-blur-x,.fade-blur-start,.fade-blur-end){${horizontalBands}}
+  ${strength === 0 ? `.${instance}::before,.${instance}::after,.${instance} > .fade-blur-layer{display:none!important;content:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}` : ''}`;
+  return { html: serialize(generated), css, assets: [] };
 }

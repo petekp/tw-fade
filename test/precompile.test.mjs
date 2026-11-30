@@ -19,7 +19,7 @@ const walk = (node) => [node, ...(node.childNodes ?? []).flatMap(walk)];
 const attr = (node, name) =>
   node.attrs?.find((entry) => entry.name === name)?.value;
 
-test("compileArtifacts deduplicates identical filter banks, extracts PNG masks, and preserves filter graph links", async () => {
+test("compileArtifacts emits unified compositor band rules, deduplicates bank metadata, and validates profile limits", async () => {
   const result = await compileArtifacts(
     {
       version: 1,
@@ -35,11 +35,8 @@ test("compileArtifacts deduplicates identical filter banks, extracts PNG masks, 
 
   assert.match(result.cssFileName, /^blur-[a-f0-9]{16}\.css$/);
   assert.equal(result.profiles.length, 4);
-  assert.equal(
-    result.definitions.includes("data:image/png;base64,"),
-    false,
-    "inline PNG masks must be extracted to external assets",
-  );
+  assert.equal(result.images.size, 0);
+  assert.equal(result.definitions.includes("data:image/png;base64,"), false);
 
   const manifest = JSON.parse(result.files.get("manifest.json"));
   assert.equal(manifest.stylesheet, result.cssFileName);
@@ -50,61 +47,28 @@ test("compileArtifacts deduplicates identical filter banks, extracts PNG masks, 
   ).childNodes[0];
   const nodes = walk(svgRoot);
   const filters = nodes.filter((node) => node.tagName === "filter");
-  const distinctBankCount = 3;
-  const stepsPerBank = 17;
-  const engineModesPerStep = 2;
-  assert.equal(filters.length, distinctBankCount * stepsPerBank * engineModesPerStep);
-  assert.equal(
-    filters.some((node) => !/-(?:geometry|native)$/.test(attr(node, "id"))),
-    false,
-    "portable filters must not be emitted",
-  );
+  assert.equal(filters.length, 0);
+  const readyMarkers = nodes.filter((node) => node.tagName === "metadata");
+  assert.equal(readyMarkers.length, 3, "duplicate profile bank shares one ready marker");
 
   const ids = nodes.map((node) => attr(node, "id")).filter(Boolean);
-  assert.equal(ids.length, new Set(ids).size, "all emitted SVG IDs must be unique");
-  const inlineIdSet = new Set(ids);
+  assert.equal(ids.length, new Set(ids).size, "all emitted metadata IDs must be unique");
 
   const stylesheet = result.files.get(result.cssFileName);
-  assert.equal(stylesheet.includes("__TW_NATIVE_ASSET__"), false);
+  assert.equal(/\.svg/i.test(stylesheet), false);
   assert.equal(
-    [...result.files.keys()].some((name) => name.endsWith(".svg")),
+    [...result.files.keys()].some((name) => name.endsWith(".svg") || name.endsWith(".png")),
     false,
   );
-  assert.equal(/\.svg/i.test(stylesheet), false);
-  assert.match(stylesheet, /\(app-region:\s*drag\)/);
   assert.match(stylesheet, /anchor-scope:\s*--tw-fade-blur/);
-  assert.match(stylesheet, /backdrop-filter:\s*blur\(4px\)/);
-  assert.match(stylesheet, /:has\([^;]*\.fade-blur-always[^;]*\)::after/);
-  assert.match(stylesheet, /:has\([^;]*\.fade-blur-none[^;]*\)::after/);
-  const inlineRefs = [...stylesheet.matchAll(/url\(["']?#([^"')]+)["']?\)/g)].map(
-    (match) => match[1],
-  );
-  assert.ok(inlineRefs.length > 0);
-  assert.equal(inlineRefs.some((refId) => refId.endsWith("-source")), false);
-  assert.ok(inlineRefs.some((refId) => refId.endsWith("-native")));
-  assert.ok(inlineRefs.some((refId) => refId.endsWith("-geometry")));
-  for (const refId of inlineRefs) {
-    assert.ok(inlineIdSet.has(refId), `missing inline SVG target #${refId}`);
-  }
-
-  const tableSizes = new Set(
-    nodes
-      .filter((node) => node.tagName === "feFuncA" && attr(node, "type") === "table")
-      .map((node) => attr(node, "tableValues").trim().split(/\s+/).length),
-  );
-  assert.deepEqual([...tableSizes].sort((a, b) => a - b), [17, 65]);
-
-  const eightStop = await compileArtifacts({
-    version: 1,
-    profiles: { default: { axis: "y", strength: 6, progressive: true } },
-  });
-  const eightStopNodes = walk(
-    parseFragment(`<svg xmlns="http://www.w3.org/2000/svg">${eightStop.definitions}</svg>`).childNodes[0],
-  );
-  const eightStopTable = eightStopNodes.find(
-    (node) => node.tagName === "feFuncA" && attr(node, "type") === "table",
-  );
-  assert.equal(attr(eightStopTable, "tableValues").trim().split(/\s+/).length, 129);
+  assert.match(stylesheet, /backdrop-filter:\s*blur\(calc\(var\(--tw-band-strength\) \* var\(--tw-band-factor, 1\)\)\)/);
+  assert.match(stylesheet, /--tw-band-strength:4px/);
+  assert.match(stylesheet, /--tw-band-inner:""/);
+  assert.match(stylesheet, /:has\([^;]*\.fade-blur-layer:nth-child\(4 of \.fade-blur-layer\)/);
+  assert.match(stylesheet, /:dir\(rtl\)/);
+  assert.match(stylesheet, /:has\([^;]*\.fade-blur-always/);
+  assert.match(stylesheet, /:has\([^;]*\.fade-blur-none/);
+  assert.equal([...stylesheet.matchAll(/url\(["']?#tw-bank-/g)].length, 0);
 
   await assert.rejects(
     compileArtifacts({
@@ -119,48 +83,6 @@ test("compileArtifacts deduplicates identical filter banks, extracts PNG masks, 
     }),
     /1–4 profiles/,
   );
-
-  for (const image of nodes.filter((node) => node.tagName === "feImage")) {
-    const href = attr(image, "href");
-    assert.ok(href.startsWith("/app/tw-fade/mask-"), `unexpected mask href: ${href}`);
-    const fileName = href.slice("/app/tw-fade/".length);
-    const png = result.files.get(fileName);
-    assert.ok(Buffer.isBuffer(png), `missing extracted PNG ${fileName}`);
-    assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
-  }
-
-  for (const filter of filters) {
-    const defined = new Set(["SourceGraphic"]);
-    for (const primitive of filter.childNodes.filter((node) => node.tagName)) {
-      for (const entry of primitive.attrs ?? []) {
-        assert.equal(
-          entry.value.includes("calc("),
-          false,
-          `filter ${attr(filter, "id")} must not emit calc() attribute`,
-        );
-      }
-      for (const inputAttr of ["in", "in2"]) {
-        const ref = attr(primitive, inputAttr);
-        if (ref !== undefined) {
-          assert.ok(
-            defined.has(ref),
-            `filter ${attr(filter, "id")} references undefined input "${ref}"`,
-          );
-        }
-      }
-      if (primitive.tagName === "feMerge") {
-        for (const mergeNode of primitive.childNodes.filter((node) => node.tagName === "feMergeNode")) {
-          const ref = attr(mergeNode, "in");
-          assert.ok(
-            ref !== undefined && defined.has(ref),
-            `filter ${attr(filter, "id")} feMergeNode references undefined input "${ref}"`,
-          );
-        }
-      }
-      const out = attr(primitive, "result");
-      if (out !== undefined) defined.add(out);
-    }
-  }
 });
 
 test("tw-fade generate writes owned assets, protects local edits, refuses symlinks, and prunes retired assets", async (t) => {
@@ -248,7 +170,7 @@ test("tw-fade check validates configuration and rejects directories without conf
   assert.match(stdout, /fade-blur-reading/);
 });
 
-test("tw-fade generate --asset-base extracts binary PNG masks idempotently with inline native SVG", async (t) => {
+test("tw-fade generate --asset-base writes metadata-only filters.svg without PNG assets", async (t) => {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-asset-base-"));
   t.after(() => fs.rm(tmp, { recursive: true, force: true }));
   const outDir = path.join(tmp, "out");
@@ -275,8 +197,7 @@ test("tw-fade generate --asset-base extracts binary PNG masks idempotently with 
   await execute(process.execPath, args);
 
   const files = (await fs.readdir(outDir)).sort();
-  const masks = files.filter((name) => /^mask-[a-f0-9]{16}\.png$/.test(name));
-  assert.ok(masks.length > 0);
+  assert.equal(files.some((name) => /^mask-[a-f0-9]{16}\.png$/.test(name)), false);
   assert.equal(files.some((name) => /^native-[a-f0-9]{16}\.svg$/.test(name)), false);
 
   const svg = await fs.readFile(path.join(outDir, "filters.svg"), "utf8");
@@ -284,20 +205,18 @@ test("tw-fade generate --asset-base extracts binary PNG masks idempotently with 
   const css = await fs.readFile(path.join(outDir, "blur.css"), "utf8");
   assert.equal(svg.includes("data:image/png;base64,"), false);
   assert.equal(json.definitions.includes("data:image/png;base64,"), false);
-  assert.ok(svg.includes("/tw-fade/" + masks[0]));
+  assert.match(svg, /<metadata id="tw-bank-[a-f0-9]{10}-ready">/);
+  assert.equal(/<filter\b|<fe[A-Z]/.test(svg), false);
   assert.equal(/\.svg/i.test(css), false);
-  assert.equal(css.includes("-source"), false);
-  assert.ok(css.includes("-native"));
+  assert.ok(css.includes("--tw-band-strength:5px"));
   assert.ok(css.includes(":where(.fade-blur-frame:has(> .fade-blur-scroll))"));
   assert.match(css, /min-inline-size:\s*0/);
-  assert.equal(/<\/fe(?:Flood|Composite|Image|FuncA|GaussianBlur|Offset|Tile|Morphology|ConvolveMatrix|ColorMatrix)>/.test(svg), false);
-  assert.ok(/<feFlood [^>]*\/>/.test(svg));
 
   await execute(process.execPath, [cli, "generate", "--out", outDir, "--strength", "5"]);
   const afterDrop = await fs.readdir(outDir);
   assert.equal(afterDrop.some((name) => name.startsWith("mask-")), false);
   const inlineSvg = await fs.readFile(path.join(outDir, "filters.svg"), "utf8");
-  assert.equal(inlineSvg.includes("data:image/png;base64,"), true);
+  assert.equal(inlineSvg.includes("data:image/png;base64,"), false);
 });
 
 test("tw-fade generate supports --config, refuses mixed config+flags, and tw-fade check --dist --json verifies emitted assets", async (t) => {

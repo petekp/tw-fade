@@ -1,8 +1,8 @@
 # Precompiled blur with plain HTML
 
-Generate CSS and SVG during your build, then use ordinary HTML wrappers. The setup has no React or other framework dependency. Blur requires no browser JavaScript.
+Generate blur CSS during your build, then use ordinary HTML wrappers. The setup has no React or other framework dependency. Blur requires no browser JavaScript and emits no PNG mask assets or SVG filter banks.
 
-This command requires `tw-fade` version `0.11.0` or newer. See the [browser rendering limits](../BLUR.md#browser-rendering-limits) for fractional-size edge artifacts in Firefox and Safari.
+This command requires `tw-fade` version `0.11.0` or newer. See the [browser rendering limits](../BLUR.md#browser-rendering-limits) for engine behavior and rounded-corner / transparency caveats.
 
 ## Generate the files
 
@@ -22,15 +22,14 @@ npx tw-fade generate --config ./tw-fade.config.json --out public/tw-fade --asset
 
 `tw-fade generate` auto-detects `./tw-fade.config.json` when no single-profile flags (`--axis`, `--strength`, `--progressive`, `--stops`) are passed, and refuses mixing `--config` with single-profile flags so `tw-fade.config.json` is never silently ignored. Note that Vite apps using `tw-fade/vite` reserve `public/tw-fade`; run standalone `generate` only when you are not using `tw-fade/vite`.
 
-For single-profile runs, add `--progressive --stops 8` to opt into progressive blur, `--axis x` for horizontal (`default` is `y`), `--asset-base /tw-fade/` to extract external PNG masks, and `--json` to write `filters.json`.
+For single-profile runs, add `--progressive` to opt into progressive blur, `--axis x` for horizontal (`default` is `y`), and `--json` to write `filters.json`.
 
 The command writes:
 
-- `blur.css`, including the base fade CSS and prepared blur rules (`fade-blur-y`, `fade-blur-x`, or named profile classes `fade-blur-<name>`).
-- `filters.svg`, containing the shared `<filter>` definitions to inline once in your document HTML.
-- With `--asset-base <url>`, hashed `mask-*.png` files referenced by `filters.svg` and `filters.json`.
-- With `--json`, `filters.json` with `{ definitions, configuration, profiles }` (`definitions` holds the SVG inner markup without the outer `<svg>` wrapper; `profiles` lists `{ name, className, axis, strength, progressive }`).
-- `tw-fade-manifest.json`, recording generated files so subsequent runs protect local edits and prune obsolete masks.
+- `blur.css`, including the base fade CSS and prepared band-sized compositor blur rules (`fade-blur-y`, `fade-blur-x`, or named profile classes `fade-blur-<name>`).
+- `filters.svg`, containing lightweight `<metadata>` bank markers expected by `tw-fade check` (no `<filter>` graphs or base64 PNGs).
+- With `--json`, `filters.json` with `{ definitions, configuration, profiles }`.
+- `tw-fade-manifest.json`, recording generated files so subsequent runs protect local edits and prune obsolete files.
 
 Serve the output directory over same-origin HTTP(S). Keep the generated asset filenames. The command refuses to overwrite unowned files or generated files you have edited.
 
@@ -42,7 +41,7 @@ Load the generated stylesheet:
 <link rel="stylesheet" href="/tw-fade/blur.css">
 ```
 
-Insert the contents of `filters.svg` once through your document template or static HTML build. The definitions must be inline in the document; loading this file through an `img` element will not install them. Do not import `tw-fade/blur.css` here: `blur.css` already bundles the standalone base fade utilities. Keep in mind that `filters.svg` adds roughly `240 kB` raw inline SVG per standard profile (`~4-6 kB` gzipped), and more when progressive stops or multiple axes are included. An agent can wire this include and the asset directory into your build once.
+Optionally include the tiny `<metadata>` markers from `filters.svg` once per document if running `tw-fade check --dist` against strict bank-presence checks. Do not import `tw-fade/blur.css` here: `blur.css` already bundles the standalone base fade utilities.
 
 The setup does not rewrite application children. Each scroller uses normal HTML:
 
@@ -87,12 +86,10 @@ For a horizontal profile, use `fade-blur-scroll` plus the profile class (`fade-b
 
 ## Settings and current limits
 
-`--strength` accepts a finite, nonnegative radius in nominal CSS pixels. `--progressive` uses multiple radii toward the edges. `--stops` accepts 2 through 12 and requires `--progressive`. Combinations exceeding the renderer's work budget are rejected. Standard blur keeps scroll cost lowest; limit progressive blur to one visible scroller with `4` to `6` stops, as several simultaneous large `8`-stop progressive scrollers can drop frame rates sharply even on Apple Silicon.
+`--strength` accepts a finite, nonnegative radius in nominal CSS pixels. `--progressive` enables 2-layer progressive edge blur with zero extra DOM markup (upgrading automatically to 5-layer progressive blur when four `.fade-blur-layer` spans are placed inside `.fade-blur-frame`). `--stops` accepts 2 through 12 for config validation and requires `--progressive`.
 
-Rebuild when strength, progressive mode, stop count or axis changes. Corner rounding and layout dimensions remain CSS settings. The prepared edge bands occupy 20% of the scrolling viewport on each selected side. Scroll onset uses discrete precompiled states. Browsers without the required scroll timelines keep both selected edges active.
+Rebuild when strength, progressive mode, or axis changes. Corner rounding and layout dimensions remain CSS settings. The prepared edge bands occupy 20% of the scrolling viewport on each selected side and open smoothly via scroll-driven animations. Browsers without the required CSS features keep opacity fades active without blur.
 
-Automatic onset uses the inner scroller's `::before` and `::after` pseudo-elements and its first and last children's view-timeline properties. Avoid assigning competing effects to those properties. The setup does not provide responsive or state variants of blur strength, nor simultaneous two-axis blur on one scroller.
+Automatic onset uses the frame's `::before` and `::after` pseudo-elements (plus the scroller's `::before` and `::after` for zero-DOM 2-layer progressive blur). Avoid assigning competing pseudo-element rules there. The setup does not provide responsive or state variants of blur strength, nor simultaneous two-axis blur on one scroller.
 
-By default, `filters.svg` embeds PNG masks as `data:` URLs. Pass `--asset-base <url>` to write all PNG masks as separate `.png` files in `--out` so a strict `img-src 'self'` Content Security Policy can block `data:` images. Because `filters.svg` is inlined into HTML documents, its PNG URLs resolve relative to each page URL. Use a root-relative path such as `/tw-fade/` when pages live at multiple URL depths. The command never changes your security policy.
-
-The generated assets preserve normal HTML children. An application's own controls may use JavaScript; tw-fade adds none for blur. The local plain-HTML preview also demonstrates native controls with page scripting disabled.
+The generated assets preserve normal HTML children and emit no inline styles, inline scripts, or `data:` URIs. An application's own controls may use JavaScript; tw-fade adds none for blur.

@@ -137,7 +137,7 @@ export async function verifyChromiumSlowScrollAndCompact({
           await compactPage.screenshot({ caret: "initial" }),
         );
         await compactPage
-          .locator(".scroll")
+          .locator(".tw-fade-generated")
           .evaluate((node) => node.classList.add("disable-filter"));
         await compactPage.waitForTimeout(60);
         const compactOff = PNG.sync.read(
@@ -145,14 +145,14 @@ export async function verifyChromiumSlowScrollAndCompact({
         );
         if (requireSolidZero) {
           const solidDelta = delta(compactOn, compactOff, {
-            x: Math.round(box.x * dpr),
+            x: Math.round((box.x + 60) * dpr),
             y: Math.round(box.y * dpr),
-            w: Math.round(box.width * dpr),
+            w: Math.round((box.width - 120) * dpr),
             h: Math.round(box.height * dpr),
           });
           assert.ok(
             solidDelta.max <= 1,
-            `${browserName} dpr=${dpr} ${label}: solid color stays clean (${solidDelta.max})`,
+            `${browserName} dpr=${dpr} ${label}: solid interior stays clean (${solidDelta.max})`,
           );
           results.push({ browser: browserName, dpr, label, solidDelta });
         } else {

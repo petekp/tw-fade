@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { compileBlur } from "../blur/precompile.mjs";
 import { normalizeConfig, profileClass } from "./config.mjs";
-import { extractMaskImages } from "../blur/compact.mjs";
 export async function compileArtifacts(
   input,
   {
@@ -21,7 +20,7 @@ export async function compileArtifacts(
   ).version;
   const files = new Map(),
     banks = new Map(),
-    css = [base],
+    css = [base, await fs.readFile(new URL("../blur.css", import.meta.url), "utf8")],
     profiles = [],
     configurations = [];
   const viewport = ".fade-blur-frame > .fade-blur-scroll";
@@ -46,7 +45,7 @@ export async function compileArtifacts(
     configurations.push(generated.configuration);
   }
   css.push(
-    `.fade-blur-frame:has(> .fade-blur-scroll){contain:layout;overflow:visible;border-radius:var(--fade-blur-corner-radius,0px)}:where(.fade-blur-frame:has(> .fade-blur-scroll)){min-inline-size:0}:where(${viewport}){position:relative;overflow:auto;border-radius:0;clip-path:inset(0 round var(--fade-blur-corner-radius,0px))}.fade-blur-frame:has(> :where(.fade-blur-scroll):focus-visible){outline:auto}:where(${viewport}):focus-visible{outline:none}@media(forced-colors:active){.fade-blur-frame > .fade-blur-scroll{filter:none!important;box-shadow:none!important}}`,
+    `.fade-blur-frame:has(> .fade-blur-scroll){contain:layout;overflow:clip;border-radius:var(--fade-blur-corner-radius,0px)}:where(.fade-blur-frame:has(> .fade-blur-scroll)){min-inline-size:0}:where(${viewport}){position:relative;overflow:auto;border-radius:0}.fade-blur-frame:has(> :where(.fade-blur-scroll):focus-visible){outline:auto}:where(${viewport}):focus-visible{outline:none}@media(forced-colors:active){.fade-blur-frame > .fade-blur-scroll{filter:none!important;box-shadow:none!important}}`,
   );
   const configHash = createHash("sha256")
     .update(JSON.stringify(config))
@@ -66,19 +65,16 @@ export async function compileArtifacts(
       2,
     ) + "\n",
   );
-  const rawDefinitions = [...banks.values()].join("");
-  const extracted =
-    extractMasks && assetBase !== undefined
-      ? extractMaskImages(rawDefinitions, assetBase)
-      : { definitions: rawDefinitions, images: new Map() };
-  for (const [name, data] of extracted.images) files.set(name, data);
+  void extractMasks;
+  const definitions = [...banks.values()].join("");
+  const images = new Map();
   return {
     config,
     files,
     cssFileName,
     stylesheet,
-    definitions: extracted.definitions,
-    images: extracted.images,
+    definitions,
+    images,
     configHash,
     profiles,
     configurations,
