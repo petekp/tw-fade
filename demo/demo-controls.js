@@ -27,7 +27,9 @@ const fadeTravelSlider = document.querySelector("[data-fade-travel-slider]");
 const blurStrengthSlider = document.querySelector("[data-blur-strength-slider]");
 const blurStrengthValue = document.querySelector("[data-blur-strength-value]");
 const advancedEffects = document.querySelector("[data-advanced-effects]");
-const blurSupported = CSS.supports('filter', 'url("#blur")');
+const blurSupported = CSS.supports(
+  '(anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) and (backdrop-filter: blur(1px)) and selector(:nth-child(1 of .fade-blur-layer))'
+);
 const blurStrengths = [3, 6, 12].map(pixels => ({
   value: `${pixels}px`, aria: `${pixels} pixels`, pixels,
 }));

@@ -352,7 +352,7 @@ export async function runInit(values) {
     "Preserve original Vite config, HTML entry and application components.",
   );
   console.log(
-    "Generate CSS/assets and inject one SVG bank during normal dev and build commands.",
+    "Generate precompiled blur CSS and inject the lightweight bank marker during normal dev and build commands.",
   );
   if (!changed.length) {
     console.log("Already configured. No files changed.");

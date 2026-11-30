@@ -20,7 +20,7 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 ## [0.11.0] - 2026-11-29
 
-**Migration:** Build-time blur is opt-in. Updating the package alone leaves existing opacity fades and `0.10.0` CSS-only blur unchanged. Follow [adopting generated blur](./MIGRATING.md#adopting-generated-blur) when you want rounded blur containers to clip cleanly without the `0.10.0` corner rim.
+**Migration:** Build-time blur is opt-in. Updating the package alone leaves existing opacity fades and `0.10.0` CSS-only blur unchanged. Follow [adopting generated blur](./MIGRATING.md#adopting-generated-blur) for band-sized GPU-composited blur across Chrome, Firefox, and Safari without manual progressive span boilerplate.
 
 ### Added
 

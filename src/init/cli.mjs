@@ -48,7 +48,7 @@ async function main() {
   }
   if (values.help) {
     const usage = {
-      init: "Usage: tw-fade init [--yes] [--dry-run] [--preset tf1.…] [--undo]\n\nConfigure an npm + Vite client-side HTML app to generate blur CSS and SVG banks.\nPass --undo to remove init-managed wrapper files and restore original scripts.",
+      init: "Usage: tw-fade init [--yes] [--dry-run] [--preset tf1.…] [--undo]\n\nConfigure an npm + Vite client-side HTML app to generate precompiled blur CSS.\nPass --undo to remove init-managed wrapper files and restore original scripts.",
       preset:
         "Usage: tw-fade preset [--decode tf1.…]\n\nExport the current tw-fade configuration as a preset code, or decode one to JSON.",
       check:

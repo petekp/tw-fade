@@ -378,7 +378,7 @@ try {
     `precompiled slow scroll must transition once without flicker (flips=${flips}: ${states.join("")})`,
   );
 
-  console.log("Precompiled filter-bank browser verification\nPASS  vertical, horizontal LTR/RTL, modes, pixels, no-store slow scroll, and pseudo-timeline fallback");
+  console.log("Precompiled blur browser verification\nPASS  vertical, horizontal LTR/RTL, modes, pixels, no-store slow scroll, and scroll-timeline gating");
 } finally {
   await browser.close();
   server.close();

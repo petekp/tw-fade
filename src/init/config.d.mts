@@ -4,7 +4,7 @@ export interface BlurProfile {
   axis?: "x" | "y";
   /** Maximum blur radius in nominal CSS pixels (`>= 0`). Defaults to `3`. */
   strength?: number;
-  /** Single-pass blur (`false`), default 8-stop progression (`true`), or custom `{ stops: 2..12 }`. Defaults to `false`. */
+  /** Standard band blur (`false`), or progressive blur (`true` or validated `{ stops: 2..12 }`). Defaults to `false`. */
   progressive?: boolean | { stops?: number };
 }
 

@@ -138,7 +138,7 @@ declaration, un-pin the bar, and leave the strip shielding a column of the
 wrong width.
 
 <length> still admits negative values. That is harmless for the property itself
-but invalid in mask-size, where one negative layer invalidates the whole six-layer
+but invalid in mask-size, where one negative layer invalidates the whole twelve-layer
 declaration and silently removes the fade. Every consumption therefore clamps
 the public value with max(0px, ...) -- the bar and both strips all read the same
 sanitized length, so a negative arbitrary utility, theme token, or direct value

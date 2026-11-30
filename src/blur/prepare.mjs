@@ -46,20 +46,20 @@ async function main() {
   if (values.help) {
     console.log(`Usage: tw-fade generate [options]
 
-Generate CSS and SVG for a plain HTML blur wrapper.
+Generate CSS and bank metadata for a plain HTML blur wrapper.
 
   --out <directory>   Output directory (default: public/tw-fade)
   --config <path>     Read 1-4 named profiles from tw-fade.config.json (auto-detected if present)
   --axis <x|y>        Single-profile scroll axis (default: y)
   --strength <px>     Single-profile maximum blur radius (default: 3)
   --progressive       Single-profile progressive blur toward the edges
-  --stops <2..12>     Single-profile progressive blur levels (default: 8)
-  --asset-base <url>  Extract PNG masks to external files under this URL base
+  --stops <2..12>     Validated progressive stop setting (default: 8)
+  --asset-base <url>  Validated legacy option retained for compatibility
   --json              Also write filters.json for server templates
   --help              Show this help
 
-Load blur.css and inline filters.svg once per document. With --asset-base,
-serve the output over HTTP(S). Use fade-blur-frame on the outer div and
+Load blur.css once per document (optionally inline filters.svg when running
+tw-fade check --dist). Use fade-blur-frame on the outer div and
 fade-blur-scroll plus each profile class (for example fade-blur-y) on its scrolling child.
 Docs: docs/blur-manual.md`);
     return;
@@ -184,7 +184,7 @@ Docs: docs/blur-manual.md`);
   }, null, 2) + '\n');
   const classList = artifacts.profiles.map(profile => `.fade-blur-scroll.${profile.className}`).join(', ');
   console.log(`Generated .fade-blur-frame > ${classList} in ${directory}.`);
-  console.log('Load blur.css and inline filters.svg once per document.');
+  console.log('Load blur.css once per document (or also inline filters.svg if validating with tw-fade check --dist).');
   console.log('Set --fade-blur-corner-radius, backgrounds and shadows on the outer frame. Set scrolling size on its child.');
 }
 

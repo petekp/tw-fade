@@ -76,7 +76,7 @@ Use regular dependencies instead of `-D` if deploying a runtime SSR server that 
    npx tw-fade generate --config ./tw-fade.config.json --out public/tw-fade --asset-base /tw-fade/
    ```
    *(Avoid naming the output `public/tw-fade` if `tw-fade/vite` is also active in the same project.)*
-2. Link `/tw-fade/blur.css` in your document `<head>` and inline the contents of `public/tw-fade/filters.svg` once in your root layout HTML (`docs/blur-manual.md` has framework snippets for Next.js, Astro, SvelteKit, and Nuxt).
+2. Link `/tw-fade/blur.css` in your document `<head>`, and inline the lightweight `public/tw-fade/filters.svg` metadata marker once in your root layout HTML if validating with `tw-fade check --dist` (`docs/blur-manual.md` has framework snippets for Next.js, Astro, SvelteKit, and Nuxt).
 
 ## 4. Retrofit Markup Safely (Positive Template)
 

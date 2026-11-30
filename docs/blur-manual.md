@@ -72,13 +72,13 @@ The setup does not rewrite application children. Each scroller uses normal HTML:
 
 ### SSR & Meta-Framework Document Includes (Next.js, Astro, SvelteKit, Nuxt)
 
-Run `tw-fade generate --config ./tw-fade.config.json --out public/tw-fade --asset-base /tw-fade/` before `dev`/`build`, load `/tw-fade/blur.css` in `<head>`, and inline `public/tw-fade/filters.svg` once in the root layout (for React/Next.js, wrap `<div hidden dangerouslySetInnerHTML={{ __html: filtersSvg }} />` inside a server layout/root component so real JSX children stay clean). Validate generated HTML and assets with `npx tw-fade check --dist public/tw-fade --json`.
+Run `tw-fade generate --config ./tw-fade.config.json --out public/tw-fade --asset-base /tw-fade/` before `dev`/`build`, load `/tw-fade/blur.css` in `<head>`, and optionally inline the lightweight `public/tw-fade/filters.svg` metadata marker once in the root layout if validating with `npx tw-fade check --dist public/tw-fade --json`.
 
 For combined effects, add `fade-y` or `fade-x` to the inner scroller beside its blur selector.
 
-The outer div owns the radius setting, background and shadow. The inner `fade-blur-scroll` div scrolls and clips its filtered output. Keep that structural class when removing `fade-blur-y` to disable the effect. The library draws the scroller's keyboard focus outline on the outer frame. You can style that indication with `.card:has(> .messages:focus-visible)`.
+The outer div owns the radius setting, background and shadow. The inner `fade-blur-scroll` div scrolls cleanly. Keep that structural class when removing `fade-blur-y` to disable the effect. The library draws the scroller's keyboard focus outline on the outer frame. You can style that indication with `.card:has(> .messages:focus-visible)`.
 
-The renderer owns the scroller's `filter` and `box-shadow`. Put authored shadows on the outer frame.
+Put authored shadows on the outer frame. The renderer draws GPU-composited `backdrop-filter` band overlays on `.fade-blur-frame::before` and `::after` (plus `.fade-blur-scroll::before` and `::after` for zero-DOM 2-layer progressive blur).
 
 Keep padding and borders out of the structural frame and scroller. Put content spacing inside the scroller. The wrapper adds no background, padding or rim. Use `--fade-blur-corner-radius` for rounding; setting only `border-radius` will not configure the inner clip.
 

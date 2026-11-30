@@ -1,20 +1,20 @@
-/** Progressive multi-radius blur configuration for `renderFadeBlur`. */
+/** Validated progressive blur options for `renderFadeBlur`. */
 export interface ProgressiveBlurOptions {
-  /** Number of blur levels blended across the edge band (`2` through `12`). Defaults to `8`. */
+  /** Validated stop count (`2` through `12`, retained for configuration compatibility). Defaults to `8`. */
   stops?: number;
-  /** Easing curve across progressive blur levels. Defaults to `"smoothstep"`. */
+  /** Validated easing curve name (retained for configuration compatibility). Defaults to `"smoothstep"`. */
   easing?: "smoothstep" | "linear";
 }
 
-/** Input options for building one isolated blurred scroll container. */
+/** Input options for building one GPU-composited blurred scroll container. */
 export interface FadeBlurOptions {
   /** Trusted HTML for one native scroll element (`div`, `section`, `article`, `aside`, `main`, `nav`, `ul`, or `ol`). */
   scrollerHtml: string;
-  /** Optional stable seed so CSS class and SVG filter IDs remain deterministic across builds when inner HTML changes. */
+  /** Optional stable seed so deterministic CSS class names remain unchanged across builds when inner HTML changes. */
   key?: string;
   /** Maximum blur radius in nominal CSS pixels (`>= 0`). Defaults to `3`. */
   strength?: number;
-  /** Enable default 8-stop smoothstep progression (`true`) or customize `stops`/`easing`. Defaults to `false`. */
+  /** Standard blur (`false`) or 5-layer progressive edge ramp (`true` or options object). Defaults to `false`. */
   progressive?: boolean | ProgressiveBlurOptions;
   /** Frame utility/styling classes, such as `"card fade-y fade-blur-y"`. Defaults to `"fade-blur-y"`. */
   className?: string;
@@ -24,11 +24,11 @@ export interface FadeBlurOptions {
   cornerRadius?: number;
   /** Frame HTML attributes (`id`, `dir`, `aria-*`, `data-*`). Pass `dir: "ltr" | "rtl"` for horizontal or `dir="auto"` layouts. */
   attributes?: Record<string, string>;
-  /** Same-origin relative path, root path, or HTTPS URL ending in `/` where PNG masks are served. Defaults to `"./tw-fade-assets/"`. */
+  /** Validated legacy compatibility option retained for caller convenience (`assets` is always empty). Defaults to `"./tw-fade-assets/"`. */
   assetBase?: string;
 }
 
-/** HTML wrapper, scoped CSS, and PNG mask assets emitted by `renderFadeBlur`. */
+/** HTML wrapper and scoped CSS emitted by `renderFadeBlur` (`assets` is always empty). */
 export interface FadeBlurOutput {
   html: string;
   css: string;
@@ -39,5 +39,5 @@ export interface FadeBlurOutput {
   }>;
 }
 
-/** Generate isolated blur HTML, scoped CSS, and same-origin PNG masks for one scroller. */
+/** Generate frame HTML and scoped compositor-overlay CSS for one scroller. */
 export function renderFadeBlur(options: FadeBlurOptions): FadeBlurOutput;
