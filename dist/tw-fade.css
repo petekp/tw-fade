@@ -1436,7 +1436,7 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame)), :where(&.fade-blur-frame > :first-child) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
@@ -1978,6 +1978,7 @@
     }
   }
   :where(.fade-blur-frame > :first-child) {
+    --tw-fade-travel: inherit;
     --tw-fade-scrollbar: inherit;
     --tw-fade-scrollbar-block: inherit;
   }

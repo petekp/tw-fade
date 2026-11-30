@@ -107,7 +107,6 @@ async function verifyDistOutput(distArg, manifestHint = null) {
 
   const htmlFiles = await collectHtmlFiles(distRoot);
   const missingAssets = [];
-  const duplicateFilterIds = [];
   const errors = [];
 
   if (manifest?.kind === "vite" && manifest.data?.stylesheet) {
@@ -134,14 +133,6 @@ async function verifyDistOutput(distArg, manifestHint = null) {
     const getAttr = (node, name) =>
       node.attrs?.find((a) => a.name === name)?.value;
 
-    const banks = nodes.filter(
-      (n) =>
-        n.tagName === "svg" &&
-        (getAttr(n, "data-tw-fade-bank") !== undefined ||
-          (getAttr(n, "class") ?? "")
-            .split(/\s+/)
-            .includes("tw-fade-filter-bank")),
-    );
     const cssLinks = nodes.filter(
       (n) =>
         n.tagName === "link" &&
@@ -151,35 +142,20 @@ async function verifyDistOutput(distArg, manifestHint = null) {
             (getAttr(n, "href") ?? "").split(/[?#]/)[0],
           )),
     );
-    let appBasePrefix =
-      manifest?.kind === "standalone" &&
-      typeof manifest.data?.assetBase === "string" &&
-      manifest.data.assetBase.startsWith("/")
-        ? manifest.data.assetBase
-        : null;
-    if (!appBasePrefix) {
-      for (const link of cssLinks) {
-        const cleanCssHref = (getAttr(link, "href") ?? "").split(/[?#]/)[0];
-        const match = cleanCssHref.match(
-          /^(\/(?:[^/]+\/)*)tw-fade\/blur-[a-f0-9]{16}\.css$/,
-        );
-        if (match) {
-          appBasePrefix = match[1];
-          break;
-        }
+    let appBasePrefix = null;
+    for (const link of cssLinks) {
+      const cleanCssHref = (getAttr(link, "href") ?? "").split(/[?#]/)[0];
+      const match = cleanCssHref.match(
+        /^(\/(?:[^/]+\/)*)tw-fade\/blur-[a-f0-9]{16}\.css$/,
+      );
+      if (match) {
+        appBasePrefix = match[1];
+        break;
       }
     }
     const hasBlurClasses =
       /\bfade-blur-(?:frame|scroll|y|x|top|bottom|start|end)\b/.test(html);
 
-    if (banks.length > 1) {
-      errors.push(
-        `${relHtml}: expected 1 tw-fade SVG bank, found ${banks.length}`,
-      );
-    }
-    if ((hasBlurClasses || manifest) && banks.length === 0) {
-      errors.push(`${relHtml}: missing .tw-fade-filter-bank SVG definitions`);
-    }
     if ((hasBlurClasses || manifest?.kind === "vite") && cssLinks.length === 0) {
       errors.push(`${relHtml}: missing precompiled blur stylesheet <link>`);
     }
@@ -194,27 +170,6 @@ async function verifyDistOutput(distArg, manifestHint = null) {
       );
       if (found === false) missingAssets.push(`${relHtml} -> ${href}`);
     }
-
-    const seenIds = new Set();
-    for (const node of nodes) {
-      if (node.tagName === "filter" || node.tagName === "metadata") {
-        const id = getAttr(node, "id");
-        if (id && (node.tagName === "filter" || id.startsWith("tw-bank-"))) {
-          if (seenIds.has(id)) duplicateFilterIds.push(`${relHtml}#${id}`);
-          seenIds.add(id);
-        }
-      }
-      if (node.tagName === "feimage" || node.tagName === "feImage") {
-        const href = getAttr(node, "href") ?? getAttr(node, "xlink:href");
-        const found = await resolveDistAsset(
-          distRoot,
-          htmlDir,
-          href,
-          appBasePrefix,
-        );
-        if (found === false) missingAssets.push(`${relHtml} -> ${href}`);
-      }
-    }
   }
 
   if (htmlFiles.length === 0 && !manifest) {
@@ -224,7 +179,6 @@ async function verifyDistOutput(distArg, manifestHint = null) {
   return {
     checkedHtml: htmlFiles.length,
     missingAssets: [...new Set(missingAssets)],
-    duplicateFilterIds: [...new Set(duplicateFilterIds)],
     errors,
   };
 }
@@ -284,7 +238,6 @@ export async function runCheck(values) {
     let distReport = {
       checkedHtml: 0,
       missingAssets: [],
-      duplicateFilterIds: [],
       errors: [],
     };
     if (values.dist) {
@@ -293,8 +246,7 @@ export async function runCheck(values) {
 
     const ok =
       distReport.errors.length === 0 &&
-      distReport.missingAssets.length === 0 &&
-      distReport.duplicateFilterIds.length === 0;
+      distReport.missingAssets.length === 0;
     const classes =
       mode === "direct-plugin" && !profiles.length
         ? []
@@ -321,7 +273,6 @@ export async function runCheck(values) {
     if (!ok) {
       const reasons = [
         ...distReport.errors,
-        ...distReport.duplicateFilterIds.map((id) => `Duplicate filter id: ${id}`),
         ...distReport.missingAssets.map((a) => `Missing emitted asset: ${a}`),
       ];
       throw new Error(reasons.join("; "));
@@ -354,7 +305,6 @@ export async function runCheck(values) {
             classes: profiles.map((p) => p.className).filter(Boolean),
             checkedHtml: 0,
             missingAssets: [],
-            duplicateFilterIds: [],
             errors: [error.message],
           },
           null,

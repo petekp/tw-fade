@@ -22,7 +22,6 @@ export default function twFade(options) {
       throw new Error("tw-fade configuration is too large");
     return compileArtifacts(
       input !== null ? JSON.parse(input) : (options ?? defaultConfig()),
-      { assetBase: base + "tw-fade/" },
     );
   }
   return {
@@ -98,11 +97,7 @@ export default function twFade(options) {
         if (content === undefined) return next();
         res.setHeader(
           "Content-Type",
-          file.endsWith(".css")
-            ? "text/css"
-            : file.endsWith(".png")
-              ? "image/png"
-              : "application/json",
+          file.endsWith(".css") ? "text/css" : "application/json",
         );
         res.setHeader("Cache-Control", "no-store");
         res.end(content);
@@ -115,14 +110,14 @@ export default function twFade(options) {
         const duplicate = walk(parse(html)).some((node) =>
           node.attrs?.some(
             (attr) =>
-              attr.name === "data-tw-fade-bank" ||
+              attr.name === "data-tw-fade-css" ||
               (attr.name === "class" &&
                 attr.value.split(/\s+/).includes("tw-fade-filter-bank")),
           ),
         );
         if (duplicate)
           throw new Error(
-            "Remove the manually installed tw-fade bank before using this integration",
+            "Remove manual tw-fade blur tags before using this integration",
           );
         return [
           {
@@ -133,20 +128,6 @@ export default function twFade(options) {
               "data-tw-fade-css": "",
             },
             injectTo: "head",
-          },
-          {
-            tag: "svg",
-            attrs: {
-              xmlns: "http://www.w3.org/2000/svg",
-              class: "tw-fade-filter-bank",
-              "aria-hidden": "true",
-              focusable: "false",
-              width: "0",
-              height: "0",
-              "data-tw-fade-bank": artifacts.configHash,
-            },
-            children: artifacts.definitions,
-            injectTo: "body",
           },
         ];
       },

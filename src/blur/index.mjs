@@ -1,6 +1,5 @@
 import { parseFragment, serialize } from "parse5";
 import { createHash, randomUUID } from "node:crypto";
-import { isValidAssetBase } from "./compact.mjs";
 import { horizontalBands } from "./precompile.mjs";
 
 const nativeScrollElements = new Set([
@@ -54,7 +53,6 @@ export function renderFadeBlur({
   size = 0.2,
   cornerRadius = 0,
   attributes = {},
-  assetBase = "./tw-fade-assets/",
 } = {}) {
   const validKey =
     key === undefined || (typeof key === "string" && key.trim().length > 0);
@@ -72,37 +70,8 @@ export function renderFadeBlur({
     if (!isSupportedAttribute || typeof value !== "string")
       throw new TypeError(`Unsupported frame attribute: ${name}`);
   }
-  if (!isValidAssetBase(assetBase))
-    throw new TypeError(
-      "assetBase must be a relative path, root path, or HTTPS URL ending in /",
-    );
-  const progressiveEnabled = progressive !== false;
-  const hasProgressiveOptions =
-    typeof progressive === "object" &&
-    progressive !== null &&
-    !Array.isArray(progressive);
-  const hasValidProgressiveMode =
-    typeof progressive === "boolean" || hasProgressiveOptions;
-  if (!hasValidProgressiveMode)
-    throw new TypeError("progressive must be a boolean or an options object");
-  const progressiveOptions = hasProgressiveOptions ? progressive : {};
-  const unknownOption = Object.keys(progressiveOptions).find(
-    (name) => !["stops", "easing"].includes(name),
-  );
-  if (unknownOption)
-    throw new TypeError(`Unknown progressive option: ${unknownOption}`);
-  const stops =
-    progressiveOptions.stops === undefined ? 8 : progressiveOptions.stops;
-  const easing =
-    progressiveOptions.easing === undefined
-      ? "smoothstep"
-      : progressiveOptions.easing;
-  const hasValidStops = Number.isInteger(stops) && stops >= 2 && stops <= 12;
-  if (!hasValidStops)
-    throw new TypeError("progressive stops must be an integer from 2 to 12");
-  const hasValidEasing = ["smoothstep", "linear"].includes(easing);
-  if (!hasValidEasing)
-    throw new TypeError("progressive easing must be smoothstep or linear");
+  if (typeof progressive !== "boolean")
+    throw new TypeError("progressive must be a boolean");
   const hasValidStrength = Number.isFinite(strength) && strength >= 0;
   const hasValidSize = Number.isFinite(size) && size > 0 && size < 0.5;
   const hasValidRadius = Number.isFinite(cornerRadius) && cornerRadius >= 0;
@@ -175,12 +144,24 @@ export function renderFadeBlur({
     throw new TypeError("attributes.dir must be ltr or rtl");
   const normalizedFrameDirection =
     normalizedAttributeDirection ?? normalizedScrollerDirection;
-  const config = JSON.stringify([key, strength, size, cornerRadius, progressiveEnabled, stops, easing]);
-  const instance = "blur-" + (key === undefined ? randomUUID() : createHash("sha256").update(config).digest("hex").slice(0, 16));
+  const config = JSON.stringify([key, strength, size, cornerRadius, progressive]);
+  const instance =
+    "blur-" +
+    (key === undefined
+      ? randomUUID()
+      : createHash("sha256").update(config).digest("hex").slice(0, 16));
   const generated = parseFragment("<div></div>");
   const frame = generated.childNodes[0];
-  setAttribute(scroller, "class", mergeClassNames(getAttribute(scroller, "class"), "tw-fade-scroll"));
-  setAttribute(frame, "class", mergeClassNames("tw-fade-generated", "fade-blur-frame", instance, className));
+  setAttribute(
+    scroller,
+    "class",
+    mergeClassNames(getAttribute(scroller, "class"), "tw-fade-scroll"),
+  );
+  setAttribute(
+    frame,
+    "class",
+    mergeClassNames("tw-fade-generated", "fade-blur-frame", instance, className),
+  );
   if (normalizedFrameDirection !== undefined)
     setAttribute(frame, "dir", normalizedFrameDirection);
   const shouldInheritFrameDirection =
@@ -195,18 +176,21 @@ export function renderFadeBlur({
   for (const [name, value] of Object.entries(attributes)) {
     setAttribute(frame, name, name === "dir" ? normalizedFrameDirection : value);
   }
-  const layers = progressiveEnabled && strength > 0
-    ? parseFragment('<span class="fade-blur-layer" aria-hidden="true"></span>'.repeat(4)).childNodes
-    : [];
+  const layers =
+    progressive && strength > 0
+      ? parseFragment(
+          '<span class="fade-blur-layer" aria-hidden="true"></span>'.repeat(4),
+        ).childNodes
+      : [];
   frame.childNodes = [scroller, ...layers];
   for (const child of frame.childNodes) child.parentNode = frame;
   const css = `.${instance}{
     --tw-fade-size:${size * 100}%;--tw-fade-blur-strength:${strength}px;
     --tw-band-size:${size * 100}%;--tw-band-strength:${strength}px;
-    --tw-band-content:${strength ? '""' : 'none'};--tw-fade-blur-corner-radius:${cornerRadius}px;
-    ${layers.length ? '--tw-band-layer-display:contents;--tw-band-factor:.3;--tw-band-solid:.8;' : ''}
+    --tw-band-content:${strength ? '""' : "none"};--tw-fade-blur-corner-radius:${cornerRadius}px;
+    ${layers.length ? "--tw-band-layer-display:contents;--tw-band-factor:.3;--tw-band-solid:.8;" : ""}
   }
   .${instance}:is(.fade-blur-x,.fade-blur-start,.fade-blur-end){${horizontalBands}}
-  ${strength === 0 ? `.${instance}::before,.${instance}::after,.${instance} > .fade-blur-layer{display:none!important;content:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}` : ''}`;
-  return { html: serialize(generated), css, assets: [] };
+  ${strength === 0 ? `.${instance}::before,.${instance}::after,.${instance} > .fade-blur-layer{display:none!important;content:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}` : ""}`;
+  return { html: serialize(generated), css };
 }

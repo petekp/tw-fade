@@ -34,7 +34,7 @@ Notable changes since 0.7.0 are documented here. The format follows
 ### Changed
 
 - Unified Chromium, Firefox, and Safari 26+ generated blur onto hardware-composited `backdrop-filter` overlays (band-sized edge strips on single-axis frames, automatic zero-DOM 2-layer progressive upgrade on 2-div precompiled frames or 5-layer progressive blur when 4 `.fade-blur-layer` spans are present), eliminating inline SVG filter banks, PNG mask assets, discrete precompiled onset steps, and Safari/Firefox composited-descendant and CPU SVG bottlenecks. Sets zero-specificity `min-inline-size: 0` on blur frames so Grid and Flex layouts constrain horizontal scrollers cleanly. Transparent frame backgrounds soften in blurred edge bands and bright-on-dark rounded cards can show a subtle `0.10` corner rim; see [rendering limits](./BLUR.md#browser-rendering-limits).
-- Precompiled scrollers match literal unprefixed `fade-blur-always` and `fade-blur-none` mode classes on the scrolling child and scroll-driven continuous edge onset.
+- Precompiled scrollers match literal unprefixed `fade-blur-always` and `fade-blur-none` mode classes on the scrolling child, animate onset smoothly via band-scoped scroll timelines, and inherit `fade-travel-*` from `.fade-blur-frame`.
 - The demo site uses deterministic generated blur keys and shared Fade, Blur, and Both controls.
 
 ### Fixed

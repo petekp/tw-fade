@@ -27,7 +27,7 @@ import {
 } from './helpers/plugin-css.mjs'
 
 test('standalone inventory contains the complete named API and stays within budget', () => {
-  assert.equal(new Set(PUBLIC_CLASSES).size, 194)
+  assert.equal(new Set(PUBLIC_CLASSES).size, 195)
   assert.deepEqual([...classSelectors()].sort(), [...PUBLIC_CLASSES].sort())
   for (const name of REJECTED_CLASSES) {
     assert.equal(block(escaped(name)), null, `standalone must not emit ${name}`)
@@ -49,6 +49,7 @@ test('source compiles breakpoint, state, and compound variants for every control
   for (const name of variantClasses) assert.ok(block(escaped(name), sourceCss), `missing variant ${name}`)
   assert.equal(block('.md\\:fade-blur-layer', sourceCss), null, 'the layer marker stays structural')
   assert.equal(block('.md\\:fade-blur-frame', sourceCss), null, 'the frame marker stays structural')
+  assert.equal(block('.md\\:fade-blur-scroll', sourceCss), null, 'the scroll marker stays structural')
   await assert.rejects(
     compile('@import "tailwindcss"; @import "./src/tw-fade.css"; .alias { @apply fade-blur-frame; }', { base: root, onDependency() {} }),
     /Cannot apply unknown utility class `fade-blur-frame`/,

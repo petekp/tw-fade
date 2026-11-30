@@ -2745,7 +2745,7 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame)), :where(&.fade-blur-frame > :first-child) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
@@ -3039,7 +3039,7 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame)), :where(&.fade-blur-frame > :first-child) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
@@ -3320,7 +3320,7 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame)), :where(&.fade-blur-frame > :first-child) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
@@ -3590,7 +3590,7 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame)), :where(&.fade-blur-frame > :first-child) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
@@ -3862,7 +3862,7 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame)), :where(&.fade-blur-frame > :first-child) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
@@ -4128,7 +4128,7 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame)), :where(&.fade-blur-frame > :first-child) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
@@ -4393,7 +4393,7 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame)), :where(&.fade-blur-frame > :first-child) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
@@ -5264,6 +5264,7 @@
     }
   }
   :where(.fade-blur-frame > :first-child) {
+    --tw-fade-travel: inherit;
     --tw-fade-scrollbar: inherit;
     --tw-fade-scrollbar-block: inherit;
   }
@@ -5299,7 +5300,7 @@
   --tw-band-leading: var(--tw-fade-blur-l);
   --tw-band-trailing: var(--tw-fade-blur-r);
 }
-@supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) and (backdrop-filter: blur(1px)) and selector(:nth-child(1 of .fade-blur-layer)) {
+@supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) and (backdrop-filter: blur(1px)) and selector(:nth-child(1 of .fade-blur-layer)) {
   .fade-blur-frame:has(> .fade-blur-scroll), .tw-fade-generated:is(.fade-blur-y,.fade-blur-top,.fade-blur-bottom):not(.fade-blur,.fade-blur-x,.fade-blur-start,.fade-blur-end), .tw-fade-generated:is(.fade-blur-x,.fade-blur-start,.fade-blur-end):not(.fade-blur,.fade-blur-y,.fade-blur-top,.fade-blur-bottom) {
     anchor-scope: --tw-fade-blur;
     overflow: clip;
@@ -5328,7 +5329,7 @@
       z-index: var(--tw-band-order, 1000);
       backdrop-filter: blur(calc(var(--tw-band-strength) * var(--tw-band-factor, 1)));
       -webkit-backdrop-filter: blur(calc(var(--tw-band-strength) * var(--tw-band-factor, 1)));
-      mask: linear-gradient(to var(--tw-band-direction), rgb(0 0 0 / min(1, calc(var(--tw-band-amount) * 8))) 0 calc(100% * var(--tw-band-amount) * var(--tw-band-solid, .5)), transparent calc(100% * var(--tw-band-amount)));
+      mask: linear-gradient(to var(--tw-band-direction), rgb(0 0 0 / min(1, calc(var(--tw-band-amount) * var(--tw-fade-onset, 8)))) 0 calc(100% * var(--tw-band-amount) * var(--tw-band-solid, .5)), transparent calc(100% * var(--tw-band-amount)));
     }
     &::before, & > .fade-blur-layer::before, & > .fade-blur-scroll::before {
       --tw-band-inset: var(--tw-band-leading-inset, 0 var(--tw-band-right) auto var(--tw-band-left));

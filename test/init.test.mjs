@@ -103,12 +103,12 @@ test("init preserves edited helper files and refuses custom shell scripts", asyn
   assert.deepEqual(await snapshot(custom), before);
 });
 
-test("preset import retains progressive stops and does not overwrite existing settings", async (t) => {
+test("preset import retains progressive mode and does not overwrite existing settings", async (t) => {
   const directory = await project(t);
   const config = {
     version: 1,
     profiles: {
-      reading: { axis: "y", strength: 6, progressive: { stops: 12 } },
+      reading: { axis: "y", strength: 6, progressive: true },
     },
   };
   await run(directory, "init", "--yes", "--preset", encodePreset(config));
@@ -132,7 +132,7 @@ test("preset import retains progressive stops and does not overwrite existing se
 
 test("preset decoding rejects executable or unsupported configuration", () => {
   for (const profiles of [
-    { default: { progressive: { stops: 13 } } },
+    { default: { progressive: { stops: 12 } } },
     { "none-y": {} },
     { default: { strength: null } },
     { default: { url: "https://example.invalid/script.js" } },

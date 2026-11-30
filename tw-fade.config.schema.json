@@ -46,24 +46,9 @@
           "description": "Maximum blur radius in nominal CSS pixels (finite nonnegative number)."
         },
         "progressive": {
+          "type": "boolean",
           "default": false,
-          "description": "Single-layer band blur when false, or progressive blur when true (zero-DOM 2-layer by default, 5-layer with four .fade-blur-layer spans) or an object.",
-          "oneOf": [
-            { "type": "boolean" },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "stops": {
-                  "type": "integer",
-                  "minimum": 2,
-                  "maximum": 12,
-                  "default": 8,
-                  "description": "Validated progressive stop setting (2 through 12, retained for config compatibility)."
-                }
-              }
-            }
-          ]
+          "description": "Single-layer band blur when false, or progressive blur when true (zero-DOM 2-layer by default, 5-layer with four .fade-blur-layer spans)."
         }
       }
     }

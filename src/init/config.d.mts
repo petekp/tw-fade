@@ -4,8 +4,8 @@ export interface BlurProfile {
   axis?: "x" | "y";
   /** Maximum blur radius in nominal CSS pixels (`>= 0`). Defaults to `3`. */
   strength?: number;
-  /** Standard band blur (`false`), or progressive blur (`true` or validated `{ stops: 2..12 }`). Defaults to `false`. */
-  progressive?: boolean | { stops?: number };
+  /** Standard band blur (`false`), or progressive blur (`true`). Defaults to `false`. */
+  progressive?: boolean;
 }
 
 /** Top-level `tw-fade.config.json` and inline Vite plugin configuration (`version: 1`, 1 to 4 profiles). */
@@ -21,7 +21,7 @@ export interface BlurConfig {
 export interface NormalizedBlurProfile {
   axis: "x" | "y";
   strength: number;
-  progressive: false | { stops: number };
+  progressive: boolean;
 }
 
 /** Validated configuration with sorted normalized profiles. */

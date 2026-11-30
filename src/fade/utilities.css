@@ -61,6 +61,7 @@
     }
 
     :where(.fade-blur-frame > :first-child) {
+        --tw-fade-travel: inherit;
         --tw-fade-scrollbar: inherit;
         --tw-fade-scrollbar-block: inherit;
     }

@@ -10,17 +10,15 @@ const walk = (node) => [node, ...(node.childNodes ?? []).flatMap(walk)];
 const getAttr = (node, name) =>
   node.attrs?.find((entry) => entry.name === name)?.value;
 
-const artifacts = await compileArtifacts(
-  {
-    version: 1,
-    profiles: {
-      default: { axis: "y", strength: 6 },
-      rail: { axis: "x", strength: 6, progressive: { stops: 4 } },
-      compact: { axis: "x", strength: 12 },
-    },
+const artifacts = await compileArtifacts({
+  version: 1,
+  profiles: {
+    default: { axis: "y", strength: 6 },
+    vprog: { axis: "y", strength: 10, progressive: true },
+    rail: { axis: "x", strength: 6, progressive: true },
+    compact: { axis: "x", strength: 12 },
   },
-  { assetBase: "/tw-fade/" },
-);
+});
 
 assert.equal(
   [...artifacts.files.keys()].some((name) => name.endsWith(".svg") || name.endsWith(".png")),
@@ -38,13 +36,17 @@ const html = `<!doctype html>
     html, body { margin: 0; background: #123452; color: #fff; }
     .stage { display: flex; gap: 24px; padding: 24px; }
     .card { width: 220px; --fade-blur-corner-radius: 16px; }
+    @keyframes author-pulse { from { opacity: 1; } to { opacity: 0.99; } }
+    .author-animated { animation: author-pulse 2s infinite alternate; }
+    .matched-solid-frame { width: 220px; background: #257cc8; }
+    .matched-solid-fill { height: 760px; background: #257cc8; }
     .vscroll { height: 200px; scrollbar-width: none; }
     .vscroll::-webkit-scrollbar { display: none; }
     .vcontent { height: 760px; background: repeating-linear-gradient(90deg, transparent 0 20px, #fff 20px 36px, transparent 36px 56px); }
     .hscroll { width: 220px; height: 140px; display: flex; scrollbar-width: none; }
     .hscroll::-webkit-scrollbar { display: none; }
     .hcontent { flex: none; width: 760px; height: 140px; background: repeating-linear-gradient(0deg, #fff 0 10px, #111 10px 20px); }
-    .compact-row { display: flex; gap: 24px; padding: 0 24px; }
+    .compact-row { display: flex; gap: 24px; padding: 12px 24px; }
     .compact-card { width: 240px; }
     .compact { width: 240px; height: 40px; display: flex; scrollbar-width: none; }
     .compact-20 { width: 240px; height: 20px; display: flex; scrollbar-width: none; }
@@ -52,6 +54,7 @@ const html = `<!doctype html>
     .compact-content { flex: none; width: 760px; height: 40px; background: repeating-linear-gradient(90deg, #fff 0 12px, #111 12px 24px); }
     .compact-solid { flex: none; width: 760px; height: 20px; background: #257cc8; }
     .disable-filter::before, .disable-filter::after, .disable-filter > .fade-blur-layer, .disable-filter > .fade-blur-layer::before, .disable-filter > .fade-blur-layer::after, .disable-filter > .fade-blur-scroll::before, .disable-filter > .fade-blur-scroll::after { content: none !important; display: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .disable-inner > .fade-blur-scroll::before, .disable-inner > .fade-blur-scroll::after { content: none !important; display: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   </style>
 </head>
 <body>
@@ -66,9 +69,9 @@ const html = `<!doctype html>
         <div class="hcontent"></div>
       </div>
     </div>
-    <div class="card fade-blur-frame">
-      <div id="text-only" class="vscroll fade-blur-scroll fade-blur-y" style="line-height:28px;padding:8px">
-        ${"Line of text inside a childless text-node scroller.<br>".repeat(24)}
+    <div id="vprog-frame" class="card fade-blur-frame fade-travel-lg author-animated">
+      <div id="vprog" class="vscroll fade-blur-scroll fade-y fade-blur-vprog" tabindex="0">
+        <div class="vcontent"></div>
       </div>
     </div>
   </div>
@@ -83,8 +86,17 @@ const html = `<!doctype html>
         <div class="compact-solid"></div>
       </div>
     </div>
+    <div class="matched-solid-frame fade-blur-frame">
+      <div id="matched-solid" class="vscroll fade-blur-scroll fade-blur-y" tabindex="0">
+        <div class="matched-solid-fill"></div>
+      </div>
+    </div>
+    <div class="card fade-blur-frame">
+      <div id="text-only" class="vscroll fade-blur-scroll fade-blur-y" style="line-height:28px;padding:8px">
+        ${"Line of text inside a childless text-node scroller.<br>".repeat(24)}
+      </div>
+    </div>
   </div>
-  <svg xmlns="http://www.w3.org/2000/svg" class="tw-fade-filter-bank" aria-hidden="true" focusable="false" width="0" height="0">${artifacts.definitions}</svg>
 </body>
 </html>`;
 
@@ -157,7 +169,7 @@ const browser = await chromium
   .launch({ headless: true, args: launchArgs })
   .catch(() => chromium.launch({ channel: "chrome", headless: true, args: launchArgs }));
 try {
-  const page = await browser.newPage({ viewport: { width: 800, height: 340 } });
+  const page = await browser.newPage({ viewport: { width: 1040, height: 520 } });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");
   await page.goto(baseUrl, { waitUntil: "load" });
@@ -169,12 +181,11 @@ try {
     );
     return page.locator(selector).evaluate((el) => {
       const frame = el.parentElement;
-      const frameStyle = getComputedStyle(frame);
       const before = getComputedStyle(frame, "::before");
       const after = getComputedStyle(frame, "::after");
       const hasBlur = (s) => s.content !== "none" && s.backdropFilter && s.backdropFilter !== "none";
-      const leadVal = Number(frameStyle.getPropertyValue("--tw-band-leading").trim()) || 0;
-      const trailVal = Number(frameStyle.getPropertyValue("--tw-band-trailing").trim()) || 0;
+      const leadVal = Number(before.getPropertyValue("--tw-band-leading").trim()) || 0;
+      const trailVal = Number(after.getPropertyValue("--tw-band-trailing").trim()) || 0;
       return [
         hasBlur(before) && leadVal > 0 ? (leadVal > 0.99 ? 1 : Number(leadVal.toFixed(3))) : 0,
         hasBlur(after) && trailVal > 0 ? (trailVal > 0.99 ? 1 : Number(trailVal.toFixed(3))) : 0,
@@ -320,6 +331,71 @@ try {
   assert.ok(compactCenter.max <= 1, `compact center stayed sharp (${compactCenter.max})`);
   assert.ok(compactRightEdge.mean > 5, `compact right blur rendered (${compactRightEdge.mean})`);
   assert.ok(compactSolidCenterDelta.max <= 1, `compact 240x20 solid interior stayed clean (${compactSolidCenterDelta.max})`);
+
+  // Verify uniform band drift across full blurred straight bands on a matched-background solid card
+  await page.locator("#matched-solid").evaluate((el) => { el.scrollTop = 120; });
+  await page.waitForTimeout(80);
+  const matchedBox = await page.locator("#matched-solid").boundingBox();
+  const matchedOn = (await page.screenshot({ caret: "initial" })).toString("base64");
+  await page.locator("#matched-solid").evaluate((el) => el.parentElement.classList.add("disable-filter"));
+  await page.waitForTimeout(60);
+  const matchedOff = (await page.screenshot({ caret: "initial" })).toString("base64");
+  await page.locator("#matched-solid").evaluate((el) => el.parentElement.classList.remove("disable-filter"));
+  const matchedTopBandDelta = regionDelta(
+    await decodePngRegion(page, matchedOn, {
+      x: Math.round(matchedBox.x + 24),
+      y: Math.round(matchedBox.y),
+      w: 172,
+      h: 40,
+    }),
+    await decodePngRegion(page, matchedOff, {
+      x: Math.round(matchedBox.x + 24),
+      y: Math.round(matchedBox.y),
+      w: 172,
+      h: 40,
+    }),
+  );
+  assert.ok(matchedTopBandDelta.max <= 1, `matched solid top blur band has no uniform drift (${matchedTopBandDelta.max})`);
+
+  // Verify 2-div progressive with fade-y + fade-travel-lg + author animation on frame:
+  // 1) author animation stays intact, 2) fade-travel-lg propagates to both blur and opacity,
+  // 3) scroller does not become a containing block, 4) inner bands stay pinned at edges after scroll.
+  const vprogCheck = await page.locator("#vprog").evaluate((el) => {
+    const frame = el.parentElement;
+    return {
+      frameAnim: getComputedStyle(frame).animationName,
+      frameTravel: getComputedStyle(frame).getPropertyValue("--tw-band-travel").trim(),
+      childTravel: getComputedStyle(el).getPropertyValue("--tw-fade-travel").trim(),
+      childBackdrop: getComputedStyle(el).backdropFilter,
+    };
+  });
+  assert.ok(vprogCheck.frameAnim.includes("author-pulse"), `frame keeps author animation (${vprogCheck.frameAnim})`);
+  assert.equal(vprogCheck.frameTravel, vprogCheck.childTravel, "frame fade-travel-* applies identically to blur and child opacity");
+  assert.equal(vprogCheck.childBackdrop, "none", "2-div progressive scroller skips Chromium backdrop-filter");
+
+  await page.locator("#vprog").evaluate((el) => { el.scrollTop = 120; });
+  await page.waitForTimeout(80);
+  const vpBox = await page.locator("#vprog").boundingBox();
+  const vpOn = (await page.screenshot({ caret: "initial" })).toString("base64");
+  await page.locator("#vprog-frame").evaluate((el) => el.classList.add("disable-inner"));
+  await page.waitForTimeout(60);
+  const vpInnerOff = (await page.screenshot({ caret: "initial" })).toString("base64");
+  await page.locator("#vprog-frame").evaluate((el) => el.classList.remove("disable-inner"));
+  const vpTopInner = regionDelta(
+    await decodePngRegion(page, vpOn, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 18), w: 170, h: 18 }),
+    await decodePngRegion(page, vpInnerOff, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 18), w: 170, h: 18 }),
+  );
+  const vpBottomInner = regionDelta(
+    await decodePngRegion(page, vpOn, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 164), w: 170, h: 18 }),
+    await decodePngRegion(page, vpInnerOff, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 164), w: 170, h: 18 }),
+  );
+  const vpCenter = regionDelta(
+    await decodePngRegion(page, vpOn, { x: Math.round(vpBox.x + 40), y: Math.round(vpBox.y + 70), w: 140, h: 60 }),
+    await decodePngRegion(page, vpInnerOff, { x: Math.round(vpBox.x + 40), y: Math.round(vpBox.y + 70), w: 140, h: 60 }),
+  );
+  assert.ok(vpTopInner.mean > 0.5, `2-div progressive inner leading band blurred top edge after scroll (${vpTopInner.mean})`);
+  assert.ok(vpBottomInner.mean > 0.5, `2-div progressive inner trailing band stayed pinned at bottom (${vpBottomInner.mean})`);
+  assert.ok(vpCenter.max <= 1, `2-div progressive center stayed crisp after scroll (${vpCenter.max})`);
 
   await page.locator("#hframe").evaluate((el) => el.setAttribute("dir", "ltr"));
   await page.locator("#h").evaluate((el) => {

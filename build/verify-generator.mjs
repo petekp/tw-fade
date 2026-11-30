@@ -20,12 +20,9 @@ const fixtureCss =
   "*{box-sizing:border-box}html,body{margin:0;background:#123452;color:white}.frame{width:320px;outline:3px solid cyan;outline-offset:5px;box-shadow:0 0 12px 9px #020e1f}.scroll{height:260px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.ink{width:1400px;height:1200px}.stage{margin:32px;display:flex;gap:32px}.stripe{background:repeating-linear-gradient(90deg,transparent 0 32px,white 32px 48px,transparent 48px 80px)}.solid{background:white}.blue{background:#257cc8}.darkAlpha{background:rgb(7 19 43/.37)}.alpha{background:rgb(255 255 255/.4)}.disable-filter::before,.disable-filter::after,.disable-filter > .fade-blur-layer,.disable-filter > .fade-blur-layer::before,.disable-filter > .fade-blur-layer::after,.disable-filter > .tw-fade-scroll::before,.disable-filter > .tw-fade-scroll::after{content:none!important;display:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.disable-filter > .tw-fade-scroll{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}";
 let generatedCss = "",
   fixtureHtml = "";
-const assets = new Map();
 function renderFadeBlur(options) {
-  const result = generate({ ...options, assetBase: "/assets/" });
+  const result = generate(options);
   generatedCss += "\n" + result.css;
-  for (const asset of result.assets)
-    assets.set("/assets/" + asset.fileName, asset);
   return result.html;
 }
 const base = '<!doctype html><link rel="stylesheet" href="/styles.css">';
@@ -36,12 +33,8 @@ const server = http.createServer((request, response) => {
   );
   response.setHeader("Cache-Control", "no-store");
   const isCss = request.url === "/styles.css";
-  const asset = assets.get(request.url);
-  response.setHeader(
-    "Content-Type",
-    isCss ? "text/css" : asset ? asset.contentType : "text/html",
-  );
-  response.end(isCss ? fixtureCss + generatedCss : (asset?.data ?? fixtureHtml));
+  response.setHeader("Content-Type", isCss ? "text/css" : "text/html");
+  response.end(isCss ? fixtureCss + generatedCss : fixtureHtml);
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const fixtureUrl = `http://127.0.0.1:${server.address().port}`;

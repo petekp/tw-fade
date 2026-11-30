@@ -31,7 +31,6 @@ test("generated markup preserves the native scroller and its accessible children
 test("generated markup and styles can be served under a strict policy with zero PNG or SVG assets", () => {
   const result = renderFadeBlur({
     scrollerHtml: "<div>Messages</div>",
-    assetBase: "/assets/blur/",
   });
   const nodes = elements(parseFragment(result.html));
   assert.equal(
@@ -41,7 +40,7 @@ test("generated markup and styles can be served under a strict policy with zero 
     ),
     false,
   );
-  assert.deepEqual(result.assets, []);
+  assert.equal("assets" in result, false);
   assert.equal(nodes.some((node) => node.tagName === "svg" || node.tagName === "filter" || node.tagName === "feImage"), false);
   assert.equal(/\.svg|data:image\/png/i.test(result.css), false);
   assert.ok(result.css.includes("--tw-band-strength:3px"));
@@ -70,8 +69,6 @@ test("separate instances have separate instance class identifiers", () => {
   assert.ok(instanceClass(first));
   assert.ok(instanceClass(second));
   assert.notEqual(instanceClass(first), instanceClass(second));
-  assert.deepEqual(first.assets, []);
-  assert.deepEqual(second.assets, []);
 });
 
 test("explicit direction overrides automatic direction on the frame and scroller", () => {
@@ -97,14 +94,12 @@ test("invalid sizing, progression, and geometry controls fail instead of silentl
     { strength: Infinity },
     { cornerRadius: -1 },
     { progressive: null },
-    { progressive: { stops: 1 } },
-    { progressive: { easing: "ease" } },
-    { progressive: { step: 8 } },
+    { progressive: {} },
+    { progressive: "true" },
     { className: "md:fade-size-lg" },
     { className: "fade-blur-[7px]" },
     { scrollerHtml: '<div class="hover:rounded-lg"></div>' },
     { scrollerHtml: "<div></div><div></div>" },
-    { assetBase: "javascript:alert(1)/" },
   ];
   for (const options of invalid)
     assert.throws(

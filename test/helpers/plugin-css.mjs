@@ -17,7 +17,7 @@ export const directions = ['fade', ...SCOPES.slice(1).map((scope) => `fade-${sco
 export const blurDirections = directions.map((name) => name.replace('fade', 'fade-blur'))
 export const modeNames = ['fade', 'fade-blur'].flatMap((effect) => SCOPES.flatMap((scope) => ['always', 'auto', 'none'].map((mode) => `${effect}-${mode}${suffix(scope)}`)))
 export const PUBLIC_CLASSES = [
-  ...directions, ...blurDirections, ...modeNames, 'fade-blur-layer', 'fade-blur-frame',
+  ...directions, ...blurDirections, ...modeNames, 'fade-blur-layer', 'fade-blur-frame', 'fade-blur-scroll',
   ...['sm', 'md', 'lg'].map((strength) => `fade-blur-${strength}`),
   ...SCOPES.flatMap((scope) => SCALE.map(([step]) => `fade-size${suffix(scope)}-${step}`)),
   ...SCOPES.flatMap((scope) => [...SCALE.map(([step]) => step), 'var'].map((step) => `fade-clear${suffix(scope)}-${step}`)),
@@ -40,7 +40,7 @@ export const variantClasses = [
   ...modeNames.map((name) => 'md:' + name),
 ]
 const sourceCompiler = await compile('@import "tailwindcss"; @import "./src/tw-fade.css";', { base: root, onDependency() {} })
-export const sourceCss = sourceCompiler.build([...PUBLIC_CLASSES, ...variantClasses, ...REJECTED_CLASSES, 'md:fade-blur-layer', 'md:fade-blur-frame'])
+export const sourceCss = sourceCompiler.build([...PUBLIC_CLASSES, ...variantClasses, ...REJECTED_CLASSES, 'md:fade-blur-layer', 'md:fade-blur-frame', 'md:fade-blur-scroll'])
 
 export function block(selector, source = css) {
   const match = source.match(new RegExp('(?:^|\\n)[ \t]*' + selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{'))

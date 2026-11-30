@@ -19,7 +19,6 @@ function findFrames(node) {
 findFrames(document);
 const generatedDirectory = new URL("generated/", demo);
 await fs.mkdir(generatedDirectory, { recursive: true });
-const assets = new Map();
 for (const progressive of [false, true]) {
   for (const strength of [3, 6, 12]) {
     for (const size of [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4]) {
@@ -55,12 +54,9 @@ for (const progressive of [false, true]) {
           size: isAdvanced ? size : .2,
           cornerRadius: 8,
           attributes,
-          assetBase: `${prefix}generated/`,
         });
         replacements.push({ ...frame.sourceCodeLocation, html: output.html });
         styles.push(output.css);
-        for (const asset of output.assets)
-          assets.set(asset.fileName, asset.data);
       }
       let html = template;
       for (const replacement of replacements.reverse()) {
@@ -89,17 +85,11 @@ for (const progressive of [false, true]) {
     }
   }
 }
-for (const [fileName, data] of assets)
-  await fs.writeFile(new URL(fileName, generatedDirectory), data);
 for (const entry of await fs.readdir(generatedDirectory, { withFileTypes: true })) {
-  if (
-    entry.isFile() &&
-    /^[a-f0-9]{64}\.(png|svg)$/.test(entry.name) &&
-    !assets.has(entry.name)
-  ) {
+  if (entry.isFile() && /^[a-f0-9]{64}\.(png|svg)$/.test(entry.name)) {
     await fs.rm(new URL(entry.name, generatedDirectory), { force: true });
   }
 }
 console.log(
-  `Built 42 demo configurations with ${frames.length} generated frames and ${assets.size} shared assets`,
+  `Built 42 demo configurations with ${frames.length} generated frames`,
 );

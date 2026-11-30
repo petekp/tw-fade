@@ -2,14 +2,8 @@ import fs from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { compileBlur } from "../blur/precompile.mjs";
 import { normalizeConfig, profileClass } from "./config.mjs";
-export async function compileArtifacts(
-  input,
-  {
-    assetBase = "./tw-fade/",
-    extractMasks = assetBase !== undefined,
-    stylesheetName = null,
-  } = {},
-) {
+
+export async function compileArtifacts(input, { stylesheetName = null } = {}) {
   const config = normalizeConfig(input);
   const base = await fs.readFile(
     new URL("../../dist/tw-fade.css", import.meta.url),
@@ -19,7 +13,6 @@ export async function compileArtifacts(
     await fs.readFile(new URL("../../package.json", import.meta.url)),
   ).version;
   const files = new Map(),
-    banks = new Map(),
     css = [base, await fs.readFile(new URL("../blur.css", import.meta.url), "utf8")],
     profiles = [],
     configurations = [];
@@ -30,17 +23,10 @@ export async function compileArtifacts(
     const generated = compileBlur({
       axis: profile.axis,
       strength: profile.strength,
-      progressive: profile.progressive !== false,
-      stops: profile.progressive ? profile.progressive.stops : 8,
+      progressive: profile.progressive,
       selector,
-      viewportSelector: viewport,
     });
     css.push(generated.css);
-    banks.set(
-      generated.prefix,
-      `<defs>${generated.definitions}</defs><metadata id="${generated.readyId}"></metadata>`,
-    );
-    for (const asset of generated.assets) files.set(asset.fileName, asset.data);
     profiles.push({ name, className, ...profile });
     configurations.push(generated.configuration);
   }
@@ -65,16 +51,11 @@ export async function compileArtifacts(
       2,
     ) + "\n",
   );
-  void extractMasks;
-  const definitions = [...banks.values()].join("");
-  const images = new Map();
   return {
     config,
     files,
     cssFileName,
     stylesheet,
-    definitions,
-    images,
     configHash,
     profiles,
     configurations,

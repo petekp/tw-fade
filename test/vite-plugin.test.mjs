@@ -68,7 +68,8 @@ test("tw-fade/vite enforces SPA, single-instance, same-origin base, option exclu
   const mpaTags = mpaPlugin.transformIndexHtml.handler(
     "<!doctype html><html><head></head><body></body></html>",
   );
-  assert.equal(mpaTags.length, 2);
+  assert.equal(mpaTags.length, 1);
+  assert.equal(mpaTags[0].tag, "link");
 
   const pkg = JSON.parse(
     await fs.readFile(new URL("../package.json", import.meta.url), "utf8"),
@@ -79,7 +80,7 @@ test("tw-fade/vite enforces SPA, single-instance, same-origin base, option exclu
   assert.equal(pkg.exports["./vite"].types, "./src/init/vite.d.mts");
 });
 
-test("tw-fade/vite serves dev assets, injects stylesheet and filter bank, reloads on config edits, and emits build assets", async (t) => {
+test("tw-fade/vite serves dev stylesheet, injects link tag, reloads on config edits, and emits build assets", async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-vite-run-"));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
 
@@ -88,18 +89,16 @@ test("tw-fade/vite serves dev assets, injects stylesheet and filter bank, reload
   await plugin.configResolved(config);
 
   const injected = plugin.transformIndexHtml.handler("<!doctype html><html><head></head><body></body></html>");
-  assert.equal(injected.length, 2);
+  assert.equal(injected.length, 1);
   assert.equal(injected[0].tag, "link");
   assert.match(injected[0].attrs.href, /^\/app\/tw-fade\/blur-[a-f0-9]{16}\.css$/);
-  assert.equal(injected[1].tag, "svg");
-  assert.equal(injected[1].attrs.class, "tw-fade-filter-bank");
 
   assert.throws(
     () =>
       plugin.transformIndexHtml.handler(
-        '<!doctype html><html><body><svg class="tw-fade-filter-bank"></svg></body></html>',
+        '<!doctype html><html><head><link rel="stylesheet" data-tw-fade-css href="/blur.css"></head><body></body></html>',
       ),
-    /Remove the manually installed tw-fade bank/,
+    /Remove manual tw-fade blur tags/,
   );
 
   const watcher = Object.assign(new EventEmitter(), { add() {} });

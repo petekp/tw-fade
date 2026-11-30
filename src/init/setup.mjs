@@ -346,13 +346,13 @@ export async function runInit(values) {
   console.log("Profiles:");
   for (const profile of artifacts.profiles)
     console.log(
-      `  ${profile.className}: ${profile.axis === "x" ? "horizontal" : "vertical"}, ${profile.strength}px, ${profile.progressive ? `progressive / ${profile.progressive.stops} stops` : "standard"}`,
+      `  ${profile.className}: ${profile.axis === "x" ? "horizontal" : "vertical"}, ${profile.strength}px, ${profile.progressive ? "progressive" : "standard"}`,
     );
   console.log(
     "Preserve original Vite config, HTML entry and application components.",
   );
   console.log(
-    "Generate precompiled blur CSS and inject the lightweight bank marker during normal dev and build commands.",
+    "Generate precompiled blur CSS during normal dev and build commands.",
   );
   if (!changed.length) {
     console.log("Already configured. No files changed.");
@@ -422,7 +422,7 @@ export async function runInit(values) {
   if (JSON.stringify(latest) !== JSON.stringify(pkg) || needsDependency)
     await fs.writeFile(path.join(root, "package.json"), json(latest));
   console.log(
-    "Ready. Run npm run dev or npm run build. No SVG paste step is needed.",
+    "Ready. Run npm run dev or npm run build.",
   );
   console.log(
     "Add an outer fade-blur-frame and an inner fade-blur-scroll with one profile class:",

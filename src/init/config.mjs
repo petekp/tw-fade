@@ -59,16 +59,10 @@ export function normalizeConfig(input) {
         strength < 0
       )
         throw new Error(`Invalid axis or strength for ${name}`);
-      let progressive = false;
-      if (profile.progressive !== undefined && profile.progressive !== false) {
-        const settings =
-          profile.progressive === true ? {} : profile.progressive;
-        keys(settings, ["stops"], "progressive");
-        const stops = settings.stops === undefined ? 8 : settings.stops;
-        if (!Number.isInteger(stops) || stops < 2 || stops > 12)
-          throw new Error("Progressive stops must be an integer from 2 to 12");
-        progressive = { stops };
-      }
+      const progressive =
+        profile.progressive === undefined ? false : profile.progressive;
+      if (typeof progressive !== "boolean")
+        throw new Error(`Invalid progressive value for ${name}; expected boolean`);
       return [name, { axis, strength, progressive }];
     }),
   );
