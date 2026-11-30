@@ -1,5 +1,5 @@
 import { parseFragment, serialize } from "parse5";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { isValidAssetBase } from "./compact.mjs";
 import { renderBlurFrame, renderSamplingStyles } from "./renderer.mjs";
 
@@ -187,6 +187,7 @@ export function renderFadeBlur({
     throw new TypeError("attributes.dir must be ltr or rtl");
   const normalizedFrameDirection =
     normalizedAttributeDirection ?? normalizedScrollerDirection;
+  const instance = key !== undefined ? placeholder : `blur-${randomUUID()}`;
   const generated = parseFragment(
     renderBlurFrame({
       radius: strength,
@@ -194,7 +195,7 @@ export function renderFadeBlur({
       stops,
       easing,
       band: size,
-      id: key !== undefined ? placeholder : undefined,
+      id: instance,
     }),
   );
   const frame = generated.childNodes.find((node) => node.tagName === "div");
@@ -233,9 +234,6 @@ export function renderFadeBlur({
   }
   const rules = [];
   const assets = new Map();
-  const instance = definitions.childNodes[0].childNodes
-    .find((node) => node.tagName === "filter")
-    .attrs.find((attribute) => attribute.name === "id").value;
   const clipClass = `${instance}-clip`;
   const readyId = `${instance}-ready`;
   const readyMarker = parseFragment(`<svg><metadata id="${readyId}"></metadata></svg>`).childNodes[0].childNodes[0];
@@ -250,7 +248,7 @@ export function renderFadeBlur({
   const scrollerSelector = `.tw-fade-generated > .${clipClass}`;
   const activeSelector = `.tw-fade-generated:has(> .tw-fade-definitions > #${readyId}):is(.fade-blur,.fade-blur-x,.fade-blur-y,.fade-blur-top,.fade-blur-bottom,.fade-blur-start,.fade-blur-end) > .${clipClass}`;
   rules.push(renderSamplingStyles(scrollerSelector, activeSelector));
-  if (strength === 0) rules.push(`.${clipClass}{filter:none!important;box-shadow:none!important}`);
+  if (strength === 0) rules.push(`.${clipClass}{filter:none!important;box-shadow:none!important}.${instance}-0::after,.${instance}-0 > .fade-blur-layer{display:none!important;content:none!important}`);
   let styleIndex = 0;
   function extractGeneratedResources(node) {
     if (node === scroller) return;
@@ -324,7 +322,14 @@ export function renderFadeBlur({
       rules[index] = rules[index].replaceAll(placeholder, finalId);
     }
   }
-  frame.childNodes = [scroller, definitions];
+  const layers =
+    progressiveEnabled && strength > 0
+      ? parseFragment(
+          '<span class="fade-blur-layer" aria-hidden="true"></span>'.repeat(4),
+        ).childNodes
+      : [];
+  for (const layer of layers) layer.parentNode = frame;
+  frame.childNodes = [scroller, ...layers, definitions];
   scroller.parentNode = frame;
   definitions.parentNode = frame;
   return {

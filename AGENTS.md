@@ -126,5 +126,7 @@ Run all three checks on the consumer project before concluding:
 2. **Inspect emitted HTML (for precompiled Vite builds):** Confirm every HTML entry contains one `<link data-tw-fade-css ...>` and one `<svg class="tw-fade-filter-bank" data-tw-fade-bank="...">`.
 3. **Browser pixel/runtime check (when headless browser is available):**
    - Zero console errors, zero `404` responses for `/tw-fade/blur*.css` or `/tw-fade/mask-*.png`, and zero CSP violations.
-   - With scroller scrolled off `0` and overflowing, `getComputedStyle(scroller).filter` resolves to `url("#tw-bank-...-native")` (Chromium), `url("#tw-bank-...-geometry")` (Firefox), or `url("#tw-bank-...")` (Safari), never `none`.
+   - With scroller scrolled off `0` and overflowing:
+     - Chromium/Firefox: `getComputedStyle(scroller).filter` resolves to `url("#tw-bank-...-native")` (Chromium) or `url("#tw-bank-...-geometry")` (Firefox), never `none`.
+     - Safari 26+: `getComputedStyle(scroller).filter` is `none` and `getComputedStyle(frame, "::after").backdropFilter` (or `webkitBackdropFilter`) resolves to `blur(...)`; `.fade-blur-frame::after` is reserved for this compositor overlay.
    - Every horizontal blur frame carries an explicit `dir="ltr"` or `dir="rtl"` attribute.

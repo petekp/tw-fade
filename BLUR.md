@@ -54,7 +54,7 @@ Effect selectors and activation modes remain independent: `fade-y`, `fade-blur-y
 
 Decorate the frame using `className`. The caller owns its background, border, outline and shadow. The generator sets zero-specificity `min-inline-size: 0` on `.tw-fade-generated` so `1fr` CSS Grid and Flex parents can shrink horizontal scrollers cleanly, and adds no background, padding or visible rim; inside CSS Grid, still use explicit `minmax(0, 1fr)` columns or widths rather than implicit `auto` tracks. Keep frame decorations outside the scrolling element's clip.
 
-The renderer owns the scroller's `filter` and uses its `box-shadow` for hidden geometry sampling in Chromium and Firefox. Put authored shadows on the frame. `fade-scrollbar-safe-*` shields classic scrollbars from opacity masks, while the SVG filter on `.tw-fade-scroll` still blurs space-consuming classic scrollbars inside the scroller. Use the effect selectors for fading instead of replacing generated masks. For a focusable scroller, style the frame with a selector such as `.frame:has(> :focus-visible)` so its focus outline remains outside the clip.
+In Chromium and Firefox, the renderer owns the scroller's `filter` and uses its `box-shadow` for hidden geometry sampling. Put authored shadows on the frame. `fade-scrollbar-safe-*` shields classic scrollbars from opacity masks, while the SVG filter on `.tw-fade-scroll` still blurs space-consuming classic scrollbars inside the scroller. In Safari 26+, `renderFadeBlur` routes blur to a hardware-composited `backdrop-filter` overlay on `.tw-fade-generated::after` (plus four `.fade-blur-layer` spans inside the frame when `progressive` is enabled) so composited descendants (`will-change: transform`, `translateZ(0)`) still blur at frame rate; transparent frame backgrounds also soften within blurred bands and rounded corners can show a subtle `0.10` corner rim. Older Safari versions fall back to opacity fading. Use the effect selectors for fading instead of replacing generated masks. For a focusable scroller, style the frame with a selector such as `.frame:has(> :focus-visible)` so its focus outline remains outside the clip.
 
 For automatic text direction, including an ancestor with `dir="auto"`, pass `attributes: { dir: 'ltr' }` or `{ dir: 'rtl' }`. Safari can lay out nested automatic content right-to-left while selecting the left-to-right CSS rules. An explicit override applies to both the frame and scroller.
 
@@ -64,13 +64,13 @@ Call the generator separately for each instance on a page. Pass a unique `key` p
 
 ## Browser rendering limits
 
-In native Safari 27.2, translucent center colors can differ slightly from unfiltered content. The same change reproduced with a neutral SVG filter in a standalone test, without blur. It was observed in Display P3 captures; exact center pixel colors are not guaranteed to match unfiltered content.
+Chromium uses the GPU-accelerated native SVG filter bank (`-native`) and Firefox uses the geometry-corrected convolution SVG filter bank (`-geometry`). Because SVG filters paint the scroller content directly, transparent frame backgrounds stay sharp in Chromium and Firefox while rounded corners clip cleanly.
 
-Fractional container sizes and positions can produce a lighter halo or darker band inside blurred edges in Firefox and Safari. This affects both standard and progressive blur. Uniform fills and translucent surfaces make the color change easier to see. Check your layouts at the display densities you support.
+In Safari 26+, WebKit bypasses ancestor SVG filters on composited descendants (such as `will-change: transform`, `transform: translateZ(0)`, active animations, video, or canvas) and evaluates large `feConvolveMatrix` passes synchronously on CPU. Routing Safari 26+ to the compositor `backdrop-filter` overlay keeps composited children blurred at frame rate, with the trade-offs that transparent backgrounds soften in the edge bands and rounded corners can show a subtle corner rim. Ancestors animating `opacity` or `transform` can also isolate `backdrop-filter` sampling during the animation.
 
-Native Safari keyboard scrolling is not fully verified for generated blur. Automated checks produced inconsistent results, including failures without tw-fade. Those results do not establish a renderer defect or full interaction compatibility. Check keyboard navigation in your supported Safari layouts.
+Fractional container sizes and positions can produce a lighter halo or darker band inside blurred edges in Firefox. This affects both standard and progressive blur; uniform fills and translucent surfaces make the color change easier to see. Check your layouts at the display densities you support, and reserve progressive blur for one visible scroller because Firefox runs multiple CPU passes per stop.
 
-Blur remains active in these browsers, and the browser selects its renderer automatically. The library adds no background or visible rim. Opacity-only fading is unchanged.
+Blur remains active in these browsers, and the browser selects its renderer automatically. The library adds no canvas background of its own. Opacity-only fading is unchanged.
 
 ## Content Security Policy
 
@@ -88,4 +88,4 @@ Serve the page and generated assets over HTTP(S) on the same origin. Opening the
 
 `assetBase` validates syntax at build time (`./`, `../`, `/` root path, or `https://.../` ending in `/`); your server/hosting setup is still responsible for keeping assets on the same origin at runtime. PNG references resolve against the HTML document, while SVG filters stay inline in the returned markup.
 
-Serve `.png` files as `image/png`. Keep asset filenames unchanged. All supported browsers resolve their blur filters from the inline SVG definitions.
+Serve `.png` files as `image/png`. Keep asset filenames unchanged. Chromium and Firefox resolve their blur filters from the inline SVG definitions, and Safari 26+ renders blur through hardware-composited `backdrop-filter` overlays.

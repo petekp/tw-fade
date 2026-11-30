@@ -18,7 +18,7 @@ const nativeBounds = 'x="0" y="0" width="200%" height="200%"';
 export const samplingShadow = '-5px 0 0 #fff,0 -5px 0 #fff';
 
 export function renderSamplingStyles(selector, activeSelector = selector) {
-  return `@supports (-moz-appearance:none) or (-webkit-app-region:drag){${activeSelector}{box-shadow:${samplingShadow}}
+  return `@supports (-moz-appearance:none) or (-webkit-app-region:drag) or (app-region:drag){${activeSelector}{box-shadow:${samplingShadow}}
 @layer utilities{:where(${selector}){mask-image:linear-gradient(#000,#000);mask-repeat:no-repeat}}}`;
 }
 
@@ -156,19 +156,12 @@ export function renderBlurFrame({
   if (!fitsConvolutionBudget) throw new RangeError(filterBudgetError);
   const renderFilter = (mode) => {
     const useNativeGaussian = mode === "native";
-    const useSamplingGeometry = mode !== "portable";
     const primitiveBounds = useNativeGaussian ? ` ${nativeBounds}` : "";
-    const contentSource = useSamplingGeometry ? "content" : "SourceGraphic";
-    let sourcePrimitives = [];
-    if (useNativeGaussian) {
-      const padding = paddingForRadius(radius);
-      sourcePrimitives = [
-        ...samplingPrimitives(padding),
-        ...paddingPrimitives(padding),
-      ];
-    } else if (useSamplingGeometry) {
-      sourcePrimitives = samplingPrimitives();
-    }
+    const contentSource = "content";
+    const padding = paddingForRadius(radius);
+    const sourcePrimitives = useNativeGaussian
+      ? [...samplingPrimitives(padding), ...paddingPrimitives(padding)]
+      : samplingPrimitives();
     const activationPrimitives = [
       `<feFlood flood-color="white"${primitiveBounds} style="flood-opacity:var(--tw-blur-generated-t,1)" result="leading"/>`,
       `<feFlood flood-color="white"${primitiveBounds} style="flood-opacity:var(--tw-blur-generated-b,1)" result="trailing"/>`,
@@ -232,10 +225,10 @@ export function renderBlurFrame({
         );
     }
     const combinedField = `combinedField${edges.length - 1}`;
-    if (useSamplingGeometry) primitives.push(
+    primitives.push(
       `<feComposite in="${combinedField}" in2="${useNativeGaussian ? "ReadyCoverage" : "viewportCoverage"}" operator="in"${primitiveBounds} result="readyField"/>`,
     );
-    const coverageField = useSamplingGeometry ? "readyField" : combinedField;
+    const coverageField = "readyField";
     for (let level = 1; level <= count; level++) {
       const table = Array.from({ length: 257 }, (_, index) => {
         const fraction = Math.max(
@@ -276,7 +269,7 @@ export function renderBlurFrame({
     );
     if (!useNativeGaussian) {
       primitives.push(
-        `<feFlood flood-color="black" ${useSamplingGeometry ? viewportBounds : ""} result="opaqueBlack"/>`,
+        `<feFlood flood-color="black" ${viewportBounds} result="opaqueBlack"/>`,
         `<feComposite in="${contentSource}" in2="opaqueBlack" operator="over" result="sourceColor"/>`,
         `<feColorMatrix in="${contentSource}" type="matrix" values="0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1" result="sourceAlpha"/>`,
       );
@@ -301,17 +294,14 @@ export function renderBlurFrame({
         `<feComposite in="changedPixels" in2="unchangedPixels" operator="arithmetic" k2="1" k3="1"/>`,
       );
     }
-    const padding = paddingForRadius(radius);
     const bounds = useNativeGaussian
       ? `filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="${-padding}" y="${-padding}" width="${nativeSpanForPadding(padding)}" height="${nativeSpanForPadding(padding)}"`
-      : useSamplingGeometry
-        ? 'filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse" x="-1" y="-1" width="3" height="3"'
-        : 'primitiveUnits="objectBoundingBox" x="0" y="0" width="100%" height="100%"';
+      : 'filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse" x="-1" y="-1" width="3" height="3"';
     const filterMarkup = primitives.join("");
     const primitiveCount = (filterMarkup.match(/<fe[A-Z]/g) ?? []).length;
     if (primitiveCount > maximumFilterPrimitives)
       throw new RangeError(filterBudgetError);
-    return `<filter id="${id}${mode === "portable" ? "" : `-${mode}`}" ${bounds} color-interpolation-filters="sRGB">${filterMarkup}</filter>`;
+    return `<filter id="${id}-${mode}" ${bounds} color-interpolation-filters="sRGB">${filterMarkup}</filter>`;
   };
-  return `<div style="--tw-blur-generated-convolve-filter:url(#${id});--tw-blur-generated-geometry-filter:url(#${id}-geometry);--tw-blur-generated-native-filter:url(#${id}-native);--tw-fade-size:${roundSvgNumber(band * 100)}%"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>${renderFilter("portable")}${renderFilter("geometry")}${renderFilter("native")}</defs></svg></div>`;
+  return `<div style="--tw-blur-generated-geometry-filter:url(#${id}-geometry);--tw-blur-generated-native-filter:url(#${id}-native);--tw-fade-size:${roundSvgNumber(band * 100)}%"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>${renderFilter("geometry")}${renderFilter("native")}</defs></svg></div>`;
 }

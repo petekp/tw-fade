@@ -61,7 +61,9 @@ test("generated styles and PNG masks can be served under a strict policy", () =>
     );
   }
   const filters = nodes.filter((node) => node.tagName === "filter");
-  const primaryId = attribute(filters[0], "id");
+  const primaryId = attribute(filters[0], "id").replace(/-(?:geometry|native)$/, "");
+  assert.equal(filters.length, 2);
+  assert.ok(filters.some((node) => attribute(node, "id") === `${primaryId}-geometry`));
   assert.ok(filters.some((node) => attribute(node, "id") === `${primaryId}-native`));
   assert.equal(filters.some((node) => attribute(node, "id").endsWith("-source")), false);
   assert.equal(
@@ -71,9 +73,23 @@ test("generated styles and PNG masks can be served under a strict policy", () =>
     false,
   );
   assert.equal(result.css.includes(`--tw-blur-generated-native-filter:url(#${primaryId}-native)`), true);
+  assert.equal(result.css.includes("--tw-blur-generated-convolve-filter"), false);
   assert.equal(result.css.includes("--tw-blur-generated-source"), false);
   assert.equal(/\.svg/i.test(result.css), false);
   assert.ok(result.css.length > 0);
+  const layerNodes = (output) =>
+    elements(parseFragment(output.html)).filter((node) =>
+      (attribute(node, "class") ?? "").split(/\s+/).includes("fade-blur-layer"),
+    );
+  assert.equal(layerNodes(result).length, 0);
+  assert.equal(
+    layerNodes(renderFadeBlur({ scrollerHtml: "<div>Messages</div>", progressive: true })).length,
+    4,
+  );
+  assert.equal(
+    layerNodes(renderFadeBlur({ scrollerHtml: "<div>Messages</div>", progressive: true, strength: 0 })).length,
+    0,
+  );
 });
 
 test("separate instances have separate filter identifiers and shared asset filenames", () => {
@@ -160,7 +176,8 @@ test("key produces deterministic identifiers that stay stable across scroller ed
   const filterId = (output) =>
     elements(parseFragment(output.html))
       .find((node) => node.tagName === "filter")
-      .attrs.find((entry) => entry.name === "id").value;
+      .attrs.find((entry) => entry.name === "id")
+      .value.replace(/-(?:geometry|native)$/, "");
 
   const baseId = filterId(first);
   assert.match(baseId, /^blur-[a-f0-9]{16}$/);

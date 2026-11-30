@@ -39,7 +39,7 @@
         rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-r)) * 34)) var(--tw-fade-edge-clear-r),
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
-    @supports (-webkit-app-region: drag) {
+    @supports (-webkit-app-region: drag) or (app-region: drag) {
         :where(&:not(.fade-blur-frame)),
         :where(&.fade-blur-frame > :first-child) {
             backdrop-filter: opacity(1);
@@ -140,8 +140,7 @@
 
 @utility tw-fade-overlay {
     @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and selector(:nth-child(1 of .fade-blur-layer)) {
-        &:where(:not(.tw-fade-generated)) {
-            anchor-scope: --tw-fade-blur;
+        anchor-scope: --tw-fade-blur;
 
             --tw-fade-blur-size-t: var(--tw-fade-edge-size-t, 0px);
             --tw-fade-blur-size-b: var(--tw-fade-edge-size-b, 0px);
@@ -285,6 +284,5 @@
                 --tw-fade-blur-end: 0.2;
                 --tw-fade-blur-order: 4;
             }
-        }
     }
 }

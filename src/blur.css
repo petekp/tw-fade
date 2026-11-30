@@ -75,14 +75,21 @@
     1,
     calc(var(--tw-blur-amount-right) * var(--tw-fade-onset, 8))
   );
-  --tw-blur-filter: var(--tw-blur-generated-convolve-filter);
+  --tw-blur-filter: none;
 }
 :where(.tw-fade-generated) {
   min-inline-size: 0;
 }
-.tw-fade-generated::after {
-  display: none !important;
-  content: none !important;
+.tw-fade-generated::after,
+.tw-fade-generated > .fade-blur-layer {
+  border-radius: inherit;
+}
+@supports (-moz-appearance: none) or (-webkit-app-region: drag) or (app-region: drag) {
+  .tw-fade-generated::after,
+  .tw-fade-generated > .fade-blur-layer {
+    display: none !important;
+    content: none !important;
+  }
 }
 .tw-fade-generated > .tw-fade-scroll {
   overflow: auto;
@@ -125,7 +132,7 @@
     --tw-blur-filter: var(--tw-blur-generated-geometry-filter);
   }
 }
-@supports (-webkit-app-region: drag) {
+@supports (-webkit-app-region: drag) or (app-region: drag) {
   .tw-fade-generated {
     --tw-blur-filter: var(--tw-blur-generated-native-filter);
   }
@@ -148,11 +155,25 @@
     filter: none !important;
     box-shadow: none !important;
   }
+  .tw-fade-generated::after,
+  .tw-fade-generated > .fade-blur-layer {
+    display: none !important;
+    content: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .tw-fade-generated > .tw-fade-scroll {
     filter: none !important;
     box-shadow: none !important;
+  }
+  .tw-fade-generated::after,
+  .tw-fade-generated > .fade-blur-layer {
+    display: none !important;
+    content: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }

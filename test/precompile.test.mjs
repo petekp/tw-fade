@@ -52,8 +52,13 @@ test("compileArtifacts deduplicates identical filter banks, extracts PNG masks, 
   const filters = nodes.filter((node) => node.tagName === "filter");
   const distinctBankCount = 3;
   const stepsPerBank = 17;
-  const engineModesPerStep = 3;
+  const engineModesPerStep = 2;
   assert.equal(filters.length, distinctBankCount * stepsPerBank * engineModesPerStep);
+  assert.equal(
+    filters.some((node) => !/-(?:geometry|native)$/.test(attr(node, "id"))),
+    false,
+    "portable filters must not be emitted",
+  );
 
   const ids = nodes.map((node) => attr(node, "id")).filter(Boolean);
   assert.equal(ids.length, new Set(ids).size, "all emitted SVG IDs must be unique");
@@ -66,12 +71,18 @@ test("compileArtifacts deduplicates identical filter banks, extracts PNG masks, 
     false,
   );
   assert.equal(/\.svg/i.test(stylesheet), false);
+  assert.match(stylesheet, /\(app-region:\s*drag\)/);
+  assert.match(stylesheet, /anchor-scope:\s*--tw-fade-blur/);
+  assert.match(stylesheet, /backdrop-filter:\s*blur\(4px\)/);
+  assert.match(stylesheet, /:has\([^;]*\.fade-blur-always[^;]*\)::after/);
+  assert.match(stylesheet, /:has\([^;]*\.fade-blur-none[^;]*\)::after/);
   const inlineRefs = [...stylesheet.matchAll(/url\(["']?#([^"')]+)["']?\)/g)].map(
     (match) => match[1],
   );
   assert.ok(inlineRefs.length > 0);
   assert.equal(inlineRefs.some((refId) => refId.endsWith("-source")), false);
   assert.ok(inlineRefs.some((refId) => refId.endsWith("-native")));
+  assert.ok(inlineRefs.some((refId) => refId.endsWith("-geometry")));
   for (const refId of inlineRefs) {
     assert.ok(inlineIdSet.has(refId), `missing inline SVG target #${refId}`);
   }

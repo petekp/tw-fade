@@ -189,6 +189,10 @@ try {
   };
 
   assert.deepEqual(await activeFloods("#v"), [0, 1], "vertical start: trailing only");
+  const frameOverlayContent = await page.locator(".fade-blur-frame").first().evaluate(
+    (el) => getComputedStyle(el, "::after").content,
+  );
+  assert.equal(frameOverlayContent, "none", "Chrome must not activate the Safari ::after overlay");
   await page.locator("#v").evaluate((el) => {
     el.scrollTop = 240;
   });
