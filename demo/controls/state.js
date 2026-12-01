@@ -33,28 +33,8 @@ const blurSupported = CSS.supports(
 const blurStrengths = [3, 6, 12].map(pixels => ({
   value: `${pixels}px`, aria: `${pixels} pixels`, pixels,
 }));
-const generatedSize = Number(document.body.dataset.blurSize ?? .2);
-const generatedStrength = Number(document.body.dataset.blurStrength ?? 6);
-const generatedProgressive = document.body.dataset.blurProgressive === 'true';
-const progressiveControl = document.querySelector('[data-blur-progressive-control]');
-const demoQuery = new URLSearchParams(location.search);
-for (const group of ['example', 'advanced']) {
-  const mode = demoQuery.get(group);
-  const hasValidMode = ['fade', 'blur', 'both'].includes(mode);
-  if (hasValidMode) document.querySelector(`input[name="${group}-effect"][value="${mode}"]`).checked = true;
-}
-if (blurStrengthSlider) blurStrengthSlider.value = String([3, 6, 12].indexOf(generatedStrength));
-if (progressiveControl) progressiveControl.value = String(generatedProgressive);
-if (demoQuery.has('edges')) {
-  const edges = demoQuery.get('edges').split(',');
-  for (const button of document.querySelectorAll('[data-fade-edge-toggle]')) button.setAttribute('aria-pressed', String(edges.includes(button.dataset.fadeEdgeToggle)));
-}
-const savedDirection = demoQuery.get('dir');
-if (['ltr', 'rtl'].includes(savedDirection)) {
-  for (const button of document.querySelectorAll('[data-fade-dir]')) button.setAttribute('aria-checked', String(button.dataset.fadeDir === savedDirection));
-}
-const savedTravel = Number(demoQuery.get('travel'));
-if (demoQuery.has('travel') && Number.isInteger(savedTravel) && savedTravel >= 0 && savedTravel <= 6 && fadeTravelSlider) fadeTravelSlider.value = String(savedTravel);
+const progressiveSwitch = document.querySelector('[data-blur-progressive-switch]');
+const effectState = { fade: true, blur: false, progressive: false };
 
 const fadeOptionLabel = document.querySelector("[data-fade-option-label]");
 const fadeDepthValue = document.querySelector("[data-fade-depth-value]");
@@ -70,7 +50,6 @@ const edgeGradientTipStops = Array.from(
 const fadeDepthSizes = [.1, .15, .2, .25, .3, .35, .4].map(fraction => ({
   value: `${Math.round(fraction * 100)}%`, aria: `${Math.round(fraction * 100)} percent`, fraction,
 }));
-if (fadeDepthSlider) fadeDepthSlider.value = String(fadeDepthSizes.findIndex(size => size.fraction === generatedSize));
 const fadeTravels = [
   { className: "fade-travel-sm", value: "sm", aria: "small", default: true },
   { className: "fade-travel-md", value: "md", aria: "medium" },

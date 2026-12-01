@@ -81,13 +81,6 @@ const exportedLabFiles = [
 ].filter((fileName) => {
   return fileExists(path.join(exportResult.targetDir, fileName))
 })
-const generatedSourceFiles = fs.readdirSync(path.join(demoDir, 'generated'))
-  .filter((name) => /\.(html|css|png)$/.test(name))
-const changedGeneratedFiles = generatedSourceFiles.filter((name) => {
-  const source = path.join(demoDir, 'generated', name)
-  const target = path.join(exportResult.targetDir, 'generated', name)
-  return !fileExists(target) || !fs.readFileSync(source).equals(fs.readFileSync(target))
-})
 const missingPageAssets = []
 const exportedPages = exportResult.files.filter((fileName) => fileName.endsWith('.html'))
 for (const fileName of exportedPages) {
@@ -116,13 +109,10 @@ for (const fileName of exportResult.files.filter((name) => name.endsWith('.css')
 const missingManifestFiles = exportResult.files.filter((fileName) => !fileExists(fileName))
 fs.rmSync(tmpRoot, { recursive: true, force: true })
 
-check('generated blur pages, styles, and assets are copied without changes',
-  generatedSourceFiles.length > 0 && changedGeneratedFiles.length === 0,
-  changedGeneratedFiles.join(', '))
 check('every exported page and stylesheet resolves its local asset references',
   missingPageAssets.length === 0, missingPageAssets.join(', '))
-check('export manifest includes existing generated pages and assets',
-  exportResult.files.length === demoStaticFiles.length + generatedSourceFiles.length && missingManifestFiles.length === 0,
+check('export manifest includes every static demo file',
+  exportResult.files.length === demoStaticFiles.length && missingManifestFiles.length === 0,
   missingManifestFiles.join(', '))
 
 check(

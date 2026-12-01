@@ -694,10 +694,18 @@ h3 {
     white-space: nowrap;
 }
 
-.fade-option-label[torph-root] {
+.fade-option-label-scroller {
+    display: flex;
+    flex: 1 1 0;
+    align-self: stretch;
+    align-items: flex-end;
     min-width: 0;
-    max-width: 100%;
-    white-space: normal;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.fade-option-label-scroller::-webkit-scrollbar {
+    display: none;
 }
 
 /* Torph renders each morph segment as a [torph-item] span. Entering segments get a
@@ -711,13 +719,8 @@ h3 {
 }
 
 @media (max-width: 640px) {
-    /* Multi-edge selections push the class list to ~60ch, too wide for one line
-       on phones. Below sm, drop the whole label onto its own full-width row under
-       "Advanced" and let it wrap there as a block — never orphaning the first
-       token beside the heading, and never overflowing the viewport. */
-    .fade-option-label {
+    .fade-option-label-scroller {
         flex-basis: 100%;
-        white-space: normal;
     }
 
     .demo-hero {
@@ -1555,9 +1558,12 @@ h3 {
     pointer-events: none;
 }
 
-.anybg-rail {
+.anybg-frame {
     position: relative;
     z-index: 1;
+}
+
+.anybg-rail {
     display: flex;
     align-items: center;
     gap: clamp(4rem, 7vw, 6.5rem);
@@ -1745,7 +1751,8 @@ h3 {
 
 
 .palette-surfaces,
-.palette-effect-group {
+.palette-effect-group,
+.palette-social {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
@@ -1770,7 +1777,7 @@ h3 {
     display: block;
     width: 2.125rem;
     height: 2.125rem;
-    color: var(--demo-text-primary);
+    color: var(--demo-text-muted);
 }
 
 .palette-effect input {
@@ -1794,8 +1801,9 @@ h3 {
 }
 
 .palette-effect-icon svg { width: 1.25rem; height: 1.25rem; }
-.palette-effect:hover .palette-effect-icon { background: rgb(255 255 255 / 0.07); }
-.palette-effect input:checked + .palette-effect-icon {
+.palette-effect:hover .palette-effect-icon { background: rgb(255 255 255 / 0.07); color: var(--demo-text-primary); }
+.palette-effect input:checked + .palette-effect-icon,
+.palette-effect:hover input:checked + .palette-effect-icon {
     color: var(--demo-accent-text);
     background: color-mix(in oklab, var(--demo-accent-text) 17%, transparent);
 }
@@ -1805,6 +1813,26 @@ h3 {
 }
 .palette-effect input:disabled { cursor: not-allowed; }
 .palette-effect input:disabled + .palette-effect-icon { opacity: 0.35; }
+
+.palette-social-link {
+    display: grid;
+    width: 2.125rem;
+    height: 2.125rem;
+    place-items: center;
+    border-radius: 9999px;
+    color: var(--demo-text-subtle);
+    transition: background-color 150ms ease, color 150ms ease;
+}
+.palette-social-link svg { width: 1rem; height: 1rem; }
+.palette-social-link-x svg { width: 0.875rem; height: 0.875rem; }
+.palette-social-link:hover {
+    background: rgb(255 255 255 / 0.07);
+    color: var(--demo-text-strong);
+}
+.palette-social-link:focus-visible {
+    outline: 2px solid var(--demo-focus);
+    outline-offset: -2px;
+}
 
 .palette-effect-tooltip,
 .palette-support {
@@ -1953,21 +1981,6 @@ h3 {
     background: oklch(77.294% 0.1535 163.22);
 }
 
-.support-indicator-partial {
-    border: 1px solid rgb(251 191 36 / 0.65);
-    border-color: oklch(83.686% 0.1644 84.43 / 0.65);
-    background: linear-gradient(
-        90deg,
-        rgb(251 191 36) 0 50%,
-        rgb(251 191 36 / 0.12) 50% 100%
-    );
-    background: linear-gradient(
-        90deg,
-        oklch(83.686% 0.1644 84.43) 0 50%,
-        oklch(83.686% 0.1644 84.43 / 0.12) 50% 100%
-    );
-}
-
 .support-tooltip {
     --demo-inner-border-light-alpha: 0.22;
     --demo-inner-border-mid-alpha: 0.04;
@@ -2025,21 +2038,13 @@ h3 {
     left: auto;
 }
 
-@media (max-width: 360px) {
-    .support-tooltip-right-compact {
-        right: 0;
-        left: auto;
-    }
-}
-
 @media (max-width: 640px) {
     .support-tooltip-root {
         position: static;
     }
 
     .support-tooltip,
-    .support-tooltip-right,
-    .support-tooltip-right-compact {
+    .support-tooltip-right {
         right: 0;
         left: 0;
         width: auto;
@@ -2078,7 +2083,7 @@ h3 {
 
 @supports selector(:has(*)) {
     .tuning-card:has(.demo-scrollport:focus-visible),
-    .anybg-stage:has(> .demo-scrollport:focus-visible) {
+    .anybg-stage:has(.demo-scrollport:focus-visible) {
         outline: 2px solid var(--demo-focus);
         outline-offset: 3px;
     }
@@ -2367,28 +2372,65 @@ h3 {
         color-mix(in oklab, var(--demo-border-strong) 34%, transparent);
 }
 
-.option-control select {
-    width: 100%;
-    min-width: 0;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--demo-text-primary);
-    padding: 0.375rem;
-    font-size: 0.8125rem;
-    outline: none;
-    transition:
-        border-color 160ms ease,
-        box-shadow 160ms ease;
+.option-switch-control {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    cursor: pointer;
 }
 
-.option-control select:focus-visible {
-    border-color: var(--demo-focus);
-    box-shadow: 0 0 0 3px
-        color-mix(in oklab, var(--demo-focus) 24%, transparent);
-    @media (forced-colors: active) {
-        outline: 2px solid CanvasText;
-        outline-offset: 2px;
+.option-switch-control:has(.option-switch:disabled) {
+    cursor: not-allowed;
+}
+
+.option-switch {
+    position: relative;
+    width: 2.25rem;
+    height: 1.25rem;
+    margin: 0;
+    appearance: none;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--demo-border-strong) 80%, transparent);
+    cursor: inherit;
+    outline: none;
+    transition: background-color 160ms ease;
+}
+
+.option-switch::before {
+    content: "";
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    background: var(--demo-text-primary);
+    transition: translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.option-switch:checked {
+    background: var(--demo-accent-text);
+}
+
+.option-switch:checked::before {
+    translate: 1rem 0;
+}
+
+.option-switch:focus-visible {
+    outline: 2px solid var(--demo-focus);
+    outline-offset: 2px;
+}
+
+.option-switch:disabled {
+    opacity: 0.45;
+}
+
+@media (forced-colors: active) {
+    .option-switch {
+        border: 1px solid CanvasText;
+    }
+
+    .option-switch::before {
+        background: CanvasText;
     }
 }
 
@@ -3025,11 +3067,4 @@ class drawers up from below when composed / drops away when removed. */
 .blur-setup pre {
     overflow-x: auto;
     font-size: 0.75rem;
-}
-
-.blur-setup-link {
-    color: var(--demo-text-muted);
-    font-size: 0.75rem;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
 }

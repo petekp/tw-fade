@@ -46,6 +46,6 @@ The horizontal, vocabulary, and chat examples share Fade, Blur, and Both radio c
 For blur changes, check the existing lab with separate opacity and blur selections. Verify axis changes replace prior selectors, readouts match active classes, and reset restores both effects' configuration. Blur-only fallback must not introduce opacity fading. A bundled WebKit viewport does not establish physical iPhone or current Safari blur behavior; record those verification gaps separately.
 
 
-The homepage source is `index.template.html`. `npm run build:demo` generates `index.html` and the alternate blur configurations under `generated/`, then compiles the styles. Blur strength, band size, and progression controls navigate between those static pages. The generator runs only at build time.
+The homepage source is `index.template.html`. `npm run build:demo` generates `index.html` and `generated-blur.css`, then compiles the styles. The generator runs only at build time. It renders every blur configuration the controls offer and scopes each one's CSS to a `data-blur-config` value on its frame. The blur strength, edge size, and progressive blur controls change that attribute, so the page never reloads.
 
-The default page uses `generated-blur.css` beside `index.html`. Alternate pages keep their generated CSS in the same directory as their HTML. Export includes those pages and styles. Serve the export over HTTP(S) from one origin; direct file access is unsupported.
+Serve the export over HTTP(S) from one origin; direct file access is unsupported.

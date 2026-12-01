@@ -205,28 +205,65 @@
         color-mix(in oklab, var(--demo-border-strong) 34%, transparent);
 }
 
-.option-control select {
-    width: 100%;
-    min-width: 0;
-    border: 1px solid var(--demo-border-strong);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--demo-text-primary);
-    padding: 0.375rem;
-    font-size: 0.8125rem;
-    outline: none;
-    transition:
-        border-color 160ms ease,
-        box-shadow 160ms ease;
+.option-switch-control {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    cursor: pointer;
 }
 
-.option-control select:focus-visible {
-    border-color: var(--demo-focus);
-    box-shadow: 0 0 0 3px
-        color-mix(in oklab, var(--demo-focus) 24%, transparent);
-    @media (forced-colors: active) {
-        outline: 2px solid CanvasText;
-        outline-offset: 2px;
+.option-switch-control:has(.option-switch:disabled) {
+    cursor: not-allowed;
+}
+
+.option-switch {
+    position: relative;
+    width: 2.25rem;
+    height: 1.25rem;
+    margin: 0;
+    appearance: none;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--demo-border-strong) 80%, transparent);
+    cursor: inherit;
+    outline: none;
+    transition: background-color 160ms ease;
+}
+
+.option-switch::before {
+    content: "";
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    background: var(--demo-text-primary);
+    transition: translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.option-switch:checked {
+    background: var(--demo-accent-text);
+}
+
+.option-switch:checked::before {
+    translate: 1rem 0;
+}
+
+.option-switch:focus-visible {
+    outline: 2px solid var(--demo-focus);
+    outline-offset: 2px;
+}
+
+.option-switch:disabled {
+    opacity: 0.45;
+}
+
+@media (forced-colors: active) {
+    .option-switch {
+        border: 1px solid CanvasText;
+    }
+
+    .option-switch::before {
+        background: CanvasText;
     }
 }
 

@@ -4,23 +4,8 @@ if (exampleControls) {
   const picker = exampleControls.querySelector("fieldset");
   const supportNote = document.querySelector("[data-example-blur-support]");
   for (const input of picker.querySelectorAll('input[name="example-effect"]')) {
-    input.disabled = input.value !== "fade" && !blurSupported;
     input.addEventListener("change", () => {
-      if (!input.checked) return;
-      for (const frame of exampleFrames) {
-        const axis = frame.dataset.exampleAxis;
-        const classes = {
-          fade: [`fade-${axis}`],
-          blur: [`fade-blur-${axis}`],
-          both: [`fade-${axis}`, `fade-blur-${axis}`],
-        }[input.value];
-        frame.classList.remove(`fade-${axis}`, `fade-blur-${axis}`);
-        frame.classList.add(...classes);
-        for (const readout of document.querySelectorAll(`[data-example-class="${axis}"]`)) {
-          readout.textContent = classes.join(" ");
-        }
-      }
-      setFloatingPaletteVisible(floatingSurfacePalette.dataset.visible === "true");
+      setEffects({ ...effectState, [input.value]: input.checked });
     });
   }
   for (const option of picker.querySelectorAll(".palette-effect")) {
@@ -34,7 +19,48 @@ if (exampleControls) {
   supportNote.hidden = blurSupported;
   if (!blurSupported) picker.setAttribute("aria-describedby", supportNote.id);
   exampleControls.hidden = false;
-  picker.querySelector("input:checked")?.dispatchEvent(new Event("change"));
+}
+
+function effectName({ fade, blur }) {
+  if (fade && blur) return "both";
+  return blur ? "blur" : "fade";
+}
+
+function applyExampleEffect(effect) {
+  for (const frame of exampleFrames) {
+    const axis = frame.dataset.exampleAxis;
+    const classes = {
+      fade: [`fade-${axis}`],
+      blur: [`fade-blur-${axis}`],
+      both: [`fade-${axis}`, `fade-blur-${axis}`],
+    }[effect];
+    frame.classList.remove(`fade-${axis}`, `fade-blur-${axis}`);
+    frame.classList.add(...classes);
+    for (const readout of document.querySelectorAll(`[data-example-class="${axis}"]`)) {
+      readout.textContent = classes.join(" ");
+    }
+  }
+}
+
+function setEffects(next) {
+  const hasVisibleEffect = next.fade || next.blur;
+  if (hasVisibleEffect) Object.assign(effectState, next);
+  const isProgressiveAvailable = blurSupported && effectState.blur;
+  for (const input of document.querySelectorAll('input[name="example-effect"]')) {
+    input.checked = effectState[input.value];
+    input.disabled = input.value === "blur" ? !blurSupported : input.value === "progressive" && !isProgressiveAvailable;
+  }
+  const effect = effectName(effectState);
+  for (const input of document.querySelectorAll('input[name="advanced-effect"]')) {
+    input.checked = input.value === effect;
+  }
+  if (progressiveSwitch) {
+    progressiveSwitch.checked = effectState.progressive;
+    progressiveSwitch.disabled = !isProgressiveAvailable;
+  }
+  applyExampleEffect(effect);
+  setFadeControls();
+  if (exampleControls) setFloatingPaletteVisible(floatingSurfacePalette.dataset.visible === "true");
 }
 
 for (const tooltipRoot of document.querySelectorAll(".support-tooltip-root")) {
@@ -46,19 +72,6 @@ for (const tooltipRoot of document.querySelectorAll(".support-tooltip-root")) {
   tooltipRoot.addEventListener("keydown", (event) => {
     if (event.key === "Escape") tooltipRoot.dataset.tooltipDismissed = "true";
   });
-}
-
-const chatThread = document.querySelector('[data-demo="chat"]');
-if (chatThread) {
-  // Start pinned to the newest message so the fade-y edge reads immediately:
-  // older messages dissolve into the top edge while the latest reply stays crisp
-  // at the bottom (the bottom fade is scroll-gated off here). Re-pin after
-  // fonts/emoji settle so a late reflow can't unstick it.
-  const pinChatToBottom = () => {
-    chatThread.scrollTop = chatThread.scrollHeight;
-  };
-  window.requestAnimationFrame(pinChatToBottom);
-  document.fonts?.ready.then(pinChatToBottom);
 }
 
 const anybgRail = document.querySelector('[data-demo="anybg"]');
@@ -193,7 +206,10 @@ if (advancedEffects) {
     'input[name="advanced-effect"]',
   )) {
     input.disabled = input.value !== "fade" && !blurSupported;
-    input.addEventListener("change", setFadeControls);
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      setEffects({ ...effectState, fade: input.value !== "blur", blur: input.value !== "fade" });
+    });
   }
   if (supportNote) {
     supportNote.hidden = blurSupported;
@@ -203,3 +219,7 @@ if (advancedEffects) {
   }
   advancedEffects.hidden = false;
 }
+
+progressiveSwitch?.addEventListener("change", () => {
+  setEffects({ ...effectState, progressive: progressiveSwitch.checked });
+});

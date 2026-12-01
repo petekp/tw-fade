@@ -92,10 +92,9 @@ function setFadeControls() {
     );
     return button?.getAttribute("aria-pressed") === "true";
   });
-  const mode = advancedEffects?.querySelector("input:checked")?.value ?? "fade";
-  const hasBlur = blurSupported && mode !== "fade";
+  const hasBlur = blurSupported && effectState.blur;
   const edgeClasses = [
-    ...(mode !== "blur" ? edgeUtilities(activeEdges) : []),
+    ...(effectState.fade ? edgeUtilities(activeEdges) : []),
     ...(hasBlur ? edgeUtilities(activeEdges, "fade-blur") : []),
   ];
   const strengthIndex = Math.min(
@@ -115,6 +114,9 @@ function setFadeControls() {
     ...fadeTravels.map((travel) => travel.className),
   );
   fadeFrame.classList.add(...utilityClasses);
+  const blurProfile = effectState.progressive ? "progressive" : "standard";
+  fadeFrame.dataset.blurConfig = `${blurProfile}-${strength.pixels}-${Math.round(nextSize.fraction * 100)}`;
+  for (const frame of exampleFrames) frame.dataset.blurConfig = blurProfile;
   setFadeOptionLabel(utilityClasses);
   if (blurStrengthSlider && blurStrengthValue) {
     blurStrengthSlider.disabled = !hasBlur;
@@ -138,12 +140,12 @@ function setFloatingPaletteVisible(nextVisible) {
   floatingSurfacePalette.dataset.visible = String(nextVisible);
   floatingSurfacePalette.setAttribute("aria-hidden", String(!nextVisible));
   for (const control of floatingSurfacePalette.querySelectorAll(
-    '[data-surface-option], input[name="example-effect"]',
+    '[data-surface-option], input[name="example-effect"], .palette-social-link',
   )) {
-    const selected = control.matches("input")
-      ? control.checked && !control.disabled
-      : control.getAttribute("aria-checked") === "true";
-    control.tabIndex = nextVisible && selected ? 0 : -1;
+    const isFocusable = control.matches("[data-surface-option]")
+      ? control.getAttribute("aria-checked") === "true"
+      : !control.disabled;
+    control.tabIndex = nextVisible && isFocusable ? 0 : -1;
   }
 }
 

@@ -225,12 +225,13 @@ async function runInteractions(page, label) {
   assert(railAfterKeyboard === 'Dim', `${label}: rail card activates from keyboard`, railAfterKeyboard)
 
   const depthBefore = await page.locator('[data-fade-depth-value]').textContent()
+  await page.evaluate(() => { window.demoPageMarker = true })
   await page.locator('[data-fade-depth-slider]').focus()
-  const previousUrl = page.url()
-  await Promise.all([page.waitForURL(url => url.href !== previousUrl), page.keyboard.press('ArrowRight')])
-  await page.waitForFunction(() => document.querySelector('[data-fade-depth-value]').textContent === `${Number(document.body.dataset.blurSize) * 100}%`)
+  await page.keyboard.press('ArrowRight')
   const depthAfter = await page.locator('[data-fade-depth-value]').textContent()
   assert(depthBefore !== depthAfter, `${label}: fade-depth slider updates from keyboard`, `${depthBefore} -> ${depthAfter}`)
+  const depthState = await page.evaluate(() => ({ kept: window.demoPageMarker === true, configuration: document.querySelector('[data-demo="type-specimen"]').parentElement.dataset.blurConfig, size: getComputedStyle(document.querySelector('[data-demo="type-specimen"]').parentElement).getPropertyValue('--tw-fade-size').trim() }))
+  assert(depthState.kept && depthState.size === depthAfter && depthState.configuration.endsWith(`-${parseInt(depthAfter)}`), `${label}: fade-depth slider applies the size without reloading`, JSON.stringify(depthState))
 
   const topEdge = page.locator('[data-fade-edge-toggle="top"]')
   await topEdge.focus()
@@ -286,8 +287,6 @@ async function checkBlurKeyboardScroll(page, label) {
   const exampleBlur = page.locator('[data-example-effects] input[value="blur"]')
   const advancedBlur = page.locator('[data-advanced-effects] input[value="blur"]')
   if (!(await exampleBlur.isEnabled()) || !(await advancedBlur.isEnabled())) return
-  await exposePalette(page)
-  await page.locator('[data-example-effects]').getByRole('radio', { name: 'Blur', exact: true }).check()
   await page.locator('[data-advanced-effects]').getByText('Blur', { exact: true }).click()
   await verifyKeyboardScroll(
     page,
@@ -296,8 +295,6 @@ async function checkBlurKeyboardScroll(page, label) {
     'blur-active ',
   )
   await page.locator('[data-advanced-effects]').getByText('Fade', { exact: true }).click()
-  await exposePalette(page)
-  await page.locator('[data-example-effects]').getByRole('radio', { name: 'Fade', exact: true }).check()
 }
 
 async function checkExampleEffects(page, label) {
@@ -305,7 +302,7 @@ async function checkExampleEffects(page, label) {
   const controls = page.locator('[data-example-effects]')
   const blur = controls.locator('input[value="blur"]')
   if (!(await blur.isEnabled())) {
-    assert(await controls.locator('input[value="both"]').isDisabled(), `${label}: unavailable blur disables both blur options`)
+    assert(await controls.locator('input[value="progressive"]').isDisabled(), `${label}: unavailable blur disables both blur options`)
     assert(await page.locator('[data-example-blur-support]').isVisible(), `${label}: unavailable blur has an explanation`)
     assert(await controls.locator('input[value="fade"]').isChecked(), `${label}: unavailable blur keeps fading selected`)
     return
@@ -332,8 +329,10 @@ async function checkExampleEffects(page, label) {
     return edges.every((edge) => Number(style.getPropertyValue(`--tw-fade-${edge}`)) === 1)
   }))
   const positions = await frames.evaluateAll((elements) => elements.map((frame) => [frame.firstElementChild.scrollTop, frame.firstElementChild.scrollLeft]))
-  for (const [mode, opacity, blurred] of [['Blur', false, true], ['Both', true, true], ['Fade', true, false]]) {
-    await controls.getByRole('radio', { name: mode, exact: true }).check()
+  const fade = controls.locator('input[value="fade"]')
+  const steps = [[() => blur.check(), 'Both', true, true], [() => fade.uncheck(), 'Blur', false, true], [() => fade.check(), 'Both', true, true], [() => blur.uncheck(), 'Fade', true, false]]
+  for (const [toggle, mode, opacity, blurred] of steps) {
+    await toggle()
     await page.waitForFunction(({ opacity, blurred }) => [...document.querySelectorAll('[data-example-axis]')].every((frame) => {
       const style = getComputedStyle(frame)
       const edges = frame.dataset.exampleAxis === 'x' ? ['l', 'r'] : ['t', 'b']
@@ -360,16 +359,32 @@ async function checkExampleEffects(page, label) {
       const classes = [opacity && `fade-${axis}`, blurred && `fade-blur-${axis}`].filter(Boolean).join(' ')
       assert(await page.locator(`[data-example-class="${axis}"]`).textContent() === classes, `${label}: ${axis} example readout shows the selected effects`)
     }
+    assert(await page.locator(`[data-advanced-effects] input[value="${mode.toLowerCase()}"]`).isChecked(), `${label}: the advanced effect follows the palette ${mode}`)
   }
-  await controls.locator('input[value="fade"]').focus()
-  await page.keyboard.press('ArrowRight')
-  assert(await blur.isChecked(), `${label}: shared effects support native radio keyboard selection`)
+  await fade.click()
+  assert(await fade.isChecked(), `${label}: the last active effect stays on`)
+  const progressive = controls.locator('input[value="progressive"]')
+  assert(await progressive.isDisabled(), `${label}: progressive blur needs blur`)
+  await blur.focus()
+  await page.keyboard.press('Space')
+  assert(await blur.isChecked(), `${label}: effect toggles support keyboard selection`)
+  await progressive.check()
+  const progressiveState = await page.evaluate(() => ({
+    frames: [...document.querySelectorAll('[data-example-axis]')].map((frame) => frame.dataset.blurConfig),
+    layers: [...document.querySelectorAll('[data-example-axis] > .fade-blur-layer')].map((layer) => getComputedStyle(layer).display),
+    advanced: document.querySelector('[data-demo="type-specimen"]').parentElement.dataset.blurConfig,
+    switched: document.querySelector('[data-blur-progressive-switch]').checked,
+  }))
+  assert(progressiveState.frames.every((name) => name === 'progressive') && progressiveState.layers.length > 0 && progressiveState.layers.every((display) => display === 'contents'), `${label}: progressive blur applies to every example`, JSON.stringify(progressiveState))
+  assert(progressiveState.switched && progressiveState.advanced.startsWith('progressive-'), `${label}: the advanced switch follows progressive blur`, JSON.stringify(progressiveState))
+  await progressive.uncheck()
   await page.mouse.move(0, 0)
-  const tooltip = page.getByRole('tooltip', { name: 'Edge blur', exact: true })
+  await blur.focus()
+  const tooltip = page.getByRole('tooltip', { name: 'Blur', exact: true })
   assert(await tooltip.isVisible(), `${label}: focused effect explains its icon`)
   const bounds = await tooltip.boundingBox()
   assert(bounds && bounds.x >= 0 && bounds.x + bounds.width <= page.viewportSize().width, `${label}: effect tooltip stays within the viewport`)
-  assert(await blur.evaluate(input => input.tabIndex === 0), `${label}: selected effect is the radio group's Tab stop`)
+  assert(await blur.evaluate(input => input.tabIndex === 0), `${label}: each available effect toggle is a Tab stop`)
   await page.keyboard.press('Escape')
   assert(!(await tooltip.isVisible()), `${label}: Escape dismisses the tooltip without changing the effect`)
   assert(await blur.isChecked(), `${label}: dismissing the tooltip preserves selection`)
@@ -379,8 +394,7 @@ async function checkExampleEffects(page, label) {
     assert(await tooltip.isVisible(), `${label}: pointer can enter the effect tooltip without dismissing it`)
   }
 
-
-  await controls.getByRole('radio', { name: 'Fade', exact: true }).check()
+  await blur.uncheck()
 }
 
 const DOCUMENTED_CORNER_RIM_LEVELS = 0.1 * 255
@@ -391,8 +405,10 @@ async function checkExampleBlurPixels(page, label) {
   const palette = page.locator('[data-floating-surface-palette]')
   await exposePalette(page)
   async function selectEffect(name) {
+    const [on, off] = name === 'Blur' ? ['blur', 'fade'] : ['fade', 'blur']
     await palette.evaluate(element => { element.style.visibility = '' })
-    await controls.getByRole('radio', { name, exact: true }).check()
+    await controls.locator(`input[value="${on}"]`).check()
+    await controls.locator(`input[value="${off}"]`).uncheck()
     await palette.evaluate(element => { element.style.visibility = 'hidden' })
   }
   await selectEffect('Blur')
@@ -505,17 +521,20 @@ async function checkAdvancedEffects(page, label) {
   await controls.locator('input[value="fade"]').focus()
   await page.keyboard.press('ArrowRight')
   assert(await controls.locator('input[value="blur"]').isChecked(), `${label}: advanced effects support native keyboard selection`)
+  await page.evaluate(() => { window.demoPageMarker = true })
   for (const [key, pixels] of [['End', 12], ['Home', 3]]) {
     await strength.focus()
-    await Promise.all([
-      page.waitForURL(url => url.pathname.includes(`-${pixels}-`)),
-      page.keyboard.press(key),
-    ])
+    await page.keyboard.press(key)
     await page.waitForFunction(pixels => document.querySelector('[data-blur-strength-value]').textContent === `${pixels}px`, pixels)
-    assert(Number(await page.locator('body').getAttribute('data-blur-strength')) === pixels, `${label}: strength loads the requested generated configuration`)
-    assert(await controls.locator('input[value="blur"]').isChecked(), `${label}: changing generated strength preserves the selected effect`)
+    const strengthState = await specimen.evaluate((element) => ({ kept: window.demoPageMarker === true, configuration: element.parentElement.dataset.blurConfig, strength: getComputedStyle(element.parentElement).getPropertyValue('--tw-band-strength').trim() }))
+    assert(strengthState.kept && strengthState.strength === `${pixels}px` && strengthState.configuration.startsWith(`standard-${pixels}-`), `${label}: strength applies without reloading`, JSON.stringify(strengthState))
+    assert(await controls.locator('input[value="blur"]').isChecked(), `${label}: changing strength preserves the selected effect`)
   }
-  assert(await page.locator('[data-example-effects] input[value="fade"]').isChecked(), `${label}: advanced settings do not change the shared examples`)
+  const progressiveSwitch = page.locator('[data-blur-progressive-switch]')
+  await progressiveSwitch.check()
+  assert((await specimen.evaluate((element) => element.parentElement.dataset.blurConfig)).startsWith('progressive-') && await page.locator('[data-example-effects] input[value="progressive"]').isChecked(), `${label}: the progressive switch applies progressive blur and updates the palette`)
+  await progressiveSwitch.uncheck()
+  assert(await page.locator('[data-example-effects] input[value="blur"]').isChecked(), `${label}: the palette effect follows the advanced effect`)
   await controls.getByText('Fade', { exact: true }).click()
 }
 

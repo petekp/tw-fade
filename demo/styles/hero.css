@@ -303,10 +303,18 @@
     white-space: nowrap;
 }
 
-.fade-option-label[torph-root] {
+.fade-option-label-scroller {
+    display: flex;
+    flex: 1 1 0;
+    align-self: stretch;
+    align-items: flex-end;
     min-width: 0;
-    max-width: 100%;
-    white-space: normal;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.fade-option-label-scroller::-webkit-scrollbar {
+    display: none;
 }
 
 /* Torph renders each morph segment as a [torph-item] span. Entering segments get a

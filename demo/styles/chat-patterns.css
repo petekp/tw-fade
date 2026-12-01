@@ -164,9 +164,12 @@
     pointer-events: none;
 }
 
-.anybg-rail {
+.anybg-frame {
     position: relative;
     z-index: 1;
+}
+
+.anybg-rail {
     display: flex;
     align-items: center;
     gap: clamp(4rem, 7vw, 6.5rem);
@@ -354,7 +357,8 @@
 
 
 .palette-surfaces,
-.palette-effect-group {
+.palette-effect-group,
+.palette-social {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
@@ -379,7 +383,7 @@
     display: block;
     width: 2.125rem;
     height: 2.125rem;
-    color: var(--demo-text-primary);
+    color: var(--demo-text-muted);
 }
 
 .palette-effect input {
@@ -403,8 +407,9 @@
 }
 
 .palette-effect-icon svg { width: 1.25rem; height: 1.25rem; }
-.palette-effect:hover .palette-effect-icon { background: rgb(255 255 255 / 0.07); }
-.palette-effect input:checked + .palette-effect-icon {
+.palette-effect:hover .palette-effect-icon { background: rgb(255 255 255 / 0.07); color: var(--demo-text-primary); }
+.palette-effect input:checked + .palette-effect-icon,
+.palette-effect:hover input:checked + .palette-effect-icon {
     color: var(--demo-accent-text);
     background: color-mix(in oklab, var(--demo-accent-text) 17%, transparent);
 }
@@ -414,6 +419,26 @@
 }
 .palette-effect input:disabled { cursor: not-allowed; }
 .palette-effect input:disabled + .palette-effect-icon { opacity: 0.35; }
+
+.palette-social-link {
+    display: grid;
+    width: 2.125rem;
+    height: 2.125rem;
+    place-items: center;
+    border-radius: 9999px;
+    color: var(--demo-text-subtle);
+    transition: background-color 150ms ease, color 150ms ease;
+}
+.palette-social-link svg { width: 1rem; height: 1rem; }
+.palette-social-link-x svg { width: 0.875rem; height: 0.875rem; }
+.palette-social-link:hover {
+    background: rgb(255 255 255 / 0.07);
+    color: var(--demo-text-strong);
+}
+.palette-social-link:focus-visible {
+    outline: 2px solid var(--demo-focus);
+    outline-offset: -2px;
+}
 
 .palette-effect-tooltip,
 .palette-support {

@@ -9,12 +9,14 @@
                         class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
                     >
                         Advanced
-                        <code
-                            class="fade-option-label mono-copy font-mono text-[1rem] font-normal leading-6"
-                            data-fade-option-label
-                            aria-label="fade fade-travel-lg"
-                            >fade fade-travel-lg</code
-                        >
+                        <span class="fade-option-label-scroller fade-x">
+                            <code
+                                class="fade-option-label mono-copy font-mono text-[1rem] font-normal leading-6"
+                                data-fade-option-label
+                                aria-label="fade fade-travel-lg"
+                                >fade fade-travel-lg</code
+                            >
+                        </span>
                     </h2>
 
                     <div class="grid gap-4">
@@ -105,12 +107,9 @@
                                             />
                                         </span>
                                     </label>
-                                    <label class="option-control" for="blur-progression-control">
-                                        <span class="option-control-label">Blur progression</span>
-                                        <select id="blur-progression-control" data-blur-progressive-control>
-                                            <option value="false">Standard</option>
-                                            <option value="true">Progressive</option>
-                                        </select>
+                                    <label class="option-control option-switch-control" for="blur-progressive-switch">
+                                        <span class="option-control-label select-none">Progressive blur</span>
+                                        <input id="blur-progressive-switch" class="option-switch" type="checkbox" role="switch" data-blur-progressive-switch disabled />
                                     </label>
                                     <label class="option-control" for="blur-strength-control">
                                         <span class="option-control-heading">
@@ -155,7 +154,5 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <p><a class="blur-setup-link" href="https://github.com/petekp/tw-fade#readme" rel="noreferrer">Documentation on GitHub ↗</a></p>
-                </div>
+                    </div>                </div>
             </section>

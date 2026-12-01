@@ -80,21 +80,6 @@
     background: oklch(77.294% 0.1535 163.22);
 }
 
-.support-indicator-partial {
-    border: 1px solid rgb(251 191 36 / 0.65);
-    border-color: oklch(83.686% 0.1644 84.43 / 0.65);
-    background: linear-gradient(
-        90deg,
-        rgb(251 191 36) 0 50%,
-        rgb(251 191 36 / 0.12) 50% 100%
-    );
-    background: linear-gradient(
-        90deg,
-        oklch(83.686% 0.1644 84.43) 0 50%,
-        oklch(83.686% 0.1644 84.43 / 0.12) 50% 100%
-    );
-}
-
 .support-tooltip {
     --demo-inner-border-light-alpha: 0.22;
     --demo-inner-border-mid-alpha: 0.04;
@@ -152,21 +137,13 @@
     left: auto;
 }
 
-@media (max-width: 360px) {
-    .support-tooltip-right-compact {
-        right: 0;
-        left: auto;
-    }
-}
-
 @media (max-width: 640px) {
     .support-tooltip-root {
         position: static;
     }
 
     .support-tooltip,
-    .support-tooltip-right,
-    .support-tooltip-right-compact {
+    .support-tooltip-right {
         right: 0;
         left: 0;
         width: auto;
@@ -205,7 +182,7 @@
 
 @supports selector(:has(*)) {
     .tuning-card:has(.demo-scrollport:focus-visible),
-    .anybg-stage:has(> .demo-scrollport:focus-visible) {
+    .anybg-stage:has(.demo-scrollport:focus-visible) {
         outline: 2px solid var(--demo-focus);
         outline-offset: 3px;
     }

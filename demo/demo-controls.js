@@ -33,28 +33,8 @@ const blurSupported = CSS.supports(
 const blurStrengths = [3, 6, 12].map(pixels => ({
   value: `${pixels}px`, aria: `${pixels} pixels`, pixels,
 }));
-const generatedSize = Number(document.body.dataset.blurSize ?? .2);
-const generatedStrength = Number(document.body.dataset.blurStrength ?? 6);
-const generatedProgressive = document.body.dataset.blurProgressive === 'true';
-const progressiveControl = document.querySelector('[data-blur-progressive-control]');
-const demoQuery = new URLSearchParams(location.search);
-for (const group of ['example', 'advanced']) {
-  const mode = demoQuery.get(group);
-  const hasValidMode = ['fade', 'blur', 'both'].includes(mode);
-  if (hasValidMode) document.querySelector(`input[name="${group}-effect"][value="${mode}"]`).checked = true;
-}
-if (blurStrengthSlider) blurStrengthSlider.value = String([3, 6, 12].indexOf(generatedStrength));
-if (progressiveControl) progressiveControl.value = String(generatedProgressive);
-if (demoQuery.has('edges')) {
-  const edges = demoQuery.get('edges').split(',');
-  for (const button of document.querySelectorAll('[data-fade-edge-toggle]')) button.setAttribute('aria-pressed', String(edges.includes(button.dataset.fadeEdgeToggle)));
-}
-const savedDirection = demoQuery.get('dir');
-if (['ltr', 'rtl'].includes(savedDirection)) {
-  for (const button of document.querySelectorAll('[data-fade-dir]')) button.setAttribute('aria-checked', String(button.dataset.fadeDir === savedDirection));
-}
-const savedTravel = Number(demoQuery.get('travel'));
-if (demoQuery.has('travel') && Number.isInteger(savedTravel) && savedTravel >= 0 && savedTravel <= 6 && fadeTravelSlider) fadeTravelSlider.value = String(savedTravel);
+const progressiveSwitch = document.querySelector('[data-blur-progressive-switch]');
+const effectState = { fade: true, blur: false, progressive: false };
 
 const fadeOptionLabel = document.querySelector("[data-fade-option-label]");
 const fadeDepthValue = document.querySelector("[data-fade-depth-value]");
@@ -70,7 +50,6 @@ const edgeGradientTipStops = Array.from(
 const fadeDepthSizes = [.1, .15, .2, .25, .3, .35, .4].map(fraction => ({
   value: `${Math.round(fraction * 100)}%`, aria: `${Math.round(fraction * 100)} percent`, fraction,
 }));
-if (fadeDepthSlider) fadeDepthSlider.value = String(fadeDepthSizes.findIndex(size => size.fraction === generatedSize));
 const fadeTravels = [
   { className: "fade-travel-sm", value: "sm", aria: "small", default: true },
   { className: "fade-travel-md", value: "md", aria: "medium" },
@@ -966,10 +945,9 @@ function setFadeControls() {
     );
     return button?.getAttribute("aria-pressed") === "true";
   });
-  const mode = advancedEffects?.querySelector("input:checked")?.value ?? "fade";
-  const hasBlur = blurSupported && mode !== "fade";
+  const hasBlur = blurSupported && effectState.blur;
   const edgeClasses = [
-    ...(mode !== "blur" ? edgeUtilities(activeEdges) : []),
+    ...(effectState.fade ? edgeUtilities(activeEdges) : []),
     ...(hasBlur ? edgeUtilities(activeEdges, "fade-blur") : []),
   ];
   const strengthIndex = Math.min(
@@ -989,6 +967,9 @@ function setFadeControls() {
     ...fadeTravels.map((travel) => travel.className),
   );
   fadeFrame.classList.add(...utilityClasses);
+  const blurProfile = effectState.progressive ? "progressive" : "standard";
+  fadeFrame.dataset.blurConfig = `${blurProfile}-${strength.pixels}-${Math.round(nextSize.fraction * 100)}`;
+  for (const frame of exampleFrames) frame.dataset.blurConfig = blurProfile;
   setFadeOptionLabel(utilityClasses);
   if (blurStrengthSlider && blurStrengthValue) {
     blurStrengthSlider.disabled = !hasBlur;
@@ -1012,12 +993,12 @@ function setFloatingPaletteVisible(nextVisible) {
   floatingSurfacePalette.dataset.visible = String(nextVisible);
   floatingSurfacePalette.setAttribute("aria-hidden", String(!nextVisible));
   for (const control of floatingSurfacePalette.querySelectorAll(
-    '[data-surface-option], input[name="example-effect"]',
+    '[data-surface-option], input[name="example-effect"], .palette-social-link',
   )) {
-    const selected = control.matches("input")
-      ? control.checked && !control.disabled
-      : control.getAttribute("aria-checked") === "true";
-    control.tabIndex = nextVisible && selected ? 0 : -1;
+    const isFocusable = control.matches("[data-surface-option]")
+      ? control.getAttribute("aria-checked") === "true"
+      : !control.disabled;
+    control.tabIndex = nextVisible && isFocusable ? 0 : -1;
   }
 }
 
@@ -1197,23 +1178,8 @@ if (exampleControls) {
   const picker = exampleControls.querySelector("fieldset");
   const supportNote = document.querySelector("[data-example-blur-support]");
   for (const input of picker.querySelectorAll('input[name="example-effect"]')) {
-    input.disabled = input.value !== "fade" && !blurSupported;
     input.addEventListener("change", () => {
-      if (!input.checked) return;
-      for (const frame of exampleFrames) {
-        const axis = frame.dataset.exampleAxis;
-        const classes = {
-          fade: [`fade-${axis}`],
-          blur: [`fade-blur-${axis}`],
-          both: [`fade-${axis}`, `fade-blur-${axis}`],
-        }[input.value];
-        frame.classList.remove(`fade-${axis}`, `fade-blur-${axis}`);
-        frame.classList.add(...classes);
-        for (const readout of document.querySelectorAll(`[data-example-class="${axis}"]`)) {
-          readout.textContent = classes.join(" ");
-        }
-      }
-      setFloatingPaletteVisible(floatingSurfacePalette.dataset.visible === "true");
+      setEffects({ ...effectState, [input.value]: input.checked });
     });
   }
   for (const option of picker.querySelectorAll(".palette-effect")) {
@@ -1227,7 +1193,48 @@ if (exampleControls) {
   supportNote.hidden = blurSupported;
   if (!blurSupported) picker.setAttribute("aria-describedby", supportNote.id);
   exampleControls.hidden = false;
-  picker.querySelector("input:checked")?.dispatchEvent(new Event("change"));
+}
+
+function effectName({ fade, blur }) {
+  if (fade && blur) return "both";
+  return blur ? "blur" : "fade";
+}
+
+function applyExampleEffect(effect) {
+  for (const frame of exampleFrames) {
+    const axis = frame.dataset.exampleAxis;
+    const classes = {
+      fade: [`fade-${axis}`],
+      blur: [`fade-blur-${axis}`],
+      both: [`fade-${axis}`, `fade-blur-${axis}`],
+    }[effect];
+    frame.classList.remove(`fade-${axis}`, `fade-blur-${axis}`);
+    frame.classList.add(...classes);
+    for (const readout of document.querySelectorAll(`[data-example-class="${axis}"]`)) {
+      readout.textContent = classes.join(" ");
+    }
+  }
+}
+
+function setEffects(next) {
+  const hasVisibleEffect = next.fade || next.blur;
+  if (hasVisibleEffect) Object.assign(effectState, next);
+  const isProgressiveAvailable = blurSupported && effectState.blur;
+  for (const input of document.querySelectorAll('input[name="example-effect"]')) {
+    input.checked = effectState[input.value];
+    input.disabled = input.value === "blur" ? !blurSupported : input.value === "progressive" && !isProgressiveAvailable;
+  }
+  const effect = effectName(effectState);
+  for (const input of document.querySelectorAll('input[name="advanced-effect"]')) {
+    input.checked = input.value === effect;
+  }
+  if (progressiveSwitch) {
+    progressiveSwitch.checked = effectState.progressive;
+    progressiveSwitch.disabled = !isProgressiveAvailable;
+  }
+  applyExampleEffect(effect);
+  setFadeControls();
+  if (exampleControls) setFloatingPaletteVisible(floatingSurfacePalette.dataset.visible === "true");
 }
 
 for (const tooltipRoot of document.querySelectorAll(".support-tooltip-root")) {
@@ -1239,19 +1246,6 @@ for (const tooltipRoot of document.querySelectorAll(".support-tooltip-root")) {
   tooltipRoot.addEventListener("keydown", (event) => {
     if (event.key === "Escape") tooltipRoot.dataset.tooltipDismissed = "true";
   });
-}
-
-const chatThread = document.querySelector('[data-demo="chat"]');
-if (chatThread) {
-  // Start pinned to the newest message so the fade-y edge reads immediately:
-  // older messages dissolve into the top edge while the latest reply stays crisp
-  // at the bottom (the bottom fade is scroll-gated off here). Re-pin after
-  // fonts/emoji settle so a late reflow can't unstick it.
-  const pinChatToBottom = () => {
-    chatThread.scrollTop = chatThread.scrollHeight;
-  };
-  window.requestAnimationFrame(pinChatToBottom);
-  document.fonts?.ready.then(pinChatToBottom);
 }
 
 const anybgRail = document.querySelector('[data-demo="anybg"]');
@@ -1386,7 +1380,10 @@ if (advancedEffects) {
     'input[name="advanced-effect"]',
   )) {
     input.disabled = input.value !== "fade" && !blurSupported;
-    input.addEventListener("change", setFadeControls);
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      setEffects({ ...effectState, fade: input.value !== "blur", blur: input.value !== "fade" });
+    });
   }
   if (supportNote) {
     supportNote.hidden = blurSupported;
@@ -1396,28 +1393,12 @@ if (advancedEffects) {
   }
   advancedEffects.hidden = false;
 }
-function navigateBlurConfiguration() {
-  const strength = blurStrengths[Number(blurStrengthSlider?.value ?? 1)].pixels;
-  const size = Math.round(fadeDepthSizes[Number(fadeDepthSlider?.value ?? 2)].fraction * 100);
-  const progressive = progressiveControl?.value === 'true';
-  const isDefault = !progressive && strength === 6 && size === 20;
-  const page = isDefault ? 'index.html' : `generated/${progressive ? 'progressive' : 'standard'}-${strength}-${size}.html`;
-  const demoBase = new URL(document.body.dataset.blurPageBase, document.querySelector('[data-generated-blur-styles]').href);
-  const target = new URL(page, demoBase);
-  for (const group of ['example', 'advanced']) {
-    target.searchParams.set(group, document.querySelector(`input[name="${group}-effect"]:checked`)?.value ?? 'fade');
-  }
-  target.searchParams.set('edges', fadeEdgeOrder.filter(edge => document.querySelector(`[data-fade-edge-toggle="${edge}"]`)?.getAttribute('aria-pressed') === 'true').join(','));
-  target.searchParams.set('dir', fadeFrame.getAttribute('dir') ?? 'ltr');
-  target.searchParams.set('travel', fadeTravelSlider.value);
-  target.hash = '#advanced-demo';
-  location.assign(target.href);
-}
+
+progressiveSwitch?.addEventListener("change", () => {
+  setEffects({ ...effectState, progressive: progressiveSwitch.checked });
+});
 blurStrengthSlider?.addEventListener('input', setFadeControls);
-blurStrengthSlider?.addEventListener('change', navigateBlurConfiguration);
 fadeDepthSlider?.addEventListener('input', setFadeControls);
-fadeDepthSlider?.addEventListener('change', navigateBlurConfiguration);
-progressiveControl?.addEventListener('change', navigateBlurConfiguration);
 
 fadeTravelSlider?.addEventListener("input", () => {
   setFadeControls();
@@ -1435,7 +1416,7 @@ for (const button of fadeEdgeButtons) {
   });
 }
 
-setFadeControls();
+setEffects(effectState);
 
 // --- Direction (LTR / RTL) -------------------------------------------------
 // The plugin routes RTL entirely through the :dir(rtl) selector, so flipping

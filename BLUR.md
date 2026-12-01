@@ -66,8 +66,9 @@ Chromium, Firefox, and Safari 26+ all render blur through GPU-composited `backdr
 
 Because `backdrop-filter` samples the rendered surface behind the frame:
 - Transparent frame backgrounds soften inside blurred edge bands alongside the scrolling content.
-- Bright-on-dark opaque rounded cards can show a subtle `0.10` corner rim where `backdrop-filter` samples across the outer border radius.
-- Ancestors with `opacity < 1`, filters, masks, or `transform` animations can isolate `backdrop-filter` sampling.
+- Bright-on-dark opaque rounded cards can show a subtle `0.10` corner rim where `backdrop-filter` samples across the outer border radius. Progressive blur stacks several overlays, so the rim is stronger there.
+- Ancestors with `opacity < 1`, filters, masks, or `transform` animations can isolate `backdrop-filter` sampling. A filter on the frame itself has the same effect: the corner rim disappears, but content on a transparent background stays sharp under a blurred halo.
+- Overlay scrollbars sit under the blur bands, so they blur at the edges, just as the opacity fade fades them. To keep a scrollbar clear, use `fade-scrollbar-safe-*`. It pins a classic scrollbar and insets the bands beside it. Setting `scrollbar-width` or `scrollbar-color` on the scroller cancels the pin.
 
 Browsers without the required scroll-driven animations or `backdrop-filter` support (plus CSS anchor positioning on multi-axis frames, and Safari < 26 or older Firefox releases) fall back cleanly to opacity fading or unmodified scrolling. Blur remains active where supported, and the library adds no canvas background of its own.
 

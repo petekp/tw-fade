@@ -1,25 +1,5 @@
-function navigateBlurConfiguration() {
-  const strength = blurStrengths[Number(blurStrengthSlider?.value ?? 1)].pixels;
-  const size = Math.round(fadeDepthSizes[Number(fadeDepthSlider?.value ?? 2)].fraction * 100);
-  const progressive = progressiveControl?.value === 'true';
-  const isDefault = !progressive && strength === 6 && size === 20;
-  const page = isDefault ? 'index.html' : `generated/${progressive ? 'progressive' : 'standard'}-${strength}-${size}.html`;
-  const demoBase = new URL(document.body.dataset.blurPageBase, document.querySelector('[data-generated-blur-styles]').href);
-  const target = new URL(page, demoBase);
-  for (const group of ['example', 'advanced']) {
-    target.searchParams.set(group, document.querySelector(`input[name="${group}-effect"]:checked`)?.value ?? 'fade');
-  }
-  target.searchParams.set('edges', fadeEdgeOrder.filter(edge => document.querySelector(`[data-fade-edge-toggle="${edge}"]`)?.getAttribute('aria-pressed') === 'true').join(','));
-  target.searchParams.set('dir', fadeFrame.getAttribute('dir') ?? 'ltr');
-  target.searchParams.set('travel', fadeTravelSlider.value);
-  target.hash = '#advanced-demo';
-  location.assign(target.href);
-}
 blurStrengthSlider?.addEventListener('input', setFadeControls);
-blurStrengthSlider?.addEventListener('change', navigateBlurConfiguration);
 fadeDepthSlider?.addEventListener('input', setFadeControls);
-fadeDepthSlider?.addEventListener('change', navigateBlurConfiguration);
-progressiveControl?.addEventListener('change', navigateBlurConfiguration);
 
 fadeTravelSlider?.addEventListener("input", () => {
   setFadeControls();
@@ -37,7 +17,7 @@ for (const button of fadeEdgeButtons) {
   });
 }
 
-setFadeControls();
+setEffects(effectState);
 
 // --- Direction (LTR / RTL) -------------------------------------------------
 // The plugin routes RTL entirely through the :dir(rtl) selector, so flipping

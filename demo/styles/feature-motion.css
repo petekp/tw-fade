@@ -402,10 +402,3 @@ class drawers up from below when composed / drops away when removed. */
     overflow-x: auto;
     font-size: 0.75rem;
 }
-
-.blur-setup-link {
-    color: var(--demo-text-muted);
-    font-size: 0.75rem;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-}
