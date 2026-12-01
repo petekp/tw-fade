@@ -18,7 +18,7 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 **Migration:** None.
 
-## [0.11.0] - 2026-11-29
+## [0.11.0] - 2026-11-30
 
 **Migration:** Build-time blur is opt-in. Updating the package alone leaves existing opacity fades and `0.10.0` CSS-only blur unchanged. Follow [adopting generated blur](./MIGRATING.md#adopting-generated-blur) for band-sized GPU-composited blur across Chrome, Firefox, and Safari without manual progressive span boilerplate.
 
@@ -41,7 +41,7 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 - `fade-scrollbar-safe-y`, `fade-scrollbar-safe-x`, and `fade-scrollbar-safe-xy` protect opacity fades whether placed on `fade-blur-frame` or directly on its scrolling child.
 - Horizontal right-to-left scrollers clear their trailing opacity fade and precompiled blur at maximum scroll on fractional pixel widths.
-- Opacity fades apply zero-bias 4x4 Bayer ordered dithering via pure CSS masks alongside Chromium's zero-specificity single-pass `backdrop-filter: opacity(1)`, eliminating 8-bit contour steps and banding stripes on dark and low-contrast surfaces while preserving strict CSP compatibility and author `backdrop-*` overrides (`backdrop-filter` makes plain Chromium scrollers containing blocks for `position: fixed` descendants; use `backdrop-filter-none` if fixed descendants must escape).
+- Opacity fades apply zero-bias 4x4 ordered dithering via two full-size `repeating-linear-gradient` mask layers, which Firefox paints without stalling scroll, alongside Chromium's zero-specificity single-pass `backdrop-filter: opacity(1)`, eliminating 8-bit contour steps and banding stripes on dark and low-contrast surfaces while preserving strict CSP compatibility and author `backdrop-*` overrides (`backdrop-filter` makes plain Chromium scrollers containing blocks for `position: fixed` descendants; use `backdrop-filter-none` if fixed descendants must escape).
 
 ### Security
 

@@ -2708,17 +2708,19 @@
     @media (min-resolution: 1.5dppx) {
       --tw-fade-dither-unit: 1px;
     }
-    --tw-fade-dither-a: conic-gradient(
-        rgb(0 0 0 / 0.032) 0 25%,
-        rgb(0 0 0 / 0.016) 0 50%,
-        rgb(0 0 0 / 0.048) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-a: repeating-linear-gradient(
+        to right,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.032) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.008) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.04) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
-    --tw-fade-dither-b: conic-gradient(
-        rgb(0 0 0 / 0.008) 0 25%,
-        rgb(0 0 0 / 0.004) 0 50%,
-        rgb(0 0 0 / 0.012) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-b: repeating-linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.016) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.004) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.02) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
     --tw-fade-guard-t: linear-gradient(
         to bottom,
@@ -2752,9 +2754,9 @@
     &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
-      mask-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      mask-repeat: no-repeat;
       mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box;
-      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), var(--tw-fade-dither-unit, 2px) var(--tw-fade-dither-unit, 2px), calc(var(--tw-fade-dither-unit, 2px) * 2) calc(var(--tw-fade-dither-unit, 2px) * 2), 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
+      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), 100% 100%, 100% 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
       mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r), 0 0, 0 0, 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
     }
     --tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
@@ -3002,17 +3004,19 @@
     @media (min-resolution: 1.5dppx) {
       --tw-fade-dither-unit: 1px;
     }
-    --tw-fade-dither-a: conic-gradient(
-        rgb(0 0 0 / 0.032) 0 25%,
-        rgb(0 0 0 / 0.016) 0 50%,
-        rgb(0 0 0 / 0.048) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-a: repeating-linear-gradient(
+        to right,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.032) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.008) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.04) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
-    --tw-fade-dither-b: conic-gradient(
-        rgb(0 0 0 / 0.008) 0 25%,
-        rgb(0 0 0 / 0.004) 0 50%,
-        rgb(0 0 0 / 0.012) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-b: repeating-linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.016) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.004) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.02) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
     --tw-fade-guard-t: linear-gradient(
         to bottom,
@@ -3046,9 +3050,9 @@
     &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
-      mask-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      mask-repeat: no-repeat;
       mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box;
-      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), var(--tw-fade-dither-unit, 2px) var(--tw-fade-dither-unit, 2px), calc(var(--tw-fade-dither-unit, 2px) * 2) calc(var(--tw-fade-dither-unit, 2px) * 2), 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
+      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), 100% 100%, 100% 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
       mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r), 0 0, 0 0, 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
     }
     --tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
@@ -3283,17 +3287,19 @@
     @media (min-resolution: 1.5dppx) {
       --tw-fade-dither-unit: 1px;
     }
-    --tw-fade-dither-a: conic-gradient(
-        rgb(0 0 0 / 0.032) 0 25%,
-        rgb(0 0 0 / 0.016) 0 50%,
-        rgb(0 0 0 / 0.048) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-a: repeating-linear-gradient(
+        to right,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.032) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.008) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.04) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
-    --tw-fade-dither-b: conic-gradient(
-        rgb(0 0 0 / 0.008) 0 25%,
-        rgb(0 0 0 / 0.004) 0 50%,
-        rgb(0 0 0 / 0.012) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-b: repeating-linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.016) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.004) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.02) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
     --tw-fade-guard-t: linear-gradient(
         to bottom,
@@ -3327,9 +3333,9 @@
     &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
-      mask-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      mask-repeat: no-repeat;
       mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box;
-      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), var(--tw-fade-dither-unit, 2px) var(--tw-fade-dither-unit, 2px), calc(var(--tw-fade-dither-unit, 2px) * 2) calc(var(--tw-fade-dither-unit, 2px) * 2), 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
+      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), 100% 100%, 100% 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
       mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r), 0 0, 0 0, 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
     }
     --tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
@@ -3553,17 +3559,19 @@
     @media (min-resolution: 1.5dppx) {
       --tw-fade-dither-unit: 1px;
     }
-    --tw-fade-dither-a: conic-gradient(
-        rgb(0 0 0 / 0.032) 0 25%,
-        rgb(0 0 0 / 0.016) 0 50%,
-        rgb(0 0 0 / 0.048) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-a: repeating-linear-gradient(
+        to right,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.032) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.008) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.04) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
-    --tw-fade-dither-b: conic-gradient(
-        rgb(0 0 0 / 0.008) 0 25%,
-        rgb(0 0 0 / 0.004) 0 50%,
-        rgb(0 0 0 / 0.012) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-b: repeating-linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.016) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.004) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.02) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
     --tw-fade-guard-t: linear-gradient(
         to bottom,
@@ -3597,9 +3605,9 @@
     &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
-      mask-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      mask-repeat: no-repeat;
       mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box;
-      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), var(--tw-fade-dither-unit, 2px) var(--tw-fade-dither-unit, 2px), calc(var(--tw-fade-dither-unit, 2px) * 2) calc(var(--tw-fade-dither-unit, 2px) * 2), 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
+      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), 100% 100%, 100% 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
       mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r), 0 0, 0 0, 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
     }
     --tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
@@ -3825,17 +3833,19 @@
     @media (min-resolution: 1.5dppx) {
       --tw-fade-dither-unit: 1px;
     }
-    --tw-fade-dither-a: conic-gradient(
-        rgb(0 0 0 / 0.032) 0 25%,
-        rgb(0 0 0 / 0.016) 0 50%,
-        rgb(0 0 0 / 0.048) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-a: repeating-linear-gradient(
+        to right,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.032) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.008) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.04) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
-    --tw-fade-dither-b: conic-gradient(
-        rgb(0 0 0 / 0.008) 0 25%,
-        rgb(0 0 0 / 0.004) 0 50%,
-        rgb(0 0 0 / 0.012) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-b: repeating-linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.016) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.004) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.02) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
     --tw-fade-guard-t: linear-gradient(
         to bottom,
@@ -3869,9 +3879,9 @@
     &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
-      mask-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      mask-repeat: no-repeat;
       mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box;
-      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), var(--tw-fade-dither-unit, 2px) var(--tw-fade-dither-unit, 2px), calc(var(--tw-fade-dither-unit, 2px) * 2) calc(var(--tw-fade-dither-unit, 2px) * 2), 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
+      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), 100% 100%, 100% 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
       mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r), 0 0, 0 0, 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
     }
     --tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
@@ -4091,17 +4101,19 @@
     @media (min-resolution: 1.5dppx) {
       --tw-fade-dither-unit: 1px;
     }
-    --tw-fade-dither-a: conic-gradient(
-        rgb(0 0 0 / 0.032) 0 25%,
-        rgb(0 0 0 / 0.016) 0 50%,
-        rgb(0 0 0 / 0.048) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-a: repeating-linear-gradient(
+        to right,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.032) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.008) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.04) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
-    --tw-fade-dither-b: conic-gradient(
-        rgb(0 0 0 / 0.008) 0 25%,
-        rgb(0 0 0 / 0.004) 0 50%,
-        rgb(0 0 0 / 0.012) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-b: repeating-linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.016) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.004) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.02) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
     --tw-fade-guard-t: linear-gradient(
         to bottom,
@@ -4135,9 +4147,9 @@
     &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
-      mask-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      mask-repeat: no-repeat;
       mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box;
-      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), var(--tw-fade-dither-unit, 2px) var(--tw-fade-dither-unit, 2px), calc(var(--tw-fade-dither-unit, 2px) * 2) calc(var(--tw-fade-dither-unit, 2px) * 2), 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
+      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), 100% 100%, 100% 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
       mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r), 0 0, 0 0, 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
     }
     --tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
@@ -4356,17 +4368,19 @@
     @media (min-resolution: 1.5dppx) {
       --tw-fade-dither-unit: 1px;
     }
-    --tw-fade-dither-a: conic-gradient(
-        rgb(0 0 0 / 0.032) 0 25%,
-        rgb(0 0 0 / 0.016) 0 50%,
-        rgb(0 0 0 / 0.048) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-a: repeating-linear-gradient(
+        to right,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.032) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.008) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.04) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
-    --tw-fade-dither-b: conic-gradient(
-        rgb(0 0 0 / 0.008) 0 25%,
-        rgb(0 0 0 / 0.004) 0 50%,
-        rgb(0 0 0 / 0.012) 0 75%,
-        rgb(0 0 0 / 0) 0
+    --tw-fade-dither-b: repeating-linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+        rgb(0 0 0 / 0.016) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.004) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.02) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
     --tw-fade-guard-t: linear-gradient(
         to bottom,
@@ -4400,9 +4414,9 @@
     &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
-      mask-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+      mask-repeat: no-repeat;
       mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box;
-      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), var(--tw-fade-dither-unit, 2px) var(--tw-fade-dither-unit, 2px), calc(var(--tw-fade-dither-unit, 2px) * 2) calc(var(--tw-fade-dither-unit, 2px) * 2), 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
+      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), 100% 100%, 100% 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
       mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r), 0 0, 0 0, 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
     }
     --tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));

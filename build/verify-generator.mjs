@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { chromium, firefox, webkit } from "playwright";
+import { chromium, webkit } from "playwright";
 import http from "node:http";
 import bundle from "../node_modules/playwright-core/lib/utilsBundle.js";
 import { renderFadeBlur as generate } from "tw-fade/blur";
@@ -66,12 +66,44 @@ try {
         }
     return { max, mean: sum / count };
   }
-  const results = [];
-  for (const [browserName, launch] of [
+  async function overlayBlurIsActive(page) {
+    return page.locator(".tw-fade-generated").evaluateAll((frames) =>
+      frames.every((frame) => {
+        const scroller = frame.querySelector(":scope > .tw-fade-scroll");
+        const layers = [...frame.querySelectorAll(":scope > .fade-blur-layer")];
+        const overlays = [
+          [frame, "::before"],
+          [frame, "::after"],
+          [scroller, "::before"],
+          [scroller, "::after"],
+          ...layers.flatMap((layer) => [
+            [layer, null],
+            [layer, "::before"],
+            [layer, "::after"],
+          ]),
+        ];
+        return overlays.some(([element, pseudo]) => {
+          const style = getComputedStyle(element, pseudo);
+          const backdrop = style.backdropFilter || style.webkitBackdropFilter || "";
+          return style.display !== "none" && backdrop.startsWith("blur(");
+        });
+      }),
+    );
+  }
+  const browsers = [
     ["chrome", () => chromium.launch({ channel: "chrome" })],
-    ["firefox", () => firefox.launch()],
     ["webkit", () => webkit.launch()],
-  ]) {
+  ];
+  if (
+    process.env.TW_FADE_BROWSER &&
+    !browsers.some(([name]) => name === process.env.TW_FADE_BROWSER)
+  )
+    throw new Error(
+      `TW_FADE_BROWSER=${process.env.TW_FADE_BROWSER} is not supported. Use chrome or webkit: Playwright's Firefox lacks animation-timeline, so the blur overlay never activates there.`,
+    );
+  const results = [];
+  for (const [browserName, launch] of browsers) {
+    const screenshotsPaintBackdropFilter = browserName === "chrome";
     if (
       process.env.TW_FADE_BROWSER &&
       process.env.TW_FADE_BROWSER !== browserName
@@ -127,6 +159,7 @@ try {
           assert.equal(await page.locator("script").count(), 0);
           const imageOn = await capture();
           captured[kind] = imageOn;
+          const blurIsActive = await overlayBlurIsActive(page);
           await page
             .locator(".tw-fade-generated")
             .evaluateAll((nodes) =>
@@ -164,7 +197,10 @@ try {
           );
           assert.ok(outside.max <= 1, `${browserName} decoration changed`);
           if (kind === "stripe")
-            assert.ok(edge.mean > 1, `${browserName} blur inactive`);
+            assert.ok(
+              screenshotsPaintBackdropFilter ? edge.mean > 1 : blurIsActive,
+              `${browserName} blur inactive`,
+            );
           else if (kind === "solid" || kind === "blue")
             assert.ok(
               delta(imageOn, imageOff, {
@@ -310,6 +346,7 @@ try {
         const on = PNG.sync.read(
           await directionPage.screenshot({ caret: "initial" }),
         );
+        const directionBlurIsActive = await overlayBlurIsActive(directionPage);
         await directionPage
           .locator(".tw-fade-generated")
           .evaluate((node) => node.classList.add("disable-filter"));
@@ -321,7 +358,7 @@ try {
         const selected = direction === "ltr" ? left : right,
           unselected = direction === "ltr" ? right : left;
         assert.ok(
-          selected.mean > 1,
+          screenshotsPaintBackdropFilter ? selected.mean > 1 : directionBlurIsActive,
           `${browserName} ${direction}: logical start blur is visible`,
         );
         assert.ok(

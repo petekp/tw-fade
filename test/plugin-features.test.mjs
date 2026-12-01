@@ -158,8 +158,8 @@ test('dynamic clear variables follow edge to axis to global precedence', () => {
 test('Chromium fade compositing and pure-CSS Bayer dithering stay scoped without leaking backdrop state', () => {
   const sharedRule = block(':is(.fade, .fade-x, .fade-y, .fade-top, .fade-bottom, .fade-start, .fade-end)')
   assert.ok(sharedRule, 'expected shared prebuilt opacity fade rule')
-  assert.match(sharedRule, /--tw-fade-dither-a:\s*conic-gradient/)
-  assert.match(sharedRule, /--tw-fade-dither-b:\s*conic-gradient/)
+  assert.match(sharedRule, /--tw-fade-dither-a:\s*repeating-linear-gradient/)
+  assert.match(sharedRule, /--tw-fade-dither-b:\s*repeating-linear-gradient/)
   assert.doesNotMatch(sharedRule, /data:/)
   const sharedChromium = block('@supports (-webkit-app-region: drag) or (app-region: drag)', sharedRule)
   assert.ok(sharedChromium, 'expected Chromium gate inside shared opacity fade rule')
@@ -171,8 +171,8 @@ test('Chromium fade compositing and pure-CSS Bayer dithering stay scoped without
     const body = block(selector, sourceCss)
     assert.ok(body, `expected ${selector} in source build`)
     const gated = selector === '.md\\:fade-y' ? block('@media (width >= 48rem)', body) : body
-    assert.match(gated, /--tw-fade-dither-a:\s*conic-gradient/)
-    assert.match(gated, /--tw-fade-dither-b:\s*conic-gradient/)
+    assert.match(gated, /--tw-fade-dither-a:\s*repeating-linear-gradient/)
+    assert.match(gated, /--tw-fade-dither-b:\s*repeating-linear-gradient/)
     assert.doesNotMatch(gated, /data:/)
     const chromiumBlock = block('@supports (-webkit-app-region: drag) or (app-region: drag)', gated)
     assert.ok(chromiumBlock, `expected Chromium gate in ${selector}`)
@@ -184,6 +184,6 @@ test('Chromium fade compositing and pure-CSS Bayer dithering stay scoped without
   for (const name of ['fade-size-lg', 'fade-always', 'fade-travel-sm', 'fade-clear-top-sm']) {
     const setter = block(escaped(name), sourceCss)
     assert.doesNotMatch(setter, /backdrop-filter:/)
-    assert.doesNotMatch(setter, /conic-gradient/)
+    assert.doesNotMatch(setter, /repeating-linear-gradient/)
   }
 })

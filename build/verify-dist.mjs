@@ -560,9 +560,11 @@ async function checkBlurPixels(browserType, label, { stylesheet = css, represent
         check(order.every((value, index) => index === 0 || value > order[index - 1]), `${label}: progressive sheets have increasing paint order`, order)
       }
     }
+    await renderWithStylesheet('fade-top fade-always fade-size-sm fade-clear-top-sm')
+    const plainWithClearZone = await pixels(page)
     for (const count of [0, 4]) {
       await renderWithStylesheet('fade-top fade-blur-top fade-always fade-blur-always fade-size-sm fade-clear-top-sm', { count })
-      check((await pixels(page)).clear === plain.clear, `${label}: ${count ? 'progressive' : 'single'} preserves the clear zone`)
+      check((await pixels(page)).clear === plainWithClearZone.clear, `${label}: ${count ? 'progressive' : 'single'} preserves the clear zone`)
       await renderWithStylesheet('fade-top fade-blur-top fade-always fade-blur-always fade-size-sm', { count, contentStyle: 'position:relative;z-index:20' })
       check(Math.abs((await pixels(page)).edge - (count ? progressive : single).edge) < 0.02, `${label}: positioned content remains beneath blur`)
       for (const style of ['transform:translateZ(0)', 'contain:paint']) {
