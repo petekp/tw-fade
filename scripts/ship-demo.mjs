@@ -76,8 +76,10 @@ log('Exporting static demo…')
 const outDir = path.join(rootDir, '.tmp', 'demo-static')
 const { targetDir, files } = await exportDemoStatic({ outDir, basePath: defaultDemoBasePath })
 
-// 3. Mirror the exported files into the site's public/tw-fade/.
+// 3. Mirror the exported files into the site's public/tw-fade/. The folder holds
+// only the demo snapshot, so clearing it first removes files the export dropped.
 log(`Syncing ${files.length} files → ${path.relative(rootDir, publicTarget) || publicTarget}`)
+await fs.rm(publicTarget, { recursive: true, force: true })
 for (const source of files) {
   const destination = path.join(publicTarget, path.relative(targetDir, source))
   await fs.mkdir(path.dirname(destination), { recursive: true })
