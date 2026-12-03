@@ -47,7 +47,12 @@ const HARNESS = `
 
 const blocks = (cls, n) => Array.from({ length: n }, () => `<div class="${cls}"></div>`).join('')
 
-const launchArgs = ['--use-gl=angle', '--use-angle=metal', '--enable-gpu-rasterization']
+// The anti-banding checks need Chromium's GPU rasterizer. Its CPU rasterizer rounds
+// the fade ramp so it steps back by up to one 8-bit level, which reads as banding.
+// Linux CI has no GPU, so it runs the GPU rasterizer on SwiftShader.
+const launchArgs = process.platform === 'darwin'
+  ? ['--use-gl=angle', '--use-angle=metal', '--enable-gpu-rasterization']
+  : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-gpu-rasterization']
 const browser = await chromium
   .launch({ args: launchArgs })
   .catch(() => chromium.launch({ channel: 'chrome', args: launchArgs }))
