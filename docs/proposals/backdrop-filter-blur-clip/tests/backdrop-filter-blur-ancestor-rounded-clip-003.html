@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>backdrop-filter: blur() under a rounded ancestor clip still reads content behind the clipping ancestor</title>
+<link rel="help" href="https://drafts.csswg.org/filter-effects-2/#backdrop-filter-operation">
+<link rel="match" href="backdrop-filter-blur-ancestor-rounded-clip-001-ref.html">
+<meta name="fuzzy" content="maxDifference=0-24;totalPixels=0-5000">
+<!-- The card has no background. The white fill and the 1px black line are painted behind it by a sibling, so they are
+     only in the backdrop if the card's overflow clip does not become a Backdrop Root. If it did, the line would stay sharp. -->
+<style>
+  body { margin: 0; background: #000; }
+  .ring { position: absolute; left: 40px; top: 40px; width: 320px; height: 200px; padding: 2px; border-radius: 34px; background: #fff; }
+  .behind { position: absolute; left: 42px; top: 42px; width: 320px; height: 200px; border-radius: 32px; background: #fff; }
+  .behind .line { position: absolute; left: 12px; top: 8px; width: 48px; height: 1px; background: #000; }
+  .card { position: absolute; left: 42px; top: 42px; width: 320px; height: 200px; border-radius: 32px; overflow: clip; }
+  .band { position: absolute; inset: 0 auto 0 0; width: 120px; backdrop-filter: blur(12px); }
+</style>
+<div class="ring"></div>
+<div class="behind"><div class="line"></div></div>
+<div class="card"><div class="band"></div></div>

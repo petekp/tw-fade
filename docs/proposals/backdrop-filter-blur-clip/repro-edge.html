@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Where does backdrop-filter: blur() read from?</title>
+<style>
+  body { margin: 0; background: #000; display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; font: 14px/1.4 system-ui; color: #aaa; }
+  figure { margin: 0; width: 320px; }
+  figcaption { margin-top: 10px; }
+  .card { position: relative; width: 320px; height: 200px; background: #fff; }
+  .band { position: absolute; backdrop-filter: blur(12px); }
+  /* 1: rounded ancestor overflow clip */
+  .v1 { border-radius: 32px; overflow: clip; }
+  .v1 .band { inset: 0 auto 0 0; width: 120px; }
+  /* 2: the element's own border-radius, no ancestor clip. Black fills only the area outside the band's curve. */
+  .v2 .corner { position: absolute; left: 0; top: 0; width: 32px; height: 32px; background: radial-gradient(circle at 100% 100%, transparent 32px, #000 32px); }
+  .v2 .band { inset: 0 auto 0 0; width: 120px; border-radius: 32px 0 0 0; }
+  /* 3: straight ancestor clip edge: the band extends past the top of an overflow clip */
+  .v3 { overflow: clip; }
+  .v3 .band { left: 0; right: 0; top: -60px; height: 120px; }
+  /* 4: superellipse ancestor clip (corner-shape) */
+  .v4 { border-radius: 48px; corner-shape: squircle; overflow: clip; }
+  .v4 .band { inset: 0 auto 0 0; width: 120px; }
+</style>
+<figure><div class="card v1"><div class="band"></div></div><figcaption>1. Ancestor clip with border-radius: 32px</figcaption></figure>
+<figure><div class="card v2"><div class="corner"></div><div class="band"></div></div><figcaption>2. Band's own border-radius, black only outside its curve</figcaption></figure>
+<figure><div class="card v3"><div class="band"></div></div><figcaption>3. Band extends 60px above a straight overflow clip</figcaption></figure>
+<figure><div class="card v4"><div class="band"></div></div><figcaption>4. Ancestor clip with corner-shape: squircle</figcaption></figure>
+<figure><div class="card v1"></div><figcaption>5. No band (control)</figcaption></figure>
