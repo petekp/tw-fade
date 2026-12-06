@@ -143,7 +143,6 @@ export function compileCss({ classes = CLASSES } = {}) {
     })
 
     let css = fs.readFileSync(tmpOut, 'utf8')
-    // Replace Tailwind's own banner with ours.
     css = css.replace(/^\/\*![^\n]*\*\/\n?/, '')
     return BANNER + css.trimStart()
   } finally {
@@ -151,7 +150,6 @@ export function compileCss({ classes = CLASSES } = {}) {
   }
 }
 
-/** Compile and write dist/tw-fade.css. */
 export function build() {
   const out = compileCss()
   fs.mkdirSync(path.dirname(outFile), { recursive: true })
@@ -159,8 +157,6 @@ export function build() {
   console.log(`wrote ${path.relative(root, outFile)} (${out.length} bytes)`)
 }
 
-// Run the write only when invoked directly (`node scripts/build-css.mjs`), not
-// when imported by the tests.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   build()
 }

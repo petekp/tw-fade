@@ -3,7 +3,7 @@ import path from "node:path";
 import { parse } from "parse5";
 import { compileArtifacts } from "./artifacts.mjs";
 import { defaultConfig } from "./config.mjs";
-const walk = (node) => [node, ...(node.childNodes ?? []).flatMap(walk)];
+import { walkHtml } from "./fs-utils.mjs";
 export default function twFade(options) {
   let configFile,
     base,
@@ -107,7 +107,7 @@ export default function twFade(options) {
       order: "post",
       handler(html) {
         if (generationError) throw generationError;
-        const duplicate = walk(parse(html)).some((node) =>
+        const duplicate = walkHtml(parse(html)).some((node) =>
           node.attrs?.some(
             (attr) =>
               attr.name === "data-tw-fade-css" ||

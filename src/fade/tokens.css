@@ -1,6 +1,5 @@
 /* tw-fade - CSS scroll-edge fade masking for Tailwind v4. MIT - github.com/petekp/tw-fade */
 
-/* Raw scroll progress interpolates independently of effect selection and activation. */
 @property --tw-fade-scroll-y { syntax: "*"; inherits: false; }
 @property --tw-fade-scroll-inline { syntax: "*"; inherits: false; }
 
@@ -25,11 +24,6 @@
     initial-value: 0;
 }
 
-/*
-Config: keep "*" with NO initial-value. A typed <length> rejects the rem
-fallback and drops the registration in browsers; inherits:false stops nested
-fades from leaking size, travel, clearance, mask, or routing state.
-*/
 @property --tw-fade-size {
     syntax: "*";
     inherits: false;

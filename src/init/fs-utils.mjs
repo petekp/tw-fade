@@ -6,6 +6,14 @@ import { normalizeConfig, defaultConfig } from "./config.mjs";
 export const root = process.cwd();
 export const wrapperName = "tw-fade.vite.mjs";
 export const configName = "tw-fade.config.json";
+export const viteConfigFiles = [
+  "vite.config.mjs",
+  "vite.config.js",
+  "vite.config.ts",
+  "vite.config.mts",
+  "vite.config.cjs",
+  "vite.config.cts",
+];
 export const directPluginFallback =
   "Add `twFade()` from 'tw-fade/vite' directly in your Vite config (see BLUR-SETUP.md#use-your-existing-vite-config-directly).";
 export const nonViteFallback =

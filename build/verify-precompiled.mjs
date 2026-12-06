@@ -1,14 +1,10 @@
 import assert from "node:assert/strict";
 import http from "node:http";
-import { parseFragment } from "parse5";
 import { chromium } from "playwright";
 import bundle from "../node_modules/playwright-core/lib/utilsBundle.js";
 import { compileArtifacts } from "../src/init/artifacts.mjs";
 
 const { PNG } = bundle;
-const walk = (node) => [node, ...(node.childNodes ?? []).flatMap(walk)];
-const getAttr = (node, name) =>
-  node.attrs?.find((entry) => entry.name === name)?.value;
 
 const artifacts = await compileArtifacts({
   version: 1,
