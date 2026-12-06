@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-
 export const horizontalBands = `
   --tw-band-writing-mode:vertical-lr;
   --tw-band-leading-inset:0 auto var(--tw-band-bottom) var(--tw-band-left);
@@ -13,7 +11,6 @@ export function compileBlur({ strength = 3, axis = 'y', selector = '.fade-blur-y
   const bands = '&::before,&::after,& > .fade-blur-layer::before,& > .fade-blur-layer::after,& > .fade-blur-scroll::before,& > .fade-blur-scroll::after';
   const timeline = axis === 'y' ? '--tw-fade-y' : '--tw-fade-inline';
   const horizontal = axis === 'x';
-  const prefix = 'tw-bank-' + createHash('sha256').update(JSON.stringify({ strength, axis, progressive })).digest('hex').slice(0, 10);
   const completeLayers = ':has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))';
   const ltrRange = '.1px max(.1px,var(--tw-band-travel)),min(calc(100% - var(--tw-band-travel)),calc(100% - .1px)) calc(100% - .1px)';
   const rtlRange = '.1px max(.1px,var(--tw-band-travel)),min(calc(100% - var(--tw-band-travel)),calc(100% - 1px)) calc(100% - 1px)';
@@ -43,7 +40,6 @@ ${frame}{
 }`;
   return {
     css,
-    prefix,
     configuration: { strength, axis, selector, progressive },
   };
 }

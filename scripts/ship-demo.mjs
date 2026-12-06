@@ -1,11 +1,6 @@
 #!/usr/bin/env node
-// One command to put the current demo live at pete.design/tw-fade.
-//
-// pete.design is a separate Next.js app (petekp/pete-2025) deployed on Vercel.
-// It serves /tw-fade from a *vendored snapshot* in its public/tw-fade/ folder —
-// pushing tw-fade alone changes nothing. This script closes that gap: rebuild
-// the demo CSS, export the static demo, copy it into the site repo, then
-// commit + push the site so Vercel deploys. See memory/deploy-architecture.md.
+// pete.design (petekp/pete-2025) serves /tw-fade from a vendored snapshot in
+// public/tw-fade/; pushing tw-fade alone does not deploy it.
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -29,7 +24,6 @@ function readOption(name, fallback) {
   return value
 }
 
-// The site repo: sibling ../pete-2025 by default, override with --site or env.
 const siteDir = path.resolve(
   readOption('site', process.env.TW_FADE_SITE_DIR ?? path.join(rootDir, '..', 'pete-2025')),
 )
@@ -39,8 +33,6 @@ const skipPush = hasFlag('no-push')
 
 const log = (msg) => console.log(`\x1b[36m▸\x1b[0m ${msg}`)
 const git = (cwd, args, opts = {}) => {
-  // With stdio: 'inherit' execFileSync returns null (nothing captured), so only
-  // trim when we actually got output back.
   const out = execFileSync('git', args, { cwd, encoding: 'utf8', ...opts })
   return typeof out === 'string' ? out.trim() : ''
 }
@@ -54,7 +46,6 @@ async function exists(p) {
   }
 }
 
-// 0. Sanity: is the site repo actually there?
 if (!(await exists(path.join(siteDir, '.git')))) {
   console.error(
     `\x1b[31m✗\x1b[0m Site repo not found at ${siteDir}\n` +
@@ -63,7 +54,6 @@ if (!(await exists(path.join(siteDir, '.git')))) {
   process.exit(1)
 }
 
-// 1. Rebuild the demo CSS so shipped styles match the demo's current classes.
 if (skipBuild) {
   log('Skipping demo CSS rebuild (--no-build)')
 } else {
@@ -71,13 +61,10 @@ if (skipBuild) {
   execFileSync('npm', ['run', 'build:demo'], { cwd: rootDir, stdio: 'inherit' })
 }
 
-// 2. Export the static demo (base-path /tw-fade) to a scratch dir.
 log('Exporting static demo…')
 const outDir = path.join(rootDir, '.tmp', 'demo-static')
 const { targetDir, files } = await exportDemoStatic({ outDir, basePath: defaultDemoBasePath })
 
-// 3. Mirror the exported files into the site's public/tw-fade/. The folder holds
-// only the demo snapshot, so clearing it first removes files the export dropped.
 log(`Syncing ${files.length} files → ${path.relative(rootDir, publicTarget) || publicTarget}`)
 await fs.rm(publicTarget, { recursive: true, force: true })
 for (const source of files) {
@@ -86,7 +73,6 @@ for (const source of files) {
   await fs.copyFile(source, destination)
 }
 
-// 4. Stage and check for a real change before committing.
 git(siteDir, ['add', 'public/tw-fade'])
 const pending = git(siteDir, ['status', '--porcelain', 'public/tw-fade'])
 if (!pending) {
@@ -94,13 +80,11 @@ if (!pending) {
   process.exit(0)
 }
 
-// 5. Commit, tagging the tw-fade source revision for traceability.
 const sourceRev = git(rootDir, ['rev-parse', '--short', 'HEAD'])
 const branch = git(siteDir, ['rev-parse', '--abbrev-ref', 'HEAD'])
 git(siteDir, ['commit', '-m', `Sync tw-fade demo (${sourceRev})`])
 log(`Committed demo sync to ${branch} in the site repo.`)
 
-// 6. Push so Vercel deploys (production only from main).
 if (skipPush) {
   log('Skipping push (--no-push). Run `git -C ' + siteDir + ' push` when ready.')
   process.exit(0)

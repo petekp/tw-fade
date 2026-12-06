@@ -9,6 +9,7 @@ import {
   root,
   wrapperName,
   configName,
+  viteConfigFiles,
   directPluginFallback,
   nonViteFallback,
   hash,
@@ -241,14 +242,7 @@ export async function runInit(values) {
     throw new Error("Unrecognized twFade package metadata; no files changed");
 
   const choices = [];
-  for (const file of [
-    "vite.config.mjs",
-    "vite.config.js",
-    "vite.config.ts",
-    "vite.config.mts",
-    "vite.config.cjs",
-    "vite.config.cts",
-  ])
+  for (const file of viteConfigFiles)
     if ((await read(file)) !== null) choices.push(file);
   if (choices.length > 1 || choices.some((file) => /\.c[jt]s$/.test(file)))
     throw new Error(

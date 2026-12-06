@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { compileArtifacts } from '../init/artifacts.mjs';
+import { hash } from '../init/fs-utils.mjs';
 
 const manifestName = 'tw-fade-manifest.json';
 const manifestFormat = 'tw-fade-precompiled-v1';
@@ -12,7 +12,6 @@ const isOwnedName = name =>
   fixedFiles.has(name) ||
   /^native-[a-f0-9]{16}\.svg$/.test(name) ||
   /^mask-[a-f0-9]{16}\.png$/.test(name);
-const hash = content => createHash('sha256').update(content).digest('hex');
 
 async function readOptional(file) {
   try {

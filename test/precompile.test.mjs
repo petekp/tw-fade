@@ -7,17 +7,12 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { parseFragment } from "parse5";
 import { compileArtifacts } from "../src/init/artifacts.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const cli = path.join(root, "src/init/cli.mjs");
 const prepare = path.join(root, "src/blur/prepare.mjs");
 const execute = promisify(execFile);
-
-const walk = (node) => [node, ...(node.childNodes ?? []).flatMap(walk)];
-const attr = (node, name) =>
-  node.attrs?.find((entry) => entry.name === name)?.value;
 
 test("compileArtifacts emits unified compositor band rules, scopes animation to bands, and validates profile limits", async () => {
   const result = await compileArtifacts({

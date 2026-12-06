@@ -6,6 +6,7 @@ import { compileArtifacts } from "./artifacts.mjs";
 import {
   root,
   configName,
+  viteConfigFiles,
   walkHtml,
   read,
   readOptionalFile,
@@ -13,14 +14,7 @@ import {
 } from "./fs-utils.mjs";
 
 async function findDirectPluginConfig() {
-  for (const file of [
-    "vite.config.mjs",
-    "vite.config.js",
-    "vite.config.ts",
-    "vite.config.mts",
-    "vite.config.cjs",
-    "vite.config.cts",
-  ]) {
+  for (const file of viteConfigFiles) {
     const content = await readOptionalFile(path.join(root, file));
     if (content !== null && /['"]tw-fade\/vite['"]/.test(content)) {
       return { file, content };
