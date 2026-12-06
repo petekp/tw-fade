@@ -52,17 +52,42 @@ export async function readDemoTemplate(
   return output;
 }
 
-export async function buildDemoSources() {
-  for (const [directory, names, extension, output] of [
-    ["animations", animationSections, "js", "demo-animations.js"],
-    ["controls", controlSections, "js", "demo-controls.js"],
-    ["styles", styleSections, "css", "demo.css"],
-  ]) {
+export const demoSourceGroups = [
+  ["animations", animationSections, "js", "demo-animations.js"],
+  ["controls", controlSections, "js", "demo-controls.js"],
+  ["styles", styleSections, "css", "demo.css"],
+];
+
+export async function compileDemoSources() {
+  const outputs = new Map();
+  for (const [directory, names, extension, output] of demoSourceGroups) {
+    const entries = await fs.readdir(new URL(`${directory}/`, demo), {
+      withFileTypes: true,
+    });
+    const suffix = `.${extension}`;
+    const onDisk = entries
+      .filter((entry) => entry.isFile() && entry.name.endsWith(suffix))
+      .map((entry) => entry.name.slice(0, -suffix.length));
+    const registered = new Set(names);
+    const unregistered = onDisk.filter((name) => !registered.has(name)).sort();
+    if (unregistered.length > 0) {
+      throw new Error(
+        `Unregistered demo/${directory} partial(s): ${unregistered.map((name) => `${name}${suffix}`).join(", ")}. Add them to scripts/demo-sources.mjs.`,
+      );
+    }
     const parts = await Promise.all(
       names.map((name) =>
-        fs.readFile(new URL(`${directory}/${name}.${extension}`, demo), "utf8"),
+        fs.readFile(new URL(`${directory}/${name}${suffix}`, demo), "utf8"),
       ),
     );
-    await fs.writeFile(new URL(output, demo), parts.join(""));
+    outputs.set(output, parts.join(""));
+  }
+  return outputs;
+}
+
+export async function buildDemoSources() {
+  const outputs = await compileDemoSources();
+  for (const [output, content] of outputs) {
+    await fs.writeFile(new URL(output, demo), content);
   }
 }
