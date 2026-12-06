@@ -22,7 +22,7 @@ const { html, css } = renderFadeBlur({
 });
 ```
 
-Insert `html` into your page. Add `css` to a stylesheet loaded by that page. (`assets` is also returned as an empty array since compositor overlays emit no PNG mask files.) The generator returns output; it does not write files or start a server.
+Insert `html` into your page. Add `css` to a stylesheet loaded by that page. The generator returns `{ html, css }`; it does not write files or start a server.
 
 Load `tw-fade/css` and `tw-fade/blur.css`, then the returned CSS. Tailwind users can load `tw-fade` and `tw-fade/blur.css` instead. Keep the generator import in your build or server code. It requires Node.js 20.19 or later.
 
@@ -46,7 +46,7 @@ The caller supplies one native scroll container and gives it a height or width t
 
 Use `progressive: true` to emit four `.fade-blur-layer` spans inside `.tw-fade-generated`, producing a 5-layer progressive blur ramp (`1` frame pseudo-element tier plus `4` layer span tiers; single-axis frames use band-sized strips). Standard blur uses a single uniform edge blur (`::before` / `::after` band strips for single-axis frames, or a single `::after` overlay for four-edge frames).
 
-Change strength, size, corners, or progression by generating new output. The demo navigates between pre-generated pages for these settings. Existing size, clear-zone, corner, and blur-strength utility classes are rejected on generated frames. Responsive and state variants of effect classes are also rejected. Use your own layout CSS for responsive container dimensions.
+Change strength, size, corners, or progression by generating new output. The demo pre-generates each control preset into one stylesheet and switches `data-blur-config` without reloading. Existing size, clear-zone, corner, and blur-strength utility classes are rejected on generated frames. Responsive and state variants of effect classes are also rejected. Use your own layout CSS for responsive container dimensions.
 
 Effect selectors and activation modes remain independent: `fade-y`, `fade-blur-y`, individual edge classes, and their `always`, `auto`, and `none` modes. `fade-travel-*` scales onset distance from its default of about `32px` (`fade-travel-sm` = `2rem`) or ~`4px` on four-edge frames without changing band width. Browsers without scroll-driven animations or `backdrop-filter` (plus anchor positioning on multi-axis frames) degrade cleanly to opacity fades or unblurred scrolling. Fade-only containers can still use the original CSS classes directly without generation.
 

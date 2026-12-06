@@ -22,21 +22,11 @@ Before finishing demo edits, run:
 ```sh
 npm run build
 npm run build:demo
-node --test
-node --check demo/demo-animations.js
-node --check demo/demo-controls.js
-node --check demo/blur-lab.js
-node --check build/demo-static.mjs
-node --check build/verify-demo-assets.mjs
-node --check build/verify-demo-runtime.mjs
-node --check scripts/export-demo-static.mjs
-node build/verify-demo-assets.mjs
-node build/verify-demo-runtime.mjs
-node build/verify-dist.mjs
-node build/verify-blur-lab.mjs
+npm test
+npm run verify
+npm run verify:blur-lab
 npm run export:demo -- --out .tmp/demo-static
-node -e "const fs=require('fs'); const html=fs.readFileSync('demo/index.html','utf8'); const scripts=[...html.matchAll(/<script(.*?)>([\\s\\S]*?)<\\/script>/g)]; for (const match of scripts) { if (match[1].includes('application/ld+json')) continue; new Function(match[2]); } console.log('inline script syntax ok');"
-git diff --check -- demo/index.html demo/input.css demo/styles.css demo/demo.css demo/demo-animations.js demo/demo-controls.js demo/blur-lab.html demo/blur-lab.css demo/blur-lab.js demo/README.md build/demo-static.mjs build/verify-demo-assets.mjs build/verify-demo-runtime.mjs build/verify-dist.mjs build/verify-blur-lab.mjs scripts/export-demo-static.mjs
+git diff --check
 ```
 
 For visual changes, serve `demo/` over HTTP and smoke-test it in Chromium and check the masthead, theme switcher, horizontal rail default state, vertical list, advanced controls, edge toggles, and animated graphics. Run `npm run export:demo -- --out .tmp/demo-static` when you need the same `/tw-fade` asset paths used by production.
@@ -44,7 +34,6 @@ For visual changes, serve `demo/` over HTTP and smoke-test it in Chromium and ch
 The horizontal, vocabulary, and chat examples share Fade, Blur, and Both radio controls in the floating appearance panel. The effect icons have hover and keyboard-focus tooltips. Surface colors and effects remain separate radio groups. The main examples use standard blur. Progressive blur remains selectable in Advanced, whose controls are independent. Each uses an inner `fade-blur-frame` so the outer card can draw its decorative border. The cards use `isolation: auto` to preserve translucent background tones. The Advanced preview panel and blur lab shells also use `fade-blur-frame`. Each frame owns its effect configuration. Their first children own scrolling. The generated homepage uses GPU-composited `backdrop-filter` overlays. The older blur lab uses progressive spans after its scroller. The [stylesheet-only blur reference](../docs/stylesheet-blur.md) documents that CSS-only structure.
 
 For blur changes, check the existing lab with separate opacity and blur selections. Verify axis changes replace prior selectors, readouts match active classes, and reset restores both effects' configuration. Blur-only fallback must not introduce opacity fading. A bundled WebKit viewport does not establish physical iPhone or current Safari blur behavior; record those verification gaps separately.
-
 
 The homepage source is `index.template.html`. `npm run build:demo` generates `index.html` and `generated-blur.css`, then compiles the styles. The generator runs only at build time. It renders every blur configuration the controls offer and scopes each one's CSS to a `data-blur-config` value on its frame. The blur strength, edge size, and progressive blur controls change that attribute, so the page never reloads.
 

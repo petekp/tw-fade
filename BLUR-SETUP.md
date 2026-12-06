@@ -82,7 +82,7 @@ Use one profile class on the scrolling child alongside `fade-blur-scroll`:
 | `"default"` | `"x"` | `fade-blur-x` |
 | Any other valid name (`<name>`) | `"x"` or `"y"` | `fade-blur-<name>` (e.g. `fade-blur-reading`, `fade-blur-rail`) |
 
-Valid profile names match `/^[a-z][a-z0-9-]{0,31}$/` and cannot use reserved tokens (`x`, `y`, `top`, `bottom`, `start`, `end`, `frame`, `scroll`, `layer`, `none`, `always`, `auto`, `sm`, `md`, `lg`, `auto-*`, `always-*`, `none-*`).
+Valid profile names match `/^[a-z][a-z0-9-]{0,31}$/` and cannot use reserved tokens (`constructor`, `x`, `y`, `top`, `bottom`, `start`, `end`, `frame`, `scroll`, `layer`, `none`, `always`, `auto`, `sm`, `md`, `lg`, or `(auto|always|none)-(x|y|top|bottom|start|end)`; see [`tw-fade.config.schema.json`](./tw-fade.config.schema.json)).
 
 Profiles can share a page. `progressive: true` enables 2-layer progressive edge blur with zero extra DOM markup, or 5-layer progressive edge blur when four `<span class="fade-blur-layer" aria-hidden="true"></span>` elements are placed inside `.fade-blur-frame`.
 
