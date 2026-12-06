@@ -248,7 +248,7 @@ if (options.publish) {
 
 console.log('')
 console.log('Recommended git follow-up:')
-console.log('  git add package.json package-lock.json README.md CHANGELOG.md dist/tw-fade.css demo/styles.css')
+console.log('  git add package.json package-lock.json README.md CHANGELOG.md dist/tw-fade.css demo/index.html demo/generated-blur.css demo/demo-animations.js demo/demo-controls.js demo/demo.css demo/styles.css')
 console.log(`  git commit -m "Release ${targetVersion}"`)
 console.log(`  git tag v${targetVersion}`)
 console.log('  git push && git push origin --tags')

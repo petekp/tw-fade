@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { parse, serializeOuter } from "parse5";
 import { renderFadeBlur } from "tw-fade/blur";
 import { buildDemoSources, readDemoTemplate } from "./demo-sources.mjs";
@@ -11,19 +12,15 @@ const exampleSize = 0.2;
 const initialAdvancedConfiguration = "standard-6-20";
 const initialExampleConfiguration = "standard";
 
-await buildDemoSources();
-const template = await readDemoTemplate();
-const document = parse(template, { sourceCodeLocationInfo: true });
-const frames = [];
-function findFrames(node) {
+function findFrames(node, frames = []) {
   const classes =
     node.attrs
       ?.find((attribute) => attribute.name === "class")
       ?.value.split(/\s+/) ?? [];
   if (classes.includes("fade-blur-frame")) frames.push(node);
-  for (const child of node.childNodes ?? []) findFrames(child);
+  for (const child of node.childNodes ?? []) findFrames(child, frames);
+  return frames;
 }
-findFrames(document);
 
 function profileName(progressive) {
   return progressive ? "progressive" : "standard";
@@ -57,73 +54,88 @@ function instanceClass(html) {
   return match[0];
 }
 
-const replacements = [];
-const styles = [];
-for (const [frameIndex, frame] of frames.entries()) {
-  const classes = frame.attrs
-    .find((attribute) => attribute.name === "class")
-    .value.split(/\s+/);
-  const scroller = frame.childNodes.find(
-    (node) => node.tagName && node.tagName !== "svg",
-  );
-  const isAdvanced = classes.includes("option-demo-panel");
-  const attributes = {
-    ...Object.fromEntries(
-      frame.attrs
-        .filter((attribute) => attribute.name !== "class")
-        .map((attribute) => [attribute.name, attribute.value]),
-    ),
-    "data-blur-config": isAdvanced
-      ? initialAdvancedConfiguration
-      : initialExampleConfiguration,
-  };
-  const render = ({ progressive, strength, size }) =>
-    renderFadeBlur({
-      key: `demo-frame-${frameIndex}`,
-      scrollerHtml: serializeOuter(scroller),
-      className: classes
-        .filter(
-          (name) => name !== "fade-blur-frame" && !/^fade-size-/.test(name),
-        )
-        .join(" "),
-      strength,
-      progressive,
-      size,
-      cornerRadius: 8,
-      attributes,
-    });
-  const markup = render({
-    progressive: true,
-    strength: exampleStrength,
-    size: exampleSize,
-  });
-  const frameInstance = instanceClass(markup.html);
-  const configurations = isAdvanced
-    ? advancedConfigurations()
-    : exampleConfigurations();
-  for (const configuration of configurations) {
-    const output = render(configuration);
-    styles.push(
-      output.css.replaceAll(
-        `.${instanceClass(output.html)}`,
-        `.${frameInstance}[data-blur-config="${configuration.name}"]`,
-      ),
+export async function compileDemoBlur() {
+  const template = await readDemoTemplate();
+  const document = parse(template, { sourceCodeLocationInfo: true });
+  const frames = findFrames(document);
+  const replacements = [];
+  const styles = [];
+  for (const [frameIndex, frame] of frames.entries()) {
+    const classes = frame.attrs
+      .find((attribute) => attribute.name === "class")
+      .value.split(/\s+/);
+    const scroller = frame.childNodes.find(
+      (node) => node.tagName && node.tagName !== "svg",
     );
+    const isAdvanced = classes.includes("option-demo-panel");
+    const attributes = {
+      ...Object.fromEntries(
+        frame.attrs
+          .filter((attribute) => attribute.name !== "class")
+          .map((attribute) => [attribute.name, attribute.value]),
+      ),
+      "data-blur-config": isAdvanced
+        ? initialAdvancedConfiguration
+        : initialExampleConfiguration,
+    };
+    const render = ({ progressive, strength, size }) =>
+      renderFadeBlur({
+        key: `demo-frame-${frameIndex}`,
+        scrollerHtml: serializeOuter(scroller),
+        className: classes
+          .filter(
+            (name) => name !== "fade-blur-frame" && !/^fade-size-/.test(name),
+          )
+          .join(" "),
+        strength,
+        progressive,
+        size,
+        cornerRadius: 8,
+        attributes,
+      });
+    const markup = render({
+      progressive: true,
+      strength: exampleStrength,
+      size: exampleSize,
+    });
+    const frameInstance = instanceClass(markup.html);
+    const configurations = isAdvanced
+      ? advancedConfigurations()
+      : exampleConfigurations();
+    for (const configuration of configurations) {
+      const output = render(configuration);
+      styles.push(
+        output.css.replaceAll(
+          `.${instanceClass(output.html)}`,
+          `.${frameInstance}[data-blur-config="${configuration.name}"]`,
+        ),
+      );
+    }
+    replacements.push({ ...frame.sourceCodeLocation, html: markup.html });
   }
-  replacements.push({ ...frame.sourceCodeLocation, html: markup.html });
+
+  let html = template;
+  for (const replacement of replacements.reverse()) {
+    html =
+      html.slice(0, replacement.startOffset) +
+      replacement.html +
+      html.slice(replacement.endOffset);
+  }
+  html = html.replace(
+    "</head>",
+    '<link rel="stylesheet" href="./generated-blur.css">\n</head>',
+  );
+  return { html, css: styles.join("\n"), frameCount: frames.length };
 }
 
-let html = template;
-for (const replacement of replacements.reverse()) {
-  html =
-    html.slice(0, replacement.startOffset) +
-    replacement.html +
-    html.slice(replacement.endOffset);
+export async function buildDemoBlur() {
+  await buildDemoSources();
+  const { html, css, frameCount } = await compileDemoBlur();
+  await fs.writeFile(new URL("index.html", demo), html);
+  await fs.writeFile(new URL("generated-blur.css", demo), css);
+  console.log(`Built the demo with ${frameCount} generated blur frames`);
 }
-html = html.replace(
-  "</head>",
-  '<link rel="stylesheet" href="./generated-blur.css">\n</head>',
-);
-await fs.writeFile(new URL("index.html", demo), html);
-await fs.writeFile(new URL("generated-blur.css", demo), styles.join("\n"));
-console.log(`Built the demo with ${frames.length} generated blur frames`);
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await buildDemoBlur();
+}
