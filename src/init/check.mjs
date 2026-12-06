@@ -79,7 +79,11 @@ async function resolveDistAsset(
   return false;
 }
 
-async function verifyDistOutput(distArg, manifestHint = null) {
+async function verifyDistOutput(
+  distArg,
+  manifestHint = null,
+  configuredProfiles = [],
+) {
   const distRoot = path.resolve(root, distArg);
   const stat = await fs.stat(distRoot).catch(() => null);
   if (!stat?.isDirectory()) {
@@ -104,6 +108,21 @@ async function verifyDistOutput(distArg, manifestHint = null) {
           data: JSON.parse(standaloneManifestText),
         }
       : manifestHint;
+
+  const resolvedProfiles =
+    manifest?.data?.profiles?.length > 0
+      ? manifest.data.profiles
+      : configuredProfiles;
+  const knownProfileClasses = new Set(
+    resolvedProfiles.map((profile) => profile.className).filter(Boolean),
+  );
+  const horizontalClasses = new Set([
+    "fade-blur-x",
+    ...resolvedProfiles
+      .filter((profile) => profile.axis === "x")
+      .map((profile) => profile.className)
+      .filter(Boolean),
+  ]);
 
   const htmlFiles = await collectHtmlFiles(distRoot);
   const missingAssets = [];
@@ -132,6 +151,8 @@ async function verifyDistOutput(distArg, manifestHint = null) {
     const nodes = walkHtml(doc);
     const getAttr = (node, name) =>
       node.attrs?.find((a) => a.name === name)?.value;
+    const classTokens = (node) =>
+      (getAttr(node, "class") ?? "").split(/\s+/).filter(Boolean);
 
     const cssLinks = nodes.filter(
       (n) =>
@@ -153,11 +174,39 @@ async function verifyDistOutput(distArg, manifestHint = null) {
         break;
       }
     }
-    const hasBlurClasses =
-      /\bfade-blur-(?:frame|scroll|y|x|top|bottom|start|end)\b/.test(html);
+    const hasBlurClasses = nodes.some(
+      (node) =>
+        node.tagName &&
+        classTokens(node).some(
+          (name) =>
+            /^fade-blur-(?:frame|scroll|y|x|top|bottom|start|end)$/.test(
+              name,
+            ) || knownProfileClasses.has(name),
+        ),
+    );
 
     if ((hasBlurClasses || manifest?.kind === "vite") && cssLinks.length === 0) {
       errors.push(`${relHtml}: missing precompiled blur stylesheet <link>`);
+    }
+
+    for (const node of nodes) {
+      if (!node.tagName || !classTokens(node).includes("fade-blur-frame")) {
+        continue;
+      }
+      const frameDir = getAttr(node, "dir")?.toLowerCase();
+      for (const child of node.childNodes ?? []) {
+        if (!child.tagName) continue;
+        const childClasses = classTokens(child);
+        if (!childClasses.includes("fade-blur-scroll")) continue;
+        const horizontalClass = childClasses.find((name) =>
+          horizontalClasses.has(name),
+        );
+        if (horizontalClass && frameDir !== "ltr" && frameDir !== "rtl") {
+          errors.push(
+            `${relHtml}: horizontal blur profile .${horizontalClass} requires an explicit dir="ltr" or dir="rtl" attribute on .fade-blur-frame`,
+          );
+        }
+      }
     }
 
     for (const link of cssLinks) {
@@ -241,16 +290,13 @@ export async function runCheck(values) {
       errors: [],
     };
     if (values.dist) {
-      distReport = await verifyDistOutput(values.dist, manifestHint);
+      distReport = await verifyDistOutput(values.dist, manifestHint, profiles);
     }
 
     const ok =
       distReport.errors.length === 0 &&
       distReport.missingAssets.length === 0;
-    const classes =
-      mode === "direct-plugin" && !profiles.length
-        ? []
-        : profiles.map((p) => p.className);
+    const classes = profiles.map((p) => p.className);
 
     if (values.json) {
       console.log(

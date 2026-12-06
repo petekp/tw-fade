@@ -122,10 +122,9 @@ Run all three checks on the consumer project before concluding:
    ```sh
    npx tw-fade check --dist dist --json
    ```
-   *(Pass `--dist public/tw-fade` for plain HTML standalone `generate` output, or the built static output directory.)* Confirm `"ok": true` and `missingAssets: []`.
+   *(Pass `--dist public/tw-fade` for plain HTML standalone `generate` output, or the built static output directory.)* Confirm `"ok": true` and `missingAssets: []`. This also verifies that horizontal blur frames in emitted HTML carry an explicit `dir="ltr"` or `dir="rtl"` attribute.
 2. **Inspect emitted HTML (for precompiled Vite builds):** Confirm every HTML entry contains one `<link data-tw-fade-css ...>`.
 3. **Browser pixel/runtime check (when headless browser is available):**
    - Zero console errors, zero `404` responses for `/tw-fade/blur*.css`, and zero CSP violations.
    - With scroller scrolled off `0` and overflowing:
      - Chromium/Firefox/Safari: `getComputedStyle(scroller).filter` is `none` and `getComputedStyle(frame, "::before").backdropFilter` / `getComputedStyle(frame, "::after").backdropFilter` (or `webkitBackdropFilter`) resolve to `blur(...)`; `.fade-blur-frame::before` and `.fade-blur-frame::after` are reserved for these compositor band overlays (alongside `.fade-blur-scroll::before` / `::after` for zero-DOM 2-layer progressive blur, or four `.fade-blur-layer` spans for 5-layer progressive blur).
-   - Every horizontal blur frame carries an explicit `dir="ltr"` or `dir="rtl"` attribute.

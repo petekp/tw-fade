@@ -291,3 +291,58 @@ test("tw-fade generate supports --config, refuses mixed config+flags, and tw-fad
     },
   );
 });
+
+test("tw-fade check --dist enforces explicit dir=\"ltr\"|\"rtl\" on horizontal blur frames", async (t) => {
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-check-dir-"));
+  t.after(() => fs.rm(tmp, { recursive: true, force: true }));
+  const configPath = path.join(tmp, "tw-fade.config.json");
+  await fs.writeFile(
+    configPath,
+    JSON.stringify({
+      version: 1,
+      profiles: {
+        default: { axis: "y", strength: 4 },
+        rail: { axis: "x", strength: 4 },
+      },
+    }),
+  );
+  const outDir = path.join(tmp, "dist");
+  await execute(
+    process.execPath,
+    [cli, "generate", "--config", configPath, "--out", outDir],
+    { cwd: tmp },
+  );
+
+  for (const [label, frameAttr, profileClass] of [
+    ["missing dir on named horizontal profile", "", "fade-blur-rail"],
+    ["dir=\"auto\" on horizontal profile", ' dir="auto"', "fade-blur-rail"],
+    ["missing dir on fade-blur-x", "", "fade-blur-x"],
+  ]) {
+    await fs.writeFile(
+      path.join(outDir, "index.html"),
+      `<!doctype html><html><head><link rel="stylesheet" href="./blur.css"></head><body><div${frameAttr} class="fade-blur-frame"><div class="fade-blur-scroll ${profileClass}"></div></div></body></html>`,
+    );
+    await assert.rejects(
+      execute(process.execPath, [cli, "check", "--dist", outDir, "--json"], { cwd: tmp }),
+      (err) => {
+        const res = JSON.parse(err.stdout);
+        assert.equal(res.ok, false, label);
+        assert.ok(
+          res.errors.some((msg) => msg.includes('dir="ltr"') && msg.includes(`.${profileClass}`)),
+          `${label}: expected actionable dir error, got ${JSON.stringify(res.errors)}`,
+        );
+        return true;
+      },
+      label,
+    );
+  }
+
+  for (const dirValue of ["ltr", "rtl", "RTL"]) {
+    await fs.writeFile(
+      path.join(outDir, "index.html"),
+      `<!doctype html><html><head><link rel="stylesheet" href="./blur.css"></head><body><div dir="${dirValue}" class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-rail"></div></div></body></html>`,
+    );
+    const okRun = await execute(process.execPath, [cli, "check", "--dist", outDir, "--json"], { cwd: tmp });
+    assert.equal(JSON.parse(okRun.stdout).ok, true, `dir="${dirValue}" should pass`);
+  }
+});
