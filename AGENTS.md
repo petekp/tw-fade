@@ -66,7 +66,7 @@ Use regular dependencies instead of `-D` if deploying a runtime SSR server that 
    ```
    - Profile named `"default"` compiles `.fade-blur-{axis}` (`fade-blur-y` or `fade-blur-x`).
    - Any other profile name `<name>` compiles `.fade-blur-{name}` (e.g. `rail` compiles `.fade-blur-rail`, **not** `.fade-blur-x`).
-   - Reserved profile names (`x`, `y`, `top`, `bottom`, `start`, `end`, `frame`, `scroll`, `layer`, `none`, `always`, `auto`, `sm`, `md`, `lg`, `auto-*`, `always-*`, `none-*`) are rejected.
+   - Reserved profile names are rejected by `tw-fade` and listed in [`tw-fade.config.schema.json`](./tw-fade.config.schema.json).
 3. Update markup to use the two-wrapper structure and Tailwind retrofit pattern below.
 
 ### Path B — SSR Frameworks (Next.js, Astro, SvelteKit, Nuxt) & Plain HTML

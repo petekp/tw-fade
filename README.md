@@ -108,7 +108,7 @@ Use a blur selector such as `fade-blur-y` for blur without opacity fading. Add a
 
 ### Blur setup
 
-Use the [precompiled setup](./BLUR-SETUP.md) for Vite apps or [standalone CLI](./docs/blur-manual.md) for Next.js, Astro, SvelteKit, Nuxt, or plain HTML. Both preserve interactive framework and DOM children. In npm + Vite HTML apps, run `npx tw-fade init --dry-run` then `npx tw-fade init --yes` to install the build integration. Standard blur is the default; progressive blur is optional with a configurable stop count.
+Use the [precompiled setup](./BLUR-SETUP.md) for Vite apps or [standalone CLI](./docs/blur-manual.md) for Next.js, Astro, SvelteKit, Nuxt, or plain HTML. Both preserve interactive framework and DOM children. In npm + Vite HTML apps, run `npx tw-fade init --dry-run` then `npx tw-fade init --yes` to install the build integration. Standard blur is the default; progressive blur is optional (`progressive: true`).
 
 Use the [per-instance SSR generator](./BLUR.md) when building trusted HTML strings on the server with custom per-frame `size`, individual edges, or `cornerRadius`.
 
