@@ -1,12 +1,22 @@
 # tw-fade
 
+<img src="https://raw.githubusercontent.com/petekp/tw-fade/main/docs/assets/readme-hero.avif" alt="Three scroll containers using tw-fade: a vertical list, a horizontal row of cards and a chat thread. Each fades and blurs at the edges where more content is waiting." width="100%">
+
 Scroll-aware opacity fades and edge blur for Tailwind CSS v4. Select either effect, or combine them. Each appears while content remains beyond an edge and clears when you reach it.
+
+Tailwind's built-in `mask-*` utilities draw a fixed fade, which stays when you reach the end. tw-fade's fade follows the scroll position.
+
+```html
+<div class="fade-y h-64 overflow-y-auto">
+  <!-- long content; top and bottom fade as you scroll -->
+</div>
+```
+
+**[Live demo](https://pete.design/tw-fade)**
 
 > **Using a coding agent?** Point your agent at [AGENTS.md](./AGENTS.md) for stack detection, exact install commands, markup retrofit templates, and automated verification checks.
 
 Opacity fades use a single class. Current (`0.11.0+`) blur uses a plain div wrapper with GPU-composited `backdrop-filter` CSS prepared via Vite, the CLI, or `renderFadeBlur`.
-
-**[Live demo](https://pete.design/tw-fade)**
 
 | If you want | Path | Setup |
 | :--- | :--- | :--- |
@@ -14,12 +24,6 @@ Opacity fades use a single class. Current (`0.11.0+`) blur uses a plain div wrap
 | **Blur (or fade + blur) with real DOM/framework children** | Precompiled blur (`0.11.0+`) | [BLUR-SETUP.md](./BLUR-SETUP.md) (`tw-fade init` / `tw-fade/vite`) or [blur-manual.md](./docs/blur-manual.md) (`tw-fade generate`) |
 | **Per-instance dynamic SSR HTML blur** | `renderFadeBlur` (`0.11.0+`) | [BLUR.md](./BLUR.md) (`tw-fade/blur`, HTML strings only) |
 | **Legacy `0.10.0` CSS-only blur** | Stylesheet-only renderer | [stylesheet-blur.md](./docs/stylesheet-blur.md) |
-
-```html
-<div class="fade-y h-64 overflow-y-auto">
-  <!-- long content; top and bottom fade as you scroll -->
-</div>
-```
 
 Apply opacity-only classes to the scroll container. Opacity fading reveals your existing surface and needs no wrapper. For blur, use the [generated setup](#blur-setup). The utility reference below also describes the existing stylesheet-only blur path. Its geometry and browser requirements differ from generated blur.
 
