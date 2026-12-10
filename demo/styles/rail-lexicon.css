@@ -167,15 +167,15 @@
 .tuning-card {
     --demo-inner-border-light-alpha: 0.2;
     --demo-inner-border-dark-alpha: 0.2;
+    --demo-card-surface: color-mix(
+        in oklab,
+        var(--demo-page-bg) 86%,
+        var(--demo-text-primary) 14%
+    );
     border: 0;
     background-color: color-mix(
         in oklab,
-        color-mix(
-                in oklab,
-                var(--demo-page-bg) 86%,
-                var(--demo-text-primary) 14%
-            )
-            95%,
+        var(--demo-card-surface) 95%,
         transparent
     );
     box-shadow: var(--demo-container-shadow);
@@ -375,5 +375,16 @@
 .advanced-card {
     corner-shape: round;
     isolation: auto;
+}
+
+/* A filter makes the frame its blur bands' Backdrop Root, so Chromium's blur
+   cannot pull the page in past the rounded corner and darken it. The frame
+   needs an opaque background for this: on a transparent frame the bands would
+   leave the scrolled content sharp. */
+.example-card > .example-frame,
+.advanced-card .option-demo-panel {
+    background-color: var(--demo-card-surface);
+    filter: brightness(1);
+    transition: background-color 180ms ease;
 }
 
