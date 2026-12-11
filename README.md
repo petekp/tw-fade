@@ -114,7 +114,7 @@ Use a blur selector such as `fade-blur-y` for blur without opacity fading. Add a
 
 Use the [precompiled setup](./BLUR-SETUP.md) for Vite apps or [standalone CLI](./docs/blur-manual.md) for Next.js, Astro, SvelteKit, Nuxt, or plain HTML. Both preserve interactive framework and DOM children. In npm + Vite HTML apps, run `npx tw-fade init --dry-run` then `npx tw-fade init --yes` to install the build integration. Standard blur is the default; progressive blur is optional (`progressive: true`).
 
-Give a rounded blur frame an opaque `background-color` and `will-change: filter`, and put any border on a wrapper around it. Without these, the blur bands can darken the corners. See the [rendering limits](./BLUR.md#browser-rendering-limits).
+Give a rounded blur frame an opaque `background-color` and `will-change: filter`, and put any border or shadow on a wrapper around it. Without these, the blur bands can darken the corners. See the [rendering limits](./BLUR.md#browser-rendering-limits).
 
 Use the [per-instance SSR generator](./BLUR.md) when building trusted HTML strings on the server with custom per-frame `size`, individual edges, or `cornerRadius`.
 
@@ -254,7 +254,7 @@ Older WebKit may need `-webkit-mask-*`. Run the prebuilt CSS through Autoprefixe
 
 ## Migrating
 
-To adopt generated blur in `0.11.0`, follow [adopting generated blur](./MIGRATING.md#adopting-generated-blur). Upgrading stylesheet-only blur from `0.9.0` to `0.10.0+` uses [containing existing blur scrollers](./MIGRATING.md#containing-existing-blur-scrollers), and earlier upgrades cover the [0.9.0 migration](./MIGRATING.md#migrating-to-090) and [0.6.x to 0.7+ rename procedure](./MIGRATING.md#migrating-from-tw-fade-06x-to-07). Ordinary opacity-only usage keeps its names.
+Upgrading to `0.12.0` can make `tw-fade check` fail on horizontal blur frames without `dir`; see [migrating to 0.12.0](./MIGRATING.md#migrating-to-0120). To adopt generated blur in `0.11.0`, follow [adopting generated blur](./MIGRATING.md#adopting-generated-blur). Upgrading stylesheet-only blur from `0.9.0` to `0.10.0+` uses [containing existing blur scrollers](./MIGRATING.md#containing-existing-blur-scrollers), and earlier upgrades cover the [0.9.0 migration](./MIGRATING.md#migrating-to-090) and [0.6.x to 0.7+ rename procedure](./MIGRATING.md#migrating-from-tw-fade-06x-to-07). Ordinary opacity-only usage keeps its names.
 
 ## Contributing
 

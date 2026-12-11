@@ -20,12 +20,12 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 ## [0.12.0] - 2026-12-11
 
-**Migration:** If `tw-fade check` now reports a horizontal blur frame without `dir`, add `dir="ltr"` or `dir="rtl"` to that `.fade-blur-frame`. See [migrating to 0.12.0](./MIGRATING.md#migrating-to-0120).
+**Migration:** If `tw-fade check` now reports a horizontal blur frame without `dir`, or a page that uses a named profile without the blur stylesheet link, fix it as [migrating to 0.12.0](./MIGRATING.md#migrating-to-0120) describes.
 
 ### Changed
 
 - `tw-fade check` fails a horizontal blur frame (`fade-blur-x` or a named profile with `axis: "x"`) whose `.fade-blur-frame` has no explicit `dir="ltr"` or `dir="rtl"`. It also finds blur classes by class name, including named profile classes, so a page that uses only a named profile now needs the precompiled stylesheet link too.
-- Blur setup docs and agent templates give rounded frames an opaque background with `will-change: filter` and move borders to a wrapper around the frame. This stops the blur bands from darkening the corners in Chromium, Firefox and Safari. See [rendering limits](./BLUR.md#browser-rendering-limits).
+- Blur setup docs and agent templates give rounded frames an opaque background with `will-change: filter` and move borders and shadows to a wrapper around the frame. This stops the blur bands from darkening the corners in Chromium, Firefox and Safari. See [rendering limits](./BLUR.md#browser-rendering-limits).
 
 ### Fixed
 

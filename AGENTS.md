@@ -82,11 +82,11 @@ Use regular dependencies instead of `-D` if deploying a runtime SSR server that 
 
 Never place padding (`p-4`), borders (`border`), Tailwind border radius (`rounded-xl`), or shadows (`shadow-*`) on `.fade-blur-scroll`, and avoid placing `transform`, `will-change`, `filter`, or `backdrop-filter` on `.fade-blur-scroll` (so 2-layer progressive pseudo-elements clip cleanly to `.fade-blur-frame`). Keep `padding` off `.fade-blur-frame`, set `--fade-blur-corner-radius` and any `fade-travel-*` on `.fade-blur-frame` instead of relying on `rounded-*`, and move content spacing onto an inner child wrapper.
 
-**Rounded frames (required).** Every `.fade-blur-frame` with a corner radius needs all three of these, or the blur bands darken its corners:
+**Rounded frames (required).** Every `.fade-blur-frame` with a corner radius needs all three of these, or the blur bands darken its corners. The only exception is a frame whose design must stay translucent: skip rule 2 for it and accept faint corner darkening.
 
-1. An opaque background on the frame, such as `bg-zinc-900`. Never a transparent or translucent one: with rule 2 it leaves the scrolled content sharp under the blur.
-2. `[will-change:filter]` on the frame. It makes the frame the bands' Backdrop Root, so they cannot read the page outside the corner. Do not substitute `filter: brightness(1)` or any other no-op filter: Firefox ignores it.
-3. No `border`, `outline` or `ring-*` on the frame. The bands read everything the frame paints. Put a border on an outer wrapper whose border radius equals the frame's `--fade-blur-corner-radius` plus the border width, as in the template below. A drop shadow (`shadow-*`) can stay on the frame or move to the wrapper.
+1. An opaque background on the frame: a color with no transparency, such as `bg-zinc-900`, or an opaque gradient.
+2. `will-change: filter` on the frame (`[will-change:filter]` in Tailwind). It makes the frame the bands' Backdrop Root, so they cannot read the page outside the corner. Do not substitute `filter: brightness(1)` or any other no-op filter: Firefox ignores it. Never add it to a transparent or translucent frame: it leaves the scrolled content sharp under the blur.
+3. No `border`, `outline`, `ring-*` or `shadow-*` on the frame. The bands read everything the frame paints. Put borders and shadows on an outer wrapper whose border radius equals the frame's `--fade-blur-corner-radius` plus the border width, as in the template below.
 
 **Before:**
 ```html
@@ -95,7 +95,7 @@ Never place padding (`p-4`), borders (`border`), Tailwind border radius (`rounde
 </div>
 ```
 
-**After (vertical blur + opacity fade, Tailwind v4, border on a wrapper):**
+**After (vertical blur + opacity fade, Tailwind v4, border and shadow on a wrapper):**
 ```html
 <div class="rounded-[13px] border border-zinc-800 shadow-lg">
   <div class="fade-blur-frame [--fade-blur-corner-radius:12px] bg-zinc-900 [will-change:filter]">
@@ -136,4 +136,5 @@ Run all three checks on the consumer project before concluding:
    - Zero console errors, zero `404` responses for `/tw-fade/blur*.css`, and zero CSP violations.
    - With scroller scrolled off `0` and overflowing:
      - Chromium/Firefox/Safari: `getComputedStyle(scroller).filter` is `none` and `getComputedStyle(frame, "::before").backdropFilter` / `getComputedStyle(frame, "::after").backdropFilter` (or `webkitBackdropFilter`) resolve to `blur(...)`; `.fade-blur-frame::before` and `.fade-blur-frame::after` are reserved for these compositor band overlays (alongside `.fade-blur-scroll::before` / `::after` for zero-DOM 2-layer progressive blur, or four `.fade-blur-layer` spans for 5-layer progressive blur).
-   - On every rounded `.fade-blur-frame`, with its scroller not focused: `getComputedStyle(frame).willChange` includes `filter`, `backgroundColor` is fully opaque, `borderTopWidth` is `0px`, `outlineStyle` is `none`, and `boxShadow` contains no `inset` shadow.
+   - Every horizontal blur frame carries an explicit `dir="ltr"` or `dir="rtl"` attribute. `tw-fade check` reads only emitted HTML files, so check frames that a client-side app renders here.
+   - On every rounded `.fade-blur-frame` (except a deliberately translucent one), with its scroller not focused: `getComputedStyle(frame).willChange` includes `filter`; `backgroundColor` has no transparency, or `backgroundImage` is an opaque gradient; `borderTopWidth`, `borderRightWidth`, `borderBottomWidth` and `borderLeftWidth` are all `0px`; `outlineStyle` is `none`; and `boxShadow` is `none`.

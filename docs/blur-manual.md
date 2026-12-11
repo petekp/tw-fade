@@ -44,10 +44,12 @@ Do not import `tw-fade/blur.css` here: `blur.css` already bundles the standalone
 The setup does not rewrite application children. Each scroller uses normal HTML:
 
 ```html
-<div class="card fade-blur-frame">
-  <div class="messages fade-blur-scroll fade-blur-y" tabindex="0" aria-label="Messages">
-    <div class="content">
-      <!-- Your normal content and controls -->
+<div class="card">
+  <div class="card-frame fade-blur-frame">
+    <div class="messages fade-blur-scroll fade-blur-y" tabindex="0" aria-label="Messages">
+      <div class="content">
+        <!-- Your normal content and controls -->
+      </div>
     </div>
   </div>
 </div>
@@ -55,9 +57,13 @@ The setup does not rewrite application children. Each scroller uses normal HTML:
 
 ```css
 .card {
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+}
+
+.card-frame {
   --fade-blur-corner-radius: 12px;
   background-color: white;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
   will-change: filter;
 }
 
@@ -72,19 +78,19 @@ The setup does not rewrite application children. Each scroller uses normal HTML:
 
 ### SSR & Meta-Framework Document Includes (Next.js, Astro, SvelteKit, Nuxt)
 
-Run `tw-fade generate --config ./tw-fade.config.json --out public/tw-fade` before `dev`/`build`, and load `/tw-fade/blur.css` in `<head>`. Validating static output with `npx tw-fade check --dist public/tw-fade --json` checks the generated manifest and CSS link.
+Run `tw-fade generate --config ./tw-fade.config.json --out public/tw-fade` before `dev`/`build`, and load `/tw-fade/blur.css` in `<head>`. Validating static output with `npx tw-fade check --dist public/tw-fade --json` checks the generated manifest and CSS link, and fails any horizontal blur frame without an explicit `dir="ltr"` or `dir="rtl"`.
 
 For combined effects, add `fade-y` or `fade-x` to the inner scroller beside its blur selector.
 
-The outer div owns the radius setting, `fade-travel-*`, background and shadow. The inner `fade-blur-scroll` div scrolls cleanly. Keep that structural class when removing `fade-blur-y` to disable the effect. The library draws the scroller's keyboard focus outline on the outer frame. You can style that indication with `.card:has(> .messages:focus-visible)`.
+The `.fade-blur-frame` div owns the radius setting, `fade-travel-*` and background. The `.card` wrapper around it owns borders and shadows. The inner `fade-blur-scroll` div scrolls cleanly. Keep that structural class when removing `fade-blur-y` to disable the effect. The library draws the scroller's keyboard focus outline on the outer frame. You can style that indication with `.card-frame:has(> .messages:focus-visible)`.
 
-Put authored shadows on the outer frame. The renderer draws GPU-composited `backdrop-filter` band overlays on `.fade-blur-frame::before` and `::after` (plus `.fade-blur-scroll::before` and `::after` for zero-DOM 2-layer progressive blur).
+Put authored shadows on the wrapper. The renderer draws GPU-composited `backdrop-filter` band overlays on `.fade-blur-frame::before` and `::after` (plus `.fade-blur-scroll::before` and `::after` for zero-DOM 2-layer progressive blur).
 
-Keep padding and borders out of the structural frame and scroller (put a border on a wrapper around the frame), and keep `transform`, `will-change`, `filter`, and `backdrop-filter` off `.fade-blur-scroll`. Put content spacing inside the scroller. The wrapper adds no background, padding or rim. Use `--fade-blur-corner-radius` for rounding; setting only `border-radius` will not configure the inner clip.
+Keep padding and borders out of the structural frame and scroller (put borders on the wrapper around the frame), and keep `transform`, `will-change`, `filter`, and `backdrop-filter` off `.fade-blur-scroll`. Put content spacing inside the scroller. The library adds no background, padding or rim. Use `--fade-blur-corner-radius` for rounding; setting only `border-radius` will not configure the inner clip.
 
 The blur bands can darken a rounded frame's corners, because the blur reads the page just outside the curve. Give the frame an opaque `background-color` and add `will-change: filter`. The frame then becomes the bands' Backdrop Root, so they read only the frame and its content, in Chromium, Firefox and Safari. Firefox ignores a filter that changes nothing, such as `filter: brightness(1)`, so use `will-change`. Add it only with an opaque background: on a transparent or translucent frame it leaves the scrolled content sharp under the blur. The frame looks the same, but the browser gives it its own compositing layer, and a `backdrop-filter` inside the frame can no longer read past it.
 
-The bands also read everything the frame paints, so a `border`, `outline` or `box-shadow` ring on the frame tints the corners. Put a border on a wrapper around the frame instead, with a border radius equal to the frame's `--fade-blur-corner-radius` plus the border width. A drop shadow can stay on the frame.
+The bands also read everything the frame paints, so a `border`, `outline` or `box-shadow` on the frame can tint the corners. Put borders and shadows on a wrapper around the frame instead, with a border radius equal to the frame's `--fade-blur-corner-radius` plus the border width.
 
 For a horizontal profile, use `fade-blur-scroll` plus the profile class (`fade-blur-x` or a named class such as `fade-blur-rail`) on the inner element. Set an explicit HTML `dir="ltr"` or `dir="rtl"` on the frame and let the scroller inherit it. CSS `direction` alone and `dir="auto"` are outside this setup’s supported contract. Set its width and arrange its children horizontally with your normal CSS. One profile blurs both ends of its selected axis. Use the [per-instance generator](../BLUR.md) for single-edge blur. To combine up to 4 profiles across horizontal and vertical axes or different strengths in a single `blur.css`, configure `tw-fade.config.json` and pass `--config`. When using single-profile CLI flags instead, install at most one output per axis into separate output directories (`--out`).
 

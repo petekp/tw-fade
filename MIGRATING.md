@@ -8,7 +8,7 @@ Use the [0.12.0 migration](#migrating-to-0120) for the stricter `tw-fade check`.
 
 `check` also finds named profile classes such as `fade-blur-rail`. A page that uses only a named profile now fails `check` when it does not load the precompiled blur stylesheet.
 
-No other change needs action. To stop the blur bands from darkening rounded corners, follow the rounded-frame guidance in the [blur setup](./BLUR-SETUP.md#add-the-wrapper): an opaque frame background, `will-change: filter` on the frame, and any border on a wrapper.
+No other change needs action. To stop the blur bands from darkening rounded corners, follow the rounded-frame guidance in the [blur setup](./BLUR-SETUP.md#add-the-wrapper): an opaque frame background, `will-change: filter` on the frame, and borders and shadows on a wrapper.
 
 ## Adopting generated blur
 
@@ -17,7 +17,7 @@ Generated blur is an opt-in replacement for the stylesheet-only blur renderer. U
 1. Choose the [precompiled plain-HTML setup](./BLUR-SETUP.md) for shared settings, or the [build/server generator](./BLUR.md) for per-instance settings, individual edges, or custom band sizes.
 2. In npm + Vite HTML apps, run `npx tw-fade init`. The build plugin generates precompiled blur CSS and injects its stylesheet link. Other builds use the standalone generator. Serve the output over same-origin HTTP(S).
 3. For the precompiled setup, keep `fade-blur-frame` on the outer div. Move the paired-axis blur selector, `fade-blur-y` or `fade-blur-x`, and any opacity selector to the inner scroller. Add `fade-blur-scroll` there, and keep `transform`, `will-change`, `filter`, and `backdrop-filter` off it. Removing the four `.fade-blur-layer` spans uses zero-DOM 2-layer progressive blur automatically; keeping four `.fade-blur-layer` spans inside `.fade-blur-frame` upgrades progressive profiles to 5-layer blur. Remove the old strength classes and configure strength and progressive mode in `tw-fade.config.json`, plugin options, or standalone build flags.
-4. Put backgrounds, shadows, `fade-travel-*`, and `--fade-blur-corner-radius` on the outer frame without frame padding. Keep scrolling dimensions and ordinary interactive children on the inner scroller. The build/server generator configures rounding through `cornerRadius` instead.
+4. Put backgrounds, `fade-travel-*`, and `--fade-blur-corner-radius` on the outer frame without frame padding, and put borders and shadows on a wrapper around it. Keep scrolling dimensions and ordinary interactive children on the inner scroller. The build/server generator configures rounding through `cornerRadius` instead.
 5. Verify your scroll endpoints, direction, native controls and supported display densities. Review the [browser rendering limits](./BLUR.md#browser-rendering-limits) for transparent-background softening and high-contrast rounded corner rims.
 
 The precompiled setup supports one axis per scroller. Both the Vite integration and the standalone command (`tw-fade generate --config`) support 1 to 4 named profiles in one stylesheet (single-profile CLI flags also remain available). Use the per-instance generator for single-edge selectors or mixed edges. Generated blur does not adopt the stylesheet-only strength presets, clear zones or responsive effect variants.
