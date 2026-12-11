@@ -16,6 +16,10 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 ## [Unreleased]
 
+**Migration:** None.
+
+## [0.12.0] - 2026-12-11
+
 **Migration:** If `tw-fade check` now reports a horizontal blur frame without `dir`, add `dir="ltr"` or `dir="rtl"` to that `.fade-blur-frame`. See [migrating to 0.12.0](./MIGRATING.md#migrating-to-0120).
 
 ### Changed
@@ -160,7 +164,8 @@ See [Scrollbars](./README.md#scrollbars) for setup, limits, and examples.
 - The global `fade-range-*` family was removed in favor of `fade-travel-*`.
 - No public `fade-left` or `fade-right` alias is provided.
 
-[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/petekp/tw-fade/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/petekp/tw-fade/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/petekp/tw-fade/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/petekp/tw-fade/compare/v0.8.0...v0.9.0
