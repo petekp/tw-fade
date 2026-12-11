@@ -1182,15 +1182,15 @@ h3 {
 .tuning-card {
     --demo-inner-border-light-alpha: 0.2;
     --demo-inner-border-dark-alpha: 0.2;
+    --demo-card-surface: color-mix(
+        in oklab,
+        var(--demo-page-bg) 86%,
+        var(--demo-text-primary) 14%
+    );
     border: 0;
     background-color: color-mix(
         in oklab,
-        color-mix(
-                in oklab,
-                var(--demo-page-bg) 86%,
-                var(--demo-text-primary) 14%
-            )
-            95%,
+        var(--demo-card-surface) 95%,
         transparent
     );
     box-shadow: var(--demo-container-shadow);
@@ -1390,6 +1390,18 @@ h3 {
 .advanced-card {
     corner-shape: round;
     isolation: auto;
+}
+
+/* will-change: filter makes the frame its blur bands' Backdrop Root, so the
+   blur cannot pull the page in past the rounded corner and darken it. Firefox
+   skips a no-op filter such as brightness(1), so it would not do this. The
+   frame needs an opaque background: on a transparent frame the bands would
+   leave the scrolled content sharp. */
+.example-card > .example-frame,
+.advanced-card .option-demo-panel {
+    background-color: var(--demo-card-surface);
+    will-change: filter;
+    transition: background-color 180ms ease;
 }
 
 /* Messages thread — the fade-y companion to the lexicon. It starts pinned to
