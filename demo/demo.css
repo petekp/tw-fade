@@ -793,7 +793,7 @@ h3 {
     will-change: opacity, transform;
 }
 
-.install-command {
+.install-label {
     position: relative;
     z-index: 1;
     display: flex;
@@ -811,7 +811,7 @@ h3 {
     transition: color 1500ms linear;
 }
 
-.install-command.is-flashing {
+.install-label.is-flashing {
     /* The darker, more saturated base accent (not the pale -strong tint),
           so the fade back to the near-white resting color covers real
           perceptual distance and stays visible across the full 2.5s. */
@@ -819,6 +819,10 @@ h3 {
     /* Snap the illumination on quickly; the slow fade-back lives on the
           base rule above (CSS uses each state's own transition timing). */
     transition: color 120ms ease-out;
+}
+
+.install-label {
+    cursor: default;
 }
 
 .install-copy-button {
@@ -901,6 +905,23 @@ h3 {
 .install-copy-button[data-copied="true"] {
     color: var(--demo-accent-text-strong);
     background: color-mix(in oklab, var(--demo-focus) 18%, transparent);
+}
+
+.install-prompt-fallback {
+    display: block;
+    width: min(34rem, calc(100% - 1rem));
+    margin: 0.5rem 0 0 1rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: var(--demo-radius-sm);
+    background: var(--demo-page-bg);
+    color: var(--demo-text-primary);
+    font: 0.8125rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    resize: none;
+}
+
+.install-prompt-fallback[hidden] {
+    display: none;
 }
 
 .install-copy-error {

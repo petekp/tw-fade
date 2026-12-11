@@ -174,32 +174,36 @@ const announceInstallCopy = (text) => {
   installCopyStatus.textContent = message;
 };
 
+installLabel?.addEventListener("click", () => installCopyButton?.click());
+
 installCopyButton?.addEventListener("click", async () => {
-  const command = installCommand?.textContent.trim() || "npm i tw-fade";
+  const prompt = agentPrompt?.content.textContent.trim() ?? "";
   window.clearTimeout(installCopyResetTimer);
   if (installCopyError) installCopyError.hidden = true;
+  if (agentPromptFallback) agentPromptFallback.hidden = true;
 
   try {
-    await copyText(command);
+    await copyText(prompt);
     document.dispatchEvent(new CustomEvent("tw-fade:copy-sweep"));
-    flashInstallCommand();
+    flashInstallLabel();
     bounceInstallCheckIcon();
     installCopyButton.dataset.copied = "true";
-    installCopyButton.setAttribute("aria-label", "Copied npm install command");
-    announceInstallCopy(`Copied ${command}`);
+    announceInstallCopy("Copied the agent prompt");
   } catch {
     installCopyButton.dataset.copied = "false";
-    installCopyButton.setAttribute("aria-label", "Copy npm install command");
     if (installCopyError) {
       announceInstallCopy(installCopyError.textContent.trim());
       installCopyError.hidden = false;
+    }
+    if (agentPromptFallback) {
+      agentPromptFallback.value = prompt;
+      agentPromptFallback.hidden = false;
     }
     return;
   }
 
   installCopyResetTimer = window.setTimeout(() => {
     installCopyButton.dataset.copied = "false";
-    installCopyButton.setAttribute("aria-label", "Copy npm install command");
     if (installCopyStatus) installCopyStatus.textContent = "";
   }, 2000);
 });

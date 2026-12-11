@@ -17,7 +17,9 @@ const lexiconList = document.querySelector('[data-demo="list"]');
 const lexiconRows = lexiconList
   ? Array.from(lexiconList.querySelectorAll(".lexicon-row"))
   : [];
-const installCommand = document.querySelector("[data-install-command]");
+const installLabel = document.querySelector("[data-install-label]");
+const agentPrompt = document.querySelector("[data-agent-prompt]");
+const agentPromptFallback = document.querySelector("[data-agent-prompt-fallback]");
 const installCopyButton = document.querySelector("[data-copy-install]");
 const installCopyIconStack = document.querySelector(".install-copy-icon-stack");
 const installCopyStatus = document.querySelector("[data-copy-install-status]");
@@ -96,7 +98,7 @@ const faviconBayer8 = [
 ];
 const themedFaviconCells = createThemedFaviconCells();
 let installCopyResetTimer = 0;
-let installCommandFlashTimer = 0;
+let installLabelFlashTimer = 0;
 let installIconStackSpringControl = null;
 const surfaceMotionState = new WeakMap();
 const surfaceInteractionState = new WeakMap();

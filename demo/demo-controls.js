@@ -17,7 +17,9 @@ const lexiconList = document.querySelector('[data-demo="list"]');
 const lexiconRows = lexiconList
   ? Array.from(lexiconList.querySelectorAll(".lexicon-row"))
   : [];
-const installCommand = document.querySelector("[data-install-command]");
+const installLabel = document.querySelector("[data-install-label]");
+const agentPrompt = document.querySelector("[data-agent-prompt]");
+const agentPromptFallback = document.querySelector("[data-agent-prompt-fallback]");
 const installCopyButton = document.querySelector("[data-copy-install]");
 const installCopyIconStack = document.querySelector(".install-copy-icon-stack");
 const installCopyStatus = document.querySelector("[data-copy-install-status]");
@@ -96,7 +98,7 @@ const faviconBayer8 = [
 ];
 const themedFaviconCells = createThemedFaviconCells();
 let installCopyResetTimer = 0;
-let installCommandFlashTimer = 0;
+let installLabelFlashTimer = 0;
 let installIconStackSpringControl = null;
 const surfaceMotionState = new WeakMap();
 const surfaceInteractionState = new WeakMap();
@@ -342,18 +344,18 @@ function bounceInstallCheckIcon() {
   );
 }
 
-function flashInstallCommand() {
-  if (!installCommand) return;
-  window.clearTimeout(installCommandFlashTimer);
+function flashInstallLabel() {
+  if (!installLabel) return;
+  window.clearTimeout(installLabelFlashTimer);
 
   if (prefersReducedSurfaceMotion()) {
-    installCommand.classList.remove("is-flashing");
+    installLabel.classList.remove("is-flashing");
     return;
   }
 
-  installCommand.classList.add("is-flashing");
-  installCommandFlashTimer = window.setTimeout(() => {
-    installCommand.classList.remove("is-flashing");
+  installLabel.classList.add("is-flashing");
+  installLabelFlashTimer = window.setTimeout(() => {
+    installLabel.classList.remove("is-flashing");
   }, 160);
 }
 
@@ -1428,32 +1430,36 @@ const announceInstallCopy = (text) => {
   installCopyStatus.textContent = message;
 };
 
+installLabel?.addEventListener("click", () => installCopyButton?.click());
+
 installCopyButton?.addEventListener("click", async () => {
-  const command = installCommand?.textContent.trim() || "npm i tw-fade";
+  const prompt = agentPrompt?.content.textContent.trim() ?? "";
   window.clearTimeout(installCopyResetTimer);
   if (installCopyError) installCopyError.hidden = true;
+  if (agentPromptFallback) agentPromptFallback.hidden = true;
 
   try {
-    await copyText(command);
+    await copyText(prompt);
     document.dispatchEvent(new CustomEvent("tw-fade:copy-sweep"));
-    flashInstallCommand();
+    flashInstallLabel();
     bounceInstallCheckIcon();
     installCopyButton.dataset.copied = "true";
-    installCopyButton.setAttribute("aria-label", "Copied npm install command");
-    announceInstallCopy(`Copied ${command}`);
+    announceInstallCopy("Copied the agent prompt");
   } catch {
     installCopyButton.dataset.copied = "false";
-    installCopyButton.setAttribute("aria-label", "Copy npm install command");
     if (installCopyError) {
       announceInstallCopy(installCopyError.textContent.trim());
       installCopyError.hidden = false;
+    }
+    if (agentPromptFallback) {
+      agentPromptFallback.value = prompt;
+      agentPromptFallback.hidden = false;
     }
     return;
   }
 
   installCopyResetTimer = window.setTimeout(() => {
     installCopyButton.dataset.copied = "false";
-    installCopyButton.setAttribute("aria-label", "Copy npm install command");
     if (installCopyStatus) installCopyStatus.textContent = "";
   }, 2000);
 });
