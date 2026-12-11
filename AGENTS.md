@@ -91,7 +91,7 @@ Never place padding (`p-4`), borders (`border`), Tailwind border radius (`rounde
 
 **After (vertical blur + opacity fade, Tailwind v4):**
 ```html
-<div class="fade-blur-frame [--fade-blur-corner-radius:12px] border border-zinc-800 bg-zinc-900 shadow-lg [filter:brightness(1)]">
+<div class="fade-blur-frame [--fade-blur-corner-radius:12px] border border-zinc-800 bg-zinc-900 shadow-lg [will-change:filter]">
   <div class="fade-blur-scroll fade-y fade-blur-y h-64" tabindex="0" aria-label="Messages">
     <div class="p-4">
       <!-- items -->
@@ -102,7 +102,7 @@ Never place padding (`p-4`), borders (`border`), Tailwind border radius (`rounde
 
 **Horizontal scroller (explicit `dir="ltr"` or `dir="rtl"` required on `.fade-blur-frame`):**
 ```html
-<div dir="ltr" class="fade-blur-frame [--fade-blur-corner-radius:12px] min-w-0 bg-zinc-900 [filter:brightness(1)]">
+<div dir="ltr" class="fade-blur-frame [--fade-blur-corner-radius:12px] min-w-0 bg-zinc-900 [will-change:filter]">
   <div class="fade-blur-scroll fade-x fade-blur-rail" tabindex="0" aria-label="Cards">
     <div class="flex gap-4 p-4">
       <!-- cards -->
@@ -112,7 +112,7 @@ Never place padding (`p-4`), borders (`border`), Tailwind border radius (`rounde
 ```
 
 - **Performance default:** Standard (`progressive: false`) or 2-layer precompiled progressive blur works with the 2-div wrapper alone; adding four `<span class="fade-blur-layer" aria-hidden="true"></span>` children inside `.fade-blur-frame` upgrades precompiled progressive blur to 5-layer progressive blur automatically.
-- **Rounded frames:** Give every rounded `.fade-blur-frame` an opaque background (such as `bg-zinc-900`) and `[filter:brightness(1)]`. Without the filter, Chromium's blur bands can darken the corners by reading the page outside the curve. Never add the filter to a transparent or translucent frame: it leaves the scrolled content sharp under the blur.
+- **Rounded frames:** Give every rounded `.fade-blur-frame` an opaque background (such as `bg-zinc-900`) and `[will-change:filter]`. Without it, the blur bands can darken the corners by reading the page outside the curve. Do not substitute `filter: brightness(1)`: Firefox ignores a no-op filter. Never add `will-change: filter` to a transparent or translucent frame: it leaves the scrolled content sharp under the blur.
 - **CSS Grid parents:** Put `min-w-0` / `grid-template-columns: minmax(0, 1fr)` on parent Grid tracks holding horizontal scrollers.
 
 ## 5. Completion Verification Gate (Required Before Reporting Done)

@@ -20,7 +20,7 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 ### Changed
 
-- Blur setup docs and agent templates give rounded frames an opaque background with `filter: brightness(1)`, which stops Chromium's blur bands from darkening the corners. See [rendering limits](./BLUR.md#browser-rendering-limits).
+- Blur setup docs and agent templates give rounded frames an opaque background with `will-change: filter`, which stops the blur bands from darkening the corners in Chromium, Firefox and Safari. See [rendering limits](./BLUR.md#browser-rendering-limits).
 
 ## [0.11.0] - 2026-11-30
 

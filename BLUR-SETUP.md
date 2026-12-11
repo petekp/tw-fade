@@ -32,7 +32,7 @@ Automatic setup supports npm projects (plus pre-installed pnpm/yarn/bun workspac
 </div>
 
 <!-- Tailwind v4 retrofit (use [--fade-blur-corner-radius:...] instead of rounded-*) -->
-<div class="fade-blur-frame [--fade-blur-corner-radius:12px] border border-zinc-800 bg-zinc-900 shadow-lg [filter:brightness(1)]">
+<div class="fade-blur-frame [--fade-blur-corner-radius:12px] border border-zinc-800 bg-zinc-900 shadow-lg [will-change:filter]">
   <div class="fade-blur-scroll fade-y fade-blur-y h-96" tabindex="0" aria-label="Messages">
     <div class="p-4">
       <!-- Your existing content and interactive children -->
@@ -46,7 +46,7 @@ Automatic setup supports npm projects (plus pre-installed pnpm/yarn/bun workspac
   --fade-blur-corner-radius: 12px;
   background-color: white;
   box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
-  filter: brightness(1);
+  will-change: filter;
 }
 .messages { height: 24rem; }
 .content { padding: 1rem; }
@@ -58,7 +58,7 @@ Add `fade-y` beside `fade-blur-y` for both effects. Precompiled scrollers match 
 
 Across Chromium, Firefox, and Safari 26+, the precompiled setup renders blur through hardware-composited `backdrop-filter` band overlays sized to each active edge strip (`::before` and `::after` on `.fade-blur-frame` for standard blur, automatically adding `.fade-blur-scroll::before`/`::after` for zero-DOM 2-layer progressive blur, or upgrading to 5-layer progressive blur if four `.fade-blur-layer` spans are present inside `.fade-blur-frame`). Composited descendants (`will-change: transform`, animations, video, canvas) stay blurred at frame rate; transparent frame backgrounds also soften inside edge bands, and bright-on-dark rounded corners can show a subtle `0.10` corner rim. Older Safari and Firefox releases lacking the required CSS features keep opacity fading only.
 
-In Chromium, the blur bands can darken a rounded frame's corners, because the blur reads the page just outside the curve. Give the frame an opaque `background-color` and add `filter: brightness(1)`. The filter changes no colors. It stops the bands from reading anything outside the frame, which reduces the darkening to about one brightness level. Add the filter only with an opaque background: on a transparent or translucent frame it leaves the scrolled content sharp under the blur. Firefox and Safari have not been checked.
+The blur bands can darken a rounded frame's corners, because the blur reads the page just outside the curve. Give the frame an opaque `background-color` and add `will-change: filter`. It changes nothing visible. It stops the bands from reading anything outside the frame, in Chromium, Firefox and Safari. Firefox ignores a filter that changes nothing, such as `filter: brightness(1)`, so it doesn't work there. Add `will-change: filter` only with an opaque background: on a transparent or translucent frame it leaves the scrolled content sharp under the blur.
 
 `@media (prefers-reduced-transparency: reduce)` disables blur in Chromium and Firefox while keeping opacity fades active. Safari does not yet expose the operating system Reduced Transparency setting to CSS. `@media (forced-colors: active)` disables blur in High Contrast modes.
 

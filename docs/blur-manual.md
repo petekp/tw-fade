@@ -58,7 +58,7 @@ The setup does not rewrite application children. Each scroller uses normal HTML:
   --fade-blur-corner-radius: 12px;
   background-color: white;
   box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
-  filter: brightness(1);
+  will-change: filter;
 }
 
 .messages {
@@ -82,7 +82,7 @@ Put authored shadows on the outer frame. The renderer draws GPU-composited `back
 
 Keep padding and borders out of the structural frame and scroller, and keep `transform`, `will-change`, `filter`, and `backdrop-filter` off `.fade-blur-scroll`. Put content spacing inside the scroller. The wrapper adds no background, padding or rim. Use `--fade-blur-corner-radius` for rounding; setting only `border-radius` will not configure the inner clip.
 
-In Chromium, the blur bands can darken a rounded frame's corners, because the blur reads the page just outside the curve. Give the frame an opaque `background-color` and add `filter: brightness(1)`. The filter changes no colors. It stops the bands from reading anything outside the frame, which reduces the darkening to about one brightness level. Add the filter only with an opaque background: on a transparent or translucent frame it leaves the scrolled content sharp under the blur. Firefox and Safari have not been checked.
+The blur bands can darken a rounded frame's corners, because the blur reads the page just outside the curve. Give the frame an opaque `background-color` and add `will-change: filter`. It changes nothing visible. It stops the bands from reading anything outside the frame, in Chromium, Firefox and Safari. Firefox ignores a filter that changes nothing, such as `filter: brightness(1)`, so it doesn't work there. Add `will-change: filter` only with an opaque background: on a transparent or translucent frame it leaves the scrolled content sharp under the blur.
 
 For a horizontal profile, use `fade-blur-scroll` plus the profile class (`fade-blur-x` or a named class such as `fade-blur-rail`) on the inner element. Set an explicit HTML `dir="ltr"` or `dir="rtl"` on the frame and let the scroller inherit it. CSS `direction` alone and `dir="auto"` are outside this setup’s supported contract. Set its width and arrange its children horizontally with your normal CSS. One profile blurs both ends of its selected axis. Use the [per-instance generator](../BLUR.md) for single-edge blur. To combine up to 4 profiles across horizontal and vertical axes or different strengths in a single `blur.css`, configure `tw-fade.config.json` and pass `--config`. When using single-profile CLI flags instead, install at most one output per axis into separate output directories (`--out`).
 

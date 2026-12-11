@@ -1392,14 +1392,15 @@ h3 {
     isolation: auto;
 }
 
-/* A filter makes the frame its blur bands' Backdrop Root, so Chromium's blur
-   cannot pull the page in past the rounded corner and darken it. The frame
-   needs an opaque background for this: on a transparent frame the bands would
+/* will-change: filter makes the frame its blur bands' Backdrop Root, so the
+   blur cannot pull the page in past the rounded corner and darken it. Firefox
+   skips a no-op filter such as brightness(1), so it would not do this. The
+   frame needs an opaque background: on a transparent frame the bands would
    leave the scrolled content sharp. */
 .example-card > .example-frame,
 .advanced-card .option-demo-panel {
     background-color: var(--demo-card-surface);
-    filter: brightness(1);
+    will-change: filter;
     transition: background-color 180ms ease;
 }
 
