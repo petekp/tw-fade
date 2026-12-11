@@ -6,6 +6,34 @@
             aria-label="Demo appearance"
             aria-hidden="true"
         >
+            <div class="palette-effects" data-example-effects hidden>
+                <fieldset class="palette-effect-group">
+                    <legend class="sr-only">Example effect</legend>
+                    <label class="palette-effect">
+                        <input type="radio" name="example-effect" value="fade" aria-label="Fade" tabindex="-1" checked>
+                        <span class="palette-effect-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 6H19.8" stroke-width="0.8"/><path d="M4.2 8.93H19.8" stroke-width="1.4"/><path d="M4.2 12.52H19.8" stroke-width="2.1"/><path d="M4.2 16.9H19.8" stroke-width="3"/></svg></span>
+                    </label>
+                    <label class="palette-effect">
+                        <input type="radio" name="example-effect" value="blur" aria-label="Blur" tabindex="-1">
+                        <span class="palette-effect-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.3 6.95 11.16A6 6 0 1 0 17.05 11.16Z" stroke-width="1.8"/></svg></span>
+                    </label>
+                    <label class="palette-effect">
+                        <input type="radio" name="example-effect" value="both" aria-label="Fade and blur" tabindex="-1">
+                        <span class="palette-effect-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="palette-both-drop-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M16.6 1.9 12.6 8.1A4.75 4.75 0 1 0 20.6 8.1Z" fill="#000" stroke="#000" stroke-width="4.2"/></mask></defs><g mask="url(#palette-both-drop-gap)"><path d="M3.2 9.25H16.6" stroke-width="0.7"/><path d="M3.2 11.82H16.6" stroke-width="1.2"/><path d="M3.2 14.93H16.6" stroke-width="1.8"/><path d="M3.2 18.72H16.6" stroke-width="2.55"/></g><path d="M16.6 1.9 12.6 8.1A4.75 4.75 0 1 0 20.6 8.1Z" stroke-width="1.8"/></svg></span>
+                    </label>
+                </fieldset>
+                <div class="palette-progressive" data-example-progressive data-collapsed inert>
+                    <div class="palette-progressive-inner">
+                        <div class="palette-divider" aria-hidden="true"></div>
+                    <label class="palette-effect">
+                        <input type="checkbox" name="example-progressive" value="progressive" aria-label="Progressive blur" tabindex="-1">
+                        <span class="palette-effect-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 18.3V5.7h3.9a3.8 3.8 0 0 1 0 7.6H8.2" stroke-width="2.6"/></svg></span>
+                    </label>
+                    </div>
+                </div>
+                <p class="palette-support" id="example-blur-support" data-example-blur-support hidden>Blur isn’t available in this browser.</p>
+            </div>
+            <div class="palette-divider" aria-hidden="true"></div>
             <div class="palette-surfaces" role="radiogroup" aria-label="Component surface" data-surface-group>
             <button
                 class="surface-float-button"
@@ -84,31 +112,6 @@
                 ></span>
             </button>
             </div>
-            <div class="palette-divider" aria-hidden="true"></div>
-            <div class="palette-effects" data-example-effects hidden>
-                <fieldset class="palette-effect-group">
-                    <legend class="sr-only">Example effects</legend>
-                    <label class="palette-effect">
-                        <input type="checkbox" name="example-effect" value="fade" aria-label="Fade" aria-describedby="example-fade-tip" tabindex="-1" checked>
-                        <span class="palette-effect-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.9" y="3.9" width="16.2" height="16.2" rx="4.5"/><g fill="currentColor" stroke="none"><circle cx="8.1" cy="15.9" r="1.65"/><circle cx="12" cy="15.9" r="1.65"/><circle cx="15.9" cy="15.9" r="1.65"/><circle cx="8.1" cy="12" r="1.05"/><circle cx="12" cy="12" r="1.05"/><circle cx="15.9" cy="12" r="1.05"/><circle cx="10.05" cy="8.1" r=".55"/><circle cx="13.95" cy="8.1" r=".55"/></g></svg></span>
-                        <span class="palette-effect-tooltip" role="tooltip" id="example-fade-tip">Fade</span>
-                    </label>
-                    <label class="palette-effect">
-                        <input type="checkbox" name="example-effect" value="blur" aria-label="Blur" aria-describedby="example-blur-tip" tabindex="-1">
-                        <span class="palette-effect-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.3 6.95 11.16A6 6 0 1 0 17.05 11.16Z"/></svg></span>
-                        <span class="palette-effect-tooltip" role="tooltip" id="example-blur-tip">Blur</span>
-                    </label>
-                    <label class="palette-effect">
-                        <input type="checkbox" name="example-effect" value="progressive" aria-label="Progressive blur" aria-describedby="example-progressive-tip" tabindex="-1">
-                        <span class="palette-effect-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="palette-progressive-ramp" x1="0" y1="8" x2="0" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".85"/></linearGradient></defs><path d="M12 3.3 6.95 11.16A6 6 0 1 0 17.05 11.16Z" fill="url(#palette-progressive-ramp)" stroke="none"/><path d="M12 3.3 6.95 11.16A6 6 0 1 0 17.05 11.16Z"/></svg></span>
-                        <span class="palette-effect-tooltip" role="tooltip" id="example-progressive-tip">Progressive blur</span>
-                    </label>
-                </fieldset>
-                <p class="palette-support" id="example-blur-support" data-example-blur-support hidden>Blur isn’t available in this browser.</p>
-            </div>
-            <div class="palette-divider" aria-hidden="true"></div>
-            <nav class="palette-social" aria-label="Project links">
-                <a class="palette-social-link" tabindex="-1" href="https://github.com/petekp/tw-fade" aria-label="tw-fade on GitHub" rel="noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></a>
-                <a class="palette-social-link palette-social-link-x" tabindex="-1" href="https://x.com/petekp" aria-label="petekp on X" rel="noreferrer"><svg viewBox="0 0 1200 1227" aria-hidden="true"><path fill="currentColor" d="M714.163 519.284 1160.89 0h-105.86L667.137 450.887 357.328 0H0l468.492 681.821L0 1226.37h105.866l409.625-476.152 327.181 476.152H1200L714.137 519.284h.026ZM569.165 687.828l-47.468-67.894-377.686-540.24h162.604l304.797 435.991 47.468 67.894 396.2 566.721H892.476L569.165 687.854v-.026Z"/></svg></a>
-            </nav>
+
+            <span class="palette-tooltip" role="tooltip" data-palette-tooltip></span>
         </div>

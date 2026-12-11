@@ -1,21 +1,19 @@
 const exampleControls = document.querySelector("[data-example-effects]");
+const exampleProgressive = document.querySelector('input[name="example-progressive"]');
+const exampleProgressiveGroup = document.querySelector("[data-example-progressive]");
 const exampleFrames = Array.from(document.querySelectorAll("[data-example-axis]"));
 if (exampleControls) {
   const picker = exampleControls.querySelector("fieldset");
   const supportNote = document.querySelector("[data-example-blur-support]");
   for (const input of picker.querySelectorAll('input[name="example-effect"]')) {
     input.addEventListener("change", () => {
-      setEffects({ ...effectState, [input.value]: input.checked });
+      if (!input.checked) return;
+      setEffects({ ...effectState, fade: input.value !== "blur", blur: input.value !== "fade" });
     });
   }
-  for (const option of picker.querySelectorAll(".palette-effect")) {
-    const revealTooltip = () => { delete option.dataset.tooltipDismissed; };
-    option.addEventListener("pointerenter", revealTooltip);
-    option.addEventListener("focusin", revealTooltip);
-    option.addEventListener("keydown", event => {
-      if (event.key === "Escape") option.dataset.tooltipDismissed = "true";
-    });
-  }
+  exampleProgressive.addEventListener("change", () => {
+    setEffects({ ...effectState, progressive: exampleProgressive.checked });
+  });
   supportNote.hidden = blurSupported;
   if (!blurSupported) picker.setAttribute("aria-describedby", supportNote.id);
   exampleControls.hidden = false;
@@ -46,11 +44,17 @@ function setEffects(next) {
   const hasVisibleEffect = next.fade || next.blur;
   if (hasVisibleEffect) Object.assign(effectState, next);
   const isProgressiveAvailable = blurSupported && effectState.blur;
-  for (const input of document.querySelectorAll('input[name="example-effect"]')) {
-    input.checked = effectState[input.value];
-    input.disabled = input.value === "blur" ? !blurSupported : input.value === "progressive" && !isProgressiveAvailable;
-  }
   const effect = effectName(effectState);
+  for (const input of document.querySelectorAll('input[name="example-effect"]')) {
+    input.checked = input.value === effect;
+    input.disabled = input.value !== "fade" && !blurSupported;
+  }
+  if (exampleProgressive) {
+    exampleProgressive.checked = effectState.progressive;
+    exampleProgressive.disabled = !isProgressiveAvailable;
+    exampleProgressiveGroup.toggleAttribute("data-collapsed", !isProgressiveAvailable);
+    exampleProgressiveGroup.inert = !isProgressiveAvailable;
+  }
   for (const input of document.querySelectorAll('input[name="advanced-effect"]')) {
     input.checked = input.value === effect;
   }

@@ -90,7 +90,7 @@ export async function compileDemoBlur() {
         strength,
         progressive,
         size,
-        cornerRadius: 8,
+        cornerRadius: isAdvanced ? 0 : 8,
         attributes,
       });
     const markup = render({
