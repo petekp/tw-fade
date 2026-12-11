@@ -7,6 +7,17 @@
 .tw-fade-generated > .tw-fade-scroll { overflow: auto; }
 .tw-fade-generated::after, .tw-fade-generated > .fade-blur-layer { border-radius: inherit; }
 
+/* An optional first child that paints the frame's surface, such as frosted
+   glass, under the scroller. A backdrop-filter here reads the page, while the
+   frame itself stays free of effects so the blur bands can still read it. */
+.fade-blur-frame > .fade-blur-surface:first-child {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
 .tw-fade-generated:is(.fade-blur-y,.fade-blur-top,.fade-blur-bottom) {
   --tw-band-leading: var(--tw-fade-blur-t);
   --tw-band-trailing: var(--tw-fade-blur-b);

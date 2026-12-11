@@ -69,6 +69,25 @@ The blur bands can darken a rounded frame's corners, because the blur reads the 
 
 The bands also read everything the frame paints, so a `border`, `outline` or `box-shadow` on the frame can tint the corners. Put borders and shadows on a wrapper around the frame instead, with a border radius equal to the frame's `--fade-blur-corner-radius` plus the border width.
 
+For a translucent or frosted-glass card, leave `will-change: filter` and any `backdrop-filter` off the frame. On a see-through frame, either one confines the bands to the frame's own mostly transparent layer, so the content under them stays sharp. Paint frosted glass on a `.fade-blur-surface` element instead, placed as the frame's first child. tw-fade stretches it to the frame's size and corner radius and keeps it under the scroller and the bands. A plain tinted card needs no surface: the page outside its corners is the same page that shows through it, so the corner bleed is barely visible.
+
+```html
+<div class="fade-blur-frame glass-frame">
+  <div class="fade-blur-surface glass" aria-hidden="true"></div>
+  <div class="fade-blur-scroll fade-y fade-blur-y">…</div>
+</div>
+```
+
+```css
+.glass-frame {
+  --fade-blur-corner-radius: 16px;
+}
+.glass {
+  background-color: rgb(255 255 255 / 12%);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+```
+
 `@media (prefers-reduced-transparency: reduce)` disables blur in Chromium and Firefox while keeping opacity fades active. Safari does not yet expose the operating system Reduced Transparency setting to CSS. `@media (forced-colors: active)` disables blur in High Contrast modes.
 
 ## Configure strength and progressive blur
@@ -95,7 +114,7 @@ Use one profile class on the scrolling child alongside `fade-blur-scroll`:
 | `"default"` | `"x"` | `fade-blur-x` |
 | Any other valid name (`<name>`) | `"x"` or `"y"` | `fade-blur-<name>` (e.g. `fade-blur-reading`, `fade-blur-rail`) |
 
-Valid profile names match `/^[a-z][a-z0-9-]{0,31}$/` and cannot use reserved tokens (`constructor`, `x`, `y`, `top`, `bottom`, `start`, `end`, `frame`, `scroll`, `layer`, `none`, `always`, `auto`, `sm`, `md`, `lg`, or `(auto|always|none)-(x|y|top|bottom|start|end)`; see [`tw-fade.config.schema.json`](./tw-fade.config.schema.json)).
+Valid profile names match `/^[a-z][a-z0-9-]{0,31}$/` and cannot use reserved tokens (`constructor`, `x`, `y`, `top`, `bottom`, `start`, `end`, `frame`, `scroll`, `layer`, `surface`, `none`, `always`, `auto`, `sm`, `md`, `lg`, or `(auto|always|none)-(x|y|top|bottom|start|end)`; see [`tw-fade.config.schema.json`](./tw-fade.config.schema.json)).
 
 Profiles can share a page. `progressive: true` enables 2-layer progressive edge blur with zero extra DOM markup, or 5-layer progressive edge blur when four `<span class="fade-blur-layer" aria-hidden="true"></span>` elements are placed inside `.fade-blur-frame`.
 

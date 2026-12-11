@@ -92,6 +92,25 @@ The blur bands can darken a rounded frame's corners, because the blur reads the 
 
 The bands also read everything the frame paints, so a `border`, `outline` or `box-shadow` on the frame can tint the corners. Put borders and shadows on a wrapper around the frame instead, with a border radius equal to the frame's `--fade-blur-corner-radius` plus the border width.
 
+For a translucent or frosted-glass card, leave `will-change: filter` and any `backdrop-filter` off the frame. On a see-through frame, either one confines the bands to the frame's own mostly transparent layer, so the content under them stays sharp. Paint frosted glass on a `.fade-blur-surface` element instead, placed as the frame's first child. tw-fade stretches it to the frame's size and corner radius and keeps it under the scroller and the bands. A plain tinted card needs no surface: the page outside its corners is the same page that shows through it, so the corner bleed is barely visible.
+
+```html
+<div class="fade-blur-frame glass-frame">
+  <div class="fade-blur-surface glass" aria-hidden="true"></div>
+  <div class="fade-blur-scroll fade-y fade-blur-y">…</div>
+</div>
+```
+
+```css
+.glass-frame {
+  --fade-blur-corner-radius: 16px;
+}
+.glass {
+  background-color: rgb(255 255 255 / 12%);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+```
+
 For a horizontal profile, use `fade-blur-scroll` plus the profile class (`fade-blur-x` or a named class such as `fade-blur-rail`) on the inner element. Set an explicit HTML `dir="ltr"` or `dir="rtl"` on the frame and let the scroller inherit it. CSS `direction` alone and `dir="auto"` are outside this setup’s supported contract. Set its width and arrange its children horizontally with your normal CSS. One profile blurs both ends of its selected axis. Use the [per-instance generator](../BLUR.md) for single-edge blur. To combine up to 4 profiles across horizontal and vertical axes or different strengths in a single `blur.css`, configure `tw-fade.config.json` and pass `--config`. When using single-profile CLI flags instead, install at most one output per axis into separate output directories (`--out`).
 
 ## Settings and current limits

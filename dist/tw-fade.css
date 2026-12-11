@@ -5,7 +5,7 @@
 @layer utilities {
   .fade-scrollbar-safe-xy {
     @supports (animation-timeline: scroll()) {
-      &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+      &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
         scrollbar-gutter: stable;
       }
       @supports selector(::-webkit-scrollbar) {
@@ -15,14 +15,14 @@
           width: max(0px, var(--tw-fade-scrollbar-width, 15px));
           height: max(0px, var(--tw-fade-scrollbar-width, 15px));
         }
-        &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar {
+        &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)::-webkit-scrollbar {
           width: max(0px, var(--tw-fade-scrollbar-width, 15px));
           height: max(0px, var(--tw-fade-scrollbar-width, 15px));
         }
-        &::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-track {
+        &::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)::-webkit-scrollbar-track {
           background: transparent;
         }
-        &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+        &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)::-webkit-scrollbar-thumb {
           background: var(--tw-fade-scrollbar-thumb, currentColor);
           @supports (color: color-mix(in lab, red, red)) {
             background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
@@ -37,7 +37,7 @@
         }
       }
       @supports not selector(::-webkit-scrollbar) {
-        &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+        &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
           scrollbar-width: thin;
           scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
           @supports (color: color-mix(in lab, red, red)) {
@@ -55,7 +55,7 @@
   }
   .fade-scrollbar-safe-y {
     @supports (animation-timeline: scroll()) {
-      &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+      &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
         scrollbar-gutter: stable;
       }
       @supports selector(::-webkit-scrollbar) {
@@ -64,14 +64,14 @@
           width: max(0px, var(--tw-fade-scrollbar-width, 15px));
           height: max(0px, var(--tw-fade-scrollbar-width, 15px));
         }
-        &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar {
+        &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)::-webkit-scrollbar {
           width: max(0px, var(--tw-fade-scrollbar-width, 15px));
           height: max(0px, var(--tw-fade-scrollbar-width, 15px));
         }
-        &::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-track {
+        &::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)::-webkit-scrollbar-track {
           background: transparent;
         }
-        &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+        &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)::-webkit-scrollbar-thumb {
           background: var(--tw-fade-scrollbar-thumb, currentColor);
           @supports (color: color-mix(in lab, red, red)) {
             background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
@@ -86,7 +86,7 @@
         }
       }
       @supports not selector(::-webkit-scrollbar) {
-        &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+        &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
           scrollbar-width: thin;
           scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
           @supports (color: color-mix(in lab, red, red)) {
@@ -110,14 +110,14 @@
           width: max(0px, var(--tw-fade-scrollbar-width, 15px));
           height: max(0px, var(--tw-fade-scrollbar-width, 15px));
         }
-        &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar {
+        &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)::-webkit-scrollbar {
           width: max(0px, var(--tw-fade-scrollbar-width, 15px));
           height: max(0px, var(--tw-fade-scrollbar-width, 15px));
         }
-        &::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-track {
+        &::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)::-webkit-scrollbar-track {
           background: transparent;
         }
-        &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :first-child::-webkit-scrollbar-thumb {
+        &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)::-webkit-scrollbar-thumb {
           background: var(--tw-fade-scrollbar-thumb, currentColor);
           @supports (color: color-mix(in lab, red, red)) {
             background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
@@ -132,7 +132,7 @@
         }
       }
       @supports not selector(::-webkit-scrollbar) {
-        &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+        &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
           scrollbar-width: thin;
           scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
           @supports (color: color-mix(in lab, red, red)) {
@@ -1438,11 +1438,11 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n):not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
-    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
       mask-repeat: no-repeat;
@@ -1968,7 +1968,7 @@
     timeline-scope: --tw-fade-y, --tw-fade-inline;
     --tw-fade-scroll-y: --tw-fade-y;
     --tw-fade-scroll-inline: --tw-fade-inline;
-    & > :first-child {
+    & > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
       scroll-timeline: --tw-fade-y y, --tw-fade-inline inline;
       anchor-name: --tw-fade-blur;
     }
@@ -1979,7 +1979,7 @@
       --tw-fade-r: 1;
     }
   }
-  :where(.fade-blur-frame > :first-child) {
+  :where(.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)) {
     --tw-fade-travel: inherit;
     --tw-fade-scrollbar: inherit;
     --tw-fade-scrollbar-block: inherit;

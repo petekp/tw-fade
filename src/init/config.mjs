@@ -8,6 +8,7 @@ const reserved = new Set([
   "frame",
   "scroll",
   "layer",
+  "surface",
   "none",
   "always",
   "auto",

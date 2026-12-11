@@ -54,8 +54,8 @@ test("compileArtifacts emits unified compositor band rules, scopes animation to 
   assert.match(stylesheet, /--tw-band-strength:4px/);
   assert.match(stylesheet, /--tw-band-inner:""/);
   assert.match(stylesheet, /&::before,&::after,& > \.fade-blur-layer::before,& > \.fade-blur-layer::after,& > \.fade-blur-scroll::before,& > \.fade-blur-scroll::after\{\s*--tw-band-leading:var\(--tw-fade-t\)/);
-  assert.match(stylesheet, /:where\(\.fade-blur-frame > :first-child\) \{[\s\S]*--tw-fade-travel:\s*inherit;/);
-  assert.match(stylesheet, /:where\(&\.fade-blur-frame > :first-child:not\(\.fade-blur-scroll\)\)\s*\{\s*backdrop-filter:\s*opacity\(1\);\s*\}/);
+  assert.match(stylesheet, /:where\(\.fade-blur-frame > :where\(:first-child:not\(\.fade-blur-surface\), \.fade-blur-surface:first-child \+ \*\):nth-child\(n\)\) \{[\s\S]*--tw-fade-travel:\s*inherit;/);
+  assert.match(stylesheet, /:where\(&\.fade-blur-frame > :where\(:first-child:not\(\.fade-blur-surface\), \.fade-blur-surface:first-child \+ \*\):nth-child\(n\):not\(\.fade-blur-scroll\)\)\s*\{\s*backdrop-filter:\s*opacity\(1\);\s*\}/);
   assert.match(stylesheet, /:has\([^;]*\.fade-blur-layer:nth-child\(4 of \.fade-blur-layer\)/);
   assert.match(stylesheet, /:dir\(rtl\)/);
   assert.match(stylesheet, /:has\([^;]*\.fade-blur-always/);

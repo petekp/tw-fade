@@ -22,7 +22,7 @@
       "maxProperties": 4,
       "additionalProperties": false,
       "patternProperties": {
-        "^(?!^(?:x|y|top|bottom|start|end|frame|scroll|layer|none|always|auto|sm|md|lg|constructor)$)(?!^(?:auto|always|none)-(?:x|y|top|bottom|start|end)$)[a-z][a-z0-9-]{0,31}$": {
+        "^(?!^(?:x|y|top|bottom|start|end|frame|scroll|layer|surface|none|always|auto|sm|md|lg|constructor)$)(?!^(?:auto|always|none)-(?:x|y|top|bottom|start|end)$)[a-z][a-z0-9-]{0,31}$": {
           "$ref": "#/$defs/profile"
         }
       }

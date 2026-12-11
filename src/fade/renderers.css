@@ -43,13 +43,15 @@
     );
     /* Chromium composites masked elements through an 8-bit premultiplied pass unless a backdrop-filter keeps blending single-pass; zero specificity lets author utilities override it. */
     @supports (-webkit-app-region: drag) or (app-region: drag) {
+        /* The scroller is the frame's first child, or the child right after a
+           .fade-blur-surface. :nth-child(n) keeps the specificity :first-child had. */
         :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)),
-        :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
+        :where(&.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n):not(.fade-blur-scroll)) {
             backdrop-filter: opacity(1);
         }
     }
     &:where(:not(.fade-blur-frame)),
-    &:where(.fade-blur-frame) > :first-child {
+    &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
         mask-image:
             var(--tw-fade-identity-mask),
             var(--tw-fade-identity-mask),

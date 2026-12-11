@@ -164,7 +164,7 @@ test('Chromium fade compositing and pure-CSS Bayer dithering stay scoped without
   const sharedChromium = block('@supports (-webkit-app-region: drag) or (app-region: drag)', sharedRule)
   assert.ok(sharedChromium, 'expected Chromium gate inside shared opacity fade rule')
   assert.match(sharedChromium, /:where\([^)]*:not\(\.fade-blur-frame\):not\(\.fade-blur-scroll\)\)/)
-  assert.match(sharedChromium, /:where\([^)]*\.fade-blur-frame > :first-child:not\(\.fade-blur-scroll\)\)/)
+  assert.match(sharedChromium, /:where\(&\.fade-blur-frame > :where\(:first-child:not\(\.fade-blur-surface\), \.fade-blur-surface:first-child \+ \*\):nth-child\(n\):not\(\.fade-blur-scroll\)\)/)
   assert.equal(declValue(sharedChromium, 'backdrop-filter'), 'opacity(1)')
 
   for (const selector of ['.fade-x', '.md\\:fade-y']) {
@@ -177,7 +177,7 @@ test('Chromium fade compositing and pure-CSS Bayer dithering stay scoped without
     const chromiumBlock = block('@supports (-webkit-app-region: drag) or (app-region: drag)', gated)
     assert.ok(chromiumBlock, `expected Chromium gate in ${selector}`)
     assert.match(chromiumBlock, /:where\([^)]*:not\(\.fade-blur-frame\):not\(\.fade-blur-scroll\)\)/)
-    assert.match(chromiumBlock, /:where\([^)]*\.fade-blur-frame > :first-child:not\(\.fade-blur-scroll\)\)/)
+    assert.match(chromiumBlock, /:where\(&\.fade-blur-frame > :where\(:first-child:not\(\.fade-blur-surface\), \.fade-blur-surface:first-child \+ \*\):nth-child\(n\):not\(\.fade-blur-scroll\)\)/)
     assert.equal(declValue(chromiumBlock, 'backdrop-filter'), 'opacity(1)')
   }
 

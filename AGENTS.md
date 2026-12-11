@@ -82,7 +82,7 @@ Use regular dependencies instead of `-D` if deploying a runtime SSR server that 
 
 Never place padding (`p-4`), borders (`border`), Tailwind border radius (`rounded-xl`), or shadows (`shadow-*`) on `.fade-blur-scroll`, and avoid placing `transform`, `will-change`, `filter`, or `backdrop-filter` on `.fade-blur-scroll` (so 2-layer progressive pseudo-elements clip cleanly to `.fade-blur-frame`). Keep `padding` off `.fade-blur-frame`, set `--fade-blur-corner-radius` and any `fade-travel-*` on `.fade-blur-frame` instead of relying on `rounded-*`, and move content spacing onto an inner child wrapper.
 
-**Rounded frames (required).** Every `.fade-blur-frame` with a corner radius needs all three of these, or the blur bands darken its corners. The only exception is a frame whose design must stay translucent: skip rule 2 for it and accept faint corner darkening.
+**Rounded frames (required).** Every `.fade-blur-frame` with a corner radius needs all three of these, or the blur bands darken its corners. The exception is a translucent or frosted-glass frame: skip rules 1 and 2 for it.
 
 1. An opaque background on the frame: a color with no transparency, such as `bg-zinc-900`, or an opaque gradient.
 2. `will-change: filter` on the frame (`[will-change:filter]` in Tailwind). It makes the frame the bands' Backdrop Root, so they cannot read the page outside the corner. Do not substitute `filter: brightness(1)` or any other no-op filter: Firefox ignores it. Never add it to a transparent or translucent frame: it leaves the scrolled content sharp under the blur.
@@ -119,6 +119,7 @@ Never place padding (`p-4`), borders (`border`), Tailwind border radius (`rounde
 </div>
 ```
 
+- **Frosted glass (any frame, rounded or not):** never put `backdrop-filter` or `will-change: filter` on `.fade-blur-frame` when it is see-through; it stops the blur bands from blurring the content. Put the glass on a `<div class="fade-blur-surface" aria-hidden="true">` placed as the frame's first child.
 - **Performance default:** Standard (`progressive: false`) or 2-layer precompiled progressive blur works with the 2-div wrapper alone; adding four `<span class="fade-blur-layer" aria-hidden="true"></span>` children inside `.fade-blur-frame` upgrades precompiled progressive blur to 5-layer progressive blur automatically.
 - **CSS Grid parents:** Put `min-w-0` / `grid-template-columns: minmax(0, 1fr)` on parent Grid tracks holding horizontal scrollers.
 
@@ -137,4 +138,5 @@ Run all three checks on the consumer project before concluding:
    - With scroller scrolled off `0` and overflowing:
      - Chromium/Firefox/Safari: `getComputedStyle(scroller).filter` is `none` and `getComputedStyle(frame, "::before").backdropFilter` / `getComputedStyle(frame, "::after").backdropFilter` (or `webkitBackdropFilter`) resolve to `blur(...)`; `.fade-blur-frame::before` and `.fade-blur-frame::after` are reserved for these compositor band overlays (alongside `.fade-blur-scroll::before` / `::after` for zero-DOM 2-layer progressive blur, or four `.fade-blur-layer` spans for 5-layer progressive blur).
    - Every horizontal blur frame carries an explicit `dir="ltr"` or `dir="rtl"` attribute. `tw-fade check` reads only emitted HTML files, so check frames that a client-side app renders here.
-   - On every rounded `.fade-blur-frame` (except a deliberately translucent one), with its scroller not focused: `getComputedStyle(frame).willChange` includes `filter`; `backgroundColor` has no transparency, or `backgroundImage` is an opaque gradient; `borderTopWidth`, `borderRightWidth`, `borderBottomWidth` and `borderLeftWidth` are all `0px`; `outlineStyle` is `none`; and `boxShadow` is `none`.
+   - On a translucent or frosted-glass frame: `getComputedStyle(frame).backdropFilter` and `webkitBackdropFilter` are `none`, `willChange` does not include `filter`, and any glass is on a `.fade-blur-surface` first child.
+   - On every rounded `.fade-blur-frame` (except a deliberately translucent or frosted-glass one), with its scroller not focused: `getComputedStyle(frame).willChange` includes `filter`; `backgroundColor` has no transparency, or `backgroundImage` is an opaque gradient; `borderTopWidth`, `borderRightWidth`, `borderBottomWidth` and `borderLeftWidth` are all `0px`; `outlineStyle` is `none`; and `boxShadow` is `none`.
