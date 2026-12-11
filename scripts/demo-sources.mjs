@@ -11,6 +11,7 @@ const animationSections = [
 ];
 const controlSections = [
   "state",
+  "palette-tooltip",
   "favicon-install",
   "surface-motion",
   "rail",

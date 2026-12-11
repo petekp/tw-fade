@@ -137,10 +137,11 @@ function setFloatingPaletteVisible(nextVisible) {
   if (!nextVisible && floatingSurfacePalette.contains(document.activeElement)) {
     document.activeElement.blur();
   }
+  if (!nextVisible) hidePaletteTooltip();
   floatingSurfacePalette.dataset.visible = String(nextVisible);
   floatingSurfacePalette.setAttribute("aria-hidden", String(!nextVisible));
   for (const control of floatingSurfacePalette.querySelectorAll(
-    '[data-surface-option], input[name="example-effect"], .palette-social-link',
+    '[data-surface-option], input[name="example-effect"], input[name="example-progressive"]',
   )) {
     const isFocusable = control.matches("[data-surface-option]")
       ? control.getAttribute("aria-checked") === "true"

@@ -76,7 +76,8 @@ async function readPaletteRovingState(page) {
       selected: buttons.find((button) => button.getAttribute('aria-checked') === 'true')?.dataset.surfaceOption,
       tabStops: buttons.filter((button) => button.tabIndex === 0).map((button) => button.dataset.surfaceOption),
       focused: document.activeElement?.dataset.surfaceOption,
-      effectTabStops: Array.from(palette.querySelectorAll('input[name="example-effect"]')).filter(input => input.tabIndex === 0).map(input => input.value),
+      focusedEffect: document.activeElement?.name === 'example-effect' ? document.activeElement.value : undefined,
+      effectTabStops: Array.from(palette.querySelectorAll('input[name="example-effect"], input[name="example-progressive"]')).filter(input => input.tabIndex === 0).map(input => input.value),
     }
   })
 }
@@ -93,9 +94,13 @@ async function checkSurfacePickerRovingTab(page, label) {
   assert(firstReveal.selected === 'graphite' && firstReveal.tabStops.join() === 'graphite',
     `${label}: first reveal keeps one Tab stop on the selected swatch`, JSON.stringify(firstReveal))
   await page.keyboard.press('Tab')
+  const firstEffectEntry = await readPaletteRovingState(page)
+  assert(firstEffectEntry.focusedEffect === 'fade',
+    `${label}: Tab enters the first reveal on the selected effect`, JSON.stringify(firstEffectEntry))
+  await page.keyboard.press('Tab')
   const firstEntry = await readPaletteRovingState(page)
   assert(firstEntry.focused === 'graphite' && firstEntry.tabStops.join() === 'graphite',
-    `${label}: Tab enters the first reveal on its selected swatch`, JSON.stringify(firstEntry))
+    `${label}: the next Tab reaches the selected swatch`, JSON.stringify(firstEntry))
 
   await page.locator('[data-surface-option="cobalt"]').click()
   await page.waitForFunction(() => document.documentElement.dataset.surface === 'cobalt')
@@ -114,9 +119,10 @@ async function checkSurfacePickerRovingTab(page, label) {
   assert(secondReveal.selected === 'cobalt' && secondReveal.tabStops.join() === 'cobalt',
     `${label}: second reveal keeps one Tab stop on the changed selection`, JSON.stringify(secondReveal))
   await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
   const secondEntry = await readPaletteRovingState(page)
   assert(secondEntry.focused === 'cobalt' && secondEntry.tabStops.join() === 'cobalt',
-    `${label}: Tab enters the second reveal on its selected swatch`, JSON.stringify(secondEntry))
+    `${label}: the second reveal reaches its selected swatch after the effects`, JSON.stringify(secondEntry))
 
   await page.locator('[data-surface-option="graphite"]').click()
   await page.waitForFunction(() => document.documentElement.dataset.surface === 'graphite')
@@ -330,7 +336,8 @@ async function checkExampleEffects(page, label) {
   }))
   const positions = await frames.evaluateAll((elements) => elements.map((frame) => [frame.firstElementChild.scrollTop, frame.firstElementChild.scrollLeft]))
   const fade = controls.locator('input[value="fade"]')
-  const steps = [[() => blur.check(), 'Both', true, true], [() => fade.uncheck(), 'Blur', false, true], [() => fade.check(), 'Both', true, true], [() => blur.uncheck(), 'Fade', true, false]]
+  const both = controls.locator('input[value="both"]')
+  const steps = [[() => both.check(), 'Both', true, true], [() => blur.check(), 'Blur', false, true], [() => both.check(), 'Both', true, true], [() => fade.check(), 'Fade', true, false]]
   for (const [toggle, mode, opacity, blurred] of steps) {
     await toggle()
     await page.waitForFunction(({ opacity, blurred }) => [...document.querySelectorAll('[data-example-axis]')].every((frame) => {
@@ -362,7 +369,7 @@ async function checkExampleEffects(page, label) {
     assert(await page.locator(`[data-advanced-effects] input[value="${mode.toLowerCase()}"]`).isChecked(), `${label}: the advanced effect follows the palette ${mode}`)
   }
   await fade.click()
-  assert(await fade.isChecked(), `${label}: the last active effect stays on`)
+  assert(await fade.isChecked(), `${label}: choosing the selected effect again keeps it`)
   const progressive = controls.locator('input[value="progressive"]')
   assert(await progressive.isDisabled(), `${label}: progressive blur needs blur`)
   await blur.focus()
@@ -379,22 +386,32 @@ async function checkExampleEffects(page, label) {
   assert(progressiveState.switched && progressiveState.advanced.startsWith('progressive-'), `${label}: the advanced switch follows progressive blur`, JSON.stringify(progressiveState))
   await progressive.uncheck()
   await page.mouse.move(0, 0)
-  await blur.focus()
+  await progressive.focus()
+  await page.keyboard.press('Shift+Tab')
   const tooltip = page.getByRole('tooltip', { name: 'Blur', exact: true })
-  assert(await tooltip.isVisible(), `${label}: focused effect explains its icon`)
+  assert(await tooltip.isVisible(), `${label}: keyboard focus on an effect explains its icon`)
   const bounds = await tooltip.boundingBox()
   assert(bounds && bounds.x >= 0 && bounds.x + bounds.width <= page.viewportSize().width, `${label}: effect tooltip stays within the viewport`)
   assert(await blur.evaluate(input => input.tabIndex === 0), `${label}: each available effect toggle is a Tab stop`)
   await page.keyboard.press('Escape')
-  assert(!(await tooltip.isVisible()), `${label}: Escape dismisses the tooltip without changing the effect`)
+  await tooltip.waitFor({ state: 'hidden', timeout: 1000 })
   assert(await blur.isChecked(), `${label}: dismissing the tooltip preserves selection`)
   if (await page.evaluate(() => matchMedia('(hover: hover)').matches)) {
     await blur.hover()
+    await tooltip.waitFor({ state: 'visible', timeout: 1000 })
     await tooltip.hover()
     assert(await tooltip.isVisible(), `${label}: pointer can enter the effect tooltip without dismissing it`)
+    await blur.hover()
+    await page.mouse.down()
+    await page.mouse.up()
+    await tooltip.waitFor({ state: 'hidden', timeout: 1000 })
+    await page.mouse.move(0, 0)
+    await page.waitForTimeout(700)
+    assert(!(await tooltip.isVisible()), `${label}: a clicked effect's tooltip stays hidden after the pointer leaves`)
+    await blur.check()
   }
 
-  await blur.uncheck()
+  await fade.check()
 }
 
 const DOCUMENTED_CORNER_RIM_LEVELS = 0.1 * 255
@@ -405,10 +422,9 @@ async function checkExampleBlurPixels(page, label) {
   const palette = page.locator('[data-floating-surface-palette]')
   await exposePalette(page)
   async function selectEffect(name) {
-    const [on, off] = name === 'Blur' ? ['blur', 'fade'] : ['fade', 'blur']
+    const on = name === 'Blur' ? 'blur' : 'fade'
     await palette.evaluate(element => { element.style.visibility = '' })
     await controls.locator(`input[value="${on}"]`).check()
-    await controls.locator(`input[value="${off}"]`).uncheck()
     await palette.evaluate(element => { element.style.visibility = 'hidden' })
   }
   await selectEffect('Blur')
