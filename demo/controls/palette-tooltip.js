@@ -1,5 +1,5 @@
 const paletteTooltip = floatingSurfacePalette?.querySelector("[data-palette-tooltip]");
-const PALETTE_TOOLTIP_OPEN_DELAY_MS = 450;
+const PALETTE_TOOLTIP_OPEN_DELAY_MS = 225;
 const PALETTE_TOOLTIP_WARM_MS = 300;
 const PALETTE_TOOLTIP_CLOSE_DELAY_MS = 90;
 let paletteTooltipTarget = null;
