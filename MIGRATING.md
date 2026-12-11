@@ -1,6 +1,14 @@
 # Migrating tw-fade
 
-Use the [0.9.0 migration](#migrating-to-090) for independent opacity and blur controls. The [0.6.x to 0.7+ procedure](#migrating-from-tw-fade-06x-to-07) covers the earlier direction and travel renames. Apply required migrations in release order.
+Use the [0.12.0 migration](#migrating-to-0120) for the stricter `tw-fade check`. Use the [0.9.0 migration](#migrating-to-090) for independent opacity and blur controls. The [0.6.x to 0.7+ procedure](#migrating-from-tw-fade-06x-to-07) covers the earlier direction and travel renames. Apply required migrations in release order.
+
+## Migrating to 0.12.0
+
+`tw-fade check` now fails a horizontal blur frame whose `.fade-blur-frame` has no explicit `dir` attribute. A horizontal frame is one whose scroller uses `fade-blur-x` or a named profile with `axis: "x"`. Add `dir="ltr"` or `dir="rtl"` to the frame. The setup guide already required it; `check` now enforces it.
+
+`check` also finds named profile classes such as `fade-blur-rail`. A page that uses only a named profile now fails `check` when it does not load the precompiled blur stylesheet.
+
+No other change needs action. To stop the blur bands from darkening rounded corners, follow the rounded-frame guidance in the [blur setup](./BLUR-SETUP.md#add-the-wrapper): an opaque frame background, `will-change: filter` on the frame, and any border on a wrapper.
 
 ## Adopting generated blur
 

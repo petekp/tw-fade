@@ -31,11 +31,13 @@ Automatic setup supports npm projects (plus pre-installed pnpm/yarn/bun workspac
   </div>
 </div>
 
-<!-- Tailwind v4 retrofit (use [--fade-blur-corner-radius:...] instead of rounded-*) -->
-<div class="fade-blur-frame [--fade-blur-corner-radius:12px] border border-zinc-800 bg-zinc-900 shadow-lg [will-change:filter]">
-  <div class="fade-blur-scroll fade-y fade-blur-y h-96" tabindex="0" aria-label="Messages">
-    <div class="p-4">
-      <!-- Your existing content and interactive children -->
+<!-- Tailwind v4 retrofit: the border goes on a wrapper, never on the frame -->
+<div class="rounded-[13px] border border-zinc-800 shadow-lg">
+  <div class="fade-blur-frame [--fade-blur-corner-radius:12px] bg-zinc-900 [will-change:filter]">
+    <div class="fade-blur-scroll fade-y fade-blur-y h-96" tabindex="0" aria-label="Messages">
+      <div class="p-4">
+        <!-- Your existing content and interactive children -->
+      </div>
     </div>
   </div>
 </div>
@@ -52,13 +54,15 @@ Automatic setup supports npm projects (plus pre-installed pnpm/yarn/bun workspac
 .content { padding: 1rem; }
 ```
 
-The frame owns backgrounds, equal-radius round corners, shadows, `fade-travel-*`, zero-specificity `min-inline-size: 0`, and the scroller's keyboard focus outline. The inner div owns scrolling and clips the effect. The renderer adds no background, padding, or rim. Keep padding and borders off these structural elements, keep `transform`, `will-change`, `filter`, and `backdrop-filter` off `.fade-blur-scroll`, and place content spacing inside the scroller. Inside CSS Grid containers without explicit `minmax(0, 1fr)` columns (or fixed widths), implicit `auto` grid tracks can still expand horizontal scrollers to content width unless constrained.
+The frame owns backgrounds, equal-radius round corners, shadows, `fade-travel-*`, zero-specificity `min-inline-size: 0`, and the scroller's keyboard focus outline. The inner div owns scrolling and clips the effect. The renderer adds no background, padding, or rim. Keep padding and borders off these structural elements (put a border on a wrapper, as in the Tailwind example), keep `transform`, `will-change`, `filter`, and `backdrop-filter` off `.fade-blur-scroll`, and place content spacing inside the scroller. Inside CSS Grid containers without explicit `minmax(0, 1fr)` columns (or fixed widths), implicit `auto` grid tracks can still expand horizontal scrollers to content width unless constrained.
 
 Add `fade-y` beside `fade-blur-y` for both effects. Precompiled scrollers match literal unprefixed `fade-blur-always` and `fade-blur-none` mode classes, along with `-x` and `-y` axis forms, directly on the scrolling child. `fade-scrollbar-safe-*` shields classic scrollbars from opacity masks and backdrop blur gutters on either wrapper element. Put authored shadows on the frame. Style its focus outline with `.card:has(> .messages:focus-visible)`.
 
 Across Chromium, Firefox, and Safari 26+, the precompiled setup renders blur through hardware-composited `backdrop-filter` band overlays sized to each active edge strip (`::before` and `::after` on `.fade-blur-frame` for standard blur, automatically adding `.fade-blur-scroll::before`/`::after` for zero-DOM 2-layer progressive blur, or upgrading to 5-layer progressive blur if four `.fade-blur-layer` spans are present inside `.fade-blur-frame`). Composited descendants (`will-change: transform`, animations, video, canvas) stay blurred at frame rate; transparent frame backgrounds also soften inside edge bands, and bright-on-dark rounded corners can show a subtle `0.10` corner rim. Older Safari and Firefox releases lacking the required CSS features keep opacity fading only.
 
-The blur bands can darken a rounded frame's corners, because the blur reads the page just outside the curve. Give the frame an opaque `background-color` and add `will-change: filter`. It changes nothing visible. It stops the bands from reading anything outside the frame, in Chromium, Firefox and Safari. Firefox ignores a filter that changes nothing, such as `filter: brightness(1)`, so it doesn't work there. Add `will-change: filter` only with an opaque background: on a transparent or translucent frame it leaves the scrolled content sharp under the blur.
+The blur bands can darken a rounded frame's corners, because the blur reads the page just outside the curve. Give the frame an opaque `background-color` and add `will-change: filter`. The frame then becomes the bands' Backdrop Root, so they read only the frame and its content, in Chromium, Firefox and Safari. Firefox ignores a filter that changes nothing, such as `filter: brightness(1)`, so use `will-change`. Add it only with an opaque background: on a transparent or translucent frame it leaves the scrolled content sharp under the blur. The frame looks the same, but the browser gives it its own compositing layer, and a `backdrop-filter` inside the frame can no longer read past it.
+
+The bands also read everything the frame paints, so a `border`, `outline` or `box-shadow` ring on the frame tints the corners. Put a border on a wrapper around the frame instead, with a border radius equal to the frame's `--fade-blur-corner-radius` plus the border width. A drop shadow can stay on the frame.
 
 `@media (prefers-reduced-transparency: reduce)` disables blur in Chromium and Firefox while keeping opacity fades active. Safari does not yet expose the operating system Reduced Transparency setting to CSS. `@media (forced-colors: active)` disables blur in High Contrast modes.
 
