@@ -494,11 +494,10 @@
         var(--demo-text-primary) 14%
     );
     --tooltip-edge: rgb(255 255 255 / 0.09);
-    --tooltip-gap: 0.75rem;
     --tooltip-shift: 0.25rem;
     position: absolute;
     top: var(--tooltip-anchor-y, 50%);
-    right: calc(100% + var(--tooltip-gap));
+    right: calc(100% + 0.75rem);
     z-index: 3;
     padding: 0.4375rem 0.625rem;
     border: 1px solid var(--tooltip-edge);
@@ -541,7 +540,7 @@
     position: absolute;
     top: 0;
     left: 100%;
-    width: var(--tooltip-gap);
+    width: 0.75rem;
     height: 100%;
 }
 
@@ -596,7 +595,7 @@
     .palette-tooltip {
         top: auto;
         right: auto;
-        bottom: calc(100% + var(--tooltip-gap));
+        bottom: calc(100% + 0.75rem);
         left: var(--tooltip-anchor-x, 50%);
         transform: translate(-50%, var(--tooltip-shift));
     }
@@ -618,6 +617,6 @@
         top: 100%;
         left: 0;
         width: 100%;
-        height: var(--tooltip-gap);
+        height: 0.75rem;
     }
 }
