@@ -148,18 +148,18 @@ function bounceInstallCheckIcon() {
   );
 }
 
-function flashInstallCommand() {
-  if (!installCommand) return;
-  window.clearTimeout(installCommandFlashTimer);
+function flashInstallLabel() {
+  if (!installLabel) return;
+  window.clearTimeout(installLabelFlashTimer);
 
   if (prefersReducedSurfaceMotion()) {
-    installCommand.classList.remove("is-flashing");
+    installLabel.classList.remove("is-flashing");
     return;
   }
 
-  installCommand.classList.add("is-flashing");
-  installCommandFlashTimer = window.setTimeout(() => {
-    installCommand.classList.remove("is-flashing");
+  installLabel.classList.add("is-flashing");
+  installLabelFlashTimer = window.setTimeout(() => {
+    installLabel.classList.remove("is-flashing");
   }, 160);
 }
 

@@ -215,7 +215,7 @@
                             id="tw-shimmer-tooltip"
                             class="creator-note-tooltip support-tooltip"
                             role="tooltip"
-                            >CSS-only shimmer effects, with 500k+ weekly npm
+                            >CSS-only shimmer effects, with 3.7M monthly npm
                             downloads.</span
                         >
                     </span>.
@@ -226,15 +226,15 @@
                         aria-hidden="true"
                         data-install-sweep
                     ></span>
-                    <code
-                        class="install-command mono-copy font-mono"
-                        data-install-command
-                        >npm i tw-fade</code
+                    <span
+                        class="install-label mono-copy font-mono"
+                        data-install-label
+                        >Copy agent prompt</span
                     >
                     <button
                         class="install-copy-button"
                         type="button"
-                        aria-label="Copy npm install command"
+                        aria-label="Copy agent prompt"
                         data-copy-install
                     >
                         <span
@@ -262,9 +262,22 @@
                         </span>
                     </button>
                 </div>
+                <template data-agent-prompt>Set up tw-fade in this project.
+
+Follow the agent setup guide at https://github.com/petekp/tw-fade/blob/main/AGENTS.md. It covers how to inspect the project, which setup path to choose, the markup pattern, and the checks to run before you finish.
+
+Ask me which scroll containers to apply it to, and which effect each should use: a fade, a blur, or both, and whether the blur should be standard or progressive.</template>
                 <p class="install-copy-error" data-copy-install-error hidden>
-                    Copy failed. Select the command and copy it.
+                    Copy failed. Select the prompt below and copy it.
                 </p>
+                <textarea
+                    class="install-prompt-fallback"
+                    data-agent-prompt-fallback
+                    readonly
+                    rows="7"
+                    aria-label="Agent prompt"
+                    hidden
+                ></textarea>
                 <p
                     class="visually-hidden"
                     aria-live="polite"
