@@ -2747,11 +2747,11 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n):not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
-    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
       mask-repeat: no-repeat;
@@ -3043,11 +3043,11 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n):not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
-    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
       mask-repeat: no-repeat;
@@ -3326,11 +3326,11 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n):not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
-    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
       mask-repeat: no-repeat;
@@ -3598,11 +3598,11 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n):not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
-    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
       mask-repeat: no-repeat;
@@ -3872,11 +3872,11 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n):not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
-    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
       mask-repeat: no-repeat;
@@ -4140,11 +4140,11 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n):not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
-    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
       mask-repeat: no-repeat;
@@ -4407,11 +4407,11 @@
         #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
     );
     @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :first-child:not(.fade-blur-scroll)) {
+      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n):not(.fade-blur-scroll)) {
         backdrop-filter: opacity(1);
       }
     }
-    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :first-child {
+    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
       mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
       mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
       mask-repeat: no-repeat;
@@ -5266,7 +5266,7 @@
     timeline-scope: --tw-fade-y, --tw-fade-inline;
     --tw-fade-scroll-y: --tw-fade-y;
     --tw-fade-scroll-inline: --tw-fade-inline;
-    & > :first-child {
+    & > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n) {
       scroll-timeline: --tw-fade-y y, --tw-fade-inline inline;
       anchor-name: --tw-fade-blur;
     }
@@ -5277,7 +5277,7 @@
       --tw-fade-r: 1;
     }
   }
-  :where(.fade-blur-frame > :first-child) {
+  :where(.fade-blur-frame > :where(:first-child:not(.fade-blur-surface), .fade-blur-surface:first-child + *):nth-child(n)) {
     --tw-fade-travel: inherit;
     --tw-fade-scrollbar: inherit;
     --tw-fade-scrollbar-block: inherit;
@@ -5304,6 +5304,13 @@
   overflow: auto;
 }
 .tw-fade-generated::after, .tw-fade-generated > .fade-blur-layer {
+  border-radius: inherit;
+}
+.fade-blur-frame > .fade-blur-surface:first-child {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   border-radius: inherit;
 }
 .tw-fade-generated:is(.fade-blur-y,.fade-blur-top,.fade-blur-bottom) {
@@ -5343,17 +5350,22 @@
       z-index: var(--tw-band-order, 1000);
       backdrop-filter: blur(calc(var(--tw-band-strength) * var(--tw-band-factor, 1)));
       -webkit-backdrop-filter: blur(calc(var(--tw-band-strength) * var(--tw-band-factor, 1)));
-      mask: linear-gradient(to var(--tw-band-direction), rgb(0 0 0 / min(1, calc(var(--tw-band-amount) * var(--tw-fade-onset, 8)))) 0 calc(100% * var(--tw-band-amount) * var(--tw-band-solid, .5)), transparent calc(100% * var(--tw-band-amount)));
+      mask: linear-gradient(to var(--tw-band-direction), rgb(0 0 0 / min(1, calc(var(--tw-band-amount) * var(--tw-fade-onset, 8)))) 0 calc(100% * var(--tw-band-amount) * var(--tw-band-solid, .5)), transparent calc(100% * var(--tw-band-amount)))var(--tw-band-corner-masks,);
+      mask-composite: intersect;
     }
     &::before, & > .fade-blur-layer::before, & > .fade-blur-scroll::before {
       --tw-band-inset: var(--tw-band-leading-inset, 0 var(--tw-band-right) auto var(--tw-band-left));
       --tw-band-direction: var(--tw-band-leading-direction, bottom);
       --tw-band-amount: var(--tw-band-leading);
+      --tw-band-corner-a: calc(0px - var(--tw-band-left)) 0px;
+      --tw-band-corner-b: var(--tw-band-leading-corner, calc(100% + var(--tw-band-right)) 0px);
     }
     &::after, & > .fade-blur-layer::after, & > .fade-blur-scroll::after {
       --tw-band-inset: var(--tw-band-trailing-inset, auto var(--tw-band-right) var(--tw-band-bottom) var(--tw-band-left));
       --tw-band-direction: var(--tw-band-trailing-direction, top);
       --tw-band-amount: var(--tw-band-trailing);
+      --tw-band-corner-a: calc(100% + var(--tw-band-right)) calc(100% + var(--tw-band-bottom));
+      --tw-band-corner-b: var(--tw-band-trailing-corner, calc(0px - var(--tw-band-left)) calc(100% + var(--tw-band-bottom)));
     }
     & > .fade-blur-scroll::before, & > .fade-blur-scroll::after {
       position: fixed;
@@ -5361,6 +5373,13 @@
       --tw-band-factor: .45;
       --tw-band-solid: .55;
       --tw-band-extent: 1;
+    }
+    &:has(> .fade-blur-surface:first-child) {
+      &::before, &::after, & > .fade-blur-layer::before, & > .fade-blur-layer::after, & > .fade-blur-scroll::before, & > .fade-blur-scroll::after {
+        --tw-band-corner-masks: ,
+          radial-gradient(circle at var(--tw-band-corner-a), transparent calc(var(--fade-blur-corner-radius, 0px) * .83), #000 calc(var(--fade-blur-corner-radius, 0px) * 1.44)),
+          radial-gradient(circle at var(--tw-band-corner-b), transparent calc(var(--fade-blur-corner-radius, 0px) * .83), #000 calc(var(--fade-blur-corner-radius, 0px) * 1.44));
+      }
     }
     &:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer)) {
       --tw-band-inner: none;

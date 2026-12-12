@@ -18,6 +18,14 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 **Migration:** None.
 
+### Added
+
+- `.fade-blur-surface` is an optional first child of `.fade-blur-frame` that paints the frame's surface, such as frosted glass, under the scroller and the blur bands. A `backdrop-filter` on the frame itself stopped the bands from blurring; on the surface, glass cards keep their edge blur. On such frames the bands fade out near the rounded corners, so the page outside them does not show through as a haze. See the [blur setup](./BLUR-SETUP.md#add-the-wrapper).
+
+### Changed
+
+- `surface` is now a reserved profile name, because a profile named `surface` would compile `.fade-blur-surface`.
+
 ## [0.12.0] - 2026-12-11
 
 **Migration:** If `tw-fade check` now reports a horizontal blur frame without `dir`, or a page that uses a named profile without the blur stylesheet link, fix it as [migrating to 0.12.0](./MIGRATING.md#migrating-to-0120) describes.
