@@ -20,7 +20,7 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 ### Added
 
-- `.fade-blur-surface` is an optional first child of `.fade-blur-frame` that paints the frame's surface, such as frosted glass, under the scroller and the blur bands. A `backdrop-filter` on the frame itself stopped the bands from blurring; on the surface, glass cards keep their edge blur. See the [blur setup](./BLUR-SETUP.md#add-the-wrapper).
+- `.fade-blur-surface` is an optional first child of `.fade-blur-frame` that paints the frame's surface, such as frosted glass, under the scroller and the blur bands. A `backdrop-filter` on the frame itself stopped the bands from blurring; on the surface, glass cards keep their edge blur. On such frames the bands fade out near the rounded corners, so the page outside them does not show through as a haze. See the [blur setup](./BLUR-SETUP.md#add-the-wrapper).
 
 ### Changed
 
