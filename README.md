@@ -114,7 +114,7 @@ Use a blur selector such as `fade-blur-y` for blur without opacity fading. Add a
 
 Use the [precompiled setup](./BLUR-SETUP.md) for Vite apps or [standalone CLI](./docs/blur-manual.md) for Next.js, Astro, SvelteKit, Nuxt, or plain HTML. Both preserve interactive framework and DOM children. In npm + Vite HTML apps, run `npx tw-fade init --dry-run` then `npx tw-fade init --yes` to install the build integration. Standard blur is the default; progressive blur is optional (`progressive: true`).
 
-Give a rounded blur frame an opaque `background-color` and `will-change: filter`, and put any border or shadow on a wrapper around it. Without these, the blur bands can darken the corners. See the [rendering limits](./BLUR.md#browser-rendering-limits).
+Give a rounded blur frame an opaque `background-color` and `will-change: filter`, and put any border or shadow on a wrapper around it. Without these, the blur bands can darken the corners. For a frosted-glass card, put the glass on a `.fade-blur-surface` child instead of the frame. See the [rendering limits](./BLUR.md#browser-rendering-limits) and the [blur setup](./BLUR-SETUP.md#add-the-wrapper).
 
 Use the [per-instance SSR generator](./BLUR.md) when building trusted HTML strings on the server with custom per-frame `size`, individual edges, or `cornerRadius`.
 

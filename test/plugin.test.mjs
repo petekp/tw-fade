@@ -27,7 +27,7 @@ import {
 } from './helpers/plugin-css.mjs'
 
 test('standalone inventory contains the complete named API and stays within budget', () => {
-  assert.equal(new Set(PUBLIC_CLASSES).size, 195)
+  assert.equal(new Set(PUBLIC_CLASSES).size, 196)
   assert.deepEqual([...classSelectors()].sort(), [...PUBLIC_CLASSES].sort())
   for (const name of REJECTED_CLASSES) {
     assert.equal(block(escaped(name)), null, `standalone must not emit ${name}`)

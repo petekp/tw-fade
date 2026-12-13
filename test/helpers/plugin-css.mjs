@@ -17,7 +17,7 @@ export const directions = ['fade', ...SCOPES.slice(1).map((scope) => `fade-${sco
 export const blurDirections = directions.map((name) => name.replace('fade', 'fade-blur'))
 export const modeNames = ['fade', 'fade-blur'].flatMap((effect) => SCOPES.flatMap((scope) => ['always', 'auto', 'none'].map((mode) => `${effect}-${mode}${suffix(scope)}`)))
 export const PUBLIC_CLASSES = [
-  ...directions, ...blurDirections, ...modeNames, 'fade-blur-layer', 'fade-blur-frame', 'fade-blur-scroll',
+  ...directions, ...blurDirections, ...modeNames, 'fade-blur-layer', 'fade-blur-frame', 'fade-blur-scroll', 'fade-blur-surface',
   ...['sm', 'md', 'lg'].map((strength) => `fade-blur-${strength}`),
   ...SCOPES.flatMap((scope) => SCALE.map(([step]) => `fade-size${suffix(scope)}-${step}`)),
   ...SCOPES.flatMap((scope) => [...SCALE.map(([step]) => step), 'var'].map((step) => `fade-clear${suffix(scope)}-${step}`)),
