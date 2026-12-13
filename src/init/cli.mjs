@@ -13,9 +13,18 @@ async function main() {
     return;
   }
   if (!command || command === "--help" || command === "-h") {
-    console.log(
-      "tw-fade init [--yes] [--dry-run] [--preset tf1.…] [--undo]\ntw-fade preset [--decode tf1.…]\ntw-fade check [--dist <dir>] [--json]\ntw-fade generate [--config <path>] [options]\n\nAutomatic Vite setup works for npm client-side HTML apps (and pre-installed workspaces).\nFor pnpm/yarn/bun or custom Vite setups, add `twFade()` from 'tw-fade/vite'.\nFor plain HTML or SSR frameworks: tw-fade generate --help",
-    );
+    console.log(`tw-fade init [--yes] [--dry-run] [--preset tf1.…] [--undo]
+tw-fade preset [--decode tf1.…]
+tw-fade check [--dist <dir>] [--json]
+tw-fade generate [--config <path>] [options]
+
+Opacity only needs CSS. Import tw-fade in Tailwind v4 or load tw-fade/css.
+For precompiled blur, choose one integration.
+  npm + Vite HTML app     tw-fade init --dry-run
+  Other Vite HTML apps    Add twFade() from 'tw-fade/vite' to plugins.
+  Static HTML or SSR      tw-fade generate --help
+
+See AGENTS.md in the installed tw-fade package for markup and verification.`);
     return;
   }
   if (command === "generate") {
@@ -48,11 +57,19 @@ async function main() {
   }
   if (values.help) {
     const usage = {
-      init: "Usage: tw-fade init [--yes] [--dry-run] [--preset tf1.…] [--undo]\n\nConfigure an npm + Vite client-side HTML app to generate precompiled blur CSS.\nPass --undo to remove init-managed wrapper files and restore original scripts.",
+      init: `Usage: tw-fade init [--yes] [--dry-run] [--preset tf1.…] [--undo]
+
+Configure precompiled blur for a Vite HTML app with standard dev and build scripts.
+Preview with --dry-run. Use --yes to apply without a prompt.
+Use --undo to restore scripts and remove the helper. The package and settings stay installed.`,
       preset:
         "Usage: tw-fade preset [--decode tf1.…]\n\nExport the current tw-fade configuration as a preset code, or decode one to JSON.",
-      check:
-        "Usage: tw-fade check [--dist <dir>] [--json]\n\nValidate tw-fade.config.json, installer defaults, direct tw-fade/vite setup, or built HTML/asset output.",
+      check: `Usage: tw-fade check [--dist <dir>] [--json]
+
+Check precompiled blur settings. Inline Vite profiles require a build.
+Pass --dist the built site root to check emitted HTML and CSS.
+For server-rendered pages, pass the generate output directory to check assets.
+When checkedHtml is 0, no pages were checked. Verify rendered frames in a browser.`,
     };
     console.log(usage[command]);
     return;

@@ -1,8 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { parse } from "parse5";
-import { defaultConfig, normalizeConfig } from "./config.mjs";
-import { compileArtifacts } from "./artifacts.mjs";
+import { normalizeConfig, profileClass } from "./config.mjs";
 import {
   root,
   configName,
@@ -13,347 +12,329 @@ import {
   projectConfiguration,
 } from "./fs-utils.mjs";
 
-async function findDirectPluginConfig() {
+async function hasDirectPlugin() {
   for (const file of viteConfigFiles) {
     const content = await readOptionalFile(path.join(root, file));
-    if (content !== null && /['"]tw-fade\/vite['"]/.test(content)) {
-      return { file, content };
-    }
+    if (content !== null && /['"]tw-fade\/vite['"]/.test(content)) return true;
   }
-  return null;
+  return false;
 }
 
-async function collectHtmlFiles(dir) {
-  const results = [];
-  async function visit(current, depth) {
-    if (depth > 8) return;
+async function readSetup() {
+  const configText = await read(configName);
+  if (configText !== null) {
+    return { mode: "config", config: normalizeConfig(JSON.parse(configText)) };
+  }
+  try {
+    return { mode: "init-default", config: await projectConfiguration() };
+  } catch (error) {
+    if (await hasDirectPlugin()) return { mode: "direct-plugin" };
+    return { error };
+  }
+}
+
+async function collectOutput(distRoot) {
+  const html = [];
+  const manifests = [];
+  async function visit(current) {
     const entries = await fs.readdir(current, { withFileTypes: true });
     for (const entry of entries) {
       if (entry.name === "node_modules" || entry.name.startsWith(".git"))
         continue;
       const full = path.join(current, entry.name);
-      if (entry.isDirectory()) await visit(full, depth + 1);
-      else if (entry.isFile() && entry.name.endsWith(".html"))
-        results.push(full);
+      if (entry.isDirectory()) await visit(full);
+      if (!entry.isFile()) continue;
+      if (entry.name.endsWith(".html")) html.push(full);
+      if (
+        entry.name === "tw-fade-manifest.json" ||
+        full === path.join(distRoot, "tw-fade/manifest.json")
+      ) {
+        manifests.push(full);
+      }
     }
   }
-  await visit(dir, 0);
-  return results.sort();
+  await visit(distRoot);
+  return { html: html.sort(), manifests: manifests.sort() };
 }
 
-async function resolveDistAsset(
-  distRoot,
-  htmlDir,
-  rawHref,
-  appBasePrefix = null,
-) {
-  if (!rawHref || /^data:/i.test(rawHref) || /^https?:\/\//i.test(rawHref)) {
-    return null;
-  }
-  const cleanHref = rawHref.split(/[?#]/)[0];
-  const candidates = [];
-  if (cleanHref.startsWith("/")) {
-    candidates.push(path.join(distRoot, cleanHref.slice(1)));
-    if (
-      appBasePrefix &&
-      appBasePrefix !== "/" &&
-      cleanHref.startsWith(appBasePrefix)
-    ) {
-      candidates.push(path.join(distRoot, cleanHref.slice(appBasePrefix.length)));
-    }
-  } else {
-    candidates.push(path.resolve(htmlDir, cleanHref));
-  }
-  for (const candidate of candidates) {
-    if (!candidate.startsWith(distRoot + path.sep) && candidate !== distRoot)
-      continue;
-    const stat = await fs.stat(candidate).catch(() => null);
-    if (stat?.isFile()) return candidate;
-  }
-  return false;
+function profileList(config) {
+  return Object.entries(config.profiles).map(([name, profile]) => ({
+    name,
+    className: profileClass(name, profile),
+    ...profile,
+  }));
 }
 
-async function verifyDistOutput(
-  distArg,
-  manifestHint = null,
-  configuredProfiles = [],
-) {
-  const distRoot = path.resolve(root, distArg);
-  const stat = await fs.stat(distRoot).catch(() => null);
-  if (!stat?.isDirectory()) {
-    throw new Error(`Build output directory not found: ${distArg}`);
-  }
-  const viteManifestText = await readOptionalFile(
-    path.join(distRoot, "tw-fade/manifest.json"),
-  );
-  const standaloneManifestText = await readOptionalFile(
-    path.join(distRoot, "tw-fade-manifest.json"),
-  );
-  const manifest = viteManifestText
-    ? {
-        kind: "vite",
-        prefix: "tw-fade",
-        data: JSON.parse(viteManifestText),
-      }
-    : standaloneManifestText
-      ? {
-          kind: "standalone",
-          prefix: "",
-          data: JSON.parse(standaloneManifestText),
-        }
-      : manifestHint;
-
-  const resolvedProfiles =
-    manifest?.data?.profiles?.length > 0
-      ? manifest.data.profiles
-      : configuredProfiles;
-  const knownProfileClasses = new Set(
-    resolvedProfiles.map((profile) => profile.className).filter(Boolean),
-  );
-  const horizontalClasses = new Set([
-    "fade-blur-x",
-    ...resolvedProfiles
-      .filter((profile) => profile.axis === "x")
-      .map((profile) => profile.className)
-      .filter(Boolean),
-  ]);
-
-  const htmlFiles = await collectHtmlFiles(distRoot);
-  const missingAssets = [];
-  const errors = [];
-
-  if (manifest?.kind === "vite" && manifest.data?.stylesheet) {
-    const cssPath = path.join(distRoot, "tw-fade", manifest.data.stylesheet);
-    if (!(await fs.stat(cssPath).catch(() => null))?.isFile()) {
-      missingAssets.push(`tw-fade/${manifest.data.stylesheet}`);
-    }
-  }
-  if (manifest?.kind === "standalone" && manifest.data?.files) {
-    for (const fileName of Object.keys(manifest.data.files)) {
-      const p = path.join(distRoot, fileName);
-      if (!(await fs.stat(p).catch(() => null))?.isFile()) {
-        missingAssets.push(fileName);
-      }
-    }
-  }
-
-  for (const htmlFile of htmlFiles) {
-    const htmlDir = path.dirname(htmlFile);
-    const relHtml = path.relative(distRoot, htmlFile) || "index.html";
-    const html = await fs.readFile(htmlFile, "utf8");
-    const doc = parse(html);
-    const nodes = walkHtml(doc);
-    const getAttr = (node, name) =>
-      node.attrs?.find((a) => a.name === name)?.value;
-    const classTokens = (node) =>
-      (getAttr(node, "class") ?? "").split(/\s+/).filter(Boolean);
-
-    const cssLinks = nodes.filter(
-      (n) =>
-        n.tagName === "link" &&
-        getAttr(n, "rel") === "stylesheet" &&
-        (getAttr(n, "data-tw-fade-css") !== undefined ||
-          /(?:^|\/)(?:blur(?:-[a-f0-9]{16})?\.css)$/.test(
-            (getAttr(n, "href") ?? "").split(/[?#]/)[0],
-          )),
+async function readManifest(file) {
+  const data = JSON.parse(await fs.readFile(file, "utf8"));
+  const vite = path.basename(file) === "manifest.json";
+  const validStylesheet = vite
+    ? /^blur-[a-f0-9]{16}\.css$/.test(data?.stylesheet)
+    : data?.format === "tw-fade-precompiled-v1" && data.files?.["blur.css"];
+  const validProfiles =
+    Array.isArray(data?.profiles) &&
+    data.profiles.length > 0 &&
+    data.profiles.every(
+      (item) =>
+        typeof item?.name === "string" &&
+        ["x", "y"].includes(item.axis) &&
+        item.className === profileClass(item.name, item),
     );
-    let appBasePrefix = null;
-    for (const link of cssLinks) {
-      const cleanCssHref = (getAttr(link, "href") ?? "").split(/[?#]/)[0];
-      const match = cleanCssHref.match(
-        /^(\/(?:[^/]+\/)*)tw-fade\/blur-[a-f0-9]{16}\.css$/,
-      );
-      if (match) {
-        appBasePrefix = match[1];
-        break;
-      }
-    }
-    const hasBlurClasses = nodes.some(
-      (node) =>
-        node.tagName &&
-        classTokens(node).some(
-          (name) =>
-            /^fade-blur-(?:frame|scroll|y|x|top|bottom|start|end)$/.test(
-              name,
-            ) || knownProfileClasses.has(name),
-        ),
+  if (!validStylesheet || !validProfiles) {
+    throw new Error(
+      `Invalid tw-fade manifest at ${file}. Rebuild the blur CSS.`,
     );
-
-    if ((hasBlurClasses || manifest?.kind === "vite") && cssLinks.length === 0) {
-      errors.push(`${relHtml}: missing precompiled blur stylesheet <link>`);
-    }
-
-    for (const node of nodes) {
-      if (!node.tagName || !classTokens(node).includes("fade-blur-frame")) {
-        continue;
-      }
-      const frameDir = getAttr(node, "dir")?.toLowerCase();
-      for (const child of node.childNodes ?? []) {
-        if (!child.tagName) continue;
-        const childClasses = classTokens(child);
-        if (!childClasses.includes("fade-blur-scroll")) continue;
-        const horizontalClass = childClasses.find((name) =>
-          horizontalClasses.has(name),
-        );
-        if (horizontalClass && frameDir !== "ltr" && frameDir !== "rtl") {
-          errors.push(
-            `${relHtml}: horizontal blur profile .${horizontalClass} requires an explicit dir="ltr" or dir="rtl" attribute on .fade-blur-frame`,
-          );
-        }
-      }
-    }
-
-    for (const link of cssLinks) {
-      const href = getAttr(link, "href");
-      const found = await resolveDistAsset(
-        distRoot,
-        htmlDir,
-        href,
-        appBasePrefix,
-      );
-      if (found === false) missingAssets.push(`${relHtml} -> ${href}`);
-    }
   }
-
-  if (htmlFiles.length === 0 && !manifest) {
-    errors.push(`No HTML files or tw-fade manifest found in ${distArg}`);
-  }
-
   return {
-    checkedHtml: htmlFiles.length,
-    missingAssets: [...new Set(missingAssets)],
-    errors,
+    vite,
+    css: path.join(path.dirname(file), vite ? data.stylesheet : "blur.css"),
+    profiles: data.profiles,
   };
 }
 
+const getAttr = (node, name) =>
+  node.attrs?.find((attr) => attr.name === name)?.value;
+const classTokens = (node) =>
+  (getAttr(node, "class") ?? "").split(/\s+/).filter(Boolean);
+
+function isProfileClass(name) {
+  const isMode =
+    /^fade-blur-(?:always|none|auto)(?:-(?:x|y|top|bottom|start|end))?$/.test(
+      name,
+    );
+  return (
+    name.startsWith("fade-blur-") && name !== "fade-blur-scroll" && !isMode
+  );
+}
+
+function checkScroller(scroller, profiles, report) {
+  const frame = scroller.parentNode;
+  const children = frame.childNodes.filter((node) => node.tagName);
+  const hasSurface = classTokens(children[0]).includes("fade-blur-surface");
+  const isScrollChild =
+    classTokens(frame).includes("fade-blur-frame") &&
+    children[hasSurface ? 1 : 0] === scroller;
+  if (!isScrollChild) {
+    report(
+      "Place .fade-blur-scroll first inside .fade-blur-frame, after any .fade-blur-surface.",
+    );
+  }
+
+  const misplaced = classTokens(frame).find(
+    (name) => isProfileClass(name) && name !== "fade-blur-frame",
+  );
+  if (misplaced)
+    report(`Move .${misplaced} from the frame to .fade-blur-scroll.`);
+
+  const selected = [...new Set(classTokens(scroller).filter(isProfileClass))];
+  if (selected.length > 1) {
+    report(
+      `Use one blur profile on .fade-blur-scroll. Found ${selected.join(", ")}.`,
+    );
+  }
+  for (const name of selected) {
+    const profile = profiles.find((item) => item.className === name);
+    if (!profile && profiles.length) {
+      const available = profiles.map((item) => item.className).join(", ");
+      report(`Unknown blur profile .${name}. Available classes: ${available}.`);
+    }
+    const horizontal = name === "fade-blur-x" || profile?.axis === "x";
+    const dir = getAttr(frame, "dir")?.toLowerCase();
+    if (horizontal && dir !== "ltr" && dir !== "rtl") {
+      report(
+        `horizontal blur profile .${name} requires an explicit dir="ltr" or dir="rtl" attribute on .fade-blur-frame`,
+      );
+    }
+  }
+}
+
+function resolveStylesheet(distRoot, file, href, vite) {
+  const url = href.trim().split(/[?#]/)[0];
+  if (!url || /^(?:[a-z]+:|\/\/)/i.test(url)) return null;
+  if (vite && /^\/(?:[^/]+\/)*tw-fade\/blur-[a-f0-9]{16}\.css$/.test(url)) {
+    return path.join(distRoot, "tw-fade", path.basename(url));
+  }
+  const target = url.startsWith("/")
+    ? path.join(distRoot, url.slice(1))
+    : path.resolve(path.dirname(file), url);
+  return target.startsWith(distRoot + path.sep) ? target : null;
+}
+
+async function checkPage(file, distRoot, manifests, result) {
+  const page = path.relative(distRoot, file);
+  const report = (message) => result.errors.push(`${page}: ${message}`);
+  const nodes = walkHtml(parse(await fs.readFile(file, "utf8")));
+  const vite = manifests.find((manifest) => manifest.vite);
+  const linked = new Set();
+  let taggedLinks = 0;
+  for (const node of nodes) {
+    if (
+      node.tagName !== "link" ||
+      getAttr(node, "rel")?.toLowerCase() !== "stylesheet"
+    )
+      continue;
+    const tagged = getAttr(node, "data-tw-fade-css") !== undefined;
+    const href = getAttr(node, "href") ?? "";
+    const isBlurLink = /(?:^|\/)blur(?:-[a-f0-9]{16})?\.css(?:[?#]|$)/.test(
+      href,
+    );
+    if (!tagged && !isBlurLink) continue;
+    const target = resolveStylesheet(distRoot, file, href, vite);
+    const isGenerated = manifests.some((item) => item.css === target);
+    if (tagged) taggedLinks++;
+    if (vite && tagged && target !== vite.css) {
+      report(
+        `Expected data-tw-fade-css to link to tw-fade/${path.basename(vite.css)}.`,
+      );
+    }
+    if (vite && !tagged && !isGenerated) continue;
+    if (!target || !(await fs.stat(target).catch(() => null))?.isFile()) {
+      result.missingAssets.push(`${page} -> ${href || "(empty href)"}`);
+      continue;
+    }
+    if (manifests.length && !isGenerated) continue;
+    if (linked.has(target)) report(`Duplicate blur stylesheet link: ${href}`);
+    linked.add(target);
+  }
+
+  if (vite && taggedLinks !== 1) {
+    report(
+      'Expected exactly one <link rel="stylesheet" data-tw-fade-css> from tw-fade/vite.',
+    );
+  }
+  const linkedProfiles = manifests
+    .filter((item) => linked.has(item.css))
+    .flatMap((item) => item.profiles);
+  const profiles = linkedProfiles.length ? linkedProfiles : result.profiles;
+  const profileClasses = new Set(result.profiles.map((item) => item.className));
+  let needsCss = Boolean(vite);
+  for (const node of nodes) {
+    if (!node.tagName) continue;
+    const classes = classTokens(node);
+    if (classes.includes("fade-blur-scroll")) {
+      needsCss = true;
+      checkScroller(node, profiles, report);
+      continue;
+    }
+    const misplaced =
+      !classes.includes("fade-blur-frame") &&
+      classes.some((name) => profileClasses.has(name));
+    if (misplaced) {
+      needsCss = true;
+      report(
+        "Put the blur profile on .fade-blur-scroll inside .fade-blur-frame.",
+      );
+    }
+  }
+  if (needsCss && !linked.size)
+    report("missing precompiled blur stylesheet <link>");
+  return linked.size > 0;
+}
+
+async function checkOutput(dist, result) {
+  const distRoot = path.resolve(root, dist);
+  const stat = await fs.stat(distRoot).catch(() => null);
+  if (!stat?.isDirectory()) {
+    throw new Error(`Build output directory not found: ${dist}`);
+  }
+  const files = await collectOutput(distRoot);
+  const manifests = await Promise.all(files.manifests.map(readManifest));
+  const vite = manifests.find((item) => item.vite);
+  if (!manifests.length && result.mode !== "config") {
+    throw new Error(
+      `No tw-fade manifest found in ${dist}. Rebuild and check the output directory.`,
+    );
+  }
+  if (manifests.length) {
+    result.mode ??= vite ? "vite-manifest" : "standalone-manifest";
+    result.profiles = manifests.flatMap((item) => item.profiles);
+  }
+  for (const { css } of manifests) {
+    if (!(await fs.stat(css).catch(() => null))?.isFile()) {
+      result.missingAssets.push(path.relative(distRoot, css));
+    }
+  }
+  if (!files.html.length && (vite || !manifests.length)) {
+    result.errors.push(`No HTML files found in ${dist}.`);
+  }
+  let foundStylesheet = false;
+  for (const file of files.html) {
+    const linked = await checkPage(file, distRoot, manifests, result);
+    if (linked) foundStylesheet = true;
+    result.checkedHtml++;
+  }
+  if (!manifests.length && !foundStylesheet) {
+    result.errors.push(
+      `No tw-fade manifest or linked blur stylesheet found in ${dist}.`,
+    );
+  }
+}
+
 export async function runCheck(values) {
-  let mode = null;
-  let profiles = [];
-  let manifestHint = null;
+  const result = {
+    mode: null,
+    profiles: [],
+    checkedHtml: 0,
+    missingAssets: [],
+    errors: [],
+  };
   try {
-    const configText = await read(configName);
-    if (configText !== null) {
-      const config = normalizeConfig(JSON.parse(configText));
-      const compiled = await compileArtifacts(config);
-      mode = "config";
-      profiles = compiled.profiles;
-    } else {
-      try {
-        const config = await projectConfiguration();
-        const compiled = await compileArtifacts(config);
-        mode = "init-default";
-        profiles = compiled.profiles;
-      } catch (configError) {
-        const direct = await findDirectPluginConfig();
-        const standalonePaths = [
-          ...(values.dist ? [path.resolve(root, values.dist)] : []),
-          path.resolve(root, "public/tw-fade"),
-        ];
-        let standaloneFound = null;
-        for (const candidateDir of standalonePaths) {
-          const text = await readOptionalFile(
-            path.join(candidateDir, "tw-fade-manifest.json"),
-          );
-          if (text !== null) {
-            standaloneFound = { dir: candidateDir, data: JSON.parse(text) };
-            break;
-          }
-        }
-        if (direct) {
-          mode = "direct-plugin";
-          const defaultCompiled = await compileArtifacts(defaultConfig());
-          profiles = defaultCompiled.profiles;
-          manifestHint = null;
-        } else if (standaloneFound) {
-          mode = "standalone-manifest";
-          profiles = standaloneFound.data.profiles ?? [];
-          manifestHint = {
-            kind: "standalone",
-            prefix: "",
-            data: standaloneFound.data,
-          };
-        } else {
-          throw configError;
-        }
-      }
+    const setup = await readSetup();
+    result.mode = setup.mode ?? null;
+    if (setup.config) {
+      result.profiles = profileList(setup.config);
     }
-
-    let distReport = {
-      checkedHtml: 0,
-      missingAssets: [],
-      errors: [],
-    };
     if (values.dist) {
-      distReport = await verifyDistOutput(values.dist, manifestHint, profiles);
-    }
-
-    const ok =
-      distReport.errors.length === 0 &&
-      distReport.missingAssets.length === 0;
-    const classes = profiles.map((p) => p.className);
-
-    if (values.json) {
-      console.log(
-        JSON.stringify(
-          {
-            ok,
-            mode,
-            profiles: profiles.map((p) => p.name).filter(Boolean),
-            classes,
-            ...distReport,
-          },
-          null,
-          2,
-        ),
-      );
-      if (!ok) process.exitCode = 1;
-      return;
-    }
-
-    if (!ok) {
-      const reasons = [
-        ...distReport.errors,
-        ...distReport.missingAssets.map((a) => `Missing emitted asset: ${a}`),
-      ];
-      throw new Error(reasons.join("; "));
-    }
-
-    const distNote = values.dist
-      ? ` Verified ${distReport.checkedHtml} HTML file(s) in ${values.dist}.`
-      : "";
-    if (mode === "direct-plugin") {
-      console.log(
-        `Valid direct tw-fade/vite setup.${distNote || " Run your Vite build and pass --dist <dir> to verify emitted assets."}`,
-      );
-    } else if (mode === "standalone-manifest") {
-      console.log(
-        `Valid standalone tw-fade generate setup (${classes.join(", ") || "configured"}).${distNote}`,
-      );
-    } else {
-      console.log(
-        `Valid file or installer-default configuration: ${classes.join(", ")}.${distNote || " Run your normal dev or build command to generate assets."}`,
-      );
+      await checkOutput(values.dist, result);
+    } else if (setup.error) {
+      const file = path.join(root, "public/tw-fade/tw-fade-manifest.json");
+      if (!(await fs.stat(file).catch(() => null))?.isFile()) throw setup.error;
+      result.mode = "standalone-manifest";
+      result.profiles = (await readManifest(file)).profiles;
     }
   } catch (error) {
-    if (values.json) {
-      console.log(
-        JSON.stringify(
-          {
-            ok: false,
-            mode,
-            profiles: profiles.map((p) => p.name).filter(Boolean),
-            classes: profiles.map((p) => p.className).filter(Boolean),
-            checkedHtml: 0,
-            missingAssets: [],
-            errors: [error.message],
-          },
-          null,
-          2,
-        ),
-      );
-      process.exitCode = 1;
-      return;
-    }
-    throw error;
+    result.errors.push(error.message);
+  }
+
+  const { mode, profiles, checkedHtml, missingAssets, errors } = result;
+  const ok = !errors.length && !missingAssets.length;
+  const classes = profiles.map((p) => p.className);
+  if (values.json) {
+    console.log(
+      JSON.stringify(
+        {
+          ok,
+          mode,
+          profiles: profiles.map((p) => p.name),
+          classes,
+          checkedHtml,
+          missingAssets,
+          errors,
+        },
+        null,
+        2,
+      ),
+    );
+    if (!ok) process.exitCode = 1;
+  } else if (!ok) {
+    throw new Error(
+      [
+        ...errors,
+        ...missingAssets.map((asset) => `Missing emitted asset: ${asset}`),
+      ].join("; "),
+    );
+  } else if (values.dist) {
+    const coverage = checkedHtml
+      ? `Checked ${checkedHtml} HTML file(s) in ${values.dist}.`
+      : "Checked assets only. Verify the stylesheet link and rendered frames in a browser.";
+    console.log(`${coverage} Profiles: ${classes.join(", ")}.`);
+  } else if (mode === "direct-plugin") {
+    console.log(
+      "Found a tw-fade/vite import. Build and run tw-fade check --dist <dir> to verify the emitted profiles.",
+    );
+  } else {
+    console.log(
+      `Found blur profiles: ${classes.join(", ")}. Use --dist <dir> to check the build.`,
+    );
   }
 }

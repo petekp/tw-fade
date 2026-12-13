@@ -13,8 +13,8 @@ import { renderFadeBlur } from 'tw-fade/blur';
 
 const { html, css } = renderFadeBlur({
   key: 'messages-feed',
-  scrollerHtml: '<div class="messages" tabindex="0">...</div>',
-  className: 'fade-y fade-blur-y',
+  scrollerHtml: '<div class="messages" tabindex="0" aria-label="Messages">...</div>',
+  className: 'messages-frame fade-y fade-blur-y',
   strength: 6,
   size: 0.2,
   cornerRadius: 12,
@@ -22,9 +22,18 @@ const { html, css } = renderFadeBlur({
 });
 ```
 
+Give the scroller a height and the rounded frame an opaque surface.
+
+```css
+.messages { height: 24rem; }
+.messages-frame { background-color: white; will-change: filter; }
+```
+
 Insert `html` into your page. Add `css` to a stylesheet loaded by that page. The generator returns `{ html, css }`; it does not write files or start a server.
 
 Load `tw-fade/css` and `tw-fade/blur.css`, then the returned CSS. Tailwind users can load `tw-fade` and `tw-fade/blur.css` instead. Keep the generator import in your build or server code. It requires Node.js 20.19 or later.
+
+Put effect classes in `className`. The generator rejects fade classes on the input scroller. Use `attributes: { dir: 'rtl' }` or `attributes: { dir: 'ltr' }` for horizontal frames. Keep `fade-blur-scroll` for the precompiled integration.
 
 The caller supplies one native scroll container and gives it a height or width through CSS. Supported root elements are `div`, `section`, `article`, `aside`, `main`, `nav`, `ul`, and `ol`. Its tag, content, accessibility attributes, and layout classes are preserved. `scrollerHtml` must be trusted template output. The generator does not sanitize HTML.
 
@@ -46,7 +55,7 @@ The caller supplies one native scroll container and gives it a height or width t
 
 Use `progressive: true` to emit four `.fade-blur-layer` spans inside `.tw-fade-generated`, producing a 5-layer progressive blur ramp (`1` frame pseudo-element tier plus `4` layer span tiers; single-axis frames use band-sized strips). Standard blur uses a single uniform edge blur (`::before` / `::after` band strips for single-axis frames, or a single `::after` overlay for four-edge frames).
 
-Change strength, size, corners, or progression by generating new output. The demo pre-generates each control preset into one stylesheet and switches `data-blur-config` without reloading. Existing size, clear-zone, corner, and blur-strength utility classes are rejected on generated frames. Responsive and state variants of effect classes are also rejected. Use your own layout CSS for responsive container dimensions.
+Change strength, size, corners, or progression by generating new output. Existing size, clear-zone, corner, and blur-strength utility classes are rejected on generated frames. Responsive and state variants of effect classes are also rejected. Use your own layout CSS for responsive container dimensions.
 
 Effect selectors and activation modes remain independent: `fade-y`, `fade-blur-y`, individual edge classes, and their `always`, `auto`, and `none` modes. `fade-travel-*` scales onset distance from its default of about `32px` (`fade-travel-sm` = `2rem`) or ~`4px` on four-edge frames without changing band width. Browsers without scroll-driven animations or `backdrop-filter` (plus anchor positioning on multi-axis frames) degrade cleanly to opacity fades or unblurred scrolling. Fade-only containers can still use the original CSS classes directly without generation.
 
@@ -59,6 +68,10 @@ For automatic text direction, including an ancestor with `dir="auto"`, pass `att
 Call the generator separately for each instance on a page. Pass a unique `key` per frame when you want stable deterministic class names across builds. Edits inside `scrollerHtml` keep the same generated class name, while changes to blur options produce a new hash. When `key` is omitted, each call generates a fresh identifier and ignores `attributes.id`. Cache an instance's HTML and CSS together.
 
 `@media (prefers-reduced-transparency: reduce)` disables edge blur in Chromium and Firefox while keeping opacity fades active. Safari does not yet expose the operating system Reduced Transparency setting to CSS. `@media (forced-colors: active)` disables blur in High Contrast modes across browsers.
+
+## Verify the result
+
+Build or render the page. Check that the returned frame surrounds the original scroll element and that its generated class matches the returned CSS. Check the [scroll behavior in the browser](./AGENTS.md#verify-the-app). This generator returns no precompiled manifest for `tw-fade check`.
 
 ## Browser rendering limits
 

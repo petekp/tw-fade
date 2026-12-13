@@ -341,3 +341,79 @@ test("tw-fade check --dist enforces explicit dir=\"ltr\"|\"rtl\" on horizontal b
     assert.equal(JSON.parse(okRun.stdout).ok, true, `dir="${dirValue}" should pass`);
   }
 });
+
+test("check reports the built Vite profiles and requires the injected stylesheet on each entry", async (t) => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-entries-"));
+  t.after(() => fs.rm(cwd, { recursive: true, force: true }));
+  const assets = path.join(cwd, "dist/tw-fade");
+  await fs.mkdir(assets, { recursive: true });
+  await fs.writeFile(path.join(cwd, "vite.config.mjs"), "import twFade from 'tw-fade/vite'; export default { plugins: [twFade({version:1,profiles:{rail:{axis:'x'}}})] };");
+  const { files, cssFileName } = await compileArtifacts({ version: 1, profiles: { rail: { axis: "x" } } });
+  for (const [name, data] of files) await fs.writeFile(path.join(assets, name), data);
+  const check = (...args) => execute(process.execPath, [cli, "check", "--json", ...args], { cwd });
+  const beforeBuild = JSON.parse((await check()).stdout);
+  assert.equal(beforeBuild.mode, "direct-plugin");
+  assert.deepEqual(beforeBuild.classes, []);
+  const checkBuild = () => check("--dist", "dist");
+  await assert.rejects(checkBuild, (error) => JSON.parse(error.stdout).errors.some((message) => /No HTML/.test(message)));
+
+  const link = `<link rel="stylesheet" href="/app/tw-fade/${cssFileName}" data-tw-fade-css>`;
+  const entry = path.join(cwd, "dist/rail.html");
+  const rail = '<div class="fade-blur-frame" dir="rtl"><div class="fade-blur-surface"></div><div class="fade-blur-scroll fade-blur-rail fade-blur-none-x"></div></div>';
+  await fs.writeFile(path.join(cwd, "dist/index.html"), link + '<div id="root"></div>');
+  await fs.writeFile(entry, link + rail);
+  const built = JSON.parse((await checkBuild()).stdout);
+  assert.deepEqual(built.profiles, ["rail"]);
+  assert.deepEqual(built.classes, ["fade-blur-rail"]);
+  assert.equal(built.checkedHtml, 2);
+
+  for (const html of [
+    link + link,
+    link.replace("data-tw-fade-css", ""),
+    link.replace(/href="[^"]+"/, 'href=""'),
+    link.replace(cssFileName, "manifest.json"),
+    link + rail.replace("fade-blur-rail", "fade-blur-x"),
+    link + rail.replace("fade-blur-frame", "card"),
+    link + rail.replace("fade-blur-rail", "").replace("fade-blur-frame", "fade-blur-frame fade-blur-rail"),
+    link + rail.replace("fade-blur-surface", "header"),
+  ]) {
+    await fs.writeFile(entry, html);
+    await assert.rejects(checkBuild, (error) => {
+      const failure = JSON.parse(error.stdout);
+      assert.equal(failure.ok, false);
+      assert.ok(failure.errors.some((message) => message.includes("rail.html")));
+      return true;
+    });
+  }
+});
+
+test("check resolves standalone profiles relative to the stylesheets each page loads", async (t) => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-site-"));
+  t.after(() => fs.rm(cwd, { recursive: true, force: true }));
+  const run = (...args) => execute(process.execPath, [cli, ...args], { cwd });
+  await run("generate", "--axis", "x");
+  const check = (dir) => run("check", "--dist", dir, "--json");
+  const assets = JSON.parse((await check("public/tw-fade")).stdout);
+  assert.equal(assets.checkedHtml, 0);
+  assert.deepEqual(assets.classes, ["fade-blur-x"]);
+  const entry = path.join(cwd, "public/index.html");
+  const link = '<link rel="stylesheet" href="/tw-fade/blur.css">';
+  const rail = '<div class="fade-blur-frame" dir="ltr"><div class="fade-blur-scroll fade-blur-x"></div></div>';
+  await fs.writeFile(entry, link + rail);
+  const site = JSON.parse((await check("public")).stdout);
+  assert.equal(site.checkedHtml, 1);
+  assert.deepEqual(site.missingAssets, []);
+
+  await fs.mkdir(path.join(cwd, "public/posts"));
+  const nested = path.join(cwd, "public/posts/index.html");
+  await fs.writeFile(nested, link.replace("/tw-fade/", "../tw-fade/") + rail);
+  assert.equal(JSON.parse((await check("public")).stdout).checkedHtml, 2);
+
+  await run("generate", "--out", "public/list");
+  await fs.writeFile(entry, link.replace("tw-fade", "list") + rail);
+  await assert.rejects(() => check("public"), (error) =>
+    JSON.parse(error.stdout).errors.some((message) => message.includes("fade-blur-x") && message.includes("fade-blur-y")),
+  );
+  await fs.writeFile(entry, link + rail.replace("fade-blur-x", ""));
+  assert.equal(JSON.parse((await check("public")).stdout).ok, true);
+});

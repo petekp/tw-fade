@@ -1,23 +1,47 @@
 # Blur setup
 
-Use plain div wrappers with your existing children. Rendering uses GPU-composited CSS overlays with no SVG `<filter>` graphs, PNG mask assets, framework dependency, or browser blur JavaScript.
+Precompiled blur keeps your existing HTML or framework children. The browser draws the blur with CSS. Choose one integration.
+
+- For a Vite client HTML app, use [automatic setup](#automatic-setup-for-vite) or [add the plugin directly](#use-your-existing-vite-config-directly). Both require Node.js 20.19 or newer, Vite 5 through 8, `spa` or `mpa`, and a same-origin absolute base such as `/` or `/app/`.
+- For static sites and server frameworks, [generate and link the CSS](./docs/blur-manual.md).
+
+Both integrations include the prebuilt opacity utilities. Keep `@import "tw-fade";` for Tailwind variants or arbitrary values. Only the [per-instance HTML generator](./BLUR.md) needs a separate `tw-fade/blur.css` import.
 
 ## Automatic setup for Vite
 
-From an npm + Vite client-side HTML app, preview then apply:
+Use `init` in an npm app with a root `index.html`, standard Vite dev and build scripts, and either no config or one ESM Vite config. It also accepts an installed compatible package in other workspaces. For custom scripts or other package managers, prefer the [direct plugin](#use-your-existing-vite-config-directly).
+
+Check for an existing `twFade()` plugin or `tw-fade.vite.mjs` helper first. Install the plugin only once. If the public directory already contains `tw-fade/`, inspect its owner before proceeding. The plugin reserves that path.
+
+Preview the changes from the app directory. Check the dependency version and scripts before applying.
 
 ```sh
 npx tw-fade init --dry-run
 npx tw-fade init --yes
 ```
 
-`--dry-run` previews every change safely; omitting `--yes` in a non-interactive shell exits with code `2` and leaves all files untouched.
+`--dry-run` leaves app files untouched. Without `--yes`, a non-interactive apply exits with code `2`. If the preview rejects your scripts or Vite config, use the [direct plugin](#use-your-existing-vite-config-directly). Preserve local edits if the helper or scripts have changed.
 
-The command installs tw-fade as a build dependency (or keeps compatible `file:`, tarball, `workspace:*`, and matching installed versions intact), adds `tw-fade.vite.mjs`, and updates the existing `dev` and `build` scripts. Your original Vite config and application files stay intact. The helper loads your config and adds the build plugin. Ownership metadata lives in `package.json`; no settings JSON is needed for defaults. Pass `--undo` to revert `tw-fade.vite.mjs` and restore your original scripts while preserving `tw-fade.config.json`.
+The installer adds the dependency if needed, writes `tw-fade.vite.mjs` and points the existing dev and build scripts at it. The helper loads the original config and adds the plugin. Ownership metadata lives in `package.json`. The installer keeps the original Vite config, HTML and components intact.
 
-Run your normal `npm run dev` or `npm run build`. The plugin generates CSS and injects a `<link data-tw-fade-css>` stylesheet tag into each HTML entry. You do not paste SVG, import `tw-fade/blur.css`, or add a runtime component. The emitted `blur-*.css` stylesheet already bundles the standalone base opacity fade utilities alongside band-sized compositor blur rules; keep `@import "tw-fade";` in your app stylesheet only if you also use Tailwind responsive variants or arbitrary fade sizes, and both stylesheets safely coexist. No inline SVG filter bloat or `.png` mask assets are emitted.
+To undo, preview with `npx tw-fade init --undo --dry-run`, then apply with `npx tw-fade init --undo --yes`. This restores the scripts and removes the helper and installer metadata. It keeps the dependency and `tw-fade.config.json`.
 
-Automatic setup supports npm projects (plus pre-installed pnpm/yarn/bun workspaces) with a root `index.html`, ordinary Vite dev/build commands (`vite`, `vite dev`, `vite serve`, `tsc -b`, `tsc --noEmit`), and an ESM Vite config. It refuses custom shell commands, SSR frameworks, conflicting files, and edited installer-owned files, pointing directly to the manual plugin or standalone CLI path. It preserves an existing production dependency's scope when upgrading. The plugin is verified with Vite 5 through 8 and requires Node.js 20.19 or newer.
+## Use your existing Vite config directly
+
+[Install tw-fade](./AGENTS.md#find-the-scroll-container) and add `twFade()` to the existing plugin list. Keep the app's other options and plugins. Skip `init` on this path.
+
+```js
+import { defineConfig } from 'vite';
+import twFade from 'tw-fade/vite';
+
+export default defineConfig({
+  plugins: [twFade()],
+});
+```
+
+`twFade()` reads `tw-fade.config.json` from the Vite root or uses the defaults. For inline options, pass the [same configuration object](#configure-strength-and-progressive-blur) to `twFade(...)`. The plugin rejects a file and inline options together.
+
+Run the app's usual dev or build script after either Vite setup. The plugin injects a `<link data-tw-fade-css>` for the generated `blur-*.css` into each HTML entry.
 
 ## Add the wrapper
 
@@ -59,22 +83,38 @@ Automatic setup supports npm projects (plus pre-installed pnpm/yarn/bun workspac
 .content { padding: 1rem; }
 ```
 
-The frame owns its background, equal-radius round corners, `fade-travel-*`, zero-specificity `min-inline-size: 0`, and the scroller's keyboard focus outline. The inner div owns scrolling and clips the effect. The renderer adds no background, padding, or rim. Keep padding, borders and shadows off these structural elements (put borders and shadows on a wrapper, as in both examples), keep `transform`, `will-change`, `filter`, and `backdrop-filter` off `.fade-blur-scroll`, and place content spacing inside the scroller. Inside CSS Grid containers without explicit `minmax(0, 1fr)` columns (or fixed widths), implicit `auto` grid tracks can still expand horizontal scrollers to content width unless constrained.
+The frame owns the background, `--fade-blur-corner-radius` and `fade-travel-*`. It draws the focus outline when the scroller receives keyboard focus. To style it, use a selector like `.card-frame:has(> .messages:focus-visible)`.
 
-Add `fade-y` beside `fade-blur-y` for both effects. Precompiled scrollers match literal unprefixed `fade-blur-always` and `fade-blur-none` mode classes, along with `-x` and `-y` axis forms, directly on the scrolling child. `fade-scrollbar-safe-*` shields classic scrollbars from opacity masks and backdrop blur gutters on either wrapper element. Put authored borders and shadows on the wrapper. Style the frame's focus outline with `.card-frame:has(> .messages:focus-visible)`.
+The scroller must be the frame's first element child, after any glass surface. Keep the frame and scroller free of padding and borders. Put spacing on the content and decoration on an outer wrapper. Keep `transform`, `will-change`, `filter` and `backdrop-filter` off the scroller. Reserve both elements' `::before` and `::after` for the blur bands.
 
-Across Chromium, Firefox, and Safari 26+, the precompiled setup renders blur through hardware-composited `backdrop-filter` band overlays sized to each active edge strip (`::before` and `::after` on `.fade-blur-frame` for standard blur, automatically adding `.fade-blur-scroll::before`/`::after` for zero-DOM 2-layer progressive blur, or upgrading to 5-layer progressive blur if four `.fade-blur-layer` spans are present inside `.fade-blur-frame`). Composited descendants (`will-change: transform`, animations, video, canvas) stay blurred at frame rate; transparent frame backgrounds also soften inside edge bands, and bright-on-dark rounded corners can show a subtle `0.10` corner rim. Older Safari and Firefox releases lacking the required CSS features keep opacity fading only.
+Add `fade-y` beside `fade-blur-y` for both effects. Toggle blur with literal `fade-blur-always` or `fade-blur-none` on the scroller, optionally scoped to the matching axis with `-x` or `-y`. Remove the mode to resume automatic blur. Precompiled blur does not read per-edge or responsive mode classes. See [scrollbars](./docs/utilities.md#scrollbars) for `fade-scrollbar-safe-*`.
 
-The blur bands can darken a rounded frame's corners, because the blur reads the page just outside the curve. Give the frame an opaque `background-color` and add `will-change: filter`. The frame then becomes the bands' Backdrop Root, so they read only the frame and its content, in Chromium, Firefox and Safari. Firefox ignores a filter that changes nothing, such as `filter: brightness(1)`, so use `will-change`. Add it only with an opaque background: on a transparent or translucent frame it leaves the scrolled content sharp under the blur. The frame looks the same, but the browser gives it its own compositing layer, and a `backdrop-filter` inside the frame can no longer read past it.
+### Horizontal lists
+
+This example uses the `rail` profile [below](#configure-strength-and-progressive-blur). Set `dir="ltr"` or `dir="rtl"` on the frame itself and let the scroller inherit it. CSS direction and `dir="auto"` do not meet this requirement. Limit the frame width, use `minmax(0, 1fr)` for flexible grid tracks and keep the row wider than the viewport.
+
+```html
+<div dir="ltr" class="fade-blur-frame min-w-0">
+  <div class="fade-blur-scroll fade-x fade-blur-rail" tabindex="0" aria-label="Cards">
+    <div class="flex w-max gap-4 p-4">…</div>
+  </div>
+</div>
+```
+
+### Rounded frames and glass
+
+The blur bands can darken rounded corners when they sample the page outside the curve. For a solid card, give the frame an opaque color or gradient and add `will-change: filter`. This limits sampling to the frame and its content. A descendant's `backdrop-filter` can no longer read past the frame. Firefox ignores a filter that changes nothing, such as `filter: brightness(1)`.
 
 The bands also read everything the frame paints, so a `border`, `outline` or `box-shadow` on the frame can tint the corners. Put borders and shadows on a wrapper around the frame instead, with a border radius equal to the frame's `--fade-blur-corner-radius` plus the border width.
 
-For a translucent or frosted-glass card, leave `will-change: filter` and any `backdrop-filter` off the frame. On a see-through frame, either one confines the bands to the frame's own mostly transparent layer, so the content under them stays sharp. Paint frosted glass on a `.fade-blur-surface` element instead, placed as the frame's first child. tw-fade stretches it to the frame's size and corner radius and keeps it under the scroller and the bands. The blur bands would read the page just outside the rounded corners and show it as a haze, most visibly on dark glass over a light page. So on a frame with a surface, the bands fade out near each corner. While the list is scrolled away from an edge, the content near that edge's corners fades out too, and the corners show only the glass. 2-layer progressive blur skips that content fade, so content stays visible in its corners. An opacity fade class on the scroller, such as `fade-y` or `fade-x`, replaces the content fade with its own. A plain tinted card needs no surface: the page outside its corners is the same page that shows through it, so the corner bleed is barely visible.
+On translucent frames, leave off `will-change: filter` and `backdrop-filter`. Either can leave content sharp under the blur. For frosted glass, put the glass on a `fade-blur-surface` first child, immediately before the scroller. A plain tint needs no surface.
+
+The surface fills the frame and inherits its radius. The blur bands fade near its corners to keep the page outside the curve from showing through. Standard and five-layer progressive blur also fade the content there as you scroll. Two-layer progressive blur skips that content fade. An opacity class such as `fade-y` replaces it with its own mask.
 
 ```html
 <div class="fade-blur-frame glass-frame">
   <div class="fade-blur-surface glass" aria-hidden="true"></div>
-  <div class="fade-blur-scroll fade-y fade-blur-y">…</div>
+  <div class="messages fade-blur-scroll fade-y fade-blur-y" tabindex="0" aria-label="Messages">…</div>
 </div>
 ```
 
@@ -86,7 +126,10 @@ For a translucent or frosted-glass card, leave `will-change: filter` and any `ba
   background-color: rgb(255 255 255 / 12%);
   backdrop-filter: blur(18px) saturate(1.4);
 }
+.messages { height: 24rem; }
 ```
+
+Inspect computed styles with the scroller unfocused. A rounded frame should have zero border widths, no outline and no shadow. Check that an opaque frame's `will-change` includes `filter`. For a translucent frame, verify that it excludes `filter` and that the frame's `backdrop-filter` is `none`. Check the glass effect on the first child.
 
 `@media (prefers-reduced-transparency: reduce)` disables blur in Chromium and Firefox while keeping opacity fades active. Safari does not yet expose the operating system Reduced Transparency setting to CSS. `@media (forced-colors: active)` disables blur in High Contrast modes.
 
@@ -114,57 +157,21 @@ Use one profile class on the scrolling child alongside `fade-blur-scroll`:
 | `"default"` | `"x"` | `fade-blur-x` |
 | Any other valid name (`<name>`) | `"x"` or `"y"` | `fade-blur-<name>` (e.g. `fade-blur-reading`, `fade-blur-rail`) |
 
-Valid profile names match `/^[a-z][a-z0-9-]{0,31}$/` and cannot use reserved tokens (`constructor`, `x`, `y`, `top`, `bottom`, `start`, `end`, `frame`, `scroll`, `layer`, `surface`, `none`, `always`, `auto`, `sm`, `md`, `lg`, or `(auto|always|none)-(x|y|top|bottom|start|end)`; see [`tw-fade.config.schema.json`](./tw-fade.config.schema.json)).
+The [schema](./tw-fade.config.schema.json) lists name restrictions and reserved words. The default profile exists only when you omit configuration or include `"default"` in `profiles`.
 
-Profiles can share a page. `progressive: true` enables 2-layer progressive edge blur with zero extra DOM markup, or 5-layer progressive edge blur when four `<span class="fade-blur-layer" aria-hidden="true"></span>` elements are placed inside `.fade-blur-frame`.
+Each profile uses one axis and covers both ends. `axis` defaults to `"y"`. `strength` accepts finite nonnegative numbers in nominal CSS pixels. Zero disables blur. Each band covers 20% of the viewport along that axis. Adjust onset with `fade-travel-*` on the frame. For individual edges or different band sizes in trusted HTML strings, see [renderFadeBlur](./BLUR.md).
 
-Strength accepts finite, nonnegative values in nominal CSS pixels. Bands occupy 20% of each selected edge and fade in smoothly with `--tw-fade-travel` (default `32px`). Corner radius and container sizing remain CSS settings. Rebuild to change profiles. The dev server reloads when the settings file changes.
+Standard blur needs only the frame and scroller. Set `progressive: true` for two blur layers with the same markup. For five layers, add exactly four empty `<span class="fade-blur-layer" aria-hidden="true"></span>` siblings after the scroller inside the frame.
 
-For horizontal profiles, set explicit `dir="ltr"` or `dir="rtl"` on the frame. CSS direction alone and `dir="auto"` are unsupported. This setup supports one axis per scroller. Use the [per-instance generator](./BLUR.md) for individual edges or different band sizes.
-
-## Use your existing Vite config directly
-
-Instead of running `init` (for example with `pnpm`, `yarn`, `bun`, custom dev/build scripts, or CJS configs), install `tw-fade` and add `tw-fade/vite` directly:
-
-```sh
-# npm / pnpm / yarn / bun
-npm install -D tw-fade
-pnpm add -D tw-fade
-yarn add -D tw-fade
-bun add -d tw-fade
-```
-
-```js
-import { defineConfig } from 'vite';
-import twFade from 'tw-fade/vite';
-
-export default defineConfig({
-  plugins: [
-    // Omit arguments to read ./tw-fade.config.json (or use defaults), OR pass inline options (never both):
-    twFade({
-      version: 1,
-      profiles: {
-        default: { axis: 'y', strength: 6 },
-        rail: { axis: 'x', strength: 4 },
-      },
-    }),
-  ],
-});
-```
-
-This needs no helper file or installer metadata. Pass a configuration object to `twFade(...)` or use the optional JSON file. Using both is rejected. Keep your other plugins and options. The plugin supports Vite client-side `spa` and `mpa` HTML apps and same-origin absolute base paths such as `/` or `/app/`.
+Rebuild after settings change. The Vite dev server reloads when the settings file changes.
 
 ## Share settings & verify builds
 
-```sh
-npx tw-fade preset
-npx tw-fade init --preset tf1.… --yes
-npx tw-fade check --dist dist --json
-```
+Run `npx tw-fade preset` to export the settings file or verified installer defaults. To inspect a received code, run `npx tw-fade preset --decode "$PRESET"` with the code in `PRESET`. Preview the import with `npx tw-fade init --preset "$PRESET" --dry-run`, then replace `--dry-run` with `--yes`. Import keeps an existing settings file intact. For inline plugin options, call `encodePreset(config)` from `tw-fade/presets` in your build tooling.
 
-A preset is encoded configuration data, not executable code. `preset` exports `tw-fade.config.json` or verified installer defaults; it refuses to guess settings passed inline to `twFade(...)`. `check` validates `tw-fade.config.json`, direct `tw-fade/vite` setups, or standalone `tw-fade generate` manifests. Pass `--dist <dir>` to verify that every emitted HTML entry contains `<link data-tw-fade-css>`, with every referenced `blur*.css` present on disk (`--json` outputs `{ ok, mode, profiles, classes, checkedHtml, missingAssets, errors }`). It also fails a horizontal blur frame in that HTML without an explicit `dir="ltr"` or `dir="rtl"`, and a page that uses a profile class without the stylesheet link. `check` reads only the emitted HTML files, so frames that a client-side app renders at runtime need the same checks in a browser. `check` does not replace a live browser pixel check.
+After a Vite build, run `npx tw-fade check --dist dist --json`. Substitute your output directory for `dist`. Require `ok: true`, the expected `classes`, and a `checkedHtml` count that covers every entry. Check that each entry loads one tagged stylesheet matching `tw-fade/manifest.json`.
 
-For inline plugin options, use `encodePreset(config)` from `tw-fade/presets` in your build tooling. An existing settings file is never overwritten by an imported preset.
+Without `--dist`, the CLI can detect a plugin import but cannot read inline options. Neither check runs client code. [Verify the rendered app](./AGENTS.md#verify-the-app) for interactive components and browser fallbacks.
 
 ## Other build systems and hosting
 

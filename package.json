@@ -1,7 +1,7 @@
 {
   "name": "tw-fade",
   "version": "0.13.0",
-  "description": "Elegant, CSS-driven scroll-edge fade masking for Tailwind CSS v4. Add fade-y, fade-x, fade-start, or fade-end to any scroll container to fade content into its surface at the edges — scroll-gated with zero JavaScript.",
+  "description": "Scroll-aware opacity fades and edge blur for Tailwind CSS v4 and plain CSS. Generate blur styles with Vite, the CLI or Node.js. No browser JavaScript required.",
   "keywords": [
     "tailwindcss",
     "tailwind-plugin",
@@ -12,6 +12,8 @@
     "scroll-driven-animations",
     "scrim",
     "edge-fade",
+    "edge-blur",
+    "backdrop-filter",
     "overflow",
     "rtl",
     "direction-aware",

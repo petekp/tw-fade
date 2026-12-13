@@ -113,7 +113,7 @@ export async function runUndo(values) {
   const wrapper = await read(wrapperName);
   if (wrapper !== null && hash(wrapper) !== receipt.files?.[wrapperName]) {
     throw new Error(
-      `${wrapperName} has local edits outside init ownership. Revert or remove it manually; no files changed.`,
+      `${wrapperName} has local edits. Preserve them and compare the helper with the installed version before undoing setup. No files changed.`,
     );
   }
   for (const [name, expectedScript] of Object.entries(
@@ -289,7 +289,7 @@ export async function runInit(values) {
     const current = pkg.scripts?.[name];
     if (receipt && current !== receipt.installedScripts?.[name])
       throw new Error(
-        `${name} was edited after init; no files changed. Run \`npx tw-fade init --undo\` or ${directPluginFallback}`,
+        `${name} was edited after init. Compare it with twFade.integration.installedScripts in package.json and preserve local changes. No files changed.`,
       );
     const original = receipt ? receipt.originalScripts[name] : current;
     if (
@@ -333,7 +333,7 @@ export async function runInit(values) {
     changed.push(
       `tw-fade dependency: ${installed?.version ?? "not installed"} → ${own.version}`,
     );
-  console.log("Detected npm + Vite HTML app.");
+  console.log(`Detected ${nonNpm?.manager ?? "npm"} + Vite HTML app.`);
   if (changed.length) {
     console.log("Plan:\n" + changed.map((file) => "  " + file).join("\n"));
   }
@@ -415,15 +415,16 @@ export async function runInit(values) {
       await fs.writeFile(path.join(root, file), content);
   if (JSON.stringify(latest) !== JSON.stringify(pkg) || needsDependency)
     await fs.writeFile(path.join(root, "package.json"), json(latest));
-  console.log(
-    "Ready. Run npm run dev or npm run build.",
-  );
+  console.log("Run your app's dev or build script to generate the stylesheet.");
   console.log(
     "Add an outer fade-blur-frame and an inner fade-blur-scroll with one profile class:",
   );
   console.log(
     "  " + artifacts.profiles.map((profile) => profile.className).join(", "),
   );
+  if (artifacts.profiles.some((profile) => profile.axis === "x")) {
+    console.log('Set dir="ltr" or dir="rtl" on each horizontal .fade-blur-frame.');
+  }
   console.log(
     "Use --fade-blur-corner-radius on the frame; size the inner scroller with your CSS.",
   );
