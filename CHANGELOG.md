@@ -18,6 +18,10 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 **Migration:** None.
 
+## [0.13.0] - 2026-12-13
+
+**Migration:** None.
+
 ### Added
 
 - `.fade-blur-surface` is an optional first child of `.fade-blur-frame` that paints the frame's surface, such as frosted glass, under the scroller and the blur bands. A `backdrop-filter` on the frame itself stopped the bands from blurring; on the surface, glass cards keep their edge blur. On such frames the bands fade out near the rounded corners, so the page outside them does not show through as a haze. See the [blur setup](./BLUR-SETUP.md#add-the-wrapper).
@@ -172,7 +176,8 @@ See [Scrollbars](./README.md#scrollbars) for setup, limits, and examples.
 - The global `fade-range-*` family was removed in favor of `fade-travel-*`.
 - No public `fade-left` or `fade-right` alias is provided.
 
-[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/petekp/tw-fade/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/petekp/tw-fade/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/petekp/tw-fade/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/petekp/tw-fade/compare/v0.9.0...v0.10.0
