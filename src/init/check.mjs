@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parse } from "parse5";
 import { normalizeConfig, profileClass } from "./config.mjs";
+import { STRENGTH_BLUR_CLASSES, isProfileClass } from "./blur-classes.mjs";
 import {
   root,
   configName,
@@ -96,21 +97,100 @@ const getAttr = (node, name) =>
   node.attrs?.find((attr) => attr.name === name)?.value;
 const classTokens = (node) =>
   (getAttr(node, "class") ?? "").split(/\s+/).filter(Boolean);
+const elementChildren = (node) =>
+  (node?.childNodes ?? []).filter((child) => child.tagName);
 
-function isProfileClass(name) {
-  const isMode =
-    /^fade-blur-(?:always|none|auto)(?:-(?:x|y|top|bottom|start|end))?$/.test(
-      name,
-    );
+const SURFACE_CONFLICT_CLASS_RE =
+  /(?:^|:)(?:\[will-change:[^\]]*filter[^\]]*\]|will-change-\[[^\]]*filter[^\]]*\]|backdrop-blur(?:-(?!none$)\S+)?|\[(?:-webkit-)?backdrop-filter:(?!none\])[^\]]+\])$/;
+
+function hasSurfaceFrameConflict(frame) {
+  if (classTokens(frame).some((name) => SURFACE_CONFLICT_CLASS_RE.test(name))) {
+    return true;
+  }
+  const style = getAttr(frame, "style") ?? "";
   return (
-    name.startsWith("fade-blur-") && name !== "fade-blur-scroll" && !isMode
+    /(?:^|;)\s*will-change\s*:[^;]*\bfilter\b/i.test(style) ||
+    /(?:^|;)\s*(?:-webkit-)?backdrop-filter\s*:\s*(?!none\b|initial\b|unset\b|revert\b)[^;]+/i.test(
+      style,
+    )
   );
+}
+
+function checkFrame(frame, report) {
+  const children = elementChildren(frame);
+  const hasSurface =
+    children.length > 0 &&
+    classTokens(children[0]).includes("fade-blur-surface");
+  if (hasSurface && hasSurfaceFrameConflict(frame)) {
+    report(
+      "Remove will-change: filter and backdrop-filter from .fade-blur-frame when using .fade-blur-surface; put glass styles on .fade-blur-surface.",
+    );
+  }
+  const layerIndices = children.flatMap((child, index) =>
+    classTokens(child).includes("fade-blur-layer") ? [index] : [],
+  );
+  if (layerIndices.length > 0) {
+    if (layerIndices.length !== 4) {
+      report(
+        `Use exactly 4 .fade-blur-layer siblings inside .fade-blur-frame (found ${layerIndices.length}), or remove them for 2-layer progressive blur.`,
+      );
+    }
+    const scrollIndex = children.findIndex((child) =>
+      classTokens(child).includes("fade-blur-scroll"),
+    );
+    if (scrollIndex !== -1 && layerIndices.some((index) => index < scrollIndex)) {
+      report(
+        "Place .fade-blur-layer siblings after .fade-blur-scroll inside .fade-blur-frame.",
+      );
+    }
+  }
+}
+
+function checkSurface(node, report) {
+  const classes = classTokens(node);
+  if (
+    classes.includes("fade-blur-frame") ||
+    classes.includes("fade-blur-scroll")
+  ) {
+    report(
+      "Use .fade-blur-surface on its own first-child element inside .fade-blur-frame, not on .fade-blur-frame or .fade-blur-scroll.",
+    );
+    return;
+  }
+  const parent = node.parentNode;
+  const siblings = elementChildren(parent);
+  if (!classTokens(parent).includes("fade-blur-frame") || siblings[0] !== node) {
+    report(
+      "Place .fade-blur-surface as the first element child inside .fade-blur-frame, before .fade-blur-scroll.",
+    );
+  }
+}
+
+function checkLayer(node, report) {
+  const classes = classTokens(node);
+  if (
+    classes.includes("fade-blur-frame") ||
+    classes.includes("fade-blur-scroll") ||
+    classes.includes("fade-blur-surface")
+  ) {
+    report(
+      "Use .fade-blur-layer on empty sibling elements after .fade-blur-scroll inside .fade-blur-frame.",
+    );
+    return;
+  }
+  if (!classTokens(node.parentNode).includes("fade-blur-frame")) {
+    report(
+      "Place .fade-blur-layer directly inside .fade-blur-frame, after .fade-blur-scroll.",
+    );
+  }
 }
 
 function checkScroller(scroller, profiles, report) {
   const frame = scroller.parentNode;
-  const children = frame.childNodes.filter((node) => node.tagName);
-  const hasSurface = classTokens(children[0]).includes("fade-blur-surface");
+  const children = elementChildren(frame);
+  const hasSurface =
+    children.length > 0 &&
+    classTokens(children[0]).includes("fade-blur-surface");
   const isScrollChild =
     classTokens(frame).includes("fade-blur-frame") &&
     children[hasSurface ? 1 : 0] === scroller;
@@ -120,11 +200,18 @@ function checkScroller(scroller, profiles, report) {
     );
   }
 
-  const misplaced = classTokens(frame).find(
-    (name) => isProfileClass(name) && name !== "fade-blur-frame",
-  );
+  const misplaced = classTokens(frame).find(isProfileClass);
   if (misplaced)
     report(`Move .${misplaced} from the frame to .fade-blur-scroll.`);
+
+  const strengthClass = classTokens(scroller).find((name) =>
+    STRENGTH_BLUR_CLASSES.has(name),
+  );
+  if (strengthClass) {
+    report(
+      `Strength class .${strengthClass} is for stylesheet-only blur; set strength in your precompiled profile instead.`,
+    );
+  }
 
   const selected = [...new Set(classTokens(scroller).filter(isProfileClass))];
   if (selected.length > 1) {
@@ -211,13 +298,22 @@ async function checkPage(file, distRoot, manifests, result) {
   for (const node of nodes) {
     if (!node.tagName) continue;
     const classes = classTokens(node);
+    if (classes.includes("fade-blur-frame")) checkFrame(node, report);
+    if (classes.includes("fade-blur-surface")) checkSurface(node, report);
+    if (classes.includes("fade-blur-layer")) checkLayer(node, report);
     if (classes.includes("fade-blur-scroll")) {
       needsCss = true;
       checkScroller(node, profiles, report);
       continue;
     }
+    const isFrameWithScroller =
+      classes.includes("fade-blur-frame") &&
+      elementChildren(node).some((child) =>
+        classTokens(child).includes("fade-blur-scroll"),
+      );
     const misplaced =
-      !classes.includes("fade-blur-frame") &&
+      !isFrameWithScroller &&
+      !classes.includes("tw-fade-generated") &&
       classes.some((name) => profileClasses.has(name));
     if (misplaced) {
       needsCss = true;

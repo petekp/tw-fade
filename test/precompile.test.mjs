@@ -417,3 +417,117 @@ test("check resolves standalone profiles relative to the stylesheets each page l
   await fs.writeFile(entry, link + rail.replace("fade-blur-x", ""));
   assert.equal(JSON.parse((await check("public")).stdout).ok, true);
 });
+
+test("check enforces .fade-blur-surface, .fade-blur-layer, Backdrop Root, and precompiled frame structure", async (t) => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-structure-"));
+  t.after(() => fs.rm(cwd, { recursive: true, force: true }));
+  const run = (...args) => execute(process.execPath, [cli, ...args], { cwd });
+  await run("generate", "--progressive");
+  const link = '<link rel="stylesheet" href="/tw-fade/blur.css">';
+  const page = path.join(cwd, "public/index.html");
+  const check = () => run("check", "--dist", "public", "--json");
+  const layers = '<span class="fade-blur-layer" aria-hidden="true"></span>'.repeat(4);
+
+  const validFrames = [
+    '<div class="fade-blur-frame bg-zinc-900 [will-change:filter]"><div class="fade-blur-scroll fade-blur-y"></div></div>',
+    '<div class="fade-blur-frame" style="will-change: filter"><div class="fade-blur-scroll fade-blur-y"></div></div>',
+    '<div class="fade-blur-frame backdrop-blur-none"><div class="fade-blur-surface backdrop-blur-md"></div><div class="fade-blur-scroll fade-blur-y"></div></div>',
+    `<div class="fade-blur-frame"><div class="fade-blur-surface backdrop-blur-md"></div><div class="fade-blur-scroll fade-blur-y"></div>${layers}</div>`,
+    '<div class="tw-fade-generated fade-blur-frame fade-blur-y"><div class="tw-fade-scroll"></div></div>',
+  ];
+  for (const frame of validFrames) {
+    await fs.writeFile(page, link + frame);
+    const res = JSON.parse((await check()).stdout);
+    assert.equal(res.ok, true, `expected valid frame to pass: ${frame}`);
+  }
+
+  const invalidCases = [
+    [
+      "surface after scroller",
+      '<div class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-y"></div><div class="fade-blur-surface"></div></div>',
+      /Place \.fade-blur-surface as the first element child/,
+    ],
+    [
+      "surface outside frame",
+      '<div class="fade-blur-surface"></div><div class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-y"></div></div>',
+      /Place \.fade-blur-surface as the first element child/,
+    ],
+    [
+      "duplicate surface",
+      '<div class="fade-blur-frame"><div class="fade-blur-surface"></div><div class="fade-blur-scroll fade-blur-y"></div><div class="fade-blur-surface"></div></div>',
+      /Place \.fade-blur-surface as the first element child/,
+    ],
+    [
+      "surface class on frame",
+      '<div class="fade-blur-frame fade-blur-surface"><div class="fade-blur-scroll fade-blur-y"></div></div>',
+      /not on \.fade-blur-frame or \.fade-blur-scroll/,
+    ],
+    [
+      "surface class on scroller",
+      '<div class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-surface fade-blur-y"></div></div>',
+      /not on \.fade-blur-frame or \.fade-blur-scroll/,
+    ],
+    [
+      "will-change:filter class on surface frame",
+      '<div class="fade-blur-frame [will-change:filter]"><div class="fade-blur-surface"></div><div class="fade-blur-scroll fade-blur-y"></div></div>',
+      /Remove will-change: filter and backdrop-filter from \.fade-blur-frame/,
+    ],
+    [
+      "will-change:filter inline style on surface frame",
+      '<div class="fade-blur-frame" style="will-change: filter"><div class="fade-blur-surface"></div><div class="fade-blur-scroll fade-blur-y"></div></div>',
+      /Remove will-change: filter and backdrop-filter from \.fade-blur-frame/,
+    ],
+    [
+      "backdrop-blur class on surface frame",
+      '<div class="fade-blur-frame backdrop-blur-md"><div class="fade-blur-surface"></div><div class="fade-blur-scroll fade-blur-y"></div></div>',
+      /Remove will-change: filter and backdrop-filter from \.fade-blur-frame/,
+    ],
+    [
+      "backdrop-filter inline style on surface frame",
+      '<div class="fade-blur-frame" style="backdrop-filter: blur(12px)"><div class="fade-blur-surface"></div><div class="fade-blur-scroll fade-blur-y"></div></div>',
+      /Remove will-change: filter and backdrop-filter from \.fade-blur-frame/,
+    ],
+    [
+      "wrong layer count",
+      '<div class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-y"></div><span class="fade-blur-layer"></span><span class="fade-blur-layer"></span></div>',
+      /exactly 4 \.fade-blur-layer siblings/,
+    ],
+    [
+      "layer before scroller",
+      `<div class="fade-blur-frame">${layers}<div class="fade-blur-scroll fade-blur-y"></div></div>`,
+      /Place \.fade-blur-layer siblings after \.fade-blur-scroll/,
+    ],
+    [
+      "layer outside frame",
+      '<div class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-y"></div></div><span class="fade-blur-layer"></span>',
+      /Place \.fade-blur-layer directly inside \.fade-blur-frame/,
+    ],
+    [
+      "stylesheet strength class on precompiled scroller",
+      '<div class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-y fade-blur-md"></div></div>',
+      /Strength class \.fade-blur-md is for stylesheet-only blur/,
+    ],
+    [
+      "precompiled profile on frame without scroller",
+      '<div class="fade-blur-frame fade-blur-y"><div></div></div>',
+      /Put the blur profile on \.fade-blur-scroll inside \.fade-blur-frame/,
+    ],
+  ];
+
+  for (const [label, frame, pattern] of invalidCases) {
+    await fs.writeFile(page, link + frame);
+    await assert.rejects(
+      check,
+      (error) => {
+        const res = JSON.parse(error.stdout);
+        assert.equal(res.ok, false, label);
+        assert.ok(
+          res.errors.some((message) => pattern.test(message)),
+          `${label}: expected ${pattern}, got ${JSON.stringify(res.errors)}`,
+        );
+        return true;
+      },
+      label,
+    );
+  }
+});
