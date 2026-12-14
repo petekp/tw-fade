@@ -63,6 +63,63 @@ test("compileArtifacts emits unified compositor band rules, scopes animation to 
   assert.match(stylesheet, /\.fade-blur-frame:has\(> \.fade-blur-scroll\.fade-blur-inert\)\{--tw-band-content:none;--tw-band-inner:none;--tw-band-layer-display:none\}/);
 });
 
+test("compileArtifacts emits .fade-blur-surface layout, band corner masks, and surfaceCorners scroller rules", async () => {
+  const valid = await compileArtifacts({
+    version: 1,
+    profiles: {
+      default: { axis: "y", strength: 4 },
+      reading: { axis: "y", strength: 6, progressive: true },
+      rail: { axis: "x", strength: 3 },
+      inert: { axis: "y", strength: 0 },
+    },
+  });
+  const stylesheet = valid.files.get(valid.cssFileName);
+
+  // Surface layout and band corner-mask opt-in from src/blur.css
+  assert.match(
+    stylesheet,
+    /\.fade-blur-frame > \.fade-blur-surface:first-child\s*\{[\s\S]*position:\s*absolute;[\s\S]*z-index:\s*-1;[\s\S]*pointer-events:\s*none;/,
+  );
+  assert.match(
+    stylesheet,
+    /&:has\(> \.fade-blur-surface:first-child\)\s*\{[\s\S]*--tw-band-corner-masks:/,
+  );
+
+  // Standard vertical profile masks the scroller corners directly after .fade-blur-surface
+  assert.match(
+    stylesheet,
+    /:where\(\.fade-blur-frame > \.fade-blur-surface:first-child \+ \.fade-blur-scroll\.fade-blur-y:not\(\.fade-blur-none,\.fade-blur-none-y\)\)/,
+  );
+
+  // Progressive profile gates scroller corner masking on 4 .fade-blur-layer siblings
+  // so 2-layer progressive frames do not clip the scroller's own inner-band pseudos
+  assert.match(
+    stylesheet,
+    /:where\(\.fade-blur-frame:has\(> \.fade-blur-layer:nth-child\(4 of \.fade-blur-layer\):nth-last-child\(1 of \.fade-blur-layer\)\) > \.fade-blur-surface:first-child \+ \.fade-blur-scroll\.fade-blur-reading:not\(\.fade-blur-none,\.fade-blur-none-y\)\)/,
+  );
+  assert.doesNotMatch(
+    stylesheet,
+    /:where\(\.fade-blur-frame > \.fade-blur-surface:first-child \+ \.fade-blur-scroll\.fade-blur-reading/,
+  );
+
+  // Horizontal profile swaps near/far corners in RTL and excludes inert (strength: 0)
+  assert.match(
+    stylesheet,
+    /:where\(\.fade-blur-frame > \.fade-blur-surface:first-child \+ \.fade-blur-scroll\.fade-blur-rail:not\(\.fade-blur-none,\.fade-blur-none-x\):dir\(rtl\)\)\{--tw-corner-near:var\(--tw-fade-b\);--tw-corner-far:var\(--tw-fade-t\);/,
+  );
+  assert.doesNotMatch(stylesheet, /\.fade-blur-surface:first-child \+ \.fade-blur-scroll\.fade-blur-inert/);
+
+  // Always mode and forced-colors / prefers-reduced-transparency resets
+  assert.match(
+    stylesheet,
+    /:where\(\.fade-blur-frame > \.fade-blur-surface:first-child \+ \.fade-blur-scroll\.fade-blur-y:not\(\.fade-blur-none,\.fade-blur-none-y\):is\(\.fade-blur-always,\.fade-blur-always-y\)\)\{animation:none;--tw-corner-near:1;--tw-corner-far:1\}/,
+  );
+  assert.match(
+    stylesheet,
+    /@media \(forced-colors:active\),\(prefers-reduced-transparency:reduce\)\{\s*:where\(\.fade-blur-frame > \.fade-blur-surface:first-child \+ \.fade-blur-scroll\.fade-blur-y:not\(\.fade-blur-none,\.fade-blur-none-y\)\)\{mask-image:none;animation:none\}\s*\}/,
+  );
+});
+
 test("tw-fade generate writes owned assets, protects local edits, refuses symlinks, and prunes legacy assets", async (t) => {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-gen-"));
   t.after(() => fs.rm(tmp, { recursive: true, force: true }));

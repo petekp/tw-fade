@@ -105,3 +105,37 @@ test("source and script files have no dangling memory/ references or orphaned tr
 
   assert.deepEqual(violations, []);
 });
+
+test("blur frame scroller selectors skip a leading .fade-blur-surface instead of using bare :first-child", () => {
+  const cssFiles = [
+    "src/tw-fade.css",
+    "src/blur.css",
+    "dist/tw-fade.css",
+    ...fs
+      .readdirSync(path.join(root, "src/fade"))
+      .filter((entry) => entry.endsWith(".css"))
+      .sort()
+      .map((entry) => `src/fade/${entry}`),
+  ];
+  const bareFirstChild =
+    /(?:\.fade-blur-frame\s*\)?|&)\s*>\s*:first-child\b/;
+  const violations = [];
+
+  for (const rel of cssFiles) {
+    const lines = fs
+      .readFileSync(path.join(root, rel), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, (comment) =>
+        comment.replace(/[^\n]/g, " "),
+      )
+      .split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      if (bareFirstChild.test(lines[i])) {
+        violations.push(
+          `${rel}:${i + 1}: bare "> :first-child" breaks .fade-blur-surface; use "> :nth-child(1 of :where(:not(.fade-blur-surface)))"`,
+        );
+      }
+    }
+  }
+
+  assert.deepEqual(violations, []);
+});
