@@ -50,9 +50,14 @@ test('source compiles breakpoint, state, and compound variants for every control
   assert.equal(block('.md\\:fade-blur-layer', sourceCss), null, 'the layer marker stays structural')
   assert.equal(block('.md\\:fade-blur-frame', sourceCss), null, 'the frame marker stays structural')
   assert.equal(block('.md\\:fade-blur-scroll', sourceCss), null, 'the scroll marker stays structural')
+  assert.equal(block('.md\\:fade-blur-surface', sourceCss), null, 'the surface marker stays structural')
   await assert.rejects(
     compile('@import "tailwindcss"; @import "./src/tw-fade.css"; .alias { @apply fade-blur-frame; }', { base: root, onDependency() {} }),
     /Cannot apply unknown utility class `fade-blur-frame`/,
+  )
+  await assert.rejects(
+    compile('@import "tailwindcss"; @import "./src/tw-fade.css"; .alias { @apply fade-blur-surface; }', { base: root, onDependency() {} }),
+    /Cannot apply unknown utility class `fade-blur-surface`/,
   )
   const blur = block('.md\\:fade-blur-x', sourceCss)
   assert.match(blur, /@media/)
