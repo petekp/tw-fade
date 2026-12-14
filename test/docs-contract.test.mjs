@@ -5,20 +5,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 
-const LINK_CHECKED_DOCS = [
-  "README.md",
-  "AGENTS.md",
-  "BLUR.md",
-  "BLUR-SETUP.md",
+const SHIPPED_DOCS = pkg.files.filter((entry) => entry.endsWith(".md"));
+const LINK_CHECKED_DOCS = [...new Set([...SHIPPED_DOCS, "demo/README.md"])];
+const HISTORICAL_DOCS = new Set([
   "MIGRATING.md",
-  "docs/blur-manual.md",
-  "docs/utilities.md",
-  "docs/stylesheet-blur.md",
-  "demo/README.md",
-];
-
-const CURRENT_DOCS = LINK_CHECKED_DOCS.filter((doc) => doc !== "MIGRATING.md");
+  "CHANGELOG.md",
+  "docs/migrate-0.7-inventory.md",
+  "docs/migrate-0.7-apply.md",
+]);
+const CURRENT_DOCS = LINK_CHECKED_DOCS.filter((doc) => !HISTORICAL_DOCS.has(doc));
 
 function stripFencedCode(markdown) {
   return markdown.replace(/^```[\s\S]*?^```/gm, "");
@@ -110,6 +107,10 @@ test("current docs do not describe retired APIs or stale demo workflows", () => 
       pattern: /inline script syntax ok/,
       reason: "demo/index.html forbids inline classic scripts (enforced by build/verify-demo-assets.mjs)",
     },
+    {
+      pattern: /main\s+examples\s+use\s+standard\s+blur|Progressive\s+blur\s+remains\s+selectable\s+in\s+Advanced/i,
+      reason: "the floating toolbar Progressive toggle controls all examples and stays synced with Advanced",
+    },
   ];
 
   const violations = [];
@@ -124,4 +125,59 @@ test("current docs do not describe retired APIs or stale demo workflows", () => 
     }
   }
   assert.deepEqual(violations, []);
+});
+
+test("demo hero agent prompt stays aligned with package.json and AGENTS.md", () => {
+  const repoMatch = String(pkg.repository?.url ?? "").match(
+    /github\.com\/([^/]+\/[^/.]+)(?:\.git)?$/i,
+  );
+  assert.ok(repoMatch, "package.json repository.url must point to a GitHub repo");
+  const expectedGuideUrl = `https://github.com/${repoMatch[1]}/blob/main/AGENTS.md`;
+
+  assert.ok(
+    pkg.files.includes("AGENTS.md") && fs.existsSync(path.join(root, "AGENTS.md")),
+    "AGENTS.md must exist and be listed in package.json files",
+  );
+
+  const extractPrompt = (relPath) => {
+    const html = fs.readFileSync(path.join(root, relPath), "utf8");
+    const match = html.match(/<template\s+data-agent-prompt>([\s\S]*?)<\/template>/);
+    assert.ok(match, `${relPath} must define <template data-agent-prompt>`);
+    return match[1].trim();
+  };
+
+  const templatePrompt = extractPrompt("demo/index.template.html");
+  const builtPrompt = extractPrompt("demo/index.html");
+  assert.equal(
+    builtPrompt,
+    templatePrompt,
+    "demo/index.html hero prompt drifted from demo/index.template.html; run `npm run build:demo`",
+  );
+  assert.ok(
+    templatePrompt.includes(expectedGuideUrl),
+    `demo/index.template.html agent prompt must link ${expectedGuideUrl}`,
+  );
+  assert.match(
+    templatePrompt,
+    /scroll containers[\s\S]*fade[\s\S]*blur[\s\S]*both[\s\S]*standard or progressive/i,
+    "hero agent prompt must ask for containers, effect choice, and standard vs progressive blur",
+  );
+
+  const agentsMd = fs.readFileSync(path.join(root, "AGENTS.md"), "utf8");
+  const agentsAnchors = collectAnchors(agentsMd);
+  for (const requiredSection of [
+    "find-the-scroll-container",
+    "choose-the-effect",
+    "verify-the-app",
+  ]) {
+    assert.ok(
+      agentsAnchors.has(requiredSection),
+      `AGENTS.md must keep section #${requiredSection} referenced by the hero prompt and docs`,
+    );
+  }
+  assert.match(
+    agentsMd,
+    /standard or progressive blur/i,
+    "AGENTS.md must ask about standard or progressive blur to match the hero agent prompt",
+  );
 });
