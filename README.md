@@ -259,7 +259,7 @@ Older WebKit may need `-webkit-mask-*`. Run the prebuilt CSS through Autoprefixe
 
 ## Migrating
 
-Upgrading to `0.12.0` can make `tw-fade check` fail on horizontal blur frames without `dir`; see [migrating to 0.12.0](./MIGRATING.md#migrating-to-0120). To adopt generated blur in `0.11.0`, follow [adopting generated blur](./MIGRATING.md#adopting-generated-blur). Upgrading stylesheet-only blur from `0.9.0` to `0.10.0+` uses [containing existing blur scrollers](./MIGRATING.md#containing-existing-blur-scrollers), and earlier upgrades cover the [0.9.0 migration](./MIGRATING.md#migrating-to-090) and [0.6.x to 0.7+ rename procedure](./MIGRATING.md#migrating-from-tw-fade-06x-to-07). Ordinary opacity-only usage keeps its names.
+Upgrading to `0.13.0` reserves the `surface` profile name for `.fade-blur-surface`; see [migrating to 0.13.0](./MIGRATING.md#migrating-to-0130). Upgrading to `0.12.0` can make `tw-fade check` fail on horizontal blur frames without `dir`; see [migrating to 0.12.0](./MIGRATING.md#migrating-to-0120). To adopt generated blur in `0.11.0`, follow [adopting generated blur](./MIGRATING.md#adopting-generated-blur). Upgrading stylesheet-only blur from `0.9.0` to `0.10.0+` uses [containing existing blur scrollers](./MIGRATING.md#containing-existing-blur-scrollers), and earlier upgrades cover the [0.9.0 migration](./MIGRATING.md#migrating-to-090) and [0.6.x to 0.7+ rename procedure](./MIGRATING.md#migrating-from-tw-fade-06x-to-07). Ordinary opacity-only usage keeps its names.
 
 ## Contributing
 
