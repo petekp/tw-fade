@@ -50,7 +50,9 @@ export function normalizeConfig(input) {
         reserved.has(name) ||
         /^(auto|always|none)-(x|y|top|bottom|start|end)$/.test(name)
       )
-        throw new Error(`Invalid or reserved profile name: ${name}`);
+        throw new Error(
+          `Invalid or reserved profile name: ${name}. Choose a name like "rail" or "reading". See tw-fade.config.schema.json.`,
+        );
       keys(profile, ["axis", "strength", "progressive"], "profile");
       const axis = profile.axis === undefined ? "y" : profile.axis;
       const strength = profile.strength === undefined ? 3 : profile.strength;
@@ -59,7 +61,9 @@ export function normalizeConfig(input) {
         !Number.isFinite(strength) ||
         strength < 0
       )
-        throw new Error(`Invalid axis or strength for ${name}`);
+        throw new Error(
+          `Invalid axis or strength for ${name}. Use "x" or "y" and a finite, nonnegative number for strength.`,
+        );
       const progressive =
         profile.progressive === undefined ? false : profile.progressive;
       if (typeof progressive !== "boolean")

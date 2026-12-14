@@ -51,7 +51,7 @@ export default function twFade(options) {
           .catch(() => null))
       )
         throw new Error(
-          "public/tw-fade already exists; tw-fade will not shadow its files. Remove public/tw-fade to let tw-fade/vite manage assets, or remove twFade() if using standalone `tw-fade generate`.",
+          "public/tw-fade already exists. Check what owns it before changing files. Keep standalone `tw-fade generate` without twFade(), or reserve this path for the plugin.",
         );
       artifacts = await generate();
     },

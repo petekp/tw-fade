@@ -50,8 +50,10 @@ Generate precompiled CSS for plain HTML blur wrappers.
   --progressive       Single-profile progressive blur toward the edges
   --help              Show this help
 
+Use --config or single-profile flags. With neither, generate reads tw-fade.config.json if present.
 Load blur.css once per document. Use fade-blur-frame on the outer div and
-fade-blur-scroll plus each profile class (for example fade-blur-y) on its scrolling child.
+fade-blur-scroll plus one profile class on its scrolling child.
+Set dir="ltr" or dir="rtl" on horizontal frames.
 Docs: docs/blur-manual.md`);
     return;
   }
@@ -141,10 +143,15 @@ Docs: docs/blur-manual.md`);
     profiles: artifacts.profiles,
     files: Object.fromEntries([...files].map(([name, content]) => [name, hash(content)])),
   }, null, 2) + '\n');
-  const classList = artifacts.profiles.map(profile => `.fade-blur-scroll.${profile.className}`).join(', ');
-  console.log(`Generated .fade-blur-frame > ${classList} in ${directory}.`);
-  console.log('Load blur.css once per document.');
-  console.log('Set --fade-blur-corner-radius, backgrounds and shadows on the outer frame. Set scrolling size on its child.');
+  console.log(`Generated ${path.join(directory, 'blur.css')}. Load it once per document.`);
+  console.log('Size the scrolling child and choose one profile per frame.');
+  for (const profile of artifacts.profiles) {
+    console.log(`  .fade-blur-frame > .fade-blur-scroll.${profile.className} (${profile.axis})`);
+  }
+  if (artifacts.profiles.some(profile => profile.axis === 'x')) {
+    console.log('Set dir="ltr" or dir="rtl" on each horizontal .fade-blur-frame.');
+  }
+  console.log('Set --fade-blur-corner-radius on the frame. Put borders and shadows on a wrapper around it.');
 }
 
 main().catch(error => {

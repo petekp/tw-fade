@@ -1,142 +1,88 @@
-# Setup Guide for Coding Agents
+# Set up tw-fade in an app
 
-Follow this sequence when installing or configuring `tw-fade` in an application repository. Do not inspect `demo/` or run maintainer scripts from this repository inside a consumer project.
+Use this guide in the consuming app. Prefer the copy in the installed package so the instructions match the version in use. If you're developing tw-fade itself, start with [Contributing](./README.md#contributing). Keep the library's `demo/` and maintainer scripts out of consumer setup.
 
-## 1. Inspect the Target App First
+## Find the scroll container
 
-Read the target project's `package.json`, workspace lockfile, bundler config, HTML shell, and main CSS entry before choosing a path:
+1. Identify the requested containers, edges and effects. Ask about any missing choices, including standard or progressive blur for each blurred container.
+2. Read the app's `package.json`, workspace lockfile, build config, HTML shell or root layout, and CSS entry. Check ancestor directories for the package manager. Find existing imports, `twFade()`, `tw-fade.vite.mjs`, settings and generated links before adding anything. Reuse the existing integration. For upgrades, see [MIGRATING.md](./MIGRATING.md).
+3. Find the element whose `scrollTop` or `scrollLeft` changes. Check its constrained height or width, overflow and text direction. Preserve its refs, event handlers, focus behavior and interactive children.
 
-- **Package manager:** `pnpm-lock.yaml` (`pnpm`), `yarn.lock` (`yarn`), `bun.lock` / `bun.lockb` (`bun`), or `package-lock.json` (`npm`). Check monorepo ancestor directories too.
-- **Bundler / framework:** Vite client-side (`spa` / `mpa` with `index.html`), Next.js / Astro / SvelteKit / Nuxt (SSR or template-based), or plain static HTML.
-- **CSS setup:** Tailwind CSS v4 (`@import "tailwindcss";`) vs standalone CSS.
+Run commands from the app package. The CLI and server generator require Node.js 20.19 or newer. Install once with the project's package manager. For a plain HTML opacity fade, a [versioned stylesheet link](./README.md#prebuilt-css) alone suffices.
 
-## 2. Choose One Path
+Use the local executable. Replace `npx tw-fade` in examples with the equivalent below.
 
-`tw-fade` has three current paths (`0.11.0+`). Keep blur setups on one generated path; only consult [stylesheet-blur.md](./docs/stylesheet-blur.md) when maintaining a legacy `0.10.0` `fade-blur-layer` integration.
+| Manager | Install for the build | Run |
+| --- | --- | --- |
+| npm | `npm install -D tw-fade` | `npx tw-fade` |
+| pnpm | `pnpm add -D tw-fade` | `pnpm exec tw-fade` |
+| Yarn | `yarn add -D tw-fade` | `yarn tw-fade` |
+| Bun | `bun add -d tw-fade` | `bunx tw-fade` |
 
-| Path | When to choose | Install & setup | Where classes go | Stylesheet to load |
-| :--- | :--- | :--- | :--- | :--- |
-| **Opacity only** | Edge fade without blur | Add `@import "tw-fade";` (Tailwind v4) or `import "tw-fade/css";` | Directly on the scrolling element (`fade-y`, `fade-x`, `fade-top`, etc.) | `@import "tw-fade";` or `tw-fade/css` |
-| **Precompiled blur** *(default for React/Vue/Svelte & HTML)* | Real framework components or plain HTML children inside blurred edges | Vite: `tw-fade init --yes` or direct `twFade()` from `tw-fade/vite`. Non-Vite / SSR frameworks: `tw-fade generate --config tw-fade.config.json` | Outer `.fade-blur-frame`, inner `.fade-blur-scroll.<profile-class>` (+ optional `fade-y`/`fade-x`) | Emitted `blur-*.css` or `blur.css` (already includes base fade CSS; keep `@import "tw-fade";` only if using Tailwind variants like `md:fade-x`). **Do not import `tw-fade/blur.css`.** |
-| **Per-instance SSR blur** (`renderFadeBlur`) | Build-time or SSR templates generating **trusted HTML strings** needing custom per-frame `size`, single edges, or `cornerRadius` | Call `renderFadeBlur(...)` from `tw-fade/blur` (`BLUR.md`) | On `.fade-blur-frame` emitted by `renderFadeBlur` | `tw-fade` (or `tw-fade/css`), `tw-fade/blur.css`, and returned `css` |
+For Yarn Classic, use `yarn --silent tw-fade` when parsing JSON or capturing a preset. This keeps Yarn's command log out of stdout.
 
-> **Critical constraint:** `renderFadeBlur` wraps an HTML string (`scrollerHtml`). It cannot wrap live React, Vue, or Svelte component children. For component trees, always use **Precompiled blur**.
+Keep an existing production dependency. Install as a regular dependency if the deployed server imports `tw-fade/blur` at runtime.
 
-## 3. Install & Configure by Stack
+## Choose the effect
 
-### Package Installation
+### Opacity only
 
-```sh
-# npm
-npm install -D tw-fade
-# pnpm
-pnpm add -D tw-fade
-# yarn
-yarn add -D tw-fade
-# bun
-bun add -d tw-fade
-```
+In Tailwind v4, add `@import "tw-fade";` after `@import "tailwindcss";`. With a CSS bundler and no Tailwind, use `import "tw-fade/css";`. For plain HTML, [link the prebuilt CSS](./README.md#prebuilt-css).
 
-Use regular dependencies instead of `-D` if deploying a runtime SSR server that calls `tw-fade/blur`.
+Put `fade-y`, `fade-x`, `fade` or [individual edges](./README.md#direction-utilities) on the scroller itself. Keep its overflow and dimensions. Use [utilities](./docs/utilities.md) for size, travel, clear zones, activation and scrollbars. Skip blur setup and go to [verification](#verify-the-app).
 
-### Path A — Vite Client HTML App (`spa` / `mpa`)
+### Blur or both effects with HTML or component children
 
-1. If npm + root `index.html` + standard Vite scripts (`dev`, `build`), preview then apply:
-   ```sh
-   npx tw-fade init --dry-run
-   npx tw-fade init --yes
-   ```
-   *(In pnpm/yarn/bun or custom Vite setups, install `tw-fade` first; if `init` refuses custom scripts or non-npm installs, wire the plugin directly instead:)*
-   ```js
-   // vite.config.mjs / vite.config.ts
-   import twFade from 'tw-fade/vite';
-   // Optional inline config ({ version: 1, profiles: ... }) OR use tw-fade.config.json (never both):
-   export default { plugins: [twFade()] };
-   ```
-2. If custom axis, strength, or progressive mode are needed, create `tw-fade.config.json` (1 to 4 profiles):
-   ```json
-   {
-     "$schema": "https://unpkg.com/tw-fade/tw-fade.config.schema.json",
-     "version": 1,
-     "profiles": {
-       "default": { "axis": "y", "strength": 6 },
-       "rail": { "axis": "x", "strength": 4 }
-     }
-   }
-   ```
-   - Profile named `"default"` compiles `.fade-blur-{axis}` (`fade-blur-y` or `fade-blur-x`).
-   - Any other profile name `<name>` compiles `.fade-blur-{name}` (e.g. `rail` compiles `.fade-blur-rail`, **not** `.fade-blur-x`).
-   - Reserved profile names are rejected by `tw-fade` and listed in [`tw-fade.config.schema.json`](./tw-fade.config.schema.json).
-3. Update markup to use the two-wrapper structure and Tailwind retrofit pattern below.
+Use precompiled blur for React, Vue, Svelte and other live children, including server-rendered components. Choose one way to generate the stylesheet. Both Vite paths require Vite 5 through 8, `spa` or `mpa`, and a same-origin absolute base like `/app/`. For other bases use standalone generation.
 
-### Path B — SSR Frameworks (Next.js, Astro, SvelteKit, Nuxt) & Plain HTML
+| App | Integration |
+| --- | --- |
+| npm + Vite client HTML with a root `index.html` and standard scripts | [Preview with `npx tw-fade init --dry-run`](./BLUR-SETUP.md#automatic-setup-for-vite). Inspect changes before `npx tw-fade init --yes`. |
+| Other Vite client HTML apps, including custom scripts and workspaces | [Add `twFade()` to the existing plugins](./BLUR-SETUP.md#use-your-existing-vite-config-directly). Skip `init`. |
+| Next.js, Astro, SvelteKit, Nuxt, plain HTML or other builds | [Run `tw-fade generate` before dev and build](./docs/blur-manual.md). Link the generated stylesheet once. |
 
-1. Create `tw-fade.config.json` (same schema above) or pass single-profile CLI flags, then run before build/dev:
-   ```sh
-   npx tw-fade generate --config ./tw-fade.config.json --out public/tw-fade
-   ```
-   *(Avoid naming the output `public/tw-fade` if `tw-fade/vite` is also active in the same project.)*
-2. Link `/tw-fade/blur.css` in your document `<head>` (`docs/blur-manual.md` has framework snippets for Next.js, Astro, SvelteKit, and Nuxt).
+The generated CSS includes the named opacity utilities. Keep the Tailwind source import for variants or arbitrary values. Do not import `tw-fade/blur.css` on this path.
 
-## 4. Retrofit Markup Safely (Positive Template)
+[Configure profiles](./BLUR-SETUP.md#configure-strength-and-progressive-blur) for horizontal, progressive or custom-strength blur. The default is vertical standard blur at 3px. Use either `tw-fade.config.json` or inline plugin options. Use one profile per scroller. Only `default` maps to `fade-blur-y` or `fade-blur-x`. A profile named `rail` maps to `fade-blur-rail`. Check names against the [schema](./tw-fade.config.schema.json).
 
-Never place padding (`p-4`), borders (`border`), Tailwind border radius (`rounded-xl`), or shadows (`shadow-*`) on `.fade-blur-scroll`, and avoid placing `transform`, `will-change`, `filter`, or `backdrop-filter` on `.fade-blur-scroll` (so 2-layer progressive pseudo-elements clip cleanly to `.fade-blur-frame`). Keep `padding` off `.fade-blur-frame`, set `--fade-blur-corner-radius` and any `fade-travel-*` on `.fade-blur-frame` instead of relying on `rounded-*`, and move content spacing onto an inner child wrapper.
+Wrap the existing scroller. This Tailwind example uses the default profile and adds opacity. Omit `fade-y` for blur alone.
 
-**Rounded frames (required).** Every `.fade-blur-frame` with a corner radius needs all three of these, or the blur bands darken its corners. The exception is a translucent or frosted-glass frame: skip rules 1 and 2 for it.
-
-1. An opaque background on the frame: a color with no transparency, such as `bg-zinc-900`, or an opaque gradient.
-2. `will-change: filter` on the frame (`[will-change:filter]` in Tailwind). It makes the frame the bands' Backdrop Root, so they cannot read the page outside the corner. Do not substitute `filter: brightness(1)` or any other no-op filter: Firefox ignores it. Never add it to a transparent or translucent frame: it leaves the scrolled content sharp under the blur.
-3. No `border`, `outline`, `ring-*` or `shadow-*` on the frame. The bands read everything the frame paints. Put borders and shadows on an outer wrapper whose border radius equals the frame's `--fade-blur-corner-radius` plus the border width, as in the template below.
-
-**Before:**
 ```html
-<div class="h-64 overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-900 p-4 shadow-lg">
-  <!-- items -->
-</div>
-```
-
-**After (vertical blur + opacity fade, Tailwind v4, border and shadow on a wrapper):**
-```html
-<div class="rounded-[13px] border border-zinc-800 shadow-lg">
-  <div class="fade-blur-frame [--fade-blur-corner-radius:12px] bg-zinc-900 [will-change:filter]">
-    <div class="fade-blur-scroll fade-y fade-blur-y h-64" tabindex="0" aria-label="Messages">
-      <div class="p-4">
-        <!-- items -->
-      </div>
-    </div>
+<div class="fade-blur-frame">
+  <div class="fade-blur-scroll fade-blur-y fade-y h-64" tabindex="0" aria-label="Messages">
+    <div class="p-4">…</div>
   </div>
 </div>
 ```
 
-**Horizontal scroller (explicit `dir="ltr"` or `dir="rtl"` required on `.fade-blur-frame`):**
-```html
-<div dir="ltr" class="fade-blur-frame [--fade-blur-corner-radius:12px] min-w-0 bg-zinc-900 [will-change:filter]">
-  <div class="fade-blur-scroll fade-x fade-blur-rail" tabindex="0" aria-label="Cards">
-    <div class="flex gap-4 p-4">
-      <!-- cards -->
-    </div>
-  </div>
-</div>
-```
+- Keep the scroller as the first element child, after any glass surface. Put `fade-travel-*` on the frame. Move padding to the content and borders, rings and shadows to an outer wrapper. Keep transforms, filters, `will-change` and custom pseudo-elements off the scroller.
+- For horizontal blur, set `dir="ltr"` or `dir="rtl"` on the frame itself. Let the scroller inherit it. Constrain the width and prevent the items from shrinking.
+- For rounded or glass frames, follow the [wrapper examples](./BLUR-SETUP.md#add-the-wrapper). Use `--fade-blur-corner-radius` on the frame. Opaque rounded frames need `will-change: filter`. Translucent frames must omit it. Put frosted glass on a `fade-blur-surface` first child.
 
-- **Frosted glass (any frame, rounded or not):** never put `backdrop-filter` or `will-change: filter` on `.fade-blur-frame` when it is see-through; it stops the blur bands from blurring the content. Put the glass on a `<div class="fade-blur-surface" aria-hidden="true">` placed as the frame's first child.
-- **Performance default:** Standard (`progressive: false`) or 2-layer precompiled progressive blur works with the 2-div wrapper alone; adding four `<span class="fade-blur-layer" aria-hidden="true"></span>` children inside `.fade-blur-frame` upgrades precompiled progressive blur to 5-layer progressive blur automatically.
-- **CSS Grid parents:** Put `min-w-0` / `grid-template-columns: minmax(0, 1fr)` on parent Grid tracks holding horizontal scrollers.
+### Blur for trusted HTML strings
 
-## 5. Completion Verification Gate (Required Before Reporting Done)
+Use [renderFadeBlur](./BLUR.md) in a Node build or server template for individual edges, multiple blur axes or custom band sizes. Pass one trusted native scroll element as `scrollerHtml`. Never stringify live component children or interpolate untrusted HTML.
 
-Run all three checks on the consumer project before concluding:
+Put effects in `className` on the generated frame. Load the base CSS, `tw-fade/blur.css` and the returned CSS. Render the matching returned HTML. If the requested blur geometry needs this API but the app has live children, explain the limitation before changing the effect.
 
-1. **Build & verify artifacts + DOM references:**
-   ```sh
-   npx tw-fade check --dist dist --json
-   ```
-   *(Pass `--dist public/tw-fade` for plain HTML standalone `generate` output, or the built static output directory.)* Confirm `"ok": true` and `missingAssets: []`. This also verifies that horizontal blur frames in emitted HTML carry an explicit `dir="ltr"` or `dir="rtl"` attribute.
-2. **Inspect emitted HTML (for precompiled Vite builds):** Confirm every HTML entry contains one `<link data-tw-fade-css ...>`.
-3. **Browser pixel/runtime check (when headless browser is available):**
-   - Zero console errors, zero `404` responses for `/tw-fade/blur*.css`, and zero CSP violations.
-   - With scroller scrolled off `0` and overflowing:
-     - Chromium/Firefox/Safari: `getComputedStyle(scroller).filter` is `none` and `getComputedStyle(frame, "::before").backdropFilter` / `getComputedStyle(frame, "::after").backdropFilter` (or `webkitBackdropFilter`) resolve to `blur(...)`; `.fade-blur-frame::before` and `.fade-blur-frame::after` are reserved for these compositor band overlays (alongside `.fade-blur-scroll::before` / `::after` for zero-DOM 2-layer progressive blur, or four `.fade-blur-layer` spans for 5-layer progressive blur).
-   - Every horizontal blur frame carries an explicit `dir="ltr"` or `dir="rtl"` attribute. `tw-fade check` reads only emitted HTML files, so check frames that a client-side app renders here.
-   - On a translucent or frosted-glass frame: `getComputedStyle(frame).backdropFilter` and `webkitBackdropFilter` are `none`, `willChange` does not include `filter`, and any glass is on a `.fade-blur-surface` first child.
-   - On every rounded `.fade-blur-frame` (except a deliberately translucent or frosted-glass one), with its scroller not focused: `getComputedStyle(frame).willChange` includes `filter`; `backgroundColor` has no transparency, or `backgroundImage` is an opaque gradient; `borderTopWidth`, `borderRightWidth`, `borderBottomWidth` and `borderLeftWidth` are all `0px`; `outlineStyle` is `none`; and `boxShadow` is `none`.
+## Verify the app
+
+Run the app's normal build where applicable. Check the output for the path you used.
+
+| Path | What to verify |
+| --- | --- |
+| Opacity | The loaded CSS includes the selected utilities. Tailwind must see complete class names in its sources. |
+| Vite precompiled | Run `npx tw-fade check --dist dist --json` with the real output directory. Check every HTML entry for one `link[data-tw-fade-css]` pointing to the emitted stylesheet. |
+| Standalone precompiled | [Check the site root or asset directory](./docs/blur-manual.md#verify-the-output). An asset-only check cannot inspect a page. |
+| `renderFadeBlur` | Check the server output for the generated frame and its matching CSS rule. Verify both base stylesheets load. |
+
+Only precompiled blur uses `tw-fade check`. Require a successful exit, `ok: true`, empty `errors` and `missingAssets`, and the intended profile classes. Compare `checkedHtml` with the expected output. Check the emitted manifest for the requested axis, strength and progressive settings. The CLI cannot inspect client-rendered frames.
+
+Serve the app over HTTP(S). In a browser, check each requested container after rendering.
+
+1. Verify the stylesheets loaded as CSS. Check for console, network and Content Security Policy errors.
+2. With enough content to scroll, inspect the start, middle and end. Automatic effects should clear at each reached edge and leave the center readable. Test keyboard scrolling, focus and clickable children.
+3. For opacity, check the scroller's computed `mask-image`. For enabled precompiled blur in a supporting browser, check that the scroller's `filter` is `none`. Both frame pseudo-elements should have `backdrop-filter: blur(...)` or its WebKit equivalent. Verify the visible effect too.
+4. Check horizontal direction and [rounded or glass styles](./BLUR-SETUP.md#rounded-frames-and-glass) on the rendered frames. Account for [browser and accessibility fallbacks](./BLUR.md#browser-rendering-limits).
+
+Report the containers changed, configuration used, checks run and any behavior you could not verify.

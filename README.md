@@ -14,7 +14,7 @@ Tailwind's built-in `mask-*` utilities draw a fixed fade, which stays when you r
 
 **[Live demo](https://pete.design/tw-fade)**
 
-> **Using a coding agent?** Point your agent at [AGENTS.md](./AGENTS.md) for stack detection, exact install commands, markup retrofit templates, and automated verification checks.
+> For a coding agent, start with [AGENTS.md](./AGENTS.md). The same guide ships in the npm package as `node_modules/tw-fade/AGENTS.md`. It covers installation, setup by framework and how to verify the result.
 
 Opacity fades use a single class. Current (`0.11.0+`) blur uses a plain div wrapper with GPU-composited `backdrop-filter` CSS prepared via Vite, the CLI, or `renderFadeBlur`.
 
@@ -25,8 +25,6 @@ Opacity fades use a single class. Current (`0.11.0+`) blur uses a plain div wrap
 | **Per-instance dynamic SSR HTML blur** | `renderFadeBlur` (`0.11.0+`) | [BLUR.md](./BLUR.md) (`tw-fade/blur`, HTML strings only) |
 | **Legacy `0.10.0` CSS-only blur** | Stylesheet-only renderer | [stylesheet-blur.md](./docs/stylesheet-blur.md) |
 
-Apply opacity-only classes to the scroll container. Opacity fading reveals your existing surface and needs no wrapper. For blur, use the [generated setup](#blur-setup). The utility reference below also describes the existing stylesheet-only blur path. Its geometry and browser requirements differ from generated blur.
-
 ## Install
 
 ### Tailwind v4 source path
@@ -34,7 +32,7 @@ Apply opacity-only classes to the scroll container. Opacity fading reveals your 
 Use the source path in a Tailwind v4 app. It generates responsive and state variants, plus bracket values such as `fade-size-[2rem]`.
 
 ```bash
-npm install tw-fade
+npm install -D tw-fade
 ```
 
 ```css
@@ -58,14 +56,7 @@ The prebuilt file contains the named, unprefixed utility set. Variants and brack
 
 ## Usage
 
-Apply opacity-only selectors to the scrolling element. For the [precompiled blur setup](./BLUR-SETUP.md), put `fade-blur-scroll`, your blur profile class, and any opacity selector on the inner scrolling child inside `fade-blur-frame`. For [`renderFadeBlur`](./BLUR.md) and [stylesheet-only blur](./docs/stylesheet-blur.md), put selectors and configuration on `fade-blur-frame`; its first child is the scroller.
-
-| Intent | Classes |
-| --- | --- |
-| Vertical opacity fade | `fade-y` |
-| Vertical blur | `fade-blur-y` |
-| Both effects vertically | `fade-y fade-blur-y` |
-| Top blur and bottom opacity fade | `fade-blur-top fade-bottom` |
+The following examples use opacity only. Put these classes on the element that actually scrolls. For blur, [choose a renderer](#blur-setup) before adding classes.
 
 ```html
 <!-- Top and bottom -->
@@ -86,7 +77,9 @@ Apply opacity-only selectors to the scrolling element. For the [precompiled blur
 
 ## Direction Utilities
 
-| Opacity selector | Blur selector | Edges |
+The blur column applies to [`renderFadeBlur`](./BLUR.md) and [stylesheet-only blur](./docs/stylesheet-blur.md). Precompiled blur uses [one profile class](./BLUR-SETUP.md#configure-strength-and-progressive-blur) on the scroller instead. Individual edges and combined blur axes require a different renderer.
+
+| Opacity selector | Frame blur selector | Edges |
 | --- | --- | --- |
 | `fade` | `fade-blur` | all four edges |
 | `fade-y` | `fade-blur-y` | top + bottom |
@@ -100,7 +93,7 @@ Selections add together within each effect. `fade-top fade-bottom` selects both 
 
 `start` and `end` name horizontal edges and follow the HTML `dir` attribute. In LTR, start is left and end is right. RTL reverses them. `top` and `bottom` stay physical.
 
-Set `dir` on the plain fade scroller or blur frame, or on an ancestor. A CSS `direction: rtl` rule does not trigger RTL routing. See the [0.6.x to 0.7+ migration](./MIGRATING.md#migrating-from-tw-fade-06x-to-07) for how physical `fade-l`/`fade-r` names map to `fade-start`/`fade-end`.
+Opacity can inherit `dir` from an ancestor. For horizontal precompiled blur, set `dir="ltr"` or `dir="rtl"` directly on the frame. A CSS `direction: rtl` rule does not trigger RTL routing. See the [0.6.x to 0.7+ migration](./MIGRATING.md#migrating-from-tw-fade-06x-to-07) for how physical `fade-l`/`fade-r` names map to `fade-start`/`fade-end`.
 
 ```html
 <div dir="rtl" class="fade-start overflow-x-auto">...</div>
@@ -108,17 +101,25 @@ Set `dir` on the plain fade scroller or blur frame, or on an ancestor. A CSS `di
 
 ## Blur
 
-Use a blur selector such as `fade-blur-y` for blur without opacity fading. Add an opacity selector when you want both effects.
-
 ### Blur setup
 
-Use the [precompiled setup](./BLUR-SETUP.md) for Vite apps or [standalone CLI](./docs/blur-manual.md) for Next.js, Astro, SvelteKit, Nuxt, or plain HTML. Both preserve interactive framework and DOM children. In npm + Vite HTML apps, run `npx tw-fade init --dry-run` then `npx tw-fade init --yes` to install the build integration. Standard blur is the default; progressive blur is optional (`progressive: true`).
+For live children use [precompiled blur with Vite](./BLUR-SETUP.md) or [standalone generation](./docs/blur-manual.md). Both include the base opacity CSS. With the default vertical profile, put `fade-blur-scroll fade-blur-y` on the scrolling child. Include `fade-y` to add opacity.
+
+```html
+<div class="fade-blur-frame">
+  <div class="fade-blur-scroll fade-blur-y fade-y h-64" tabindex="0" aria-label="Messages">
+    ...
+  </div>
+</div>
+```
+
+Horizontal profiles require an explicit `dir="ltr"` or `dir="rtl"` on the frame. A named profile such as `rail` uses `fade-blur-rail`. [Configure blur strength and progression](./BLUR-SETUP.md#configure-strength-and-progressive-blur) at build time.
 
 Give a rounded blur frame an opaque `background-color` and `will-change: filter`, and put any border or shadow on a wrapper around it. Without these, the blur bands can darken the corners. For a frosted-glass card, put the glass on a `.fade-blur-surface` child instead of the frame. See the [rendering limits](./BLUR.md#browser-rendering-limits) and the [blur setup](./BLUR-SETUP.md#add-the-wrapper).
 
 Use the [per-instance SSR generator](./BLUR.md) when building trusted HTML strings on the server with custom per-frame `size`, individual edges, or `cornerRadius`.
 
-The legacy [`0.10.0` stylesheet-only blur reference](./docs/stylesheet-blur.md) documents the older `fade-blur-md` / `fade-blur-layer` CSS-only renderer.
+For existing stylesheet-only blur, see the [legacy frame API](./docs/stylesheet-blur.md).
 
 ## Size
 
@@ -148,6 +149,8 @@ Fade the element that scrolls. For a full-page fade, make `<body>` the scroll co
 2. The scroll container should be transparent if you want the mask to reveal the page surface behind it.
 
 ## Source Path Vs. Prebuilt
+
+This table compares the base stylesheets. The blur selectors and strengths in this table are for the stylesheet-only renderer. Precompiled blur requires its generated stylesheet.
 
 | | `@import "tw-fade"` | `tw-fade/css` |
 | --- | --- | --- |
@@ -182,7 +185,9 @@ The package build generates the prebuilt file from an explicit safelist. It excl
 
 ## How It Works
 
-Each effect host uses one shared four-slot animation list for raw scroll progress. Unselected edges have empty slots. Its opacity and blur amounts resolve independently from that progress, their selections, and their activation settings. For a selected edge, `auto` uses scroll progress, `always` uses the full amount, and `none` uses zero. Plain fades use `scroll(self y)` and `scroll(self inline)`. Frames use named timelines from their first child, isolated by `timeline-scope`. The `:dir()` selector routes horizontal start and end.
+The following describes the base opacity and stylesheet-only blur utilities. See [precompiled blur](./BLUR-SETUP.md) for the profile and wrapper rules.
+
+Each effect host uses one shared four-slot animation list for raw scroll progress. Unselected edges have empty slots. Its opacity and blur amounts resolve independently from that progress, their selections, and their activation settings. For a selected edge, `auto` uses scroll progress, `always` uses the full amount, and `none` uses zero. Plain fades use `scroll(self y)` and `scroll(self inline)`. Frames use named timelines from their first child other than a glass surface, isolated by `timeline-scope`. The `:dir()` selector routes horizontal start and end.
 
 Opacity uses a 12-layer mask stack: four cosine edge gradients, two full-size `repeating-linear-gradient` stripe layers that combine into a 4x4 ordered dither, four outer-edge guard layers, and two dormant scrollbar-shield strips. In Chromium, a zero-specificity `backdrop-filter: opacity(1)` rule keeps masked blending single-pass to prevent 8-bit banding reversals while allowing author `backdrop-*` utilities to override it (use `backdrop-filter-none` if a `position: fixed` descendant must escape a plain Chromium scroller). With a frame, this mask belongs to the scrolling child, while blur overlays render in front of it without masking the frame so the blur can sample the visible background. Missing blur capabilities leave opacity fading available and omit blur.
 
@@ -257,6 +262,12 @@ Older WebKit may need `-webkit-mask-*`. Run the prebuilt CSS through Autoprefixe
 Upgrading to `0.12.0` can make `tw-fade check` fail on horizontal blur frames without `dir`; see [migrating to 0.12.0](./MIGRATING.md#migrating-to-0120). To adopt generated blur in `0.11.0`, follow [adopting generated blur](./MIGRATING.md#adopting-generated-blur). Upgrading stylesheet-only blur from `0.9.0` to `0.10.0+` uses [containing existing blur scrollers](./MIGRATING.md#containing-existing-blur-scrollers), and earlier upgrades cover the [0.9.0 migration](./MIGRATING.md#migrating-to-090) and [0.6.x to 0.7+ rename procedure](./MIGRATING.md#migrating-from-tw-fade-06x-to-07). Ordinary opacity-only usage keeps its names.
 
 ## Contributing
+
+The Tailwind entry is `src/tw-fade.css`. Edit the sources in `src/fade/` and rebuild `dist/tw-fade.css` with `npm run build`. The prebuilt file ships in the package and also feeds precompiled blur.
+
+For blur setup, start at `src/init/cli.mjs`. The Vite plugin and standalone generator share `src/init/artifacts.mjs`. Keep configuration changes aligned across `src/init/config.mjs`, the type declarations and the [schema](./tw-fade.config.schema.json). The separate HTML generator lives in `src/blur/index.mjs`.
+
+Run the relevant Node tests against the committed output before rebuilding. For setup changes, install an `npm pack` tarball in a separate app and follow its [agent guide](./AGENTS.md).
 
 Maintainer build and verification commands for developing `tw-fade` itself (do not run inside consumer applications):
 

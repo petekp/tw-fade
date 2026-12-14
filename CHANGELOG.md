@@ -16,7 +16,17 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 ## [Unreleased]
 
-**Migration:** None.
+**Migration:** For precompiled blur, [check the built site](./AGENTS.md#verify-the-app). If you read `classes` or `profiles` from inline Vite options, pass `--dist` after building.
+
+### Changed
+
+- `tw-fade check` flags misplaced scrollers and unknown or multiple blur profiles. Each Vite entry must load the tagged stylesheet from the build. A direct plugin import alone reports empty profile and class lists until you check the build.
+- [The agent guide](./AGENTS.md) separates opacity, precompiled blur and server-generated HTML. Each path has its own verification steps.
+
+### Fixed
+
+- `tw-fade check --dist` reads emitted profiles, resolves standalone stylesheets relative to their manifests and distinguishes asset checks from HTML checks.
+- `tw-fade generate` directs borders and shadows to an outer wrapper and calls out horizontal frame direction.
 
 ## [0.13.0] - 2026-12-13
 

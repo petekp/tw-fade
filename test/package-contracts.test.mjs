@@ -85,7 +85,7 @@ test("tw-fade.config.schema.json agrees with normalizeConfig", () => {
 
   const reservedSingles = [
     "x", "y", "top", "bottom", "start", "end",
-    "frame", "scroll", "layer", "none", "always", "auto",
+    "frame", "scroll", "layer", "surface", "none", "always", "auto",
     "sm", "md", "lg", "constructor",
   ];
   const reservedPairs = ["auto", "always", "none"].flatMap((mode) =>
