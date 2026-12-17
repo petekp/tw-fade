@@ -102,6 +102,7 @@ function springRailSelection(card) {
 function setSurface(nextSurface, { animated = true } = {}) {
   document.documentElement.dataset.surface = nextSurface;
   scheduleThemeFaviconUpdate();
+  window.demoAnimations?.syncAnybgSurface?.();
   for (const button of surfaceButtons) {
     const checked = button.dataset.surfaceOption === nextSurface;
     button.setAttribute("aria-checked", String(checked));

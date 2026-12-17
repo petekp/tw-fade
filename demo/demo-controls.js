@@ -726,6 +726,7 @@ function springRailSelection(card) {
 function setSurface(nextSurface, { animated = true } = {}) {
   document.documentElement.dataset.surface = nextSurface;
   scheduleThemeFaviconUpdate();
+  window.demoAnimations?.syncAnybgSurface?.();
   for (const button of surfaceButtons) {
     const checked = button.dataset.surfaceOption === nextSurface;
     button.setAttribute("aria-checked", String(checked));
@@ -1336,12 +1337,90 @@ for (const tooltipRoot of document.querySelectorAll(".support-tooltip-root")) {
 
 const anybgRail = document.querySelector('[data-demo="anybg"]');
 if (anybgRail) {
-  // Start centered so both the left and right fade edges are active at once: the
-  // words dissolve into the patterned stage on either side, proving the fade
-  // masks content rather than overlaying a flat gradient. Re-center after fonts
-  // load since the word widths (and thus scrollWidth) shift on font swap.
+  const anybgWords = Array.from(anybgRail.querySelectorAll(".anybg-word"));
+  let wordCenters = [];
+  const lastWeights = anybgWords.map(() => -1);
+  let weightRaf = 0;
+
+  const measureAnybgWords = () => {
+    wordCenters = anybgWords.map(
+      (word) => word.offsetLeft + word.offsetWidth / 2,
+    );
+  };
+
+  const syncAnybgWordWeights = () => {
+    const railWidth = anybgRail.clientWidth;
+    if (!railWidth) return;
+    const viewCenter = anybgRail.scrollLeft + railWidth * 0.5;
+    const falloff = Math.max(railWidth * 0.54, 240);
+
+    for (let i = 0; i < anybgWords.length; i += 1) {
+      const center = wordCenters[i];
+      if (center === undefined) continue;
+      const dist = Math.abs(center - viewCenter);
+      const norm = Math.min(1, dist / falloff);
+      const proximity = 0.5 * (1 + Math.cos(norm * Math.PI));
+      const weight = 100 + Math.pow(proximity, 1.15) * 600;
+      const rounded = Math.round(weight * 2) / 2;
+      if (Math.abs(rounded - lastWeights[i]) >= 0.5) {
+        lastWeights[i] = rounded;
+        anybgWords[i].style.setProperty("--anybg-wght", String(rounded));
+      }
+    }
+  };
+
+  const queueSyncWeights = () => {
+    if (weightRaf) return;
+    weightRaf = window.requestAnimationFrame(() => {
+      weightRaf = 0;
+      syncAnybgWordWeights();
+    });
+  };
+
+  anybgRail.addEventListener("scroll", queueSyncWeights, { passive: true });
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(() => {
+      measureAnybgWords();
+      syncAnybgWordWeights();
+    });
+    observer.observe(anybgRail);
+  } else {
+    window.addEventListener(
+      "resize",
+      () => {
+        measureAnybgWords();
+        syncAnybgWordWeights();
+      },
+      { passive: true },
+    );
+  }
+
+  // Start centered on "Fade" so both the left and right fade edges and
+  // variable-weight edge recession are active at once. Re-center after fonts
+  // load since word widths (and thus scrollWidth) shift on font swap.
   const centerAnybgRail = () => {
-    anybgRail.scrollLeft = (anybgRail.scrollWidth - anybgRail.clientWidth) / 2;
+    measureAnybgWords();
+    const markedIndex = anybgWords.findIndex((word) =>
+      word.hasAttribute("data-anybg-initial"),
+    );
+    const initialIndex =
+      markedIndex !== -1 ? markedIndex : Math.floor(anybgWords.length / 2);
+    const initialWord = anybgWords[initialIndex];
+    if (initialWord && anybgRail.clientWidth) {
+      const maxScroll = Math.max(
+        0,
+        anybgRail.scrollWidth - anybgRail.clientWidth,
+      );
+      const target =
+        (wordCenters[initialIndex] ??
+          initialWord.offsetLeft + initialWord.offsetWidth / 2) -
+        anybgRail.clientWidth / 2;
+      anybgRail.scrollLeft = Math.max(0, Math.min(maxScroll, target));
+    } else {
+      anybgRail.scrollLeft =
+        (anybgRail.scrollWidth - anybgRail.clientWidth) / 2;
+    }
+    syncAnybgWordWeights();
   };
   window.requestAnimationFrame(centerAnybgRail);
   document.fonts?.ready.then(centerAnybgRail);
@@ -1358,6 +1437,7 @@ if (anybgPicker && anybgRect) {
     const key = swatch.dataset.anybgPattern;
     if (!key) return;
     anybgRect.setAttribute("fill", `url(#anybg-${key})`);
+    window.demoAnimations?.setAnybgPattern?.(key);
     for (const other of swatches) {
       const active = other === swatch;
       other.setAttribute("aria-checked", active ? "true" : "false");

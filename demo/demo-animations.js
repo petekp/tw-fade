@@ -1316,3 +1316,1340 @@ function initEasedCurveGraphic() {
 if (!prefersReducedMotion) {
   initEasedCurveGraphic();
 }
+function createAnybgFluidSolver(simW = 128, simH = 64) {
+  const simCount = simW * simH;
+  let hCurr = new Float32Array(simCount);
+  let hPrev = new Float32Array(simCount);
+  let hNext = new Float32Array(simCount);
+  let vx = new Float32Array(simCount);
+  let vy = new Float32Array(simCount);
+  let vxNext = new Float32Array(simCount);
+  let vyNext = new Float32Array(simCount);
+  let dye = new Float32Array(simCount);
+  let dyeNext = new Float32Array(simCount);
+  const simBytes = new Uint8Array(simCount * 4);
+
+  const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+  const sampleBilinear = (arr, x, y) => {
+    const cx = clampNum(x, 0, simW - 1.001);
+    const cy = clampNum(y, 0, simH - 1.001);
+    const x0 = cx | 0;
+    const y0 = cy | 0;
+    const fx = cx - x0;
+    const fy = cy - y0;
+    const i00 = y0 * simW + x0;
+    const i10 = i00 + 1;
+    const i01 = i00 + simW;
+    const i11 = i01 + 1;
+    const top = arr[i00] + (arr[i10] - arr[i00]) * fx;
+    const bot = arr[i01] + (arr[i11] - arr[i01]) * fx;
+    return top + (bot - top) * fy;
+  };
+
+  const splat = (nx, ny, fx, fy, waveImpulse, dyeAmount, radius) => {
+    const cx = clampNum(nx, 0, 1) * (simW - 1);
+    const cy = clampNum(ny, 0, 1) * (simH - 1);
+    const r = Math.max(1, radius);
+    const r2 = r * r;
+    const yMin = Math.max(1, Math.floor(cy - r));
+    const yMax = Math.min(simH - 2, Math.ceil(cy + r));
+    const xMin = Math.max(1, Math.floor(cx - r));
+    const xMax = Math.min(simW - 2, Math.ceil(cx + r));
+
+    for (let y = yMin; y <= yMax; y++) {
+      const dy = y - cy;
+      const row = y * simW;
+      for (let x = xMin; x <= xMax; x++) {
+        const dx = x - cx;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > r2) continue;
+        const w = Math.exp((-d2 / r2) * 2.5);
+        const idx = row + x;
+        hCurr[idx] = clampNum(hCurr[idx] + waveImpulse * w, -1.5, 1.5);
+        vx[idx] = clampNum(vx[idx] + fx * w, -2.5, 2.5);
+        vy[idx] = clampNum(vy[idx] + fy * w, -2.5, 2.5);
+        dye[idx] = clampNum(dye[idx] + dyeAmount * w, 0, 1.5);
+      }
+    }
+  };
+
+  let ambientPhase = 0;
+
+  const step = (dt) => {
+    ambientPhase += dt * 0.18;
+    // Subtle drifting ambient currents so the fluid horizon breathes continuously
+    const ax1 = 0.24 + 0.16 * Math.sin(ambientPhase * 0.71);
+    const ay1 = 0.48 + 0.14 * Math.cos(ambientPhase * 0.93);
+    splat(
+      ax1,
+      ay1,
+      Math.cos(ambientPhase) * 0.02,
+      Math.sin(ambientPhase * 0.8) * 0.02,
+      Math.sin(ambientPhase * 2.1) * 0.012,
+      0.012,
+      6.5,
+    );
+    const ax2 = 0.76 + 0.16 * Math.cos(ambientPhase * 0.63);
+    const ay2 = 0.52 + 0.14 * Math.sin(ambientPhase * 0.87);
+    splat(
+      ax2,
+      ay2,
+      -Math.sin(ambientPhase * 0.9) * 0.02,
+      Math.cos(ambientPhase * 0.7) * 0.02,
+      Math.cos(ambientPhase * 1.9) * 0.012,
+      0.012,
+      6.5,
+    );
+
+    // 1. 2D Shallow-water wave PDE coupled slightly with fluid velocity
+    const c2 = 0.032;
+    const waveDamp = 0.992;
+    for (let y = 1; y < simH - 1; y++) {
+      const row = y * simW;
+      for (let x = 1; x < simW - 1; x++) {
+        const i = row + x;
+        const lap =
+          hCurr[i - 1] +
+          hCurr[i + 1] +
+          hCurr[i - simW] +
+          hCurr[i + simW] -
+          4 * hCurr[i];
+        const advH = sampleBilinear(hCurr, x - vx[i] * 0.18, y - vy[i] * 0.18);
+        const hBlend = hCurr[i] * 0.88 + advH * 0.12;
+        hNext[i] = clampNum(
+          (2 * hBlend - hPrev[i] + c2 * lap) * waveDamp,
+          -1.5,
+          1.5,
+        );
+      }
+    }
+
+    // Soft absorbing boundary damping
+    for (let x = 0; x < simW; x++) {
+      hNext[x] = hCurr[simW + x] * 0.88;
+      hNext[(simH - 1) * simW + x] = hCurr[(simH - 2) * simW + x] * 0.88;
+    }
+    for (let y = 0; y < simH; y++) {
+      const row = y * simW;
+      hNext[row] = hCurr[row + 1] * 0.88;
+      hNext[row + simW - 1] = hCurr[row + simW - 2] * 0.88;
+    }
+
+    // 2. Semi-Lagrangian advection + soft viscous diffusion for velocity & dye
+    for (let y = 1; y < simH - 1; y++) {
+      const row = y * simW;
+      for (let x = 1; x < simW - 1; x++) {
+        const i = row + x;
+        const sx = clampNum(x - vx[i] * 0.48, 0, simW - 1.001);
+        const sy = clampNum(y - vy[i] * 0.48, 0, simH - 1.001);
+
+        const advVx = sampleBilinear(vx, sx, sy);
+        const advVy = sampleBilinear(vy, sx, sy);
+        const advDye = sampleBilinear(dye, sx, sy);
+
+        const avgVx =
+          0.25 * (vx[i - 1] + vx[i + 1] + vx[i - simW] + vx[i + simW]);
+        const avgVy =
+          0.25 * (vy[i - 1] + vy[i + 1] + vy[i - simW] + vy[i + simW]);
+        const avgDye =
+          0.25 * (dye[i - 1] + dye[i + 1] + dye[i - simW] + dye[i + simW]);
+
+        vxNext[i] = clampNum((advVx * 0.96 + avgVx * 0.04) * 0.985, -2.5, 2.5);
+        vyNext[i] = clampNum((advVy * 0.96 + avgVy * 0.04) * 0.985, -2.5, 2.5);
+        dyeNext[i] = clampNum((advDye * 0.96 + avgDye * 0.04) * 0.988, 0, 1.5);
+      }
+    }
+
+    // Swap ping-pong buffers without allocation
+    const tmpH = hPrev;
+    hPrev = hCurr;
+    hCurr = hNext;
+    hNext = tmpH;
+
+    const tmpVx = vx;
+    vx = vxNext;
+    vxNext = tmpVx;
+
+    const tmpVy = vy;
+    vy = vyNext;
+    vyNext = tmpVy;
+
+    const tmpDye = dye;
+    dye = dyeNext;
+    dyeNext = tmpDye;
+
+    for (let i = 0; i < simCount; i++) {
+      const idx = i * 4;
+      simBytes[idx] = clampNum(
+        Math.round((hCurr[i] * 0.5 + 0.5) * 255),
+        0,
+        255,
+      );
+      simBytes[idx + 1] = clampNum(
+        Math.round((vx[i] * 0.35 + 0.5) * 255),
+        0,
+        255,
+      );
+      simBytes[idx + 2] = clampNum(
+        Math.round((vy[i] * 0.35 + 0.5) * 255),
+        0,
+        255,
+      );
+      simBytes[idx + 3] = clampNum(Math.round(dye[i] * 255), 0, 255);
+    }
+  };
+
+  return {
+    simW,
+    simH,
+    bytes: simBytes,
+    splat,
+    step,
+  };
+}
+const ANYBG_EFFECTS_GLSL = `
+    // 0: Seigaiha — Fluid-Advected Bioluminescent Tidal Caustics
+    vec4 evalSeigaiha(
+      sampler2D tex,
+      vec2 tileSize,
+      vec2 cssPos,
+      vec2 uv,
+      vec2 p,
+      float h,
+      vec2 vel,
+      float dye,
+      vec2 gradH,
+      vec3 cDeep,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond,
+      vec3 cSpecular
+    ) {
+      float mask = samplePatternMask(tex, cssPos, tileSize);
+      float t = uTime * 0.28;
+      vec2 sp = p * 1.02 + vec2(uScroll * 0.0009, 0.0) - vel * 0.28;
+
+      vec2 q = vec2(
+        fbm(sp * 1.15 + vec2(t * 0.26, -t * 0.18) + vel * 0.45),
+        fbm(sp * 1.15 + vec2(-t * 0.20, t * 0.22) + vec2(5.2, 1.3))
+      );
+      vec2 r = vec2(
+        fbm(sp * 1.65 + 1.9 * q + vec2(t * 0.30, 1.7) + gradH * 0.9),
+        fbm(sp * 1.65 + 1.9 * q + vec2(-t * 0.27, 9.2))
+      );
+
+      float c1 = sin((sp.x * 3.2 + sp.y * 2.2 + r.x * 4.0 + h * 3.6) - t * 1.25);
+      float c2 = sin((sp.x * 1.9 - sp.y * 3.6 + r.y * 3.8 - h * 2.8) + t * 0.95);
+      float caustic = 0.5 + 0.5 * sin((c1 + c2) * 1.55);
+
+      float slopeGlow = clamp(length(gradH) * 1.65, 0.0, 1.0);
+      float wake = clamp(dye * 0.62 + abs(h) * 0.52 + slopeGlow * 0.68, 0.0, 1.0);
+      float energy = pow(clamp(caustic, 0.0, 1.0), 1.45) * 0.72 + 0.14 * r.y + wake * 0.64;
+      float phase = 0.44 * r.x + 0.32 * caustic + 0.10 * t + 0.24 * h + 0.18 * dye;
+
+      return chiaroscuroStroke(
+        mask,
+        phase,
+        energy,
+        (c1 - c2) + (vel.x - vel.y) * 1.4,
+        p,
+        cDeep,
+        cMidA,
+        cPrimary,
+        cSecond,
+        cSpecular
+      );
+    }
+
+    // 1: Asanoha — Fluid-Refracted 6-Fold Prism Interference
+    vec4 evalAsanoha(
+      sampler2D tex,
+      vec2 tileSize,
+      vec2 cssPos,
+      vec2 uv,
+      vec2 p,
+      float h,
+      vec2 vel,
+      float dye,
+      vec2 gradH,
+      vec3 cDeep,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond,
+      vec3 cSpecular
+    ) {
+      float mask = samplePatternMask(tex, cssPos, tileSize);
+      float t = uTime * 0.32;
+      vec2 sp = p * 1.10 + vec2(uScroll * 0.0008, 0.0) - vel * 0.24 + gradH * 0.32;
+
+      vec2 d0 = vec2(1.0, 0.0);
+      vec2 d1 = vec2(0.5, 0.8660254);
+      vec2 d2 = vec2(-0.5, 0.8660254);
+
+      float w0 = sin(dot(sp, d0) * 6.2 - t * 1.45 + 0.65 * sin(sp.y * 2.2 + t) + h * 3.0);
+      float w1 = sin(dot(sp, d1) * 6.2 + t * 1.20 + 0.65 * cos(sp.x * 2.2 - t) - h * 2.5);
+      float w2 = sin(dot(sp, d2) * 6.2 - t * 1.35 + dot(vel, d2) * 2.4);
+      float latticeWave = (w0 + w1 + w2) / 3.0;
+
+      vec2 prismA = vec2(cos(t * 0.62), sin(t * 0.48) * 0.48) * 0.64;
+      vec2 prismB = vec2(-cos(t * 0.45), -sin(t * 0.58) * 0.48) * 0.60;
+      float rA = length(p - prismA);
+      float rB = length(p - prismB);
+      float facet = 0.5 + 0.5 * sin(rA * 8.5 - rB * 7.0 + latticeWave * 2.6 - t * 1.5 + h * 3.2);
+
+      float slopeGlow = clamp(length(gradH) * 1.55, 0.0, 1.0);
+      float beam = 0.5 + 0.5 * latticeWave;
+      float wake = clamp(dye * 0.64 + abs(h) * 0.48 + slopeGlow * 0.65, 0.0, 1.0);
+      float energy = pow(clamp(beam * 0.58 + facet * 0.42, 0.0, 1.0), 1.55) * 0.74 + wake * 0.65;
+      float phase = 0.36 * latticeWave + 0.40 * facet + 0.12 * t + 0.22 * dye + 0.18 * h;
+
+      return chiaroscuroStroke(
+        mask,
+        phase,
+        energy,
+        (w0 - w2) + dot(gradH, d1) * 2.0,
+        p,
+        cDeep,
+        cMidA,
+        cPrimary,
+        cSecond,
+        cSpecular
+      );
+    }
+
+    // 2: Star8cross — Fluid-Swirled 8-Fold Zellige Mandala Spirals
+    vec4 evalStar8cross(
+      sampler2D tex,
+      vec2 tileSize,
+      vec2 cssPos,
+      vec2 uv,
+      vec2 p,
+      float h,
+      vec2 vel,
+      float dye,
+      vec2 gradH,
+      vec3 cDeep,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond,
+      vec3 cSpecular
+    ) {
+      float mask = samplePatternMask(tex, cssPos, tileSize);
+      float t = uTime * 0.30;
+      vec2 sp = p * 0.92 + vec2(uScroll * 0.0007, 0.0) - vel * 0.22;
+
+      vec2 poleA = vec2(sin(t * 0.42) * 0.34, cos(t * 0.35) * 0.16);
+      vec2 poleB = vec2(-sin(t * 0.38) * 0.32, -cos(t * 0.44) * 0.14);
+      vec2 dA = sp - poleA;
+      vec2 dB = sp - poleB;
+      float radA = length(dA);
+      float radB = length(dB);
+      float angA = atan(dA.y, dA.x) + h * 0.38;
+      float angB = atan(dB.y, dB.x) - h * 0.34;
+
+      float spiralA = sin(8.0 * angA + radA * 11.0 - t * 2.0);
+      float spiralB = sin(8.0 * angB - radB * 9.5 + t * 1.75);
+      float rings = sin((radA + radB) * 12.5 - t * 2.2 + h * 4.5);
+      float mandala = 0.5 + 0.5 * sin((spiralA + spiralB) * 1.25 + rings * 0.85);
+
+      float slopeGlow = clamp(length(gradH) * 1.6, 0.0, 1.0);
+      float wake = clamp(dye * 0.62 + abs(h) * 0.54 + slopeGlow * 0.66, 0.0, 1.0);
+      float energy = pow(clamp(mandala, 0.0, 1.0), 1.55) * 0.74 + 0.12 * (0.5 + 0.5 * rings) + wake * 0.64;
+      float phase = 0.42 * mandala + 0.26 * (0.5 + 0.5 * rings) + 0.12 * t + 0.12 * (angA / TAU) + 0.22 * dye;
+
+      return chiaroscuroStroke(
+        mask,
+        phase,
+        energy,
+        (spiralA - spiralB) + length(vel) * 1.2,
+        p,
+        cDeep,
+        cMidA,
+        cPrimary,
+        cSecond,
+        cSpecular
+      );
+    }
+
+    // 3: Hexweave — Fluid-Driven Serpentine Mercury Oil-Film Ribbons
+    vec4 evalHexweave(
+      sampler2D tex,
+      vec2 tileSize,
+      vec2 cssPos,
+      vec2 uv,
+      vec2 p,
+      float h,
+      vec2 vel,
+      float dye,
+      vec2 gradH,
+      vec3 cDeep,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond,
+      vec3 cSpecular
+    ) {
+      float mask = samplePatternMask(tex, cssPos, tileSize);
+      float t = uTime * 0.32;
+      vec2 sp = p * 1.02 + vec2(uScroll * 0.0008, 0.0) - vel * 0.32 + gradH * 0.25;
+
+      float n1 = fbm(sp * 1.35 + vec2(t * 0.20, -t * 0.15) + vel * 0.5);
+      float n2 = fbm(sp * 1.35 + vec2(-t * 0.22, t * 0.19) + vec2(3.7, 8.4));
+      vec2 adv = sp + vec2(sin(n1 * TAU + t), cos(n2 * TAU - t)) * 0.38 - vel * 0.30;
+
+      float plasma = sin(adv.x * 4.2 + sin(adv.y * 3.4 - t * 1.15) + h * 3.4)
+        + cos(adv.y * 4.6 - sin(adv.x * 3.0 + t * 0.95) - h * 2.8)
+        + 0.65 * sin((adv.x - adv.y) * 3.5 + t * 1.35);
+      float film = 0.5 + 0.5 * sin(plasma * 1.18 + n1 * 3.4);
+      float ribbon = 0.5 + 0.5 * cos(plasma * 1.55 - t * 0.9);
+
+      float slopeGlow = clamp(length(gradH) * 1.6, 0.0, 1.0);
+      float wake = clamp(dye * 0.65 + abs(h) * 0.50 + slopeGlow * 0.68, 0.0, 1.0);
+      float energy = pow(clamp(ribbon * 0.65 + film * 0.35, 0.0, 1.0), 1.5) * 0.72 + wake * 0.66;
+      float phase = 0.50 * film + 0.26 * n2 + 0.12 * t + 0.22 * dye + 0.16 * h;
+
+      return chiaroscuroStroke(
+        mask,
+        phase,
+        energy,
+        (n1 - n2) + (vel.x + vel.y) * 1.1,
+        p,
+        cDeep,
+        cMidA,
+        cPrimary,
+        cSecond,
+        cSpecular
+      );
+    }
+
+    vec4 evalEffect(
+      int id,
+      sampler2D tex,
+      vec2 tileSize,
+      vec2 cssPos,
+      vec2 uv,
+      vec2 p,
+      float h,
+      vec2 vel,
+      float dye,
+      vec2 gradH,
+      vec3 cDeep,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond,
+      vec3 cSpecular
+    ) {
+      if (id == 0) return evalSeigaiha(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      if (id == 1) return evalAsanoha(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      if (id == 2) return evalStar8cross(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      return evalHexweave(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+    }
+`;
+const ANYBG_VERTEX_SOURCE = `
+    attribute vec2 aPos;
+    void main() {
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+
+const ANYBG_FRAGMENT_SOURCE = `
+    precision highp float;
+
+    uniform vec2 uResolution;
+    uniform float uDpr;
+    uniform float uTime;
+    uniform float uScroll;
+    uniform vec2 uPointer;
+    uniform float uPointerStrength;
+    uniform vec3 uAccent;
+    uniform vec3 uSecondary;
+    uniform vec3 uHighlight;
+    uniform int uEffectFrom;
+    uniform int uEffectTo;
+    uniform float uMix;
+    uniform sampler2D uTexFrom;
+    uniform sampler2D uTexTo;
+    uniform sampler2D uFluidTex;
+    uniform vec2 uTileFrom;
+    uniform vec2 uTileTo;
+
+    const float TAU = 6.28318530718;
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    float vnoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      float a = hash21(i);
+      float b = hash21(i + vec2(1.0, 0.0));
+      float c = hash21(i + vec2(0.0, 1.0));
+      float d = hash21(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+    }
+
+    float fbm(vec2 p) {
+      float v = 0.0;
+      float amp = 0.5;
+      mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
+      for (int i = 0; i < 3; i++) {
+        v += amp * vnoise(p);
+        p = m * p * 2.03 + vec2(17.1, 31.7);
+        amp *= 0.5;
+      }
+      return v;
+    }
+
+    vec3 hueShift(vec3 col, float angle) {
+      const vec3 k = vec3(0.57735026919);
+      float cosA = cos(angle);
+      float sinA = sin(angle);
+      return clamp(
+        col * cosA + cross(k, col) * sinA + k * dot(k, col) * (1.0 - cosA),
+        0.0,
+        1.0
+      );
+    }
+
+    vec3 boostChroma(vec3 col, float boost) {
+      float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      return clamp(mix(vec3(luma), col, boost), 0.0, 1.0);
+    }
+
+    float samplePatternMask(sampler2D tex, vec2 cssPos, vec2 tileSize) {
+      vec2 tileUV = cssPos / tileSize;
+      float rawMask = texture2D(tex, tileUV).r;
+      return smoothstep(0.05, 0.72, rawMask);
+    }
+
+    vec4 chiaroscuroStroke(
+      float mask,
+      float phase,
+      float energy,
+      float iridescence,
+      vec2 p,
+      vec3 cDeep,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond,
+      vec3 cSpecular
+    ) {
+      float e = clamp(energy, 0.0, 1.0);
+      float s = fract(phase);
+      vec3 iridescent;
+      if (s < 0.3333) {
+        iridescent = mix(cMidA, cPrimary, s * 3.0);
+      } else if (s < 0.6667) {
+        iridescent = mix(cPrimary, cSecond, (s - 0.3333) * 3.0);
+      } else {
+        iridescent = mix(cSecond, cMidA, (s - 0.6667) * 3.0);
+      }
+      iridescent = mix(iridescent, hueShift(iridescent, iridescence * 0.34), 0.36);
+
+      vec3 col = mix(cDeep, iridescent, smoothstep(0.04, 0.60, e));
+      col = mix(col, cSpecular, pow(e, 2.75) * 0.76);
+
+      // Gentle optical quietening behind the bold centerpiece word
+      float centerQuiet = 1.0 - 0.14 * exp(-pow(p.y * 3.4, 2.0)) * exp(-pow(p.x * 1.4, 2.0));
+      float strokeAlpha = mix(0.24, 0.98, smoothstep(0.02, 0.84, e)) * centerQuiet;
+      return vec4(col, mask * strokeAlpha);
+    }
+
+${ANYBG_EFFECTS_GLSL}
+
+    void main() {
+      vec2 uv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
+      vec2 cssPos = vec2(gl_FragCoord.x / uDpr, (uResolution.y - gl_FragCoord.y) / uDpr);
+      float aspect = uResolution.x / max(1.0, uResolution.y);
+      vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+
+      // Sample real-time fluid heightfield, advected velocity, dye, and wave slope
+      vec2 fluidUV = vec2(uv.x, 1.0 - uv.y);
+      vec2 texel = vec2(1.0 / 128.0, 1.0 / 64.0);
+      vec4 fluid = texture2D(uFluidTex, fluidUV);
+      float h = (fluid.r - 0.5) * 2.0;
+      vec2 vel = (fluid.gb - 0.5) / 0.35;
+      float dye = fluid.a;
+      float hL = (texture2D(uFluidTex, fluidUV - vec2(texel.x, 0.0)).r - 0.5) * 2.0;
+      float hR = (texture2D(uFluidTex, fluidUV + vec2(texel.x, 0.0)).r - 0.5) * 2.0;
+      float hU = (texture2D(uFluidTex, fluidUV - vec2(0.0, texel.y)).r - 0.5) * 2.0;
+      float hD = (texture2D(uFluidTex, fluidUV + vec2(0.0, texel.y)).r - 0.5) * 2.0;
+      vec2 gradH = vec2(hR - hL, hD - hU);
+
+      vec3 cDeep = boostChroma(hueShift(uAccent, -0.40), 1.15) * 0.42;
+      vec3 cMidA = boostChroma(hueShift(uAccent, -0.58), 1.32);
+      vec3 cPrimary = boostChroma(uAccent, 1.25);
+      vec3 cSecond = boostChroma(uSecondary, 1.32);
+      vec3 cSpecular = mix(uHighlight, vec3(1.0), 0.35);
+
+      vec4 outCol;
+      if (uMix <= 0.001) {
+        outCol = evalEffect(uEffectFrom, uTexFrom, uTileFrom, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      } else if (uMix >= 0.999) {
+        outCol = evalEffect(uEffectTo, uTexTo, uTileTo, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      } else {
+        vec4 fromCol = evalEffect(uEffectFrom, uTexFrom, uTileFrom, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+        vec4 toCol = evalEffect(uEffectTo, uTexTo, uTileTo, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+
+        float waveNoise = fbm(p * 3.0 + vec2(uTime * 0.28, -uTime * 0.22) + vel * 0.6) * 0.26;
+        float diag = (uv.x * 0.72 + (1.0 - uv.y) * 0.28) + waveNoise;
+        float edgePos = mix(-0.28, 1.42, uMix);
+        float blend = smoothstep(edgePos - 0.22, edgePos + 0.08, diag);
+        float frontier = exp(-pow((diag - edgePos) * 7.5, 2.0)) * sin(uMix * 3.14159265);
+        vec3 seamCol = mix(
+          mix(cMidA, cPrimary, 0.5 + 0.5 * sin(diag * 5.0 + uTime * 1.4)),
+          mix(cSecond, cSpecular, 0.6),
+          0.5 + 0.5 * cos(diag * 4.0 - uTime)
+        );
+        float strokePresence = max(fromCol.a, toCol.a);
+        outCol = mix(toCol, fromCol, blend);
+        outCol.rgb += seamCol * frontier * 0.55 * strokePresence;
+      }
+
+      // Full-panoramic fluid-modulated vertical horizon spread (no circular cutout)
+      float yDist = abs(uv.y - 0.5) * 2.0;
+      float fluidReach = dye * 0.24 + abs(h) * 0.16 + length(vel) * 0.10 + (fbm(vec2(p.x * 1.15 + uTime * 0.04, uTime * 0.05)) - 0.5) * 0.18;
+      float vSpread = 1.0 - smoothstep(0.16 + fluidReach, 0.98, yDist);
+      vSpread = pow(clamp(vSpread, 0.0, 1.0), 1.35);
+
+      outCol.rgb = clamp(outCol.rgb, 0.0, 1.0);
+      outCol.a = clamp(outCol.a * vSpread, 0.0, 1.0);
+      gl_FragColor = vec4(outCol.rgb * outCol.a, outCol.a);
+    }
+  `;
+// Normalize arbitrary CSS color strings (including oklch / display-p3) to [0..1] sRGB.
+function createAnybgColorReader() {
+  const colorCanvas = document.createElement("canvas");
+  colorCanvas.width = 1;
+  colorCanvas.height = 1;
+  const colorCtx = colorCanvas.getContext("2d", { willReadFrequently: true });
+
+  return (property, fallback) => {
+    if (!colorCtx) return [0.5, 0.5, 0.5];
+    const value =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue(property)
+        .trim() || fallback;
+    colorCtx.clearRect(0, 0, 1, 1);
+    colorCtx.fillStyle = fallback;
+    colorCtx.fillStyle = value;
+    colorCtx.fillRect(0, 0, 1, 1);
+    const data = colorCtx.getImageData(0, 0, 1, 1).data;
+    return [data[0] / 255, data[1] / 255, data[2] / 255];
+  };
+}
+
+function parseAnybgTransformScale(transform) {
+  const match = transform?.match(/scale\(\s*([0-9.+-eE]+)/);
+  return match ? Number(match[1]) || 1 : 1;
+}
+
+function bakeAnybgPatternTexture(stage, gl, key, texSize) {
+  const patternEl = stage.querySelector(`#anybg-${key}`);
+  const pathEl = patternEl?.querySelector("path");
+  const d = pathEl?.getAttribute("d");
+  if (!patternEl || !d || typeof Path2D !== "function") return null;
+
+  const rawW = Number(patternEl.getAttribute("width")) || 64;
+  const rawH = Number(patternEl.getAttribute("height")) || 64;
+  const scale = parseAnybgTransformScale(
+    patternEl.getAttribute("patternTransform"),
+  );
+  const tileSize = [rawW * scale, rawH * scale];
+
+  // Step 1: Draw the path once onto an exact-aspect offscreen canvas to match SVG clipping.
+  const aspectScale = 512 / Math.max(rawW, rawH);
+  const aspectW = Math.max(1, Math.round(rawW * aspectScale));
+  const aspectH = Math.max(1, Math.round(rawH * aspectScale));
+  const aspectCanvas = document.createElement("canvas");
+  aspectCanvas.width = aspectW;
+  aspectCanvas.height = aspectH;
+  const aspectCtx = aspectCanvas.getContext("2d");
+  if (!aspectCtx) return null;
+
+  aspectCtx.scale(aspectW / rawW, aspectH / rawH);
+  aspectCtx.strokeStyle = "#ffffff";
+  aspectCtx.lineWidth = 1.45 / scale;
+  aspectCtx.lineCap = "round";
+  aspectCtx.lineJoin = "round";
+  aspectCtx.stroke(new Path2D(d));
+
+  // Step 2: Resample to power-of-two dimensions for WebGL1 REPEAT + mipmaps.
+  const [texW, texH] = texSize || [512, 512];
+  const potCanvas = document.createElement("canvas");
+  potCanvas.width = texW;
+  potCanvas.height = texH;
+  const potCtx = potCanvas.getContext("2d");
+  if (!potCtx) return null;
+  potCtx.drawImage(aspectCanvas, 0, 0, texW, texH);
+
+  const pixels = potCtx.getImageData(0, 0, texW, texH).data;
+  const count = texW * texH;
+  const packed = new Uint8Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    const idx = i * 4;
+    const a = pixels[idx + 3];
+    packed[idx] = a;
+    packed[idx + 1] = a;
+    packed[idx + 2] = a;
+    packed[idx + 3] = 255;
+  }
+
+  const texture = gl.createTexture();
+  if (!texture) return null;
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    gl.LINEAR_MIPMAP_LINEAR,
+  );
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA,
+    texW,
+    texH,
+    0,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    packed,
+  );
+  gl.generateMipmap(gl.TEXTURE_2D);
+
+  return { texture, tileSize };
+}
+
+function compileAnybgShader(gl, type, source) {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+
+function createAnybgProgram(gl, vsSource, fsSource) {
+  const vs = compileAnybgShader(gl, gl.VERTEX_SHADER, vsSource);
+  const fs = compileAnybgShader(gl, gl.FRAGMENT_SHADER, fsSource);
+  if (!vs || !fs) {
+    if (vs) gl.deleteShader(vs);
+    if (fs) gl.deleteShader(fs);
+    return null;
+  }
+  const program = gl.createProgram();
+  if (!program) {
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    return null;
+  }
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program);
+    return null;
+  }
+  return program;
+}
+
+function createAnybgFluidTexture(gl, simW, simH, bytes) {
+  const texture = gl.createTexture();
+  if (!texture) return null;
+  gl.activeTexture(gl.TEXTURE2);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA,
+    simW,
+    simH,
+    0,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    bytes,
+  );
+  return texture;
+}
+function initAnybgShader() {
+  const stage = document.querySelector("[data-anybg-stage]");
+  const canvas = stage?.querySelector("[data-anybg-shader]");
+  const rail = stage?.querySelector('[data-demo="anybg"]');
+  if (!stage || !canvas) return;
+
+  const patternOrder = ["seigaiha", "asanoha", "star8cross", "hexweave"];
+  const patternTexSizes = {
+    seigaiha: [512, 256],
+    asanoha: [256, 512],
+    star8cross: [512, 512],
+    hexweave: [256, 512],
+  };
+
+  const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const fluid = createAnybgFluidSolver(128, 64);
+  const readCssColor = createAnybgColorReader();
+
+  let gl = null;
+  let program = null;
+  let uniforms = null;
+  let vertexBuffer = null;
+  let textures = [];
+  let fluidTexture = null;
+  let warmedUp = false;
+  let failed = false;
+  let isActive = false;
+  let rafId = 0;
+  let lastFrameTime = 0;
+  let elapsedTime = prefersReducedMotion ? 4.2 : 0;
+
+  let currentIndex = Math.max(
+    0,
+    patternOrder.indexOf(
+      stage.parentElement
+        ?.querySelector('[data-anybg-picker] [aria-checked="true"]')
+        ?.getAttribute("data-anybg-pattern") || "seigaiha",
+    ),
+  );
+  let targetIndex = currentIndex;
+  let transitionProgress = 0;
+  let transitionStart = 0;
+  const transitionDuration = 560;
+
+  let scrollPhase = 0;
+  let scrollTarget = 0;
+  let pointerX = 0.5;
+  let pointerY = 0.5;
+  let pointerTargetX = 0.5;
+  let pointerTargetY = 0.5;
+  let pointerStrength = 0;
+  let pointerStrengthTarget = 0;
+
+  let hasPrevPointer = false;
+  let prevPtrNx = 0.5;
+  let prevPtrNy = 0.5;
+  let swirlParity = 1;
+
+  let prevRailScrollLeft = rail ? rail.scrollLeft : 0;
+  let railScrollArmed = false;
+  let prevBodyScrollTop = document.body ? document.body.scrollTop : 0;
+
+  let accent = readCssColor("--demo-accent-text", "#ff7761");
+  let accentTarget = accent.slice();
+  let secondary = readCssColor("--demo-warning-text", "#fde68a");
+  let secondaryTarget = secondary.slice();
+  let highlight = readCssColor("--demo-accent-text-strong", "#ffd3ca");
+  let highlightTarget = highlight.slice();
+
+  let canvasWidth = 0;
+  let canvasHeight = 0;
+  let canvasDpr = 1;
+
+  const updateCanvasSize = () => {
+    const rect = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const width = Math.max(1, Math.round(rect.width * dpr));
+    const height = Math.max(1, Math.round(rect.height * dpr));
+    if (
+      width !== canvasWidth ||
+      height !== canvasHeight ||
+      dpr !== canvasDpr
+    ) {
+      canvasWidth = width;
+      canvasHeight = height;
+      canvasDpr = dpr;
+      canvas.width = width;
+      canvas.height = height;
+    }
+  };
+
+  const easeInOutCubic = (x) =>
+    x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+  const uploadFluidTexture = () => {
+    if (!gl || !fluidTexture || gl.isContextLost()) return;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, fluidTexture);
+    gl.texSubImage2D(
+      gl.TEXTURE_2D,
+      0,
+      0,
+      0,
+      fluid.simW,
+      fluid.simH,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      fluid.bytes,
+    );
+  };
+
+  const drawFrame = () => {
+    if (
+      !gl ||
+      !program ||
+      !fluidTexture ||
+      gl.isContextLost() ||
+      textures.length !== patternOrder.length
+    ) {
+      return false;
+    }
+
+    updateCanvasSize();
+    gl.viewport(0, 0, canvasWidth, canvasHeight);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    gl.useProgram(program);
+
+    const fromAsset = textures[currentIndex];
+    const toAsset = textures[targetIndex];
+    const easedMix =
+      currentIndex === targetIndex ? 0 : easeInOutCubic(transitionProgress);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fromAsset.texture);
+    gl.uniform1i(uniforms.uTexFrom, 0);
+    gl.uniform2f(
+      uniforms.uTileFrom,
+      fromAsset.tileSize[0],
+      fromAsset.tileSize[1],
+    );
+
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, toAsset.texture);
+    gl.uniform1i(uniforms.uTexTo, 1);
+    gl.uniform2f(uniforms.uTileTo, toAsset.tileSize[0], toAsset.tileSize[1]);
+
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, fluidTexture);
+    gl.uniform1i(uniforms.uFluidTex, 2);
+
+    gl.uniform2f(uniforms.uResolution, canvasWidth, canvasHeight);
+    gl.uniform1f(uniforms.uDpr, canvasDpr);
+    gl.uniform1f(uniforms.uTime, elapsedTime);
+    gl.uniform1f(uniforms.uScroll, scrollPhase);
+    gl.uniform2f(uniforms.uPointer, pointerX, pointerY);
+    gl.uniform1f(uniforms.uPointerStrength, pointerStrength);
+    gl.uniform3f(uniforms.uAccent, accent[0], accent[1], accent[2]);
+    gl.uniform3f(uniforms.uSecondary, secondary[0], secondary[1], secondary[2]);
+    gl.uniform3f(uniforms.uHighlight, highlight[0], highlight[1], highlight[2]);
+    gl.uniform1i(uniforms.uEffectFrom, currentIndex);
+    gl.uniform1i(uniforms.uEffectTo, targetIndex);
+    gl.uniform1f(uniforms.uMix, easedMix);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    return true;
+  };
+
+  const initContext = () => {
+    if (failed) return false;
+    try {
+      const contextOptions = {
+        alpha: true,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        premultipliedAlpha: true,
+        powerPreference: "low-power",
+      };
+      gl =
+        canvas.getContext("webgl", contextOptions) ||
+        canvas.getContext("experimental-webgl", contextOptions);
+      if (!gl) {
+        failed = true;
+        return false;
+      }
+
+      program = createAnybgProgram(
+        gl,
+        ANYBG_VERTEX_SOURCE,
+        ANYBG_FRAGMENT_SOURCE,
+      );
+      if (!program) {
+        failed = true;
+        return false;
+      }
+
+      vertexBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 3, -1, -1, 3]),
+        gl.STATIC_DRAW,
+      );
+      const posLoc = gl.getAttribLocation(program, "aPos");
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      uniforms = {
+        uResolution: gl.getUniformLocation(program, "uResolution"),
+        uDpr: gl.getUniformLocation(program, "uDpr"),
+        uTime: gl.getUniformLocation(program, "uTime"),
+        uScroll: gl.getUniformLocation(program, "uScroll"),
+        uPointer: gl.getUniformLocation(program, "uPointer"),
+        uPointerStrength: gl.getUniformLocation(program, "uPointerStrength"),
+        uAccent: gl.getUniformLocation(program, "uAccent"),
+        uSecondary: gl.getUniformLocation(program, "uSecondary"),
+        uHighlight: gl.getUniformLocation(program, "uHighlight"),
+        uEffectFrom: gl.getUniformLocation(program, "uEffectFrom"),
+        uEffectTo: gl.getUniformLocation(program, "uEffectTo"),
+        uMix: gl.getUniformLocation(program, "uMix"),
+        uTexFrom: gl.getUniformLocation(program, "uTexFrom"),
+        uTexTo: gl.getUniformLocation(program, "uTexTo"),
+        uFluidTex: gl.getUniformLocation(program, "uFluidTex"),
+        uTileFrom: gl.getUniformLocation(program, "uTileFrom"),
+        uTileTo: gl.getUniformLocation(program, "uTileTo"),
+      };
+
+      textures = [];
+      for (const key of patternOrder) {
+        const baked = bakeAnybgPatternTexture(
+          stage,
+          gl,
+          key,
+          patternTexSizes[key],
+        );
+        if (!baked) {
+          failed = true;
+          return false;
+        }
+        textures.push(baked);
+      }
+
+      fluidTexture = createAnybgFluidTexture(
+        gl,
+        fluid.simW,
+        fluid.simH,
+        fluid.bytes,
+      );
+      if (!fluidTexture) {
+        failed = true;
+        return false;
+      }
+
+      // Seed an expressive initial fluid field before the first frame
+      for (let s = 0; s < 45; s++) {
+        fluid.step(1 / 60);
+      }
+      uploadFluidTexture();
+
+      return true;
+    } catch {
+      failed = true;
+      return false;
+    }
+  };
+
+  const stopLoop = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastFrameTime = 0;
+  };
+
+  const tick = (now) => {
+    rafId = 0;
+    if (!isActive || prefersReducedMotion || failed) return;
+
+    if (!lastFrameTime) lastFrameTime = now;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+    lastFrameTime = now;
+    elapsedTime += dt / 3;
+
+    const damp = 1 - Math.exp(-8 * dt);
+    scrollPhase += (scrollTarget - scrollPhase) * damp;
+    pointerX += (pointerTargetX - pointerX) * damp;
+    pointerY += (pointerTargetY - pointerY) * damp;
+    pointerStrength += (pointerStrengthTarget - pointerStrength) * damp;
+
+    const colorDamp = 1 - Math.exp(-10 * dt);
+    for (let i = 0; i < 3; i++) {
+      accent[i] += (accentTarget[i] - accent[i]) * colorDamp;
+      secondary[i] += (secondaryTarget[i] - secondary[i]) * colorDamp;
+      highlight[i] += (highlightTarget[i] - highlight[i]) * colorDamp;
+    }
+
+    if (currentIndex !== targetIndex) {
+      if (!transitionStart) transitionStart = now;
+      transitionProgress = Math.min(
+        1,
+        (now - transitionStart) / transitionDuration,
+      );
+      if (transitionProgress >= 1) {
+        currentIndex = targetIndex;
+        transitionProgress = 0;
+        transitionStart = 0;
+      }
+    }
+
+    fluid.step(dt);
+    uploadFluidTexture();
+    drawFrame();
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const ensureLoop = () => {
+    if (prefersReducedMotion || !warmedUp || !isActive || failed || rafId) {
+      return;
+    }
+    lastFrameTime = 0;
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const warmUp = () => {
+    if (warmedUp || failed) return;
+    if (!initContext()) {
+      delete stage.dataset.anybgShaderState;
+      return;
+    }
+    warmedUp = true;
+    if (drawFrame()) {
+      stage.dataset.anybgShaderState = "ready";
+    }
+    ensureLoop();
+  };
+
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    stopLoop();
+    warmedUp = false;
+    delete stage.dataset.anybgShaderState;
+  });
+
+  canvas.addEventListener("webglcontextrestored", () => {
+    failed = false;
+    warmUp();
+  });
+
+  // Seamless pre-warming: pre-viewport observer, idle callback, or immediate interaction.
+  if (typeof IntersectionObserver === "function") {
+    const scrollRoot =
+      document.body && getComputedStyle(document.body).overflowY !== "visible"
+        ? document.body
+        : null;
+    const prewarmObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          prewarmObserver.disconnect();
+          warmUp();
+        }
+      },
+      { root: scrollRoot, rootMargin: "900px 0px" },
+    );
+    prewarmObserver.observe(stage);
+  }
+
+  if (typeof requestIdleCallback === "function") {
+    requestIdleCallback(() => warmUp(), { timeout: 1200 });
+  } else {
+    window.setTimeout(() => warmUp(), 450);
+  }
+
+  observeGraphicActivity(stage, (active) => {
+    isActive = active;
+    if (active) {
+      warmUp();
+      ensureLoop();
+    } else {
+      stopLoop();
+    }
+  });
+
+  if (typeof ResizeObserver === "function") {
+    const resizeObserver = new ResizeObserver(() => {
+      if (warmedUp && prefersReducedMotion) {
+        drawFrame();
+      }
+    });
+    resizeObserver.observe(stage);
+  }
+
+  if (rail) {
+    // Allow initial centering rAF to settle without injecting a startup gust
+    window.requestAnimationFrame(() => {
+      prevRailScrollLeft = rail.scrollLeft;
+      railScrollArmed = true;
+    });
+    rail.addEventListener(
+      "scroll",
+      () => {
+        const nextLeft = rail.scrollLeft;
+        scrollTarget = nextLeft * 0.22;
+        if (railScrollArmed && !prefersReducedMotion) {
+          const delta = nextLeft - prevRailScrollLeft;
+          if (Math.abs(delta) > 0.5) {
+            const dir = -Math.sign(delta);
+            const mag = clampNum(Math.abs(delta) / 85, 0.08, 1.25);
+            // Horizontal shear across the main band
+            for (const nx of [0.22, 0.42, 0.62, 0.82]) {
+              fluid.splat(
+                nx,
+                0.5,
+                dir * mag * 0.48,
+                0,
+                0.18 * mag,
+                0.2 * mag,
+                6.5,
+              );
+            }
+            // Entering traveling wave crests & eddies above/below the words
+            const enterX = delta > 0 ? 0.86 : 0.14;
+            for (const ny of [0.28, 0.72]) {
+              fluid.splat(
+                enterX,
+                ny,
+                dir * mag * 0.75,
+                (ny < 0.5 ? -1 : 1) * 0.22 * mag,
+                0.48 * mag,
+                0.39 * mag,
+                7.5,
+              );
+            }
+          }
+        }
+        prevRailScrollLeft = nextLeft;
+        if (prefersReducedMotion && warmedUp) {
+          scrollPhase = scrollTarget;
+          drawFrame();
+        }
+      },
+      { passive: true },
+    );
+  }
+
+  if (document.body) {
+    document.body.addEventListener(
+      "scroll",
+      () => {
+        const nextTop = document.body.scrollTop;
+        const delta = nextTop - prevBodyScrollTop;
+        prevBodyScrollTop = nextTop;
+        if (!isActive || prefersReducedMotion || Math.abs(delta) < 0.5) return;
+        const mag = clampNum(Math.abs(delta) / 130, 0.06, 0.95);
+        const vyDir = -Math.sign(delta);
+        for (const nx of [0.32, 0.68]) {
+          fluid.splat(
+            nx,
+            0.5,
+            0,
+            vyDir * mag * 0.36,
+            0.22 * mag,
+            0.2 * mag,
+            7,
+          );
+        }
+      },
+      { passive: true },
+    );
+  }
+
+  stage.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = clampNum((event.clientX - rect.left) / rect.width, 0, 1);
+    const ny = clampNum((event.clientY - rect.top) / rect.height, 0, 1);
+    pointerTargetX = nx;
+    pointerTargetY = 1 - ny;
+    pointerStrengthTarget = 1;
+
+    if (!prefersReducedMotion) {
+      if (!hasPrevPointer) {
+        hasPrevPointer = true;
+        prevPtrNx = nx;
+        prevPtrNy = ny;
+        fluid.splat(nx, ny, 0, 0, 0.28, 0.22, 5.5);
+      } else {
+        const dx = nx - prevPtrNx;
+        const dy = ny - prevPtrNy;
+        const gridDist = Math.hypot(dx * fluid.simW, dy * fluid.simH);
+        const steps = clampNum(Math.ceil(gridDist / 2), 1, 6);
+        const speed = Math.hypot(dx, dy);
+        const baseVx = clampNum(dx * 28, -1.9, 1.9);
+        const baseVy = clampNum(dy * 18, -1.9, 1.9);
+        swirlParity *= -1;
+        const swirlVx = -baseVy * 0.28 * swirlParity;
+        const swirlVy = baseVx * 0.28 * swirlParity;
+        const waveImp = clampNum(speed * 11, 0.16, 0.68);
+        const dyeAmt = clampNum(speed * 10, 0.17, 0.62);
+
+        for (let s = 1; s <= steps; s++) {
+          const frac = s / steps;
+          fluid.splat(
+            prevPtrNx + dx * frac,
+            prevPtrNy + dy * frac,
+            baseVx + swirlVx,
+            baseVy + swirlVy,
+            waveImp / steps,
+            dyeAmt / steps,
+            5.5,
+          );
+        }
+        prevPtrNx = nx;
+        prevPtrNy = ny;
+      }
+    }
+  });
+
+  stage.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "touch") return;
+    pointerStrengthTarget = 0;
+    hasPrevPointer = false;
+  });
+
+  motionAnimations.setAnybgPattern = (key) => {
+    const nextIndex = patternOrder.indexOf(key);
+    if (nextIndex === -1) return;
+    warmUp();
+    if (prefersReducedMotion) {
+      currentIndex = nextIndex;
+      targetIndex = nextIndex;
+      transitionProgress = 0;
+      transitionStart = 0;
+      if (warmedUp) drawFrame();
+      return;
+    }
+    if (nextIndex === targetIndex) return;
+    if (currentIndex !== targetIndex && transitionProgress > 0.35) {
+      currentIndex = targetIndex;
+    }
+    targetIndex = nextIndex;
+    transitionProgress = 0;
+    transitionStart = 0;
+    // Gentle sweeping wave pulse on pattern switch
+    fluid.splat(0.28, 0.5, 0.45, -0.15, 0.36, 0.32, 8);
+    fluid.splat(0.72, 0.5, 0.45, 0.15, 0.36, 0.32, 8);
+    ensureLoop();
+  };
+
+  motionAnimations.syncAnybgSurface = () => {
+    accentTarget = readCssColor("--demo-accent-text", "#ff7761");
+    secondaryTarget = readCssColor("--demo-warning-text", "#fde68a");
+    highlightTarget = readCssColor("--demo-accent-text-strong", "#ffd3ca");
+    if (prefersReducedMotion && warmedUp) {
+      accent = accentTarget.slice();
+      secondary = secondaryTarget.slice();
+      highlight = highlightTarget.slice();
+      drawFrame();
+    }
+  };
+}
+
+initAnybgShader();

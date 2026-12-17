@@ -31,7 +31,6 @@
     --fade-size-sm: calc(var(--spacing, 0.25rem) * 8);
     --fade-size-md: calc(var(--spacing, 0.25rem) * 12);
     --fade-size-lg: calc(var(--spacing, 0.25rem) * 16);
-    --fade-size-2xl: calc(var(--spacing, 0.25rem) * 24);
     --fade-travel-sm: calc(var(--spacing, 0.25rem) * 8);
     --fade-travel-md: calc(var(--spacing, 0.25rem) * 12);
     --fade-travel-lg: calc(var(--spacing, 0.25rem) * 16);
@@ -4762,14 +4761,23 @@
   .fade-blur-sm {
     --tw-fade-blur-strength: var(--fade-blur-sm, 2px);
   }
-  .fade-size-2xl {
-    --tw-fade-size: var(--fade-size-2xl);
-  }
   .fade-size-lg {
     --tw-fade-size: var(--fade-size-lg);
   }
   .fade-size-sm {
     --tw-fade-size: var(--fade-size-sm);
+  }
+  .fade-size-x-\[14\%\] {
+    --tw-fade-size-x: 14%;
+  }
+  .fade-size-x-\[24\%\] {
+    --tw-fade-size-x: 24%;
+  }
+  .fade-size-y-\[24\%\] {
+    --tw-fade-size-y: 24%;
+  }
+  .fade-size-y-\[48\%\] {
+    --tw-fade-size-y: 48%;
   }
   .fade-travel-2xl {
     --tw-fade-travel: var(--fade-travel-2xl);

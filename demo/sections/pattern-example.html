@@ -1,11 +1,13 @@
 <section
-                class="mt-[9rem] space-y-4"
+                class="mt-[9rem] space-y-6"
                 aria-labelledby="any-bg-title"
             >
+                <div class="mx-auto max-w-6xl px-4 sm:px-6">
                 {{> sections/floating-palette-options.html}}
-                <div class="anybg-stage overflow-hidden">
+                </div>
+                <div class="anybg-stage overflow-hidden" data-anybg-stage>
                     <svg
-                        class="anybg-pattern fade fade-always fade-size-2xl"
+                        class="anybg-pattern fade fade-always fade-size-x-[24%] fade-size-y-[48%]"
                         aria-hidden="true"
                         focusable="false"
                     >
@@ -106,6 +108,11 @@
                             data-anybg-rect
                         />
                     </svg>
+                    <canvas
+                        class="anybg-shader fade fade-always fade-size-x-[14%] fade-size-y-[24%]"
+                        data-anybg-shader
+                        aria-hidden="true"
+                    ></canvas>
                     <div class="anybg-frame fade-blur-frame fade-x fade-travel-sm" data-example-axis="x">
                     <div
                         class="anybg-rail demo-scrollport thin-scroll overflow-x-auto"
@@ -114,16 +121,7 @@
                         aria-label="Words dissolving over a patterned background"
                         tabindex="0"
                     >
-                        <span class="anybg-word">Dissolve</span>
-                        <span class="anybg-word">Recede</span>
-                        <span class="anybg-word">Soften</span>
-                        <span class="anybg-word">Vanish</span>
-                        <span class="anybg-word">Fade</span>
-                        <span class="anybg-word">Blur</span>
-                        <span class="anybg-word">Ghost</span>
-                        <span class="anybg-word">Diffuse</span>
-                        <span class="anybg-word">Eclipse</span>
-                        <span class="anybg-word">Ebb</span>
+                        {{> sections/pattern-words.html}}
                     </div>
                     </div>
                 </div>

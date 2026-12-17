@@ -8,6 +8,11 @@ const animationSections = [
   "scroll-and-composable",
   "eased-tuner",
   "eased-curve",
+  "anybg-fluid",
+  "anybg-shader-effects",
+  "anybg-shader-glsl",
+  "anybg-shader-gl",
+  "anybg-shader",
 ];
 const controlSections = [
   "state",

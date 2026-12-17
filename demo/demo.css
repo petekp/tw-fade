@@ -1558,7 +1558,7 @@ h3 {
    words dissolve and the pattern shows straight through their edges. A static
    gradient overlay can only paint one flat color and would leave a band here. */
 .anybg-stage {
-    --anybg-stage-height: 26rem;
+    --anybg-stage-height: clamp(36rem, 68svh, 52rem);
 
     position: relative;
     /* Transparent base so the page background (and its wave) shows through every
@@ -1589,6 +1589,33 @@ h3 {
     color: var(--demo-accent-text);
     opacity: 0.85;
     pointer-events: none;
+    transition: opacity 280ms ease;
+}
+
+.anybg-shader {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms ease;
+}
+
+.anybg-stage[data-anybg-shader-state="ready"] .anybg-shader {
+    opacity: 1;
+}
+
+.anybg-stage[data-anybg-shader-state="ready"] .anybg-pattern {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .anybg-pattern,
+    .anybg-shader {
+        transition: none;
+    }
 }
 
 .anybg-frame {
@@ -1599,26 +1626,46 @@ h3 {
 .anybg-rail {
     display: flex;
     align-items: center;
-    gap: clamp(4rem, 7vw, 6.5rem);
+    gap: clamp(3rem, 5.5vw, 6.5rem);
     height: var(--anybg-stage-height);
-    padding: 0 clamp(3rem, 6vw, 5rem);
+    padding: 0 clamp(4rem, 12vw, 14rem);
     background: transparent;
 }
 
 .anybg-word {
+    --anybg-wght: 700;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
     flex: none;
     color: #fafafa;
-    font-family: "Zalando Sans SemiExpanded", ui-sans-serif, system-ui,
-        sans-serif;
-    font-size: clamp(4.75rem, 2.75rem + 6.5vw, 8rem);
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1;
+    font-family: "Geist", "Zalando Sans SemiExpanded", ui-sans-serif,
+        system-ui, sans-serif;
+    font-size: clamp(6.5rem, 11.5vw, 13.5rem);
+    letter-spacing: -0.045em;
+    line-height: 0.92;
     white-space: nowrap;
     user-select: none;
-    /* A soft dark halo keeps words legible where they cross a bright diamond or
-       the transparent page background behind the lattice. */
-    text-shadow: 0 1px 12px rgb(0 0 0 / 0.7);
+    /* Crisp surgical halo keeps the display typography floating cleanly over
+       bright lattice intersections without muddy haze. */
+    text-shadow: 0 2px 20px rgb(0 0 0 / 0.55);
+}
+
+.anybg-word-sizer,
+.anybg-word-ink {
+    grid-area: 1 / 1;
+}
+
+.anybg-word-sizer {
+    font-weight: 700;
+    font-variation-settings: "wght" 700;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.anybg-word-ink {
+    font-weight: var(--anybg-wght);
+    font-variation-settings: "wght" var(--anybg-wght);
 }
 
 /* Pattern selector — a row of preview swatches, top-right opposite the title.
