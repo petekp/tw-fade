@@ -40,7 +40,7 @@ function initAnybgShader() {
   let targetIndex = currentIndex;
   let transitionProgress = 0;
   let transitionStart = 0;
-  const transitionDuration = 560;
+  const transitionDuration = 680;
 
   let scrollPhase = 0;
   let scrollTarget = 0;
@@ -51,10 +51,11 @@ function initAnybgShader() {
   let pointerStrength = 0;
   let pointerStrengthTarget = 0;
 
-  let hasPrevPointer = false;
-  let prevPtrNx = 0.5;
-  let prevPtrNy = 0.5;
-  let swirlParity = 1;
+  let hasSmoothPtr = false;
+  let prevSmoothPtrX = 0.5;
+  let prevSmoothPtrY = 0.5;
+  let pendingRailDelta = 0;
+  let pendingBodyDelta = 0;
 
   let prevRailScrollLeft = rail ? rail.scrollLeft : 0;
   let railScrollArmed = false;
@@ -281,13 +282,14 @@ function initAnybgShader() {
     if (!lastFrameTime) lastFrameTime = now;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
-    elapsedTime += dt / 3;
+    elapsedTime += dt / 3.6;
 
-    const damp = 1 - Math.exp(-8 * dt);
-    scrollPhase += (scrollTarget - scrollPhase) * damp;
-    pointerX += (pointerTargetX - pointerX) * damp;
-    pointerY += (pointerTargetY - pointerY) * damp;
-    pointerStrength += (pointerStrengthTarget - pointerStrength) * damp;
+    const ptrDamp = 1 - Math.exp(-6.2 * dt);
+    const scrollDamp = 1 - Math.exp(-5.0 * dt);
+    scrollPhase += (scrollTarget - scrollPhase) * scrollDamp;
+    pointerX += (pointerTargetX - pointerX) * ptrDamp;
+    pointerY += (pointerTargetY - pointerY) * ptrDamp;
+    pointerStrength += (pointerStrengthTarget - pointerStrength) * ptrDamp;
 
     const colorDamp = 1 - Math.exp(-10 * dt);
     for (let i = 0; i < 3; i++) {
@@ -307,6 +309,98 @@ function initAnybgShader() {
         transitionProgress = 0;
         transitionStart = 0;
       }
+    }
+
+    if (pointerStrength > 0.04) {
+      if (!hasSmoothPtr) {
+        prevSmoothPtrX = pointerX;
+        prevSmoothPtrY = pointerY;
+        hasSmoothPtr = true;
+        fluid.splat(pointerX, 1 - pointerY, 0, 0, 0.13, 0.14, 9.5);
+      } else {
+        const dx = pointerX - prevSmoothPtrX;
+        const dy = prevSmoothPtrY - pointerY;
+        const speed = Math.hypot(dx, dy);
+        if (speed > 0.0004) {
+          const gridDist = Math.hypot(dx * fluid.simW, dy * fluid.simH);
+          const steps = clampNum(Math.ceil(gridDist / 3), 1, 4);
+          const baseVx = clampNum(dx * 16, -1.0, 1.0);
+          const baseVy = clampNum(dy * 11, -1.0, 1.0);
+          const waveImp = clampNum(speed * 4.5, 0.04, 0.24);
+          const dyeAmt = clampNum(speed * 5.0, 0.05, 0.28);
+          const prevNy = 1 - prevSmoothPtrY;
+
+          for (let s = 1; s <= steps; s++) {
+            const frac = s / steps;
+            fluid.splat(
+              prevSmoothPtrX + dx * frac,
+              prevNy + dy * frac,
+              baseVx / steps,
+              baseVy / steps,
+              waveImp / steps,
+              dyeAmt / steps,
+              9.0,
+            );
+          }
+          prevSmoothPtrX = pointerX;
+          prevSmoothPtrY = pointerY;
+        }
+      }
+    } else {
+      hasSmoothPtr = false;
+    }
+
+    const impulseDrain = 1 - Math.exp(-6.0 * dt);
+    if (Math.abs(pendingRailDelta) > 0.25) {
+      const stepDelta = pendingRailDelta * impulseDrain;
+      pendingRailDelta -= stepDelta;
+      const dir = -Math.sign(stepDelta);
+      const mag = clampNum(Math.abs(stepDelta) / 85, 0.04, 0.85);
+      for (const nx of [0.24, 0.5, 0.76]) {
+        fluid.splat(
+          nx,
+          0.5,
+          dir * mag * 0.36,
+          0,
+          0.11 * mag,
+          0.14 * mag,
+          10.5,
+        );
+      }
+      const enterX = stepDelta > 0 ? 0.82 : 0.18;
+      for (const ny of [0.3, 0.7]) {
+        fluid.splat(
+          enterX,
+          ny,
+          dir * mag * 0.46,
+          (ny < 0.5 ? -1 : 1) * 0.12 * mag,
+          0.2 * mag,
+          0.2 * mag,
+          11,
+        );
+      }
+    } else {
+      pendingRailDelta = 0;
+    }
+
+    if (Math.abs(pendingBodyDelta) > 0.25) {
+      const stepDelta = pendingBodyDelta * impulseDrain;
+      pendingBodyDelta -= stepDelta;
+      const vyDir = -Math.sign(stepDelta);
+      const mag = clampNum(Math.abs(stepDelta) / 130, 0.04, 0.7);
+      for (const nx of [0.32, 0.68]) {
+        fluid.splat(
+          nx,
+          0.5,
+          0,
+          vyDir * mag * 0.28,
+          0.13 * mag,
+          0.14 * mag,
+          11,
+        );
+      }
+    } else {
+      pendingBodyDelta = 0;
     }
 
     fluid.step(dt);
@@ -401,37 +495,11 @@ function initAnybgShader() {
       "scroll",
       () => {
         const nextLeft = rail.scrollLeft;
-        scrollTarget = nextLeft * 0.22;
+        scrollTarget = nextLeft * 0.15;
         if (railScrollArmed && !prefersReducedMotion) {
           const delta = nextLeft - prevRailScrollLeft;
           if (Math.abs(delta) > 0.5) {
-            const dir = -Math.sign(delta);
-            const mag = clampNum(Math.abs(delta) / 85, 0.08, 1.25);
-            // Horizontal shear across the main band
-            for (const nx of [0.22, 0.42, 0.62, 0.82]) {
-              fluid.splat(
-                nx,
-                0.5,
-                dir * mag * 0.48,
-                0,
-                0.18 * mag,
-                0.2 * mag,
-                6.5,
-              );
-            }
-            // Entering traveling wave crests & eddies above/below the words
-            const enterX = delta > 0 ? 0.86 : 0.14;
-            for (const ny of [0.28, 0.72]) {
-              fluid.splat(
-                enterX,
-                ny,
-                dir * mag * 0.75,
-                (ny < 0.5 ? -1 : 1) * 0.22 * mag,
-                0.48 * mag,
-                0.39 * mag,
-                7.5,
-              );
-            }
+            pendingRailDelta = clampNum(pendingRailDelta + delta, -480, 480);
           }
         }
         prevRailScrollLeft = nextLeft;
@@ -452,19 +520,7 @@ function initAnybgShader() {
         const delta = nextTop - prevBodyScrollTop;
         prevBodyScrollTop = nextTop;
         if (!isActive || prefersReducedMotion || Math.abs(delta) < 0.5) return;
-        const mag = clampNum(Math.abs(delta) / 130, 0.06, 0.95);
-        const vyDir = -Math.sign(delta);
-        for (const nx of [0.32, 0.68]) {
-          fluid.splat(
-            nx,
-            0.5,
-            0,
-            vyDir * mag * 0.36,
-            0.22 * mag,
-            0.2 * mag,
-            7,
-          );
-        }
+        pendingBodyDelta = clampNum(pendingBodyDelta + delta, -480, 480);
       },
       { passive: true },
     );
@@ -479,49 +535,11 @@ function initAnybgShader() {
     pointerTargetX = nx;
     pointerTargetY = 1 - ny;
     pointerStrengthTarget = 1;
-
-    if (!prefersReducedMotion) {
-      if (!hasPrevPointer) {
-        hasPrevPointer = true;
-        prevPtrNx = nx;
-        prevPtrNy = ny;
-        fluid.splat(nx, ny, 0, 0, 0.28, 0.22, 5.5);
-      } else {
-        const dx = nx - prevPtrNx;
-        const dy = ny - prevPtrNy;
-        const gridDist = Math.hypot(dx * fluid.simW, dy * fluid.simH);
-        const steps = clampNum(Math.ceil(gridDist / 2), 1, 6);
-        const speed = Math.hypot(dx, dy);
-        const baseVx = clampNum(dx * 28, -1.9, 1.9);
-        const baseVy = clampNum(dy * 18, -1.9, 1.9);
-        swirlParity *= -1;
-        const swirlVx = -baseVy * 0.28 * swirlParity;
-        const swirlVy = baseVx * 0.28 * swirlParity;
-        const waveImp = clampNum(speed * 11, 0.16, 0.68);
-        const dyeAmt = clampNum(speed * 10, 0.17, 0.62);
-
-        for (let s = 1; s <= steps; s++) {
-          const frac = s / steps;
-          fluid.splat(
-            prevPtrNx + dx * frac,
-            prevPtrNy + dy * frac,
-            baseVx + swirlVx,
-            baseVy + swirlVy,
-            waveImp / steps,
-            dyeAmt / steps,
-            5.5,
-          );
-        }
-        prevPtrNx = nx;
-        prevPtrNy = ny;
-      }
-    }
   });
 
   stage.addEventListener("pointerleave", (event) => {
     if (event.pointerType === "touch") return;
     pointerStrengthTarget = 0;
-    hasPrevPointer = false;
   });
 
   motionAnimations.setAnybgPattern = (key) => {
@@ -544,8 +562,8 @@ function initAnybgShader() {
     transitionProgress = 0;
     transitionStart = 0;
     // Gentle sweeping wave pulse on pattern switch
-    fluid.splat(0.28, 0.5, 0.45, -0.15, 0.36, 0.32, 8);
-    fluid.splat(0.72, 0.5, 0.45, 0.15, 0.36, 0.32, 8);
+    fluid.splat(0.3, 0.5, 0.32, -0.1, 0.2, 0.22, 10.5);
+    fluid.splat(0.7, 0.5, 0.32, 0.1, 0.2, 0.22, 10.5);
     ensureLoop();
   };
 

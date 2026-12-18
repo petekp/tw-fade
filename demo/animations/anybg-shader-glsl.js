@@ -148,7 +148,7 @@ ${ANYBG_EFFECTS_GLSL}
         vec4 fromCol = evalEffect(uEffectFrom, uTexFrom, uTileFrom, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
         vec4 toCol = evalEffect(uEffectTo, uTexTo, uTileTo, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
 
-        float waveNoise = fbm(p * 3.0 + vec2(uTime * 0.28, -uTime * 0.22) + vel * 0.6) * 0.26;
+        float waveNoise = fbm(p * 3.0 + vec2(uTime * 0.28, -uTime * 0.22) + vel * 0.40) * 0.26;
         float diag = (uv.x * 0.72 + (1.0 - uv.y) * 0.28) + waveNoise;
         float edgePos = mix(-0.28, 1.42, uMix);
         float blend = smoothstep(edgePos - 0.22, edgePos + 0.08, diag);
@@ -165,7 +165,7 @@ ${ANYBG_EFFECTS_GLSL}
 
       // Full-panoramic fluid-modulated vertical horizon spread (no circular cutout)
       float yDist = abs(uv.y - 0.5) * 2.0;
-      float fluidReach = dye * 0.24 + abs(h) * 0.16 + length(vel) * 0.10 + (fbm(vec2(p.x * 1.15 + uTime * 0.04, uTime * 0.05)) - 0.5) * 0.18;
+      float fluidReach = dye * 0.19 + abs(h) * 0.11 + length(vel) * 0.07 + (fbm(vec2(p.x * 1.15 + uTime * 0.035, uTime * 0.042)) - 0.5) * 0.17;
       float vSpread = 1.0 - smoothstep(0.16 + fluidReach, 0.98, yDist);
       vSpread = pow(clamp(vSpread, 0.0, 1.0), 1.35);
 

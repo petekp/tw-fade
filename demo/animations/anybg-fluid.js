@@ -1,7 +1,7 @@
 function createAnybgFluidSolver(simW = 128, simH = 64) {
   const simCount = simW * simH;
   let hCurr = new Float32Array(simCount);
-  let hPrev = new Float32Array(simCount);
+  let hVel = new Float32Array(simCount);
   let hNext = new Float32Array(simCount);
   let vx = new Float32Array(simCount);
   let vy = new Float32Array(simCount);
@@ -46,12 +46,13 @@ function createAnybgFluidSolver(simW = 128, simH = 64) {
         const dx = x - cx;
         const d2 = dx * dx + dy * dy;
         if (d2 > r2) continue;
-        const w = Math.exp((-d2 / r2) * 2.5);
+        const w = Math.exp((-d2 / r2) * 2.2);
         const idx = row + x;
-        hCurr[idx] = clampNum(hCurr[idx] + waveImpulse * w, -1.5, 1.5);
-        vx[idx] = clampNum(vx[idx] + fx * w, -2.5, 2.5);
-        vy[idx] = clampNum(vy[idx] + fy * w, -2.5, 2.5);
-        dye[idx] = clampNum(dye[idx] + dyeAmount * w, 0, 1.5);
+        hCurr[idx] = clampNum(hCurr[idx] + waveImpulse * w, -1.35, 1.35);
+        hVel[idx] = clampNum(hVel[idx] + waveImpulse * 0.26 * w, -0.8, 0.8);
+        vx[idx] = clampNum(vx[idx] + fx * w, -1.8, 1.8);
+        vy[idx] = clampNum(vy[idx] + fy * w, -1.8, 1.8);
+        dye[idx] = clampNum(dye[idx] + dyeAmount * w, 0, 1.3);
       }
     }
   };
@@ -59,72 +60,83 @@ function createAnybgFluidSolver(simW = 128, simH = 64) {
   let ambientPhase = 0;
 
   const step = (dt) => {
-    ambientPhase += dt * 0.18;
+    const s = clampNum(dt * 60, 0.15, 1.5);
+    ambientPhase += dt * 0.12;
     // Subtle drifting ambient currents so the fluid horizon breathes continuously
     const ax1 = 0.24 + 0.16 * Math.sin(ambientPhase * 0.71);
     const ay1 = 0.48 + 0.14 * Math.cos(ambientPhase * 0.93);
     splat(
       ax1,
       ay1,
-      Math.cos(ambientPhase) * 0.02,
-      Math.sin(ambientPhase * 0.8) * 0.02,
-      Math.sin(ambientPhase * 2.1) * 0.012,
-      0.012,
-      6.5,
+      Math.cos(ambientPhase) * 0.014 * s,
+      Math.sin(ambientPhase * 0.8) * 0.014 * s,
+      Math.sin(ambientPhase * 2.1) * 0.008 * s,
+      0.01 * s,
+      10,
     );
     const ax2 = 0.76 + 0.16 * Math.cos(ambientPhase * 0.63);
     const ay2 = 0.52 + 0.14 * Math.sin(ambientPhase * 0.87);
     splat(
       ax2,
       ay2,
-      -Math.sin(ambientPhase * 0.9) * 0.02,
-      Math.cos(ambientPhase * 0.7) * 0.02,
-      Math.cos(ambientPhase * 1.9) * 0.012,
-      0.012,
-      6.5,
+      -Math.sin(ambientPhase * 0.9) * 0.014 * s,
+      Math.cos(ambientPhase * 0.7) * 0.014 * s,
+      Math.cos(ambientPhase * 1.9) * 0.008 * s,
+      0.01 * s,
+      10,
     );
 
-    // 1. 2D Shallow-water wave PDE coupled slightly with fluid velocity
-    const c2 = 0.032;
-    const waveDamp = 0.992;
+    // 1. Medium-viscosity heightfield swell coupled with fluid velocity
+    const diffH = clampNum(0.09 * s, 0.015, 0.16);
+    const hVelDamp = Math.pow(0.92, s);
+    const hDecay = Math.pow(0.986, s);
     for (let y = 1; y < simH - 1; y++) {
       const row = y * simW;
       for (let x = 1; x < simW - 1; x++) {
         const i = row + x;
-        const lap =
-          hCurr[i - 1] +
-          hCurr[i + 1] +
-          hCurr[i - simW] +
-          hCurr[i + simW] -
-          4 * hCurr[i];
-        const advH = sampleBilinear(hCurr, x - vx[i] * 0.18, y - vy[i] * 0.18);
-        const hBlend = hCurr[i] * 0.88 + advH * 0.12;
+        const avgH =
+          0.25 *
+          (hCurr[i - 1] + hCurr[i + 1] + hCurr[i - simW] + hCurr[i + simW]);
+        const lapH = 4 * (avgH - hCurr[i]);
+        const advH = sampleBilinear(
+          hCurr,
+          x - vx[i] * 0.24 * s,
+          y - vy[i] * 0.24 * s,
+        );
+        const hDiffused = advH * (1 - diffH) + avgH * diffH;
+        hVel[i] = clampNum((hVel[i] + lapH * 0.018 * s) * hVelDamp, -0.8, 0.8);
         hNext[i] = clampNum(
-          (2 * hBlend - hPrev[i] + c2 * lap) * waveDamp,
-          -1.5,
-          1.5,
+          (hDiffused + hVel[i] * 0.72 * s) * hDecay,
+          -1.35,
+          1.35,
         );
       }
     }
 
     // Soft absorbing boundary damping
+    const edgeDamp = Math.pow(0.88, s);
     for (let x = 0; x < simW; x++) {
-      hNext[x] = hCurr[simW + x] * 0.88;
-      hNext[(simH - 1) * simW + x] = hCurr[(simH - 2) * simW + x] * 0.88;
+      hNext[x] = hCurr[simW + x] * edgeDamp;
+      hNext[(simH - 1) * simW + x] = hCurr[(simH - 2) * simW + x] * edgeDamp;
     }
     for (let y = 0; y < simH; y++) {
       const row = y * simW;
-      hNext[row] = hCurr[row + 1] * 0.88;
-      hNext[row + simW - 1] = hCurr[row + simW - 2] * 0.88;
+      hNext[row] = hCurr[row + 1] * edgeDamp;
+      hNext[row + simW - 1] = hCurr[row + simW - 2] * edgeDamp;
     }
 
-    // 2. Semi-Lagrangian advection + soft viscous diffusion for velocity & dye
+    // 2. Semi-Lagrangian advection + medium-viscosity diffusion for velocity & dye
+    const advScale = 0.28 * s;
+    const diffV = clampNum(0.11 * s, 0.02, 0.18);
+    const diffD = clampNum(0.08 * s, 0.015, 0.14);
+    const velDrag = Math.pow(0.968, s);
+    const dyeDecay = Math.pow(0.986, s);
     for (let y = 1; y < simH - 1; y++) {
       const row = y * simW;
       for (let x = 1; x < simW - 1; x++) {
         const i = row + x;
-        const sx = clampNum(x - vx[i] * 0.48, 0, simW - 1.001);
-        const sy = clampNum(y - vy[i] * 0.48, 0, simH - 1.001);
+        const sx = clampNum(x - vx[i] * advScale, 0, simW - 1.001);
+        const sy = clampNum(y - vy[i] * advScale, 0, simH - 1.001);
 
         const advVx = sampleBilinear(vx, sx, sy);
         const advVy = sampleBilinear(vy, sx, sy);
@@ -137,15 +149,26 @@ function createAnybgFluidSolver(simW = 128, simH = 64) {
         const avgDye =
           0.25 * (dye[i - 1] + dye[i + 1] + dye[i - simW] + dye[i + simW]);
 
-        vxNext[i] = clampNum((advVx * 0.96 + avgVx * 0.04) * 0.985, -2.5, 2.5);
-        vyNext[i] = clampNum((advVy * 0.96 + avgVy * 0.04) * 0.985, -2.5, 2.5);
-        dyeNext[i] = clampNum((advDye * 0.96 + avgDye * 0.04) * 0.988, 0, 1.5);
+        vxNext[i] = clampNum(
+          (advVx * (1 - diffV) + avgVx * diffV) * velDrag,
+          -1.8,
+          1.8,
+        );
+        vyNext[i] = clampNum(
+          (advVy * (1 - diffV) + avgVy * diffV) * velDrag,
+          -1.8,
+          1.8,
+        );
+        dyeNext[i] = clampNum(
+          (advDye * (1 - diffD) + avgDye * diffD) * dyeDecay,
+          0,
+          1.3,
+        );
       }
     }
 
     // Swap ping-pong buffers without allocation
-    const tmpH = hPrev;
-    hPrev = hCurr;
+    const tmpH = hCurr;
     hCurr = hNext;
     hNext = tmpH;
 

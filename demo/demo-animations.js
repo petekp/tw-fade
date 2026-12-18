@@ -1319,7 +1319,7 @@ if (!prefersReducedMotion) {
 function createAnybgFluidSolver(simW = 128, simH = 64) {
   const simCount = simW * simH;
   let hCurr = new Float32Array(simCount);
-  let hPrev = new Float32Array(simCount);
+  let hVel = new Float32Array(simCount);
   let hNext = new Float32Array(simCount);
   let vx = new Float32Array(simCount);
   let vy = new Float32Array(simCount);
@@ -1364,12 +1364,13 @@ function createAnybgFluidSolver(simW = 128, simH = 64) {
         const dx = x - cx;
         const d2 = dx * dx + dy * dy;
         if (d2 > r2) continue;
-        const w = Math.exp((-d2 / r2) * 2.5);
+        const w = Math.exp((-d2 / r2) * 2.2);
         const idx = row + x;
-        hCurr[idx] = clampNum(hCurr[idx] + waveImpulse * w, -1.5, 1.5);
-        vx[idx] = clampNum(vx[idx] + fx * w, -2.5, 2.5);
-        vy[idx] = clampNum(vy[idx] + fy * w, -2.5, 2.5);
-        dye[idx] = clampNum(dye[idx] + dyeAmount * w, 0, 1.5);
+        hCurr[idx] = clampNum(hCurr[idx] + waveImpulse * w, -1.35, 1.35);
+        hVel[idx] = clampNum(hVel[idx] + waveImpulse * 0.26 * w, -0.8, 0.8);
+        vx[idx] = clampNum(vx[idx] + fx * w, -1.8, 1.8);
+        vy[idx] = clampNum(vy[idx] + fy * w, -1.8, 1.8);
+        dye[idx] = clampNum(dye[idx] + dyeAmount * w, 0, 1.3);
       }
     }
   };
@@ -1377,72 +1378,83 @@ function createAnybgFluidSolver(simW = 128, simH = 64) {
   let ambientPhase = 0;
 
   const step = (dt) => {
-    ambientPhase += dt * 0.18;
+    const s = clampNum(dt * 60, 0.15, 1.5);
+    ambientPhase += dt * 0.12;
     // Subtle drifting ambient currents so the fluid horizon breathes continuously
     const ax1 = 0.24 + 0.16 * Math.sin(ambientPhase * 0.71);
     const ay1 = 0.48 + 0.14 * Math.cos(ambientPhase * 0.93);
     splat(
       ax1,
       ay1,
-      Math.cos(ambientPhase) * 0.02,
-      Math.sin(ambientPhase * 0.8) * 0.02,
-      Math.sin(ambientPhase * 2.1) * 0.012,
-      0.012,
-      6.5,
+      Math.cos(ambientPhase) * 0.014 * s,
+      Math.sin(ambientPhase * 0.8) * 0.014 * s,
+      Math.sin(ambientPhase * 2.1) * 0.008 * s,
+      0.01 * s,
+      10,
     );
     const ax2 = 0.76 + 0.16 * Math.cos(ambientPhase * 0.63);
     const ay2 = 0.52 + 0.14 * Math.sin(ambientPhase * 0.87);
     splat(
       ax2,
       ay2,
-      -Math.sin(ambientPhase * 0.9) * 0.02,
-      Math.cos(ambientPhase * 0.7) * 0.02,
-      Math.cos(ambientPhase * 1.9) * 0.012,
-      0.012,
-      6.5,
+      -Math.sin(ambientPhase * 0.9) * 0.014 * s,
+      Math.cos(ambientPhase * 0.7) * 0.014 * s,
+      Math.cos(ambientPhase * 1.9) * 0.008 * s,
+      0.01 * s,
+      10,
     );
 
-    // 1. 2D Shallow-water wave PDE coupled slightly with fluid velocity
-    const c2 = 0.032;
-    const waveDamp = 0.992;
+    // 1. Medium-viscosity heightfield swell coupled with fluid velocity
+    const diffH = clampNum(0.09 * s, 0.015, 0.16);
+    const hVelDamp = Math.pow(0.92, s);
+    const hDecay = Math.pow(0.986, s);
     for (let y = 1; y < simH - 1; y++) {
       const row = y * simW;
       for (let x = 1; x < simW - 1; x++) {
         const i = row + x;
-        const lap =
-          hCurr[i - 1] +
-          hCurr[i + 1] +
-          hCurr[i - simW] +
-          hCurr[i + simW] -
-          4 * hCurr[i];
-        const advH = sampleBilinear(hCurr, x - vx[i] * 0.18, y - vy[i] * 0.18);
-        const hBlend = hCurr[i] * 0.88 + advH * 0.12;
+        const avgH =
+          0.25 *
+          (hCurr[i - 1] + hCurr[i + 1] + hCurr[i - simW] + hCurr[i + simW]);
+        const lapH = 4 * (avgH - hCurr[i]);
+        const advH = sampleBilinear(
+          hCurr,
+          x - vx[i] * 0.24 * s,
+          y - vy[i] * 0.24 * s,
+        );
+        const hDiffused = advH * (1 - diffH) + avgH * diffH;
+        hVel[i] = clampNum((hVel[i] + lapH * 0.018 * s) * hVelDamp, -0.8, 0.8);
         hNext[i] = clampNum(
-          (2 * hBlend - hPrev[i] + c2 * lap) * waveDamp,
-          -1.5,
-          1.5,
+          (hDiffused + hVel[i] * 0.72 * s) * hDecay,
+          -1.35,
+          1.35,
         );
       }
     }
 
     // Soft absorbing boundary damping
+    const edgeDamp = Math.pow(0.88, s);
     for (let x = 0; x < simW; x++) {
-      hNext[x] = hCurr[simW + x] * 0.88;
-      hNext[(simH - 1) * simW + x] = hCurr[(simH - 2) * simW + x] * 0.88;
+      hNext[x] = hCurr[simW + x] * edgeDamp;
+      hNext[(simH - 1) * simW + x] = hCurr[(simH - 2) * simW + x] * edgeDamp;
     }
     for (let y = 0; y < simH; y++) {
       const row = y * simW;
-      hNext[row] = hCurr[row + 1] * 0.88;
-      hNext[row + simW - 1] = hCurr[row + simW - 2] * 0.88;
+      hNext[row] = hCurr[row + 1] * edgeDamp;
+      hNext[row + simW - 1] = hCurr[row + simW - 2] * edgeDamp;
     }
 
-    // 2. Semi-Lagrangian advection + soft viscous diffusion for velocity & dye
+    // 2. Semi-Lagrangian advection + medium-viscosity diffusion for velocity & dye
+    const advScale = 0.28 * s;
+    const diffV = clampNum(0.11 * s, 0.02, 0.18);
+    const diffD = clampNum(0.08 * s, 0.015, 0.14);
+    const velDrag = Math.pow(0.968, s);
+    const dyeDecay = Math.pow(0.986, s);
     for (let y = 1; y < simH - 1; y++) {
       const row = y * simW;
       for (let x = 1; x < simW - 1; x++) {
         const i = row + x;
-        const sx = clampNum(x - vx[i] * 0.48, 0, simW - 1.001);
-        const sy = clampNum(y - vy[i] * 0.48, 0, simH - 1.001);
+        const sx = clampNum(x - vx[i] * advScale, 0, simW - 1.001);
+        const sy = clampNum(y - vy[i] * advScale, 0, simH - 1.001);
 
         const advVx = sampleBilinear(vx, sx, sy);
         const advVy = sampleBilinear(vy, sx, sy);
@@ -1455,15 +1467,26 @@ function createAnybgFluidSolver(simW = 128, simH = 64) {
         const avgDye =
           0.25 * (dye[i - 1] + dye[i + 1] + dye[i - simW] + dye[i + simW]);
 
-        vxNext[i] = clampNum((advVx * 0.96 + avgVx * 0.04) * 0.985, -2.5, 2.5);
-        vyNext[i] = clampNum((advVy * 0.96 + avgVy * 0.04) * 0.985, -2.5, 2.5);
-        dyeNext[i] = clampNum((advDye * 0.96 + avgDye * 0.04) * 0.988, 0, 1.5);
+        vxNext[i] = clampNum(
+          (advVx * (1 - diffV) + avgVx * diffV) * velDrag,
+          -1.8,
+          1.8,
+        );
+        vyNext[i] = clampNum(
+          (advVy * (1 - diffV) + avgVy * diffV) * velDrag,
+          -1.8,
+          1.8,
+        );
+        dyeNext[i] = clampNum(
+          (advDye * (1 - diffD) + avgDye * diffD) * dyeDecay,
+          0,
+          1.3,
+        );
       }
     }
 
     // Swap ping-pong buffers without allocation
-    const tmpH = hPrev;
-    hPrev = hCurr;
+    const tmpH = hCurr;
     hCurr = hNext;
     hNext = tmpH;
 
@@ -1527,32 +1550,32 @@ const ANYBG_EFFECTS_GLSL = `
       vec3 cSpecular
     ) {
       float mask = samplePatternMask(tex, cssPos, tileSize);
-      float t = uTime * 0.28;
-      vec2 sp = p * 1.02 + vec2(uScroll * 0.0009, 0.0) - vel * 0.28;
+      float t = uTime * 0.25;
+      vec2 sp = p * 1.02 + vec2(uScroll * 0.00065, 0.0) - vel * 0.21;
 
       vec2 q = vec2(
-        fbm(sp * 1.15 + vec2(t * 0.26, -t * 0.18) + vel * 0.45),
+        fbm(sp * 1.15 + vec2(t * 0.26, -t * 0.18) + vel * 0.28),
         fbm(sp * 1.15 + vec2(-t * 0.20, t * 0.22) + vec2(5.2, 1.3))
       );
       vec2 r = vec2(
-        fbm(sp * 1.65 + 1.9 * q + vec2(t * 0.30, 1.7) + gradH * 0.9),
+        fbm(sp * 1.65 + 1.9 * q + vec2(t * 0.30, 1.7) + gradH * 0.52),
         fbm(sp * 1.65 + 1.9 * q + vec2(-t * 0.27, 9.2))
       );
 
-      float c1 = sin((sp.x * 3.2 + sp.y * 2.2 + r.x * 4.0 + h * 3.6) - t * 1.25);
-      float c2 = sin((sp.x * 1.9 - sp.y * 3.6 + r.y * 3.8 - h * 2.8) + t * 0.95);
+      float c1 = sin((sp.x * 3.2 + sp.y * 2.2 + r.x * 4.0 + h * 1.90) - t * 1.25);
+      float c2 = sin((sp.x * 1.9 - sp.y * 3.6 + r.y * 3.8 - h * 1.50) + t * 0.95);
       float caustic = 0.5 + 0.5 * sin((c1 + c2) * 1.55);
 
-      float slopeGlow = clamp(length(gradH) * 1.65, 0.0, 1.0);
-      float wake = clamp(dye * 0.62 + abs(h) * 0.52 + slopeGlow * 0.68, 0.0, 1.0);
-      float energy = pow(clamp(caustic, 0.0, 1.0), 1.45) * 0.72 + 0.14 * r.y + wake * 0.64;
-      float phase = 0.44 * r.x + 0.32 * caustic + 0.10 * t + 0.24 * h + 0.18 * dye;
+      float slopeGlow = clamp(length(gradH) * 1.05, 0.0, 1.0);
+      float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.46, 0.0, 1.0);
+      float energy = pow(clamp(caustic, 0.0, 1.0), 1.45) * 0.74 + 0.14 * r.y + wake * 0.54;
+      float phase = 0.44 * r.x + 0.32 * caustic + 0.10 * t + 0.17 * h + 0.16 * dye;
 
       return chiaroscuroStroke(
         mask,
         phase,
         energy,
-        (c1 - c2) + (vel.x - vel.y) * 1.4,
+        (c1 - c2) + (vel.x - vel.y) * 0.95,
         p,
         cDeep,
         cMidA,
@@ -1580,35 +1603,35 @@ const ANYBG_EFFECTS_GLSL = `
       vec3 cSpecular
     ) {
       float mask = samplePatternMask(tex, cssPos, tileSize);
-      float t = uTime * 0.32;
-      vec2 sp = p * 1.10 + vec2(uScroll * 0.0008, 0.0) - vel * 0.24 + gradH * 0.32;
+      float t = uTime * 0.27;
+      vec2 sp = p * 1.10 + vec2(uScroll * 0.00065, 0.0) - vel * 0.20 + gradH * 0.21;
 
       vec2 d0 = vec2(1.0, 0.0);
       vec2 d1 = vec2(0.5, 0.8660254);
       vec2 d2 = vec2(-0.5, 0.8660254);
 
-      float w0 = sin(dot(sp, d0) * 6.2 - t * 1.45 + 0.65 * sin(sp.y * 2.2 + t) + h * 3.0);
-      float w1 = sin(dot(sp, d1) * 6.2 + t * 1.20 + 0.65 * cos(sp.x * 2.2 - t) - h * 2.5);
-      float w2 = sin(dot(sp, d2) * 6.2 - t * 1.35 + dot(vel, d2) * 2.4);
+      float w0 = sin(dot(sp, d0) * 6.2 - t * 1.45 + 0.65 * sin(sp.y * 2.2 + t) + h * 1.65);
+      float w1 = sin(dot(sp, d1) * 6.2 + t * 1.20 + 0.65 * cos(sp.x * 2.2 - t) - h * 1.40);
+      float w2 = sin(dot(sp, d2) * 6.2 - t * 1.35 + dot(vel, d2) * 1.45);
       float latticeWave = (w0 + w1 + w2) / 3.0;
 
       vec2 prismA = vec2(cos(t * 0.62), sin(t * 0.48) * 0.48) * 0.64;
       vec2 prismB = vec2(-cos(t * 0.45), -sin(t * 0.58) * 0.48) * 0.60;
       float rA = length(p - prismA);
       float rB = length(p - prismB);
-      float facet = 0.5 + 0.5 * sin(rA * 8.5 - rB * 7.0 + latticeWave * 2.6 - t * 1.5 + h * 3.2);
+      float facet = 0.5 + 0.5 * sin(rA * 8.5 - rB * 7.0 + latticeWave * 2.6 - t * 1.5 + h * 1.75);
 
-      float slopeGlow = clamp(length(gradH) * 1.55, 0.0, 1.0);
+      float slopeGlow = clamp(length(gradH) * 1.05, 0.0, 1.0);
       float beam = 0.5 + 0.5 * latticeWave;
-      float wake = clamp(dye * 0.64 + abs(h) * 0.48 + slopeGlow * 0.65, 0.0, 1.0);
-      float energy = pow(clamp(beam * 0.58 + facet * 0.42, 0.0, 1.0), 1.55) * 0.74 + wake * 0.65;
-      float phase = 0.36 * latticeWave + 0.40 * facet + 0.12 * t + 0.22 * dye + 0.18 * h;
+      float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.46, 0.0, 1.0);
+      float energy = pow(clamp(beam * 0.58 + facet * 0.42, 0.0, 1.0), 1.55) * 0.76 + wake * 0.54;
+      float phase = 0.36 * latticeWave + 0.40 * facet + 0.11 * t + 0.17 * dye + 0.14 * h;
 
       return chiaroscuroStroke(
         mask,
         phase,
         energy,
-        (w0 - w2) + dot(gradH, d1) * 2.0,
+        (w0 - w2) + dot(gradH, d1) * 1.30,
         p,
         cDeep,
         cMidA,
@@ -1636,8 +1659,8 @@ const ANYBG_EFFECTS_GLSL = `
       vec3 cSpecular
     ) {
       float mask = samplePatternMask(tex, cssPos, tileSize);
-      float t = uTime * 0.30;
-      vec2 sp = p * 0.92 + vec2(uScroll * 0.0007, 0.0) - vel * 0.22;
+      float t = uTime * 0.26;
+      vec2 sp = p * 0.92 + vec2(uScroll * 0.0006, 0.0) - vel * 0.18;
 
       vec2 poleA = vec2(sin(t * 0.42) * 0.34, cos(t * 0.35) * 0.16);
       vec2 poleB = vec2(-sin(t * 0.38) * 0.32, -cos(t * 0.44) * 0.14);
@@ -1645,24 +1668,24 @@ const ANYBG_EFFECTS_GLSL = `
       vec2 dB = sp - poleB;
       float radA = length(dA);
       float radB = length(dB);
-      float angA = atan(dA.y, dA.x) + h * 0.38;
-      float angB = atan(dB.y, dB.x) - h * 0.34;
+      float angA = atan(dA.y, dA.x) + h * 0.23;
+      float angB = atan(dB.y, dB.x) - h * 0.20;
 
       float spiralA = sin(8.0 * angA + radA * 11.0 - t * 2.0);
       float spiralB = sin(8.0 * angB - radB * 9.5 + t * 1.75);
-      float rings = sin((radA + radB) * 12.5 - t * 2.2 + h * 4.5);
+      float rings = sin((radA + radB) * 12.5 - t * 2.2 + h * 2.15);
       float mandala = 0.5 + 0.5 * sin((spiralA + spiralB) * 1.25 + rings * 0.85);
 
-      float slopeGlow = clamp(length(gradH) * 1.6, 0.0, 1.0);
-      float wake = clamp(dye * 0.62 + abs(h) * 0.54 + slopeGlow * 0.66, 0.0, 1.0);
-      float energy = pow(clamp(mandala, 0.0, 1.0), 1.55) * 0.74 + 0.12 * (0.5 + 0.5 * rings) + wake * 0.64;
-      float phase = 0.42 * mandala + 0.26 * (0.5 + 0.5 * rings) + 0.12 * t + 0.12 * (angA / TAU) + 0.22 * dye;
+      float slopeGlow = clamp(length(gradH) * 1.05, 0.0, 1.0);
+      float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.46, 0.0, 1.0);
+      float energy = pow(clamp(mandala, 0.0, 1.0), 1.55) * 0.76 + 0.12 * (0.5 + 0.5 * rings) + wake * 0.54;
+      float phase = 0.42 * mandala + 0.26 * (0.5 + 0.5 * rings) + 0.11 * t + 0.12 * (angA / TAU) + 0.17 * dye;
 
       return chiaroscuroStroke(
         mask,
         phase,
         energy,
-        (spiralA - spiralB) + length(vel) * 1.2,
+        (spiralA - spiralB) + length(vel) * 0.85,
         p,
         cDeep,
         cMidA,
@@ -1690,29 +1713,29 @@ const ANYBG_EFFECTS_GLSL = `
       vec3 cSpecular
     ) {
       float mask = samplePatternMask(tex, cssPos, tileSize);
-      float t = uTime * 0.32;
-      vec2 sp = p * 1.02 + vec2(uScroll * 0.0008, 0.0) - vel * 0.32 + gradH * 0.25;
+      float t = uTime * 0.27;
+      vec2 sp = p * 1.02 + vec2(uScroll * 0.00065, 0.0) - vel * 0.22 + gradH * 0.18;
 
-      float n1 = fbm(sp * 1.35 + vec2(t * 0.20, -t * 0.15) + vel * 0.5);
+      float n1 = fbm(sp * 1.35 + vec2(t * 0.20, -t * 0.15) + vel * 0.30);
       float n2 = fbm(sp * 1.35 + vec2(-t * 0.22, t * 0.19) + vec2(3.7, 8.4));
-      vec2 adv = sp + vec2(sin(n1 * TAU + t), cos(n2 * TAU - t)) * 0.38 - vel * 0.30;
+      vec2 adv = sp + vec2(sin(n1 * TAU + t), cos(n2 * TAU - t)) * 0.38 - vel * 0.20;
 
-      float plasma = sin(adv.x * 4.2 + sin(adv.y * 3.4 - t * 1.15) + h * 3.4)
-        + cos(adv.y * 4.6 - sin(adv.x * 3.0 + t * 0.95) - h * 2.8)
+      float plasma = sin(adv.x * 4.2 + sin(adv.y * 3.4 - t * 1.15) + h * 1.85)
+        + cos(adv.y * 4.6 - sin(adv.x * 3.0 + t * 0.95) - h * 1.50)
         + 0.65 * sin((adv.x - adv.y) * 3.5 + t * 1.35);
       float film = 0.5 + 0.5 * sin(plasma * 1.18 + n1 * 3.4);
       float ribbon = 0.5 + 0.5 * cos(plasma * 1.55 - t * 0.9);
 
-      float slopeGlow = clamp(length(gradH) * 1.6, 0.0, 1.0);
-      float wake = clamp(dye * 0.65 + abs(h) * 0.50 + slopeGlow * 0.68, 0.0, 1.0);
-      float energy = pow(clamp(ribbon * 0.65 + film * 0.35, 0.0, 1.0), 1.5) * 0.72 + wake * 0.66;
-      float phase = 0.50 * film + 0.26 * n2 + 0.12 * t + 0.22 * dye + 0.16 * h;
+      float slopeGlow = clamp(length(gradH) * 1.05, 0.0, 1.0);
+      float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.46, 0.0, 1.0);
+      float energy = pow(clamp(ribbon * 0.65 + film * 0.35, 0.0, 1.0), 1.5) * 0.74 + wake * 0.54;
+      float phase = 0.50 * film + 0.26 * n2 + 0.11 * t + 0.17 * dye + 0.13 * h;
 
       return chiaroscuroStroke(
         mask,
         phase,
         energy,
-        (n1 - n2) + (vel.x + vel.y) * 1.1,
+        (n1 - n2) + (vel.x + vel.y) * 0.80,
         p,
         cDeep,
         cMidA,
@@ -1895,7 +1918,7 @@ ${ANYBG_EFFECTS_GLSL}
         vec4 fromCol = evalEffect(uEffectFrom, uTexFrom, uTileFrom, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
         vec4 toCol = evalEffect(uEffectTo, uTexTo, uTileTo, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
 
-        float waveNoise = fbm(p * 3.0 + vec2(uTime * 0.28, -uTime * 0.22) + vel * 0.6) * 0.26;
+        float waveNoise = fbm(p * 3.0 + vec2(uTime * 0.28, -uTime * 0.22) + vel * 0.40) * 0.26;
         float diag = (uv.x * 0.72 + (1.0 - uv.y) * 0.28) + waveNoise;
         float edgePos = mix(-0.28, 1.42, uMix);
         float blend = smoothstep(edgePos - 0.22, edgePos + 0.08, diag);
@@ -1912,7 +1935,7 @@ ${ANYBG_EFFECTS_GLSL}
 
       // Full-panoramic fluid-modulated vertical horizon spread (no circular cutout)
       float yDist = abs(uv.y - 0.5) * 2.0;
-      float fluidReach = dye * 0.24 + abs(h) * 0.16 + length(vel) * 0.10 + (fbm(vec2(p.x * 1.15 + uTime * 0.04, uTime * 0.05)) - 0.5) * 0.18;
+      float fluidReach = dye * 0.19 + abs(h) * 0.11 + length(vel) * 0.07 + (fbm(vec2(p.x * 1.15 + uTime * 0.035, uTime * 0.042)) - 0.5) * 0.17;
       float vSpread = 1.0 - smoothstep(0.16 + fluidReach, 0.98, yDist);
       vSpread = pow(clamp(vSpread, 0.0, 1.0), 1.35);
 
@@ -2130,7 +2153,7 @@ function initAnybgShader() {
   let targetIndex = currentIndex;
   let transitionProgress = 0;
   let transitionStart = 0;
-  const transitionDuration = 560;
+  const transitionDuration = 680;
 
   let scrollPhase = 0;
   let scrollTarget = 0;
@@ -2141,10 +2164,11 @@ function initAnybgShader() {
   let pointerStrength = 0;
   let pointerStrengthTarget = 0;
 
-  let hasPrevPointer = false;
-  let prevPtrNx = 0.5;
-  let prevPtrNy = 0.5;
-  let swirlParity = 1;
+  let hasSmoothPtr = false;
+  let prevSmoothPtrX = 0.5;
+  let prevSmoothPtrY = 0.5;
+  let pendingRailDelta = 0;
+  let pendingBodyDelta = 0;
 
   let prevRailScrollLeft = rail ? rail.scrollLeft : 0;
   let railScrollArmed = false;
@@ -2371,13 +2395,14 @@ function initAnybgShader() {
     if (!lastFrameTime) lastFrameTime = now;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
-    elapsedTime += dt / 3;
+    elapsedTime += dt / 3.6;
 
-    const damp = 1 - Math.exp(-8 * dt);
-    scrollPhase += (scrollTarget - scrollPhase) * damp;
-    pointerX += (pointerTargetX - pointerX) * damp;
-    pointerY += (pointerTargetY - pointerY) * damp;
-    pointerStrength += (pointerStrengthTarget - pointerStrength) * damp;
+    const ptrDamp = 1 - Math.exp(-6.2 * dt);
+    const scrollDamp = 1 - Math.exp(-5.0 * dt);
+    scrollPhase += (scrollTarget - scrollPhase) * scrollDamp;
+    pointerX += (pointerTargetX - pointerX) * ptrDamp;
+    pointerY += (pointerTargetY - pointerY) * ptrDamp;
+    pointerStrength += (pointerStrengthTarget - pointerStrength) * ptrDamp;
 
     const colorDamp = 1 - Math.exp(-10 * dt);
     for (let i = 0; i < 3; i++) {
@@ -2397,6 +2422,98 @@ function initAnybgShader() {
         transitionProgress = 0;
         transitionStart = 0;
       }
+    }
+
+    if (pointerStrength > 0.04) {
+      if (!hasSmoothPtr) {
+        prevSmoothPtrX = pointerX;
+        prevSmoothPtrY = pointerY;
+        hasSmoothPtr = true;
+        fluid.splat(pointerX, 1 - pointerY, 0, 0, 0.13, 0.14, 9.5);
+      } else {
+        const dx = pointerX - prevSmoothPtrX;
+        const dy = prevSmoothPtrY - pointerY;
+        const speed = Math.hypot(dx, dy);
+        if (speed > 0.0004) {
+          const gridDist = Math.hypot(dx * fluid.simW, dy * fluid.simH);
+          const steps = clampNum(Math.ceil(gridDist / 3), 1, 4);
+          const baseVx = clampNum(dx * 16, -1.0, 1.0);
+          const baseVy = clampNum(dy * 11, -1.0, 1.0);
+          const waveImp = clampNum(speed * 4.5, 0.04, 0.24);
+          const dyeAmt = clampNum(speed * 5.0, 0.05, 0.28);
+          const prevNy = 1 - prevSmoothPtrY;
+
+          for (let s = 1; s <= steps; s++) {
+            const frac = s / steps;
+            fluid.splat(
+              prevSmoothPtrX + dx * frac,
+              prevNy + dy * frac,
+              baseVx / steps,
+              baseVy / steps,
+              waveImp / steps,
+              dyeAmt / steps,
+              9.0,
+            );
+          }
+          prevSmoothPtrX = pointerX;
+          prevSmoothPtrY = pointerY;
+        }
+      }
+    } else {
+      hasSmoothPtr = false;
+    }
+
+    const impulseDrain = 1 - Math.exp(-6.0 * dt);
+    if (Math.abs(pendingRailDelta) > 0.25) {
+      const stepDelta = pendingRailDelta * impulseDrain;
+      pendingRailDelta -= stepDelta;
+      const dir = -Math.sign(stepDelta);
+      const mag = clampNum(Math.abs(stepDelta) / 85, 0.04, 0.85);
+      for (const nx of [0.24, 0.5, 0.76]) {
+        fluid.splat(
+          nx,
+          0.5,
+          dir * mag * 0.36,
+          0,
+          0.11 * mag,
+          0.14 * mag,
+          10.5,
+        );
+      }
+      const enterX = stepDelta > 0 ? 0.82 : 0.18;
+      for (const ny of [0.3, 0.7]) {
+        fluid.splat(
+          enterX,
+          ny,
+          dir * mag * 0.46,
+          (ny < 0.5 ? -1 : 1) * 0.12 * mag,
+          0.2 * mag,
+          0.2 * mag,
+          11,
+        );
+      }
+    } else {
+      pendingRailDelta = 0;
+    }
+
+    if (Math.abs(pendingBodyDelta) > 0.25) {
+      const stepDelta = pendingBodyDelta * impulseDrain;
+      pendingBodyDelta -= stepDelta;
+      const vyDir = -Math.sign(stepDelta);
+      const mag = clampNum(Math.abs(stepDelta) / 130, 0.04, 0.7);
+      for (const nx of [0.32, 0.68]) {
+        fluid.splat(
+          nx,
+          0.5,
+          0,
+          vyDir * mag * 0.28,
+          0.13 * mag,
+          0.14 * mag,
+          11,
+        );
+      }
+    } else {
+      pendingBodyDelta = 0;
     }
 
     fluid.step(dt);
@@ -2491,37 +2608,11 @@ function initAnybgShader() {
       "scroll",
       () => {
         const nextLeft = rail.scrollLeft;
-        scrollTarget = nextLeft * 0.22;
+        scrollTarget = nextLeft * 0.15;
         if (railScrollArmed && !prefersReducedMotion) {
           const delta = nextLeft - prevRailScrollLeft;
           if (Math.abs(delta) > 0.5) {
-            const dir = -Math.sign(delta);
-            const mag = clampNum(Math.abs(delta) / 85, 0.08, 1.25);
-            // Horizontal shear across the main band
-            for (const nx of [0.22, 0.42, 0.62, 0.82]) {
-              fluid.splat(
-                nx,
-                0.5,
-                dir * mag * 0.48,
-                0,
-                0.18 * mag,
-                0.2 * mag,
-                6.5,
-              );
-            }
-            // Entering traveling wave crests & eddies above/below the words
-            const enterX = delta > 0 ? 0.86 : 0.14;
-            for (const ny of [0.28, 0.72]) {
-              fluid.splat(
-                enterX,
-                ny,
-                dir * mag * 0.75,
-                (ny < 0.5 ? -1 : 1) * 0.22 * mag,
-                0.48 * mag,
-                0.39 * mag,
-                7.5,
-              );
-            }
+            pendingRailDelta = clampNum(pendingRailDelta + delta, -480, 480);
           }
         }
         prevRailScrollLeft = nextLeft;
@@ -2542,19 +2633,7 @@ function initAnybgShader() {
         const delta = nextTop - prevBodyScrollTop;
         prevBodyScrollTop = nextTop;
         if (!isActive || prefersReducedMotion || Math.abs(delta) < 0.5) return;
-        const mag = clampNum(Math.abs(delta) / 130, 0.06, 0.95);
-        const vyDir = -Math.sign(delta);
-        for (const nx of [0.32, 0.68]) {
-          fluid.splat(
-            nx,
-            0.5,
-            0,
-            vyDir * mag * 0.36,
-            0.22 * mag,
-            0.2 * mag,
-            7,
-          );
-        }
+        pendingBodyDelta = clampNum(pendingBodyDelta + delta, -480, 480);
       },
       { passive: true },
     );
@@ -2569,49 +2648,11 @@ function initAnybgShader() {
     pointerTargetX = nx;
     pointerTargetY = 1 - ny;
     pointerStrengthTarget = 1;
-
-    if (!prefersReducedMotion) {
-      if (!hasPrevPointer) {
-        hasPrevPointer = true;
-        prevPtrNx = nx;
-        prevPtrNy = ny;
-        fluid.splat(nx, ny, 0, 0, 0.28, 0.22, 5.5);
-      } else {
-        const dx = nx - prevPtrNx;
-        const dy = ny - prevPtrNy;
-        const gridDist = Math.hypot(dx * fluid.simW, dy * fluid.simH);
-        const steps = clampNum(Math.ceil(gridDist / 2), 1, 6);
-        const speed = Math.hypot(dx, dy);
-        const baseVx = clampNum(dx * 28, -1.9, 1.9);
-        const baseVy = clampNum(dy * 18, -1.9, 1.9);
-        swirlParity *= -1;
-        const swirlVx = -baseVy * 0.28 * swirlParity;
-        const swirlVy = baseVx * 0.28 * swirlParity;
-        const waveImp = clampNum(speed * 11, 0.16, 0.68);
-        const dyeAmt = clampNum(speed * 10, 0.17, 0.62);
-
-        for (let s = 1; s <= steps; s++) {
-          const frac = s / steps;
-          fluid.splat(
-            prevPtrNx + dx * frac,
-            prevPtrNy + dy * frac,
-            baseVx + swirlVx,
-            baseVy + swirlVy,
-            waveImp / steps,
-            dyeAmt / steps,
-            5.5,
-          );
-        }
-        prevPtrNx = nx;
-        prevPtrNy = ny;
-      }
-    }
   });
 
   stage.addEventListener("pointerleave", (event) => {
     if (event.pointerType === "touch") return;
     pointerStrengthTarget = 0;
-    hasPrevPointer = false;
   });
 
   motionAnimations.setAnybgPattern = (key) => {
@@ -2634,8 +2675,8 @@ function initAnybgShader() {
     transitionProgress = 0;
     transitionStart = 0;
     // Gentle sweeping wave pulse on pattern switch
-    fluid.splat(0.28, 0.5, 0.45, -0.15, 0.36, 0.32, 8);
-    fluid.splat(0.72, 0.5, 0.45, 0.15, 0.36, 0.32, 8);
+    fluid.splat(0.3, 0.5, 0.32, -0.1, 0.2, 0.22, 10.5);
+    fluid.splat(0.7, 0.5, 0.32, 0.1, 0.2, 0.22, 10.5);
     ensureLoop();
   };
 
