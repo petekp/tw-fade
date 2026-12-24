@@ -9,7 +9,8 @@
     --demo-corner-shape: superellipse(1.35);
 }
 
-html[data-surface="graphite"] {
+[data-surface="graphite"] {
+    --demo-swatch: rgb(23 23 23);
     --demo-page-bg: rgb(10 10 10);
     --demo-panel-bg: rgb(10 10 10 / 0.75);
     --demo-panel-strong: rgb(10 10 10 / 0.95);
@@ -31,7 +32,8 @@ html[data-surface="graphite"] {
     --demo-warning-text-strong: rgb(254 243 199);
 }
 
-html[data-surface="cobalt"] {
+[data-surface="cobalt"] {
+    --demo-swatch: rgb(0 87 255);
     --demo-page-bg: rgb(3 9 33);
     --demo-panel-bg: rgb(6 20 58 / 0.82);
     --demo-panel-strong: rgb(3 13 45 / 0.97);
@@ -53,7 +55,8 @@ html[data-surface="cobalt"] {
     --demo-warning-text-strong: rgb(224 242 254);
 }
 
-html[data-surface="pine"] {
+[data-surface="pine"] {
+    --demo-swatch: rgb(0 196 126);
     --demo-page-bg: rgb(2 18 12);
     --demo-panel-bg: rgb(5 40 25 / 0.8);
     --demo-panel-strong: rgb(3 29 19 / 0.97);
@@ -75,7 +78,8 @@ html[data-surface="pine"] {
     --demo-warning-text-strong: rgb(236 252 203);
 }
 
-html[data-surface="berry"] {
+[data-surface="berry"] {
+    --demo-swatch: rgb(255 24 86);
     --demo-page-bg: rgb(34 4 20);
     --demo-panel-bg: rgb(72 13 47 / 0.8);
     --demo-panel-strong: rgb(48 7 31 / 0.97);
@@ -98,94 +102,98 @@ html[data-surface="berry"] {
 }
 
 /* RGB above is the fallback; this layer upgrades the theme to
-modern wide-gamut OKLCH/P3 color syntax. */
+wide-gamut OKLCH, which the color slider also mixes between. */
 @supports (color: oklch(50% 0.1 180)) and (color: color(display-p3 1 1 1)) {
-    html[data-surface="graphite"] {
+    [data-surface="graphite"] {
+        --demo-swatch: oklch(23.929% 0 0);
         --demo-page-bg: oklch(14.479% 0 0);
         --demo-panel-bg: oklch(14.479% 0 0 / 0.75);
         --demo-panel-strong: oklch(14.479% 0 0 / 0.95);
         --demo-panel-soft: oklch(14.479% 0 0 / 0.62);
         --demo-control-bg: oklch(100% 0 0 / 0.03);
-        --demo-control-active: color(display-p3 1 0.37 0.27 / 0.14);
+        --demo-control-active: oklch(70.571% 0.2373 30.55 / 0.14);
         --demo-border: oklch(100% 0 0 / 0.1);
         --demo-border-strong: oklch(100% 0 0 / 0.14);
-        --demo-focus: color(display-p3 1 0.37 0.27 / 0.62);
+        --demo-focus: oklch(70.571% 0.2373 30.55 / 0.62);
         --demo-text-strong: oklch(98.51% 0 0);
         --demo-text-primary: oklch(86.994% 0 0);
         --demo-text-muted: oklch(71.547% 0 0);
         --demo-text-subtle: oklch(58.971% 0 0);
-        --demo-accent-text: color(display-p3 1 0.52 0.42);
-        --demo-accent-text-strong: color(display-p3 1 0.8 0.74);
-        --demo-selection-bg: color(display-p3 1 0.37 0.27 / 0.82);
+        --demo-accent-text: oklch(75.869% 0.1852 31.4);
+        --demo-accent-text-strong: oklch(89.003% 0.0757 34.28);
+        --demo-selection-bg: oklch(70.571% 0.2373 30.55 / 0.82);
         --demo-selection-text: oklch(14.479% 0 0);
-        --demo-warning-text: oklch(92.428% 0.1151 95.75);
-        --demo-warning-text-strong: oklch(96.19% 0.058 95.62);
+        --demo-warning-text: oklch(92.428% 0.138 95.75);
+        --demo-warning-text-strong: oklch(96.19% 0.069 95.62);
     }
 
-    html[data-surface="cobalt"] {
+    [data-surface="cobalt"] {
+        --demo-swatch: oklch(59% 0.239 263);
         --demo-page-bg: oklch(15.072% 0.0524 265.72);
         --demo-panel-bg: oklch(20.759% 0.0764 264.6 / 0.82);
         --demo-panel-strong: oklch(17.42% 0.0669 264.29 / 0.97);
         --demo-panel-soft: oklch(25.933% 0.0975 263.45 / 0.58);
-        --demo-control-bg: oklch(62.308% 0.188 259.81 / 0.1);
+        --demo-control-bg: oklch(62.308% 0.202 259.81 / 0.1);
         --demo-control-active: oklch(82.837% 0.189 84.43 / 0.18);
-        --demo-border: oklch(71.374% 0.1434 254.62 / 0.22);
-        --demo-border-strong: oklch(71.374% 0.1434 254.62 / 0.32);
+        --demo-border: oklch(71.374% 0.155 254.62 / 0.22);
+        --demo-border-strong: oklch(71.374% 0.155 254.62 / 0.32);
         --demo-focus: oklch(82.837% 0.189 84.43 / 0.65);
         --demo-text-strong: oklch(98.006% 0.0096 252.81);
         --demo-text-primary: oklch(90.895% 0.0366 259.81);
         --demo-text-muted: oklch(79.782% 0.0599 257.19);
         --demo-text-subtle: oklch(70.292% 0.0762 258.1);
-        --demo-accent-text: oklch(87.9% 0.169 91.61);
-        --demo-accent-text-strong: oklch(96.2% 0.059 95.62);
+        --demo-accent-text: oklch(87.9% 0.202 91.61);
+        --demo-accent-text-strong: oklch(96.2% 0.07 95.62);
         --demo-selection-bg: oklch(82.837% 0.189 84.43 / 0.84);
         --demo-selection-text: oklch(15.072% 0.0524 265.72);
-        --demo-warning-text: oklch(90.138% 0.0555 230.9);
+        --demo-warning-text: oklch(90.138% 0.06 230.9);
         --demo-warning-text-strong: oklch(95.142% 0.025 236.82);
     }
 
-    html[data-surface="pine"] {
+    [data-surface="pine"] {
+        --demo-swatch: oklch(72% 0.23 157);
         --demo-page-bg: oklch(16.423% 0.0282 168.92);
         --demo-panel-bg: oklch(24.709% 0.0493 160.9 / 0.8);
         --demo-panel-strong: oklch(20.665% 0.0388 164.94 / 0.97);
         --demo-panel-soft: oklch(29.629% 0.0613 160 / 0.56);
-        --demo-control-bg: oklch(69.587% 0.1491 162.48 / 0.1);
+        --demo-control-bg: oklch(69.587% 0.204 162.48 / 0.1);
         --demo-control-active: oklch(68.7% 0.231 13.43 / 0.2);
-        --demo-border: oklch(77.294% 0.1535 163.22 / 0.2);
-        --demo-border-strong: oklch(77.294% 0.1535 163.22 / 0.3);
+        --demo-border: oklch(77.294% 0.21 163.22 / 0.2);
+        --demo-border-strong: oklch(77.294% 0.21 163.22 / 0.3);
         --demo-focus: oklch(68.7% 0.231 13.43 / 0.68);
         --demo-text-strong: oklch(98.193% 0.0181 155.83);
         --demo-text-primary: oklch(93.542% 0.0509 163.02);
         --demo-text-muted: oklch(82.708% 0.0684 164.53);
         --demo-text-subtle: oklch(69.47% 0.0657 162.82);
-        --demo-accent-text: oklch(76.8% 0.188 13.43);
-        --demo-accent-text-strong: oklch(91.5% 0.069 13.43);
+        --demo-accent-text: oklch(76.8% 0.18 13.43);
+        --demo-accent-text-strong: oklch(91.5% 0.057 13.43);
         --demo-selection-bg: oklch(68.7% 0.231 13.43 / 0.84);
         --demo-selection-text: oklch(16.423% 0.0282 168.92);
-        --demo-warning-text: oklch(89.715% 0.1786 126.67);
-        --demo-warning-text-strong: oklch(96.693% 0.0659 122.33);
+        --demo-warning-text: oklch(89.715% 0.208 126.67);
+        --demo-warning-text-strong: oklch(96.693% 0.07 122.33);
     }
 
-    html[data-surface="berry"] {
+    [data-surface="berry"] {
+        --demo-swatch: oklch(64% 0.28 18);
         --demo-page-bg: oklch(17.605% 0.058 350.48);
         --demo-panel-bg: oklch(27.815% 0.0958 349.86 / 0.8);
         --demo-panel-strong: oklch(21.601% 0.0726 348.75 / 0.97);
         --demo-panel-soft: oklch(32.889% 0.1149 351.16 / 0.56);
-        --demo-control-bg: oklch(64.503% 0.2154 16.44 / 0.1);
+        --demo-control-bg: oklch(64.503% 0.257 16.44 / 0.1);
         --demo-control-active: oklch(78.9% 0.154 211.53 / 0.18);
-        --demo-border: oklch(71.919% 0.169 13.43 / 0.22);
-        --demo-border-strong: oklch(71.919% 0.169 13.43 / 0.34);
+        --demo-border: oklch(71.919% 0.216 13.43 / 0.22);
+        --demo-border-strong: oklch(71.919% 0.216 13.43 / 0.34);
         --demo-focus: oklch(78.9% 0.154 211.53 / 0.65);
         --demo-text-strong: oklch(97.847% 0.011 3.49);
         --demo-text-primary: oklch(90.71% 0.0509 358.07);
         --demo-text-muted: oklch(78.893% 0.0905 359.72);
         --demo-text-subtle: oklch(67.638% 0.1084 356.22);
-        --demo-accent-text: oklch(86.5% 0.127 207.08);
-        --demo-accent-text-strong: oklch(95.6% 0.045 203.39);
+        --demo-accent-text: oklch(86.5% 0.137 207.08);
+        --demo-accent-text-strong: oklch(95.6% 0.048 203.39);
         --demo-selection-bg: oklch(78.9% 0.154 211.53 / 0.82);
         --demo-selection-text: oklch(17.605% 0.058 350.48);
-        --demo-warning-text: oklch(80.966% 0.1061 11.64);
-        --demo-warning-text-strong: oklch(94.137% 0.0298 12.58);
+        --demo-warning-text: oklch(80.966% 0.137 11.64);
+        --demo-warning-text-strong: oklch(94.137% 0.039 12.58);
     }
 }
 
@@ -405,18 +413,6 @@ h3 {
     syntax: "<number>";
     inherits: false;
     initial-value: 1;
-}
-
-@property --surface-button-scale {
-    syntax: "<number>";
-    inherits: false;
-    initial-value: 1;
-}
-
-@property --surface-swatch-scale {
-    syntax: "<number>";
-    inherits: true;
-    initial-value: 0.54;
 }
 
 @property --swatch-scale {
@@ -694,8 +690,14 @@ h3 {
     white-space: nowrap;
 }
 
+.fade-option-note {
+    color: var(--demo-text-subtle);
+    white-space: nowrap;
+}
+
 .fade-option-label-scroller {
     display: flex;
+    gap: 0.75rem;
     flex: 1 1 0;
     align-self: stretch;
     align-items: flex-end;
@@ -706,16 +708,6 @@ h3 {
 
 .fade-option-label-scroller::-webkit-scrollbar {
     display: none;
-}
-
-/* Torph renders each morph segment as a [torph-item] span. Entering segments get a
-   brief accent flash that decays over the long color transition. */
-.fade-option-label [torph-item] {
-    transition: color 1800ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.fade-option-label [torph-item].is-flashing {
-    color: var(--demo-accent-text-strong);
 }
 
 @media (max-width: 640px) {
@@ -1005,8 +997,18 @@ h3 {
     display: flex;
     min-width: 0;
     flex: 1 1 auto;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    color: var(--demo-text-subtle);
+    font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.005em;
+    line-height: 1.1875rem;
+}
+
+.footer-browser-support > * + * {
+    margin-inline-start: 1.25rem;
+    border-inline-start: 1px solid color-mix(in oklab, var(--demo-text-primary) 14%, transparent);
+    padding-inline-start: 1.25rem;
 }
 
 .footer-social-links {
@@ -1551,14 +1553,16 @@ h3 {
     background: color-mix(in oklab, var(--demo-accent-text) 16%, transparent);
     color: var(--demo-accent-text);
 }
-
 /* Works on any background — the fade masks the content's own alpha, not a gradient tuned
    to one color, so it works over anything. The geometric pattern lives on the
    stage (never masked); the rail above is transparent and fade-x masked, so the
    words dissolve and the pattern shows straight through their edges. A static
    gradient overlay can only paint one flat color and would leave a band here. */
 .anybg-stage {
-    --anybg-stage-height: 26rem;
+    /* Room for the section header above the stage and the footer below it, so
+       all three fill one screen at the end of the page. */
+    --anybg-surroundings: 14rem;
+    --anybg-stage-height: max(36rem, 100svh - var(--anybg-surroundings));
 
     position: relative;
     /* Transparent base so the page background (and its wave) shows through every
@@ -1567,7 +1571,7 @@ h3 {
 }
 
 /* World pattern lattice — fine accent line-work in an SVG <pattern>, swappable
-   via the selector top-right (hexweave, asanoha, seigaiha, …). Only the strokes
+   via the selector top-right (shippo, seigaiha, guilloche, strapwork, contours). Only the strokes
    are opaque; the motif interiors and the gaps stay transparent, so the page
    shows straight through. It sits behind the rail (the words dissolve over it via
    the rail's own fade-x).
@@ -1589,6 +1593,33 @@ h3 {
     color: var(--demo-accent-text);
     opacity: 0.85;
     pointer-events: none;
+    transition: opacity 280ms ease;
+}
+
+.anybg-shader {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms ease;
+}
+
+.anybg-stage[data-anybg-shader-state="ready"] .anybg-shader {
+    opacity: 1;
+}
+
+.anybg-stage[data-anybg-shader-state="ready"] .anybg-pattern {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .anybg-pattern,
+    .anybg-shader {
+        transition: none;
+    }
 }
 
 .anybg-frame {
@@ -1596,29 +1627,90 @@ h3 {
     z-index: 1;
 }
 
+/* The usual technique, for comparison: gradients painted in the page color. */
+.anybg-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+        linear-gradient(to right, var(--demo-page-bg), transparent) left / 20% 100% no-repeat,
+        linear-gradient(to left, var(--demo-page-bg), transparent) right / 20% 100% no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+}
+
+.anybg-stage:has([data-gradient-overlay])::after {
+    opacity: 1;
+}
+
+/* The section title doubles as the switch between the two techniques. */
+.technique-switch label {
+    border-radius: 0.375rem;
+    color: var(--demo-text-subtle);
+    cursor: pointer;
+    transition: color 160ms ease;
+}
+
+.technique-switch label:has(:checked) {
+    color: var(--demo-text-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .technique-switch label:not(:has(:checked)):hover {
+        color: var(--demo-text-primary);
+    }
+}
+
+.technique-switch label:has(:focus-visible) {
+    outline: 2px solid var(--demo-focus);
+    outline-offset: 4px;
+}
+
 .anybg-rail {
     display: flex;
     align-items: center;
-    gap: clamp(4rem, 7vw, 6.5rem);
+    gap: clamp(3rem, 5.5vw, 6.5rem);
     height: var(--anybg-stage-height);
-    padding: 0 clamp(3rem, 6vw, 5rem);
+    padding: 0 clamp(4rem, 12vw, 14rem);
     background: transparent;
 }
 
 .anybg-word {
+    --anybg-wght: 700;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
     flex: none;
     color: #fafafa;
-    font-family: "Zalando Sans SemiExpanded", ui-sans-serif, system-ui,
-        sans-serif;
-    font-size: clamp(4.75rem, 2.75rem + 6.5vw, 8rem);
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1;
+    font-family: "Geist", "Zalando Sans SemiExpanded", ui-sans-serif,
+        system-ui, sans-serif;
+    font-size: clamp(6.5rem, 11.5vw, 13.5rem);
+    letter-spacing: -0.045em;
+    line-height: 0.92;
     white-space: nowrap;
     user-select: none;
-    /* A soft dark halo keeps words legible where they cross a bright diamond or
-       the transparent page background behind the lattice. */
-    text-shadow: 0 1px 12px rgb(0 0 0 / 0.7);
+    /* Crisp surgical halo keeps the display typography floating cleanly over
+       bright lattice intersections without muddy haze. */
+    text-shadow: 0 2px 20px rgb(0 0 0 / 0.55);
+}
+
+.anybg-word-sizer,
+.anybg-word-ink {
+    grid-area: 1 / 1;
+}
+
+.anybg-word-sizer {
+    font-weight: 700;
+    font-variation-settings: "wght" 700;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.anybg-word-ink {
+    font-weight: var(--anybg-wght);
+    font-variation-settings: "wght" var(--anybg-wght);
 }
 
 /* Pattern selector — a row of preview swatches, top-right opposite the title.
@@ -1690,7 +1782,6 @@ h3 {
         0 0 0 2px var(--demo-page-bg),
         0 0 0 4px var(--demo-accent-text);
 }
-
 .floating-surface-palette {
     --demo-inner-border-light-alpha: 0.2;
     --demo-inner-border-mid-alpha: 0.04;
@@ -1734,56 +1825,107 @@ h3 {
     transform: translate(0, -50%);
 }
 
-.surface-float-button {
-    --surface-button-scale: 1;
-    --surface-swatch-scale: 0.54;
+@property --color-track-far-opacity {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0.14;
+}
+
+/* The track shows the page hue and the thumb shows the accent. */
+.color-slider {
+    --color-progress: 0;
+    --color-track-direction: to bottom;
+    --color-thumb-size: 2.125rem;
+    --color-travel: 7.5rem;
     position: relative;
+    inline-size: calc(var(--color-travel) + var(--color-thumb-size));
+    block-size: var(--color-thumb-size);
+    writing-mode: vertical-lr;
+    forced-color-adjust: none;
+}
+
+.color-slider input {
+    position: absolute;
+    inset: 0;
     z-index: 2;
-    display: grid;
-    width: 2.125rem;
-    height: 2.125rem;
-    place-items: center;
-    overflow: hidden;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    appearance: none;
+    writing-mode: inherit;
+    cursor: grab;
+    touch-action: none;
+}
+
+.color-slider input:active { cursor: grabbing; }
+
+.color-slider input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--color-thumb-size);
+    block-size: var(--color-thumb-size);
+}
+
+.color-slider input::-moz-range-thumb {
+    border: 0;
+    inline-size: var(--color-thumb-size);
+    block-size: var(--color-thumb-size);
+}
+
+/* The track fades out away from the thumb, and opens up while it is in use. */
+.color-slider-track {
+    --color-track-inset: 0.75rem;
+    --color-thumb-center: calc(var(--color-thumb-size) / 2 - var(--color-track-inset) + var(--color-progress) * var(--color-travel));
+    --color-track-far: rgb(0 0 0 / var(--color-track-far-opacity));
+    position: absolute;
+    inset-block: 0.9375rem;
+    inset-inline: var(--color-track-inset);
     border-radius: 9999px;
-
-    background: color-mix(
-        in oklab,
-        var(--demo-page-bg) 14%,
-        var(--demo-text-primary) 8%
+    background: linear-gradient(var(--color-track-direction), var(--color-track-hues, var(--demo-border-strong), var(--demo-border-strong)));
+    mask-image: linear-gradient(
+        var(--color-track-direction),
+        var(--color-track-far) calc(var(--color-thumb-center) - 4rem),
+        #000 var(--color-thumb-center),
+        var(--color-track-far) calc(var(--color-thumb-center) + 4rem)
     );
-    box-shadow:
-        inset 0.4px 1px 0 rgb(255 255 255 / 0.2),
-        0 1px 2px rgb(0 0 0 / 0.4);
-    cursor: default;
-    outline: none;
-    touch-action: manipulation;
-    transform: translateZ(0) scale(var(--surface-button-scale));
-    transition:
-        background-color 160ms ease,
-        border-color 160ms ease,
-        box-shadow 160ms ease;
-    will-change: transform;
+    transition: --color-track-far-opacity 260ms ease;
 }
 
-.surface-float-button:focus-visible {
-    box-shadow:
-        inset 0 0 0 2px var(--demo-page-bg),
-        inset 0 0 0 4px var(--demo-focus);
+.color-slider:has(:active, :focus-visible) .color-slider-track { --color-track-far-opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+    .color-slider:hover .color-slider-track { --color-track-far-opacity: 1; }
 }
 
-.surface-float-button[aria-checked="true"] {
-    --surface-button-scale: 1.05;
-    --surface-swatch-scale: 0.92;
-
-    background: color-mix(
-        in oklab,
-        var(--demo-page-bg) 0%,
-        var(--demo-text-primary) 10%
-    );
+.color-slider-thumb {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--color-progress) * var(--color-travel));
+    z-index: 1;
+    display: grid;
+    inline-size: var(--color-thumb-size);
+    block-size: var(--color-thumb-size);
+    place-items: center;
+    border-radius: 9999px;
+    transition: scale 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.color-slider-thumb::before {
+    content: "";
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 9999px;
+    background: var(--demo-accent-text);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--demo-page-bg) 80%, var(--demo-text-primary));
+}
 
-.palette-surfaces,
+.color-slider input:active ~ .color-slider-thumb { scale: 1.12; }
+
+.color-slider input:focus-visible ~ .color-slider-thumb {
+    outline: 2px solid var(--demo-focus);
+    outline-offset: 2px;
+}
+
 .palette-effects,
 .palette-effect-group,
 .palette-progressive-inner {
@@ -1923,7 +2065,7 @@ h3 {
     --tooltip-edge: rgb(255 255 255 / 0.09);
     --tooltip-shift: 0.25rem;
     position: absolute;
-    top: var(--tooltip-anchor-y, 50%);
+    top: var(--palette-anchor-y, 50%);
     right: calc(100% + 0.75rem);
     z-index: 3;
     padding: 0.4375rem 0.625rem;
@@ -1999,9 +2141,63 @@ h3 {
     }
 }
 
+.palette-caption {
+    --caption-shift: 0.625rem;
+    position: absolute;
+    top: var(--palette-anchor-y, 50%);
+    right: calc(100% + 0.25rem);
+    padding: 0.75rem;
+    color: var(--demo-text-strong);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-shadow:
+        0 0 0.375rem var(--demo-page-bg),
+        0 0 0.75rem var(--demo-page-bg);
+    white-space: nowrap;
+    pointer-events: none;
+    visibility: hidden;
+    filter: blur(5px);
+    translate: var(--caption-shift) -50%;
+    /* The opaque end sits by the button, so the text appears from there outwards. */
+    mask: linear-gradient(to left, #000 33.3%, transparent 66.6%) 0 0 / 300% 100% no-repeat;
+}
+
+.palette-caption[data-state="open"] {
+    visibility: visible;
+    /* WebKit on Linux crashes when a blur transitions to or from none. */
+    filter: blur(0);
+    translate: 0 -50%;
+    mask-position: 100% 0;
+    transition:
+        mask-position 520ms cubic-bezier(0.3, 0, 0.2, 1),
+        filter 420ms ease-out,
+        translate 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.palette-caption[data-state="closing"] {
+    visibility: visible;
+    opacity: 0;
+    translate: calc(var(--caption-shift) * -1) -50%;
+    mask-position: 100% 0;
+    transition:
+        opacity 300ms ease-in,
+        filter 300ms ease-in,
+        translate 300ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .palette-caption {
+        --caption-shift: 0;
+        filter: blur(0);
+        mask: none;
+    }
+    .palette-caption[data-state="open"] { transition: none; }
+}
+
 @media (max-height: 400px) {
     .floating-surface-palette,
-    .palette-surfaces,
     .palette-effects,
     .palette-effect-group,
     .palette-progressive-inner { flex-direction: row; }
@@ -2019,11 +2215,23 @@ h3 {
         bottom: calc(100% + 0.75rem);
         transform: none;
     }
+    .color-slider {
+        --color-track-direction: to right;
+        writing-mode: horizontal-tb;
+    }
+    .palette-caption {
+        top: auto;
+        right: 0;
+        bottom: calc(100% + 0.25rem);
+        translate: var(--caption-shift) 0;
+    }
+    .palette-caption[data-state="open"] { translate: 0 0; }
+    .palette-caption[data-state="closing"] { translate: calc(var(--caption-shift) * -1) 0; }
     .palette-tooltip {
         top: auto;
         right: auto;
         bottom: calc(100% + 0.75rem);
-        left: var(--tooltip-anchor-x, 50%);
+        left: var(--palette-anchor-x, 50%);
         transform: translate(-50%, var(--tooltip-shift));
     }
     .palette-tooltip[data-open] {
@@ -2047,42 +2255,6 @@ h3 {
         height: 0.75rem;
     }
 }
-@media (hover: hover) and (pointer: fine) {
-    .surface-float-button:hover {
-        background: color-mix(
-            in oklab,
-            var(--demo-page-bg) 0%,
-            var(--demo-text-primary) 10%
-        );
-    }
-}
-
-.surface-swatch {
-    width: 1.55rem;
-    height: 1.55rem;
-    flex: 0 0 auto;
-    border-radius: 9999px;
-    background: var(--surface-swatch);
-
-    opacity: 1;
-    transform: translateZ(0) scale(var(--surface-swatch-scale));
-    transition:
-        opacity 160ms ease,
-        border-color 160ms ease,
-        box-shadow 160ms ease;
-    will-change: transform;
-}
-
-.surface-float-button[aria-checked="true"] .surface-swatch {
-    opacity: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .surface-float-button:not([aria-checked="true"]):hover .surface-swatch {
-        opacity: 1;
-    }
-}
-
 @media (max-width: 640px) {
     .floating-surface-palette {
         right: 0.5rem;
@@ -2096,37 +2268,20 @@ h3 {
 }
 
 .support-tooltip-trigger {
-    border-radius: 9999px;
+    flex-direction: column;
+    border-radius: 0.25rem;
     cursor: default;
     outline: none;
 }
 
-.support-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.125rem 0;
+.support-browser {
     color: var(--demo-text-primary);
-    font-size: 0.75rem;
-    line-height: 1.25rem;
+    font-weight: 500;
 }
 
 .support-tooltip-trigger:focus-visible {
     box-shadow: 0 0 0 3px
         color-mix(in oklab, var(--demo-text-strong) 8%, transparent);
-}
-
-.support-indicator {
-    width: 0.55rem;
-    height: 0.55rem;
-    flex: 0 0 auto;
-    border-radius: 9999px;
-}
-
-.support-indicator-full {
-    background: rgb(52 211 153);
-    background: oklch(77.294% 0.1535 163.22);
 }
 
 .support-tooltip {

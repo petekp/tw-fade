@@ -1,0 +1,473 @@
+.floating-surface-palette {
+    --demo-inner-border-light-alpha: 0.2;
+    --demo-inner-border-mid-alpha: 0.04;
+    --demo-inner-border-dark-alpha: 0.24;
+    --demo-inner-border-opacity: 0.736;
+    --palette-glass-blur: 3px;
+    --palette-glass-brightness: 1.12;
+    --palette-glass-saturation: 1.65;
+    position: fixed;
+    top: 50%;
+    right: 0.75rem;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    overflow: visible;
+    padding: 0.375rem;
+    isolation: isolate;
+    background: rgb(255 255 255 / 0.05);
+    box-shadow:
+        0 1px 1px rgb(0 0 0 / 0.14),
+        0 5px 10px -9px rgb(0 0 0 / 0.18);
+    -webkit-backdrop-filter: blur(var(--palette-glass-blur))
+        brightness(var(--palette-glass-brightness))
+        saturate(var(--palette-glass-saturation));
+    backdrop-filter: blur(var(--palette-glass-blur))
+        brightness(var(--palette-glass-brightness))
+        saturate(var(--palette-glass-saturation));
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(125%, -50%);
+    transition:
+        opacity 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.floating-surface-palette[data-visible="true"] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(0, -50%);
+}
+
+@property --color-track-far-opacity {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0.14;
+}
+
+/* The track shows the page hue and the thumb shows the accent. */
+.color-slider {
+    --color-progress: 0;
+    --color-track-direction: to bottom;
+    --color-thumb-size: 2.125rem;
+    --color-travel: 7.5rem;
+    position: relative;
+    inline-size: calc(var(--color-travel) + var(--color-thumb-size));
+    block-size: var(--color-thumb-size);
+    writing-mode: vertical-lr;
+    forced-color-adjust: none;
+}
+
+.color-slider input {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    appearance: none;
+    writing-mode: inherit;
+    cursor: grab;
+    touch-action: none;
+}
+
+.color-slider input:active { cursor: grabbing; }
+
+.color-slider input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--color-thumb-size);
+    block-size: var(--color-thumb-size);
+}
+
+.color-slider input::-moz-range-thumb {
+    border: 0;
+    inline-size: var(--color-thumb-size);
+    block-size: var(--color-thumb-size);
+}
+
+/* The track fades out away from the thumb, and opens up while it is in use. */
+.color-slider-track {
+    --color-track-inset: 0.75rem;
+    --color-thumb-center: calc(var(--color-thumb-size) / 2 - var(--color-track-inset) + var(--color-progress) * var(--color-travel));
+    --color-track-far: rgb(0 0 0 / var(--color-track-far-opacity));
+    position: absolute;
+    inset-block: 0.9375rem;
+    inset-inline: var(--color-track-inset);
+    border-radius: 9999px;
+    background: linear-gradient(var(--color-track-direction), var(--color-track-hues, var(--demo-border-strong), var(--demo-border-strong)));
+    mask-image: linear-gradient(
+        var(--color-track-direction),
+        var(--color-track-far) calc(var(--color-thumb-center) - 4rem),
+        #000 var(--color-thumb-center),
+        var(--color-track-far) calc(var(--color-thumb-center) + 4rem)
+    );
+    transition: --color-track-far-opacity 260ms ease;
+}
+
+.color-slider:has(:active, :focus-visible) .color-slider-track { --color-track-far-opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+    .color-slider:hover .color-slider-track { --color-track-far-opacity: 1; }
+}
+
+.color-slider-thumb {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--color-progress) * var(--color-travel));
+    z-index: 1;
+    display: grid;
+    inline-size: var(--color-thumb-size);
+    block-size: var(--color-thumb-size);
+    place-items: center;
+    border-radius: 9999px;
+    transition: scale 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.color-slider-thumb::before {
+    content: "";
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 9999px;
+    background: var(--demo-accent-text);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--demo-page-bg) 80%, var(--demo-text-primary));
+}
+
+.color-slider input:active ~ .color-slider-thumb { scale: 1.12; }
+
+.color-slider input:focus-visible ~ .color-slider-thumb {
+    outline: 2px solid var(--demo-focus);
+    outline-offset: 2px;
+}
+
+.palette-effects,
+.palette-effect-group,
+.palette-progressive-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.palette-divider {
+    width: 1.125rem;
+    height: 1px;
+    margin: 0.125rem auto;
+    background: rgb(255 255 255 / 0.15);
+}
+
+.palette-progressive {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+        grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 160ms ease;
+}
+
+.palette-progressive[data-collapsed] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+}
+
+/* The negative margin and matching padding keep the glass shadow and the
+   checked scale from being clipped while the row collapses. */
+.palette-progressive-inner {
+    min-height: 0;
+    margin: -0.25rem;
+    padding: 0.25rem;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .palette-progressive { transition: none; }
+}
+
+.palette-effect-group {
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+.palette-effect {
+    position: relative;
+    display: block;
+    width: 2.125rem;
+    height: 2.125rem;
+    color: var(--demo-text-muted);
+}
+
+.palette-effect input {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.palette-effect-icon {
+    --effect-button-scale: 1;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    border-radius: 9999px;
+    background: color-mix(
+        in oklab,
+        var(--demo-page-bg) 14%,
+        var(--demo-text-primary) 8%
+    );
+    box-shadow:
+        inset 0.4px 1px 0 rgb(255 255 255 / 0.2),
+        0 1px 2px rgb(0 0 0 / 0.4);
+    transform: scale(var(--effect-button-scale));
+    transition:
+        background-color 150ms ease,
+        color 150ms ease,
+        transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.palette-effect-icon svg { width: 1.25rem; height: 1.25rem; }
+.palette-effect:hover .palette-effect-icon {
+    background: color-mix(
+        in oklab,
+        var(--demo-page-bg) 10%,
+        var(--demo-text-primary) 13%
+    );
+    color: var(--demo-text-primary);
+}
+.palette-effect input:checked + .palette-effect-icon,
+.palette-effect:hover input:checked + .palette-effect-icon {
+    --effect-button-scale: 1.05;
+    color: var(--demo-accent-text);
+    background: color-mix(in oklab, var(--demo-accent-text) 22%, transparent);
+}
+.palette-effect input:focus-visible + .palette-effect-icon {
+    outline: 2px solid var(--demo-focus);
+    outline-offset: -2px;
+}
+.palette-effect input:disabled { cursor: not-allowed; }
+.palette-effect input:disabled + .palette-effect-icon { opacity: 0.35; }
+
+.palette-support {
+    position: absolute;
+    right: calc(100% + 0.875rem);
+    top: 50%;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: calc(100vw - 6rem);
+    max-width: calc(100dvw - 6rem);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    background: var(--demo-page-bg);
+    color: var(--demo-text-primary);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    pointer-events: none;
+}
+
+.palette-tooltip {
+    --tooltip-chip: color-mix(
+        in oklab,
+        var(--demo-page-bg) 86%,
+        var(--demo-text-primary) 14%
+    );
+    --tooltip-edge: rgb(255 255 255 / 0.09);
+    --tooltip-shift: 0.25rem;
+    position: absolute;
+    top: var(--palette-anchor-y, 50%);
+    right: calc(100% + 0.75rem);
+    z-index: 3;
+    padding: 0.4375rem 0.625rem;
+    border: 1px solid var(--tooltip-edge);
+    border-radius: 0.5rem;
+    background: var(--tooltip-chip);
+    color: var(--demo-text-strong);
+    box-shadow:
+        0 10px 24px -10px rgb(0 0 0 / 0.7),
+        inset 0 1px 0 rgb(255 255 255 / 0.04);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(var(--tooltip-shift), -50%);
+    transition:
+        opacity 120ms ease-out,
+        transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        visibility 0s linear 160ms;
+}
+
+.palette-tooltip::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -0.3125rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-top: 1px solid var(--tooltip-edge);
+    border-right: 1px solid var(--tooltip-edge);
+    border-radius: 0 0.125rem 0 0;
+    background: var(--tooltip-chip);
+    transform: translateY(-50%) rotate(45deg);
+}
+
+/* Lets the pointer cross the gap into the tooltip without closing it. */
+.palette-tooltip::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 100%;
+    width: 0.75rem;
+    height: 100%;
+}
+
+.palette-tooltip[data-open] {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition:
+        opacity 120ms ease-out,
+        transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        visibility 0s;
+}
+
+.palette-tooltip[data-open][data-gliding] {
+    transition:
+        opacity 120ms ease-out,
+        transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        top 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        left 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .palette-tooltip,
+    .palette-tooltip[data-open],
+    .palette-tooltip[data-open][data-gliding] {
+        --tooltip-shift: 0;
+        transition: opacity 120ms ease-out, visibility 0s;
+    }
+}
+
+.palette-caption {
+    --caption-shift: 0.625rem;
+    position: absolute;
+    top: var(--palette-anchor-y, 50%);
+    right: calc(100% + 0.25rem);
+    padding: 0.75rem;
+    color: var(--demo-text-strong);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-shadow:
+        0 0 0.375rem var(--demo-page-bg),
+        0 0 0.75rem var(--demo-page-bg);
+    white-space: nowrap;
+    pointer-events: none;
+    visibility: hidden;
+    filter: blur(5px);
+    translate: var(--caption-shift) -50%;
+    /* The opaque end sits by the button, so the text appears from there outwards. */
+    mask: linear-gradient(to left, #000 33.3%, transparent 66.6%) 0 0 / 300% 100% no-repeat;
+}
+
+.palette-caption[data-state="open"] {
+    visibility: visible;
+    /* WebKit on Linux crashes when a blur transitions to or from none. */
+    filter: blur(0);
+    translate: 0 -50%;
+    mask-position: 100% 0;
+    transition:
+        mask-position 520ms cubic-bezier(0.3, 0, 0.2, 1),
+        filter 420ms ease-out,
+        translate 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.palette-caption[data-state="closing"] {
+    visibility: visible;
+    opacity: 0;
+    translate: calc(var(--caption-shift) * -1) -50%;
+    mask-position: 100% 0;
+    transition:
+        opacity 300ms ease-in,
+        filter 300ms ease-in,
+        translate 300ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .palette-caption {
+        --caption-shift: 0;
+        filter: blur(0);
+        mask: none;
+    }
+    .palette-caption[data-state="open"] { transition: none; }
+}
+
+@media (max-height: 400px) {
+    .floating-surface-palette,
+    .palette-effects,
+    .palette-effect-group,
+    .palette-progressive-inner { flex-direction: row; }
+    .palette-progressive { grid-template-rows: none; grid-template-columns: 1fr; }
+    .palette-progressive[data-collapsed] { grid-template-columns: 0fr; }
+    .palette-progressive-inner { min-height: auto; min-width: 0; }
+    .palette-divider {
+        width: 1px;
+        height: 1.125rem;
+        margin: auto 0.125rem;
+    }
+    .palette-support {
+        right: 0;
+        top: auto;
+        bottom: calc(100% + 0.75rem);
+        transform: none;
+    }
+    .color-slider {
+        --color-track-direction: to right;
+        writing-mode: horizontal-tb;
+    }
+    .palette-caption {
+        top: auto;
+        right: 0;
+        bottom: calc(100% + 0.25rem);
+        translate: var(--caption-shift) 0;
+    }
+    .palette-caption[data-state="open"] { translate: 0 0; }
+    .palette-caption[data-state="closing"] { translate: calc(var(--caption-shift) * -1) 0; }
+    .palette-tooltip {
+        top: auto;
+        right: auto;
+        bottom: calc(100% + 0.75rem);
+        left: var(--palette-anchor-x, 50%);
+        transform: translate(-50%, var(--tooltip-shift));
+    }
+    .palette-tooltip[data-open] {
+        transform: translate(-50%, 0);
+    }
+    .palette-tooltip::before {
+        top: auto;
+        right: auto;
+        bottom: -0.3125rem;
+        left: 50%;
+        border-top: 0;
+        border-right: 1px solid var(--tooltip-edge);
+        border-bottom: 1px solid var(--tooltip-edge);
+        border-radius: 0 0 0.125rem 0;
+        transform: translateX(-50%) rotate(45deg);
+    }
+    .palette-tooltip::after {
+        top: 100%;
+        left: 0;
+        width: 100%;
+        height: 0.75rem;
+    }
+}

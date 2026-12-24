@@ -9,20 +9,25 @@ let paletteTooltipClosedAt = -Infinity;
 let paletteTooltipPressedTarget = null;
 
 function paletteTooltipControl(target) {
-  return target.matches(".palette-effect") ? target.querySelector("input") : target;
+  return target.querySelector("input");
+}
+
+function anchorToPaletteControl(element, target) {
+  const paletteBox = floatingSurfacePalette.getBoundingClientRect();
+  const targetBox = target.getBoundingClientRect();
+  element.style.setProperty("--palette-anchor-y", `${targetBox.top + targetBox.height / 2 - paletteBox.top}px`);
+  element.style.setProperty("--palette-anchor-x", `${targetBox.left + targetBox.width / 2 - paletteBox.left}px`);
 }
 
 function showPaletteTooltip(target) {
   if (!paletteTooltip || floatingSurfacePalette.dataset.visible !== "true") return;
   clearTimeout(paletteTooltipOpenTimer);
   clearTimeout(paletteTooltipCloseTimer);
-  const paletteBox = floatingSurfacePalette.getBoundingClientRect();
-  const targetBox = target.getBoundingClientRect();
+  hidePaletteCaption();
   const alreadyOpen = paletteTooltip.hasAttribute("data-open");
   paletteTooltip.toggleAttribute("data-gliding", alreadyOpen && paletteTooltipTarget !== target);
   paletteTooltip.textContent = paletteTooltipControl(target).getAttribute("aria-label");
-  paletteTooltip.style.setProperty("--tooltip-anchor-y", `${targetBox.top + targetBox.height / 2 - paletteBox.top}px`);
-  paletteTooltip.style.setProperty("--tooltip-anchor-x", `${targetBox.left + targetBox.width / 2 - paletteBox.left}px`);
+  anchorToPaletteControl(paletteTooltip, target);
   paletteTooltip.setAttribute("data-open", "");
   paletteTooltipTarget = target;
 }
@@ -44,7 +49,7 @@ function scheduleHidePaletteTooltip() {
 }
 
 if (paletteTooltip) {
-  for (const target of floatingSurfacePalette.querySelectorAll("[data-surface-option], .palette-effect")) {
+  for (const target of floatingSurfacePalette.querySelectorAll(".color-slider, .palette-effect")) {
     target.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "touch" || paletteTooltipPressedTarget === target) return;
       clearTimeout(paletteTooltipCloseTimer);

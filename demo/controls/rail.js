@@ -99,18 +99,6 @@ function springRailSelection(card) {
   }, 130);
 }
 
-function setSurface(nextSurface, { animated = true } = {}) {
-  document.documentElement.dataset.surface = nextSurface;
-  scheduleThemeFaviconUpdate();
-  for (const button of surfaceButtons) {
-    const checked = button.dataset.surfaceOption === nextSurface;
-    button.setAttribute("aria-checked", String(checked));
-    button.tabIndex =
-      floatingSurfacePalette?.dataset.visible === "true" && checked ? 0 : -1;
-    syncSurfaceButtonSpring(button, animated);
-  }
-}
-
 function selectRailCard(nextCard, animated = true) {
   for (const card of railCards) {
     card.setAttribute("aria-selected", String(card === nextCard));

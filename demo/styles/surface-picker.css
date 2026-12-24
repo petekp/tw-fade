@@ -285,8 +285,18 @@
     display: flex;
     min-width: 0;
     flex: 1 1 auto;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    color: var(--demo-text-subtle);
+    font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.005em;
+    line-height: 1.1875rem;
+}
+
+.footer-browser-support > * + * {
+    margin-inline-start: 1.25rem;
+    border-inline-start: 1px solid color-mix(in oklab, var(--demo-text-primary) 14%, transparent);
+    padding-inline-start: 1.25rem;
 }
 
 .footer-social-links {

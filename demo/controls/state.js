@@ -1,9 +1,6 @@
 // Interactive controls for the demo page.
 // Depends on window.demoAnimations from demo-animations.js.
 
-const surfaceButtons = Array.from(
-  document.querySelectorAll("[data-surface-option]"),
-);
 const themeFaviconEnabled = Boolean(
   document.querySelector("[data-theme-favicon]"),
 );
@@ -39,6 +36,7 @@ const progressiveSwitch = document.querySelector('[data-blur-progressive-switch]
 const effectState = { fade: true, blur: false, progressive: false };
 
 const fadeOptionLabel = document.querySelector("[data-fade-option-label]");
+const fadeOptionNote = document.querySelector("[data-fade-option-note]");
 const fadeDepthValue = document.querySelector("[data-fade-depth-value]");
 const fadeTravelValue = document.querySelector("[data-fade-travel-value]");
 const fadeSpecimen = document.querySelector('[data-demo="type-specimen"]');
@@ -100,9 +98,6 @@ const themedFaviconCells = createThemedFaviconCells();
 let installCopyResetTimer = 0;
 let installLabelFlashTimer = 0;
 let installIconStackSpringControl = null;
-const surfaceMotionState = new WeakMap();
-const surfaceInteractionState = new WeakMap();
-const surfaceLastPointerType = new WeakMap();
 const swatchSpringControls = new WeakMap();
 const swatchInteractionState = new WeakMap();
 const edgeToggleSpringControls = new WeakMap();
@@ -114,4 +109,5 @@ const lexiconWordSpringControls = new WeakMap();
 const lexiconBarSpringControls = new WeakMap();
 const lexiconInteractionState = new WeakMap();
 let fadeOptionMorph = null;
+let latestCodeEntries = null;
 

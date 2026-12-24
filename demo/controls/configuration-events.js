@@ -49,7 +49,6 @@ if (dirGroup && fadeSpecimen) {
     if (!endButton) return;
     endButton.setAttribute("aria-pressed", "true");
     springEdgeToggleSelection(endButton);
-    setFadeControls();
   };
 
   const setDir = (dir, focus = false) => {
@@ -62,6 +61,7 @@ if (dirGroup && fadeSpecimen) {
       if (active && focus) option.focus();
     }
     if (dir === "rtl") ensureHorizontalEdgeVisible();
+    setFadeControls();
   };
 
   for (const option of dirOptions) {

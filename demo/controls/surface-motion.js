@@ -1,82 +1,35 @@
-function surfaceStateFor(button) {
-  const existing = surfaceInteractionState.get(button);
-  if (existing) return existing;
-  const next = { hovered: false, pressed: false };
-  surfaceInteractionState.set(button, next);
-  return next;
+// Native scroll-behavior:smooth is unreliable (and untestable in headless), so
+// the demo tweens scroll positions itself.
+const scrollAnimationFrames = new WeakMap();
+
+function stopScrollAnimation(scroller) {
+  window.cancelAnimationFrame(scrollAnimationFrames.get(scroller));
+  scrollAnimationFrames.delete(scroller);
+  scroller.style.scrollSnapType = "";
 }
 
-function setSurfaceScale(button, buttonScale, swatchScale, animated = true) {
-  const values = {
-    "--surface-button-scale": buttonScale,
-    "--surface-swatch-scale": swatchScale,
-  };
-  const motion = window.Motion;
-
-  if (!motion) {
-    for (const [property, value] of Object.entries(values)) {
-      button.style.setProperty(property, String(value));
-    }
+function animateScroll(scroller, property, target, duration = 460) {
+  stopScrollAnimation(scroller);
+  const start = scroller[property];
+  const delta = target - start;
+  if (prefersReducedSurfaceMotion() || Math.abs(delta) < 1) {
+    scroller[property] = target;
     return;
   }
-
-  let motionState = surfaceMotionState.get(button);
-  if (!motionState) {
-    const styles = getComputedStyle(button);
-    motionState = Object.fromEntries(
-      Object.keys(values).map((property) => {
-        const value = motion.motionValue(
-          parseFloat(styles.getPropertyValue(property)),
-        );
-        value.on("change", (latest) => {
-          button.style.setProperty(property, String(latest));
-        });
-        return [property, { value, target: value.get() }];
-      }),
-    );
-    surfaceMotionState.set(button, motionState);
-  }
-
-  const immediate = !animated || prefersReducedSurfaceMotion();
-  for (const [property, target] of Object.entries(values)) {
-    const state = motionState[property];
-    if (immediate) {
-      state.value.jump(target);
-    } else if (state.target !== target) {
-      motion.animate(state.value, target, {
-        type: "spring",
-        stiffness: 500,
-        damping: 24,
-        mass: 0.8,
-        restDelta: 0.001,
-        restSpeed: 0.02,
-      });
+  // Scroll snapping would fight the tween frame by frame.
+  scroller.style.scrollSnapType = "none";
+  const begin = performance.now();
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const step = (now) => {
+    const progress = Math.min(1, Math.max(0, (now - begin) / duration));
+    scroller[property] = start + delta * easeOutCubic(progress);
+    if (progress < 1) {
+      scrollAnimationFrames.set(scroller, window.requestAnimationFrame(step));
+    } else {
+      stopScrollAnimation(scroller);
     }
-    state.target = target;
-  }
-}
-
-function syncSurfaceButtonSpring(button, animated = true) {
-  const state = surfaceStateFor(button);
-  const checked = button.getAttribute("aria-checked") === "true";
-  const buttonScale = state.pressed
-    ? 0.92
-    : checked
-      ? 1.05
-      : state.hovered
-        ? 1.04
-        : 1;
-  const swatchScale = state.pressed
-    ? checked
-      ? 0.84
-      : 0.5
-    : checked
-      ? 0.92
-      : state.hovered
-        ? 0.68
-        : 0.54;
-
-  setSurfaceScale(button, buttonScale, swatchScale, animated);
+  };
+  scrollAnimationFrames.set(scroller, window.requestAnimationFrame(step));
 }
 
 // Background-picker thumbnails use the local spring runtime.

@@ -82,7 +82,7 @@ async function switchSurface(page, surface) {
       palette.setAttribute('aria-hidden', 'false')
     }
   })
-  await page.locator(`[data-surface-option="${surface}"]`).first().click()
+  await page.locator('[data-color-slider] input').fill(String({ cobalt: 100, berry: 200, pine: 300 }[surface]))
   await page.waitForTimeout(250)
 }
 

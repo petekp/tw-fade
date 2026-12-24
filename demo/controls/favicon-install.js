@@ -93,15 +93,6 @@ function updateThemeFavicon() {
   document.head.appendChild(link);
 }
 
-function scheduleThemeFaviconUpdate() {
-  if (!themeFaviconEnabled) return;
-  if (window.requestAnimationFrame) {
-    window.requestAnimationFrame(updateThemeFavicon);
-    return;
-  }
-  updateThemeFavicon();
-}
-
 function setInstallIconStackScale(scale, animated = true, transition) {
   if (!installCopyIconStack) return;
   const animation = window.demoAnimations;
