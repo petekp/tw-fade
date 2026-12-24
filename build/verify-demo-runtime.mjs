@@ -1,4 +1,3 @@
-import { run } from './debug-ci.mjs'
 import fs from 'node:fs/promises'
 import http from 'node:http'
 import os from 'node:os'
@@ -730,7 +729,6 @@ async function smokePage(browser, options) {
   await context.close()
 }
 
-await run(smokePage, failures)
 const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tw-fade-runtime-'))
 const exportRoot = path.join(tmpRoot, 'public')
 const previewUrl = process.env.TW_FADE_DEMO_URL

@@ -1,4 +1,3 @@
-import './verify-demo-runtime.mjs'
 import { chromium } from 'playwright'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'

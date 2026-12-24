@@ -2166,7 +2166,8 @@ h3 {
 
 .palette-caption[data-state="open"] {
     visibility: visible;
-    filter: none;
+    /* WebKit on Linux crashes when a blur transitions to or from none. */
+    filter: blur(0);
     translate: 0 -50%;
     mask-position: 100% 0;
     transition:
@@ -2189,7 +2190,7 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
     .palette-caption {
         --caption-shift: 0;
-        filter: none;
+        filter: blur(0);
         mask: none;
     }
     .palette-caption[data-state="open"] { transition: none; }
