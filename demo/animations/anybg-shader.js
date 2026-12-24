@@ -19,15 +19,29 @@ function initAnybgShader() {
     contours: [1024, 1024],
   };
 
+  // Filigree strength, fill opacity, and how far the fluid bends the lines.
+  const patternStyles = {
+    shippo: [0.88, 0.12, 0],
+    seigaiha: [0, 0, 0],
+    guilloche: [0.92, 0, 2.4],
+    strapwork: [0.82, 0, 0],
+    contours: [0.8, 0.08, 5.5],
+  };
+  const FIELD_CSS_PX = 4;
+
   const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   const fluid = createAnybgFluidSolver(128, 64);
   const readCssColor = createAnybgColorReader();
 
   let gl = null;
-  let program = null;
-  let uniforms = null;
-  let vertexBuffer = null;
-  let textures = [];
+  let fieldProgram = null;
+  let fieldUniforms = null;
+  let inkProgram = null;
+  let inkUniforms = null;
+  let fieldTargets = [];
+  let fieldWidth = 1;
+  let fieldHeight = 1;
+  let patterns = [];
   let fluidTexture = null;
   let warmedUp = false;
   let failed = false;
@@ -45,9 +59,11 @@ function initAnybgShader() {
     ),
   );
   let targetIndex = currentIndex;
+  let queuedIndex = null;
   let transitionProgress = 0;
-  let transitionStart = 0;
-  const transitionDuration = 680;
+  let transitionOrigin = [0, 0];
+  const TRANSITION_SECONDS = 1.1;
+  const QUEUED_TRANSITION_SPEED = 3;
 
   let scrollPhase = 0;
   let scrollTarget = 0;
@@ -94,11 +110,11 @@ function initAnybgShader() {
       canvasDpr = dpr;
       canvas.width = width;
       canvas.height = height;
+      fieldWidth = Math.max(1, Math.round(rect.width / FIELD_CSS_PX));
+      fieldHeight = Math.max(1, Math.round(rect.height / FIELD_CSS_PX));
+      for (const target of fieldTargets) target.resize(fieldWidth, fieldHeight);
     }
   };
-
-  const easeInOutCubic = (x) =>
-    x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
   const uploadFluidTexture = () => {
     if (!gl || !fluidTexture || gl.isContextLost()) return;
@@ -117,62 +133,78 @@ function initAnybgShader() {
     );
   };
 
+  const bindTexture = (unit, texture, location) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.uniform1i(location, unit);
+  };
+
+  const drawField = (target, patternIndex) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+    gl.uniform1i(fieldUniforms.uEffect, patternIndex);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
   const drawFrame = () => {
-    if (
-      !gl ||
-      !program ||
-      !fluidTexture ||
-      gl.isContextLost() ||
-      textures.length !== patternOrder.length
-    ) {
-      return false;
-    }
+    const from = patterns[currentIndex];
+    const to = patterns[targetIndex];
+    if (!gl || !from || !to || gl.isContextLost()) return false;
+    const isTransitioning = currentIndex !== targetIndex;
 
     updateCanvasSize();
+
+    gl.useProgram(fieldProgram);
+    gl.viewport(0, 0, fieldWidth, fieldHeight);
+    bindTexture(2, fluidTexture, fieldUniforms.uFluidTex);
+    gl.uniform2f(fieldUniforms.uFieldSize, fieldWidth, fieldHeight);
+    gl.uniform1f(fieldUniforms.uAspect, canvasWidth / canvasHeight);
+    gl.uniform1f(fieldUniforms.uTime, elapsedTime);
+    gl.uniform1f(fieldUniforms.uScroll, scrollPhase);
+    drawField(fieldTargets[0], currentIndex);
+    if (isTransitioning) drawField(fieldTargets[1], targetIndex);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.useProgram(inkProgram);
     gl.viewport(0, 0, canvasWidth, canvasHeight);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-
-    gl.useProgram(program);
-
-    const fromAsset = textures[currentIndex];
-    const toAsset = textures[targetIndex];
-    const easedMix =
-      currentIndex === targetIndex ? 0 : easeInOutCubic(transitionProgress);
-
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, fromAsset.texture);
-    gl.uniform1i(uniforms.uTexFrom, 0);
-    gl.uniform2f(
-      uniforms.uTileFrom,
-      fromAsset.tileSize[0],
-      fromAsset.tileSize[1],
-    );
-
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, toAsset.texture);
-    gl.uniform1i(uniforms.uTexTo, 1);
-    gl.uniform2f(uniforms.uTileTo, toAsset.tileSize[0], toAsset.tileSize[1]);
-
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, fluidTexture);
-    gl.uniform1i(uniforms.uFluidTex, 2);
-
-    gl.uniform2f(uniforms.uResolution, canvasWidth, canvasHeight);
-    gl.uniform1f(uniforms.uDpr, canvasDpr);
-    gl.uniform1f(uniforms.uTime, elapsedTime);
-    gl.uniform1f(uniforms.uScroll, scrollPhase);
-    gl.uniform2f(uniforms.uPointer, pointerX, pointerY);
-    gl.uniform1f(uniforms.uPointerStrength, pointerStrength);
-    gl.uniform3f(uniforms.uAccent, accent[0], accent[1], accent[2]);
-    gl.uniform3f(uniforms.uSecondary, secondary[0], secondary[1], secondary[2]);
-    gl.uniform3f(uniforms.uHighlight, highlight[0], highlight[1], highlight[2]);
-    gl.uniform1i(uniforms.uEffectFrom, currentIndex);
-    gl.uniform1i(uniforms.uEffectTo, targetIndex);
-    gl.uniform1f(uniforms.uMix, easedMix);
-
+    bindTexture(0, from.texture, inkUniforms.uTexFrom);
+    bindTexture(1, to.texture, inkUniforms.uTexTo);
+    bindTexture(2, fluidTexture, inkUniforms.uFluidTex);
+    bindTexture(3, fieldTargets[0].texture, inkUniforms.uFieldFrom);
+    bindTexture(4, fieldTargets[1].texture, inkUniforms.uFieldTo);
+    gl.uniform2fv(inkUniforms.uTileFrom, from.tileSize);
+    gl.uniform2fv(inkUniforms.uTileTo, to.tileSize);
+    gl.uniform3fv(inkUniforms.uStyleFrom, patternStyles[patternOrder[currentIndex]]);
+    gl.uniform3fv(inkUniforms.uStyleTo, patternStyles[patternOrder[targetIndex]]);
+    gl.uniform2f(inkUniforms.uResolution, canvasWidth, canvasHeight);
+    gl.uniform1f(inkUniforms.uDpr, canvasDpr);
+    gl.uniform1f(inkUniforms.uPhaseDrift, elapsedTime * 0.027);
+    gl.uniform3fv(inkUniforms.uAccent, accent);
+    gl.uniform3fv(inkUniforms.uSecondary, secondary);
+    gl.uniform3fv(inkUniforms.uHighlight, highlight);
+    gl.uniform1f(inkUniforms.uMix, isTransitioning ? transitionProgress : 0);
+    const [originX, originY] = transitionOrigin;
+    const reachX = Math.max(originX, canvasWidth / canvasDpr - originX);
+    const reachY = Math.max(originY, canvasHeight / canvasDpr - originY);
+    gl.uniform2f(inkUniforms.uOrigin, originX, originY);
+    gl.uniform1f(inkUniforms.uReach, Math.hypot(reachX, reachY));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
+  };
+
+  const ensurePattern = (index) => {
+    if (!patterns[index]) {
+      const key = patternOrder[index];
+      patterns[index] = bakeAnybgPatternTexture(stage, gl, key, patternTexSizes[key]);
+    }
+    return Boolean(patterns[index]);
+  };
+
+  // Baking a pattern blocks for a few frames, so the ones not on screen wait
+  // for idle time.
+  const bakeRemainingPatterns = () => {
+    const index = patternOrder.findIndex((_, candidate) => !patterns[candidate]);
+    if (index === -1 || !gl || gl.isContextLost() || !ensurePattern(index)) return;
+    runWhenIdle(bakeRemainingPatterns);
   };
 
   const initContext = () => {
@@ -194,60 +226,40 @@ function initAnybgShader() {
         return false;
       }
 
-      program = createAnybgProgram(
+      if ("drawingBufferColorSpace" in gl) gl.drawingBufferColorSpace = ANYBG_COLOR_SPACE;
+
+      fieldProgram = createAnybgProgram(
         gl,
-        ANYBG_VERTEX_SOURCE,
-        ANYBG_FRAGMENT_SOURCE,
+        ANYBG_FIELD_VERTEX_SOURCE,
+        ANYBG_FIELD_FRAGMENT_SOURCE,
       );
-      if (!program) {
+      inkProgram = createAnybgProgram(
+        gl,
+        ANYBG_INK_VERTEX_SOURCE,
+        ANYBG_INK_FRAGMENT_SOURCE,
+      );
+      fieldTargets = [createAnybgFieldTarget(gl), createAnybgFieldTarget(gl)];
+      if (!fieldProgram || !inkProgram || !fieldTargets.every(Boolean)) {
         failed = true;
         return false;
       }
+      fieldUniforms = readAnybgUniforms(gl, fieldProgram);
+      inkUniforms = readAnybgUniforms(gl, inkProgram);
 
-      vertexBuffer = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(
         gl.ARRAY_BUFFER,
         new Float32Array([-1, -1, 3, -1, -1, 3]),
         gl.STATIC_DRAW,
       );
-      const posLoc = gl.getAttribLocation(program, "aPos");
-      gl.enableVertexAttribArray(posLoc);
-      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-      uniforms = {
-        uResolution: gl.getUniformLocation(program, "uResolution"),
-        uDpr: gl.getUniformLocation(program, "uDpr"),
-        uTime: gl.getUniformLocation(program, "uTime"),
-        uScroll: gl.getUniformLocation(program, "uScroll"),
-        uPointer: gl.getUniformLocation(program, "uPointer"),
-        uPointerStrength: gl.getUniformLocation(program, "uPointerStrength"),
-        uAccent: gl.getUniformLocation(program, "uAccent"),
-        uSecondary: gl.getUniformLocation(program, "uSecondary"),
-        uHighlight: gl.getUniformLocation(program, "uHighlight"),
-        uEffectFrom: gl.getUniformLocation(program, "uEffectFrom"),
-        uEffectTo: gl.getUniformLocation(program, "uEffectTo"),
-        uMix: gl.getUniformLocation(program, "uMix"),
-        uTexFrom: gl.getUniformLocation(program, "uTexFrom"),
-        uTexTo: gl.getUniformLocation(program, "uTexTo"),
-        uFluidTex: gl.getUniformLocation(program, "uFluidTex"),
-        uTileFrom: gl.getUniformLocation(program, "uTileFrom"),
-        uTileTo: gl.getUniformLocation(program, "uTileTo"),
-      };
-
-      textures = [];
-      for (const key of patternOrder) {
-        const baked = bakeAnybgPatternTexture(
-          stage,
-          gl,
-          key,
-          patternTexSizes[key],
-        );
-        if (!baked) {
-          failed = true;
-          return false;
-        }
-        textures.push(baked);
+      canvasWidth = 0;
+      patterns = [];
+      if (!ensurePattern(currentIndex)) {
+        failed = true;
+        return false;
       }
 
       fluidTexture = createAnybgFluidTexture(
@@ -272,6 +284,30 @@ function initAnybgShader() {
       failed = true;
       return false;
     }
+  };
+
+  const runWhenIdle = (callback) => {
+    if (typeof requestIdleCallback === "function") {
+      requestIdleCallback(() => callback(), { timeout: 1200 });
+    } else {
+      window.setTimeout(callback, 450);
+    }
+  };
+
+  const startTransition = (index) => {
+    queuedIndex = null;
+    if (index === currentIndex || !ensurePattern(index)) return;
+    const swatch = stage.parentElement?.querySelector(
+      `[data-anybg-picker] [data-anybg-pattern="${patternOrder[index]}"]`,
+    );
+    const stageRect = stage.getBoundingClientRect();
+    const originRect = (swatch ?? stage).getBoundingClientRect();
+    transitionOrigin = [
+      originRect.left + originRect.width / 2 - stageRect.left,
+      originRect.top + originRect.height / 2 - stageRect.top,
+    ];
+    targetIndex = index;
+    transitionProgress = 0;
   };
 
   const stopLoop = () => {
@@ -306,15 +342,12 @@ function initAnybgShader() {
     }
 
     if (currentIndex !== targetIndex) {
-      if (!transitionStart) transitionStart = now;
-      transitionProgress = Math.min(
-        1,
-        (now - transitionStart) / transitionDuration,
-      );
+      const speed = queuedIndex === null ? 1 : QUEUED_TRANSITION_SPEED;
+      transitionProgress += (dt / TRANSITION_SECONDS) * speed;
       if (transitionProgress >= 1) {
         currentIndex = targetIndex;
         transitionProgress = 0;
-        transitionStart = 0;
+        if (queuedIndex !== null) startTransition(queuedIndex);
       }
     }
 
@@ -435,6 +468,7 @@ function initAnybgShader() {
       stage.dataset.anybgShaderState = "ready";
     }
     ensureLoop();
+    runWhenIdle(bakeRemainingPatterns);
   };
 
   canvas.addEventListener("webglcontextlost", (event) => {
@@ -467,11 +501,7 @@ function initAnybgShader() {
     prewarmObserver.observe(stage);
   }
 
-  if (typeof requestIdleCallback === "function") {
-    requestIdleCallback(() => warmUp(), { timeout: 1200 });
-  } else {
-    window.setTimeout(() => warmUp(), 450);
-  }
+  runWhenIdle(warmUp);
 
   observeGraphicActivity(stage, (active) => {
     isActive = active;
@@ -553,21 +583,16 @@ function initAnybgShader() {
     const nextIndex = patternOrder.indexOf(key);
     if (nextIndex === -1) return;
     warmUp();
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || !warmedUp) {
+      if (warmedUp && !ensurePattern(nextIndex)) return;
       currentIndex = nextIndex;
       targetIndex = nextIndex;
-      transitionProgress = 0;
-      transitionStart = 0;
       if (warmedUp) drawFrame();
       return;
     }
-    if (nextIndex === targetIndex) return;
-    if (currentIndex !== targetIndex && transitionProgress > 0.35) {
-      currentIndex = targetIndex;
-    }
-    targetIndex = nextIndex;
-    transitionProgress = 0;
-    transitionStart = 0;
+    const isTransitioning = currentIndex !== targetIndex;
+    if (isTransitioning) queuedIndex = nextIndex === targetIndex ? null : nextIndex;
+    else startTransition(nextIndex);
     // Gentle sweeping wave pulse on pattern switch
     fluid.splat(0.3, 0.5, 0.32, -0.1, 0.2, 0.22, 10.5);
     fluid.splat(0.7, 0.5, 0.32, 0.1, 0.2, 0.22, 10.5);

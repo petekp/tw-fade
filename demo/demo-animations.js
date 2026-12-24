@@ -1531,25 +1531,12 @@ function createAnybgFluidSolver(simW = 128, simH = 64) {
     step,
   };
 }
+// Each effect returns (phase, energy, iridescence): the position in the palette,
+// the brightness, and the hue shift. They vary slowly across the stage, so they
+// are drawn at low resolution and stretched.
 const ANYBG_EFFECTS_GLSL = `
     // 1: Seigaiha — Fluid-Advected Bioluminescent Tidal Caustics
-    vec4 evalSeigaiha(
-      sampler2D tex,
-      vec2 tileSize,
-      vec2 cssPos,
-      vec2 uv,
-      vec2 p,
-      float h,
-      vec2 vel,
-      float dye,
-      vec2 gradH,
-      vec3 cDeep,
-      vec3 cMidA,
-      vec3 cPrimary,
-      vec3 cSecond,
-      vec3 cSpecular
-    ) {
-      float mask = samplePatternMask(tex, cssPos, tileSize);
+    vec3 fieldSeigaiha(vec2 p, float h, vec2 vel, float dye, vec2 gradH) {
       float t = uTime * 0.25;
       vec2 sp = p * 1.02 + vec2(uScroll * 0.00065, 0.0) - vel * 0.21;
 
@@ -1569,40 +1556,13 @@ const ANYBG_EFFECTS_GLSL = `
       float slopeGlow = clamp(length(gradH) * 1.05, 0.0, 1.0);
       float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.46, 0.0, 1.0);
       float energy = pow(clamp(caustic, 0.0, 1.0), 1.45) * 0.74 + 0.14 * r.y + wake * 0.54;
-      float phase = 0.44 * r.x + 0.32 * caustic + 0.10 * t + 0.17 * h + 0.16 * dye;
+      float phase = 0.44 * r.x + 0.32 * caustic + 0.17 * h + 0.16 * dye;
 
-      return chiaroscuroStroke(
-        mask,
-        phase,
-        energy,
-        (c1 - c2) + (vel.x - vel.y) * 0.95,
-        p,
-        cDeep,
-        cMidA,
-        cPrimary,
-        cSecond,
-        cSpecular
-      );
+      return vec3(phase, energy, (c1 - c2) + (vel.x - vel.y) * 0.95);
     }
 
     // 2: Guilloché — Engine-Turned Silver Chatoyance
-    vec4 evalGuilloche(
-      sampler2D tex,
-      vec2 tileSize,
-      vec2 cssPos,
-      vec2 uv,
-      vec2 p,
-      float h,
-      vec2 vel,
-      float dye,
-      vec2 gradH,
-      vec3 cDeep,
-      vec3 cMidA,
-      vec3 cPrimary,
-      vec3 cSecond,
-      vec3 cSpecular
-    ) {
-      vec3 layers = samplePatternLayers(tex, cssPos + gradH * 2.4, tileSize);
+    vec3 fieldGuilloche(vec2 p, float h, vec2 vel, float dye, vec2 gradH) {
       float t = uTime * 0.25;
       vec2 sp = p * 1.06 + vec2(uScroll * 0.00065, 0.0) - vel * 0.18;
 
@@ -1614,42 +1574,13 @@ const ANYBG_EFFECTS_GLSL = `
       float slopeGlow = clamp(length(gradH) * 1.1, 0.0, 1.0);
       float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.48, 0.0, 1.0);
       float energy = pow(clamp(glint * 0.68 + satin * 0.32, 0.0, 1.0), 1.42) * 0.78 + wake * 0.54;
-      float phase = 0.44 * glint + 0.26 * satin + 0.10 * t + 0.16 * dye + 0.14 * h;
+      float phase = 0.44 * glint + 0.26 * satin + 0.16 * dye + 0.14 * h;
 
-      return chiaroscuroLayered(
-        layers,
-        phase,
-        energy,
-        (aniso - sweep) + (vel.x - vel.y) * 0.9,
-        0.92,
-        0.0,
-        p,
-        cDeep,
-        cMidA,
-        cPrimary,
-        cSecond,
-        cSpecular
-      );
+      return vec3(phase, energy, (aniso - sweep) + (vel.x - vel.y) * 0.9);
     }
 
     // 3: Strapwork — Woven Bronze Damascus Oil-Film Ribbons
-    vec4 evalStrapwork(
-      sampler2D tex,
-      vec2 tileSize,
-      vec2 cssPos,
-      vec2 uv,
-      vec2 p,
-      float h,
-      vec2 vel,
-      float dye,
-      vec2 gradH,
-      vec3 cDeep,
-      vec3 cMidA,
-      vec3 cPrimary,
-      vec3 cSecond,
-      vec3 cSpecular
-    ) {
-      vec3 layers = samplePatternLayers(tex, cssPos, tileSize);
+    vec3 fieldStrapwork(vec2 p, float h, vec2 vel, float dye, vec2 gradH) {
       float t = uTime * 0.27;
       vec2 sp = p * 1.02 + vec2(uScroll * 0.00065, 0.0) - vel * 0.22 + gradH * 0.18;
 
@@ -1666,42 +1597,13 @@ const ANYBG_EFFECTS_GLSL = `
       float slopeGlow = clamp(length(gradH) * 1.05, 0.0, 1.0);
       float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.46, 0.0, 1.0);
       float energy = pow(clamp(ribbon * 0.65 + film * 0.35, 0.0, 1.0), 1.5) * 0.74 + wake * 0.54;
-      float phase = 0.50 * film + 0.26 * n2 + 0.11 * t + 0.17 * dye + 0.13 * h;
+      float phase = 0.50 * film + 0.26 * n2 + 0.17 * dye + 0.13 * h;
 
-      return chiaroscuroLayered(
-        layers,
-        phase,
-        energy,
-        (n1 - n2) + (vel.x + vel.y) * 0.80,
-        0.82,
-        0.0,
-        p,
-        cDeep,
-        cMidA,
-        cPrimary,
-        cSecond,
-        cSpecular
-      );
+      return vec3(phase, energy, (n1 - n2) + (vel.x + vel.y) * 0.80);
     }
 
     // 0: Shippō — Cloisonné Enamel & 4-Fold Crystalline Prism Interference
-    vec4 evalShippo(
-      sampler2D tex,
-      vec2 tileSize,
-      vec2 cssPos,
-      vec2 uv,
-      vec2 p,
-      float h,
-      vec2 vel,
-      float dye,
-      vec2 gradH,
-      vec3 cDeep,
-      vec3 cMidA,
-      vec3 cPrimary,
-      vec3 cSecond,
-      vec3 cSpecular
-    ) {
-      vec3 layers = samplePatternLayers(tex, cssPos, tileSize);
+    vec3 fieldShippo(vec2 p, float h, vec2 vel, float dye, vec2 gradH) {
       float t = uTime * 0.27;
       vec2 sp = p * 1.08 + vec2(uScroll * 0.00065, 0.0) - vel * 0.20 + gradH * 0.20;
 
@@ -1724,42 +1626,13 @@ const ANYBG_EFFECTS_GLSL = `
       float beam = 0.5 + 0.5 * latticeWave;
       float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.46, 0.0, 1.0);
       float energy = pow(clamp(beam * 0.55 + facet * 0.45, 0.0, 1.0), 1.52) * 0.76 + wake * 0.54;
-      float phase = 0.36 * latticeWave + 0.40 * facet + 0.11 * t + 0.17 * dye + 0.14 * h;
+      float phase = 0.36 * latticeWave + 0.40 * facet + 0.17 * dye + 0.14 * h;
 
-      return chiaroscuroLayered(
-        layers,
-        phase,
-        energy,
-        (w2 - w3) + dot(gradH, d0 + d1) * 1.15,
-        0.88,
-        0.12,
-        p,
-        cDeep,
-        cMidA,
-        cPrimary,
-        cSecond,
-        cSpecular
-      );
+      return vec3(phase, energy, (w2 - w3) + dot(gradH, d0 + d1) * 1.15);
     }
 
     // 4: Contours — Liquid Cartographic Isobars
-    vec4 evalContours(
-      sampler2D tex,
-      vec2 tileSize,
-      vec2 cssPos,
-      vec2 uv,
-      vec2 p,
-      float h,
-      vec2 vel,
-      float dye,
-      vec2 gradH,
-      vec3 cDeep,
-      vec3 cMidA,
-      vec3 cPrimary,
-      vec3 cSecond,
-      vec3 cSpecular
-    ) {
-      vec3 layers = samplePatternLayers(tex, cssPos + gradH * 5.5, tileSize);
+    vec3 fieldContours(vec2 p, float h, vec2 vel, float dye, vec2 gradH) {
       float t = uTime * 0.24;
       vec2 sp = p * 1.02 + vec2(uScroll * 0.00062, 0.0) - vel * 0.22;
 
@@ -1771,75 +1644,54 @@ const ANYBG_EFFECTS_GLSL = `
       float slopeGlow = clamp(length(gradH) * 1.1, 0.0, 1.0);
       float wake = clamp(dye * 0.58 + abs(h) * 0.38 + slopeGlow * 0.48, 0.0, 1.0);
       float energy = pow(clamp(isobarWave * 0.62 + crest * 0.38, 0.0, 1.0), 1.46) * 0.76 + wake * 0.56;
-      float phase = 0.46 * ridgeB + 0.28 * isobarWave + 0.10 * t + 0.16 * dye + 0.15 * h;
+      float phase = 0.46 * ridgeB + 0.28 * isobarWave + 0.16 * dye + 0.15 * h;
 
-      return chiaroscuroLayered(
-        layers,
-        phase,
-        energy,
-        (ridgeA - ridgeB) + (vel.x - vel.y) * 0.9,
-        0.80,
-        0.08,
-        p,
-        cDeep,
-        cMidA,
-        cPrimary,
-        cSecond,
-        cSpecular
-      );
+      return vec3(phase, energy, (ridgeA - ridgeB) + (vel.x - vel.y) * 0.9);
     }
 
-    vec4 evalEffect(
-      int id,
-      sampler2D tex,
-      vec2 tileSize,
-      vec2 cssPos,
-      vec2 uv,
-      vec2 p,
-      float h,
-      vec2 vel,
-      float dye,
-      vec2 gradH,
-      vec3 cDeep,
-      vec3 cMidA,
-      vec3 cPrimary,
-      vec3 cSecond,
-      vec3 cSpecular
-    ) {
-      if (id == 0) return evalShippo(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
-      if (id == 1) return evalSeigaiha(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
-      if (id == 2) return evalGuilloche(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
-      if (id == 3) return evalStrapwork(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
-      return evalContours(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+    vec3 patternField(int id, vec2 p, float h, vec2 vel, float dye, vec2 gradH) {
+      if (id == 0) return fieldShippo(p, h, vel, dye, gradH);
+      if (id == 1) return fieldSeigaiha(p, h, vel, dye, gradH);
+      if (id == 2) return fieldGuilloche(p, h, vel, dye, gradH);
+      if (id == 3) return fieldStrapwork(p, h, vel, dye, gradH);
+      return fieldContours(p, h, vel, dye, gradH);
     }
 `;
-const ANYBG_VERTEX_SOURCE = `
+const ANYBG_FIELD_VERTEX_SOURCE = `
     attribute vec2 aPos;
     void main() {
       gl_Position = vec4(aPos, 0.0, 1.0);
     }
   `;
 
-const ANYBG_FRAGMENT_SOURCE = `
+const ANYBG_FLUID_GLSL = `
+    uniform sampler2D uFluidTex;
+    const vec2 FLUID_TEXEL = vec2(1.0 / 128.0, 1.0 / 64.0);
+
+    float fluidHeight(vec2 fluidUV) {
+      return (texture2D(uFluidTex, fluidUV).r - 0.5) * 2.0;
+    }
+
+    vec2 fluidSlope(vec2 fluidUV) {
+      vec2 dx = vec2(FLUID_TEXEL.x, 0.0);
+      vec2 dy = vec2(0.0, FLUID_TEXEL.y);
+      return vec2(
+        fluidHeight(fluidUV + dx) - fluidHeight(fluidUV - dx),
+        fluidHeight(fluidUV + dy) - fluidHeight(fluidUV - dy)
+      );
+    }
+`;
+
+// Drawn at low resolution. Packs phase, energy, iridescence and the vertical
+// spread into 0..1 so the field also works in an 8-bit texture.
+const ANYBG_FIELD_FRAGMENT_SOURCE = `
     precision highp float;
 
-    uniform vec2 uResolution;
-    uniform float uDpr;
+    uniform vec2 uFieldSize;
+    uniform float uAspect;
     uniform float uTime;
     uniform float uScroll;
-    uniform vec2 uPointer;
-    uniform float uPointerStrength;
-    uniform vec3 uAccent;
-    uniform vec3 uSecondary;
-    uniform vec3 uHighlight;
-    uniform int uEffectFrom;
-    uniform int uEffectTo;
-    uniform float uMix;
-    uniform sampler2D uTexFrom;
-    uniform sampler2D uTexTo;
-    uniform sampler2D uFluidTex;
-    uniform vec2 uTileFrom;
-    uniform vec2 uTileTo;
+    uniform int uEffect;
 
     const float TAU = 6.28318530718;
 
@@ -1872,6 +1724,43 @@ const ANYBG_FRAGMENT_SOURCE = `
       return v;
     }
 
+${ANYBG_FLUID_GLSL}
+${ANYBG_EFFECTS_GLSL}
+
+    void main() {
+      vec2 uv = gl_FragCoord.xy / uFieldSize;
+      vec2 p = (uv - 0.5) * vec2(uAspect, 1.0);
+      vec2 fluidUV = vec2(uv.x, 1.0 - uv.y);
+      vec4 fluid = texture2D(uFluidTex, fluidUV);
+      float h = (fluid.r - 0.5) * 2.0;
+      vec2 vel = (fluid.gb - 0.5) / 0.35;
+      float dye = fluid.a;
+
+      vec3 field = patternField(uEffect, p, h, vel, dye, fluidSlope(fluidUV));
+
+      float yDist = abs(uv.y - 0.5) * 2.0;
+      float fluidReach = dye * 0.19 + abs(h) * 0.11 + length(vel) * 0.07 + (fbm(vec2(p.x * 1.15 + uTime * 0.035, uTime * 0.042)) - 0.5) * 0.17;
+      float spread = pow(1.0 - smoothstep(0.52 + fluidReach, 1.0, yDist), 1.35);
+
+      gl_FragColor = clamp(
+        vec4((field.x + 1.0) / 3.0, field.y, (field.z + 4.0) / 8.0, spread),
+        0.0,
+        1.0
+      );
+    }
+  `;
+
+const ANYBG_INK_VERTEX_SOURCE = `
+    attribute vec2 aPos;
+    uniform vec3 uAccent;
+    uniform vec3 uSecondary;
+    uniform vec3 uHighlight;
+    varying vec3 cDeep;
+    varying vec3 cMidA;
+    varying vec3 cPrimary;
+    varying vec3 cSecond;
+    varying vec3 cSpecular;
+
     vec3 hueShift(vec3 col, float angle) {
       const vec3 k = vec3(0.57735026919);
       float cosA = cos(angle);
@@ -1888,28 +1777,79 @@ const ANYBG_FRAGMENT_SOURCE = `
       return clamp(mix(vec3(luma), col, boost), 0.0, 1.0);
     }
 
-    float samplePatternMask(sampler2D tex, vec2 cssPos, vec2 tileSize) {
-      vec2 tileUV = cssPos / tileSize;
-      float rawMask = texture2D(tex, tileUV).r;
-      return smoothstep(0.05, 0.72, rawMask);
+    void main() {
+      cDeep = boostChroma(hueShift(uAccent, -0.40), 1.15) * 0.42;
+      cMidA = boostChroma(hueShift(uAccent, -0.58), 1.32);
+      cPrimary = boostChroma(uAccent, 1.25);
+      cSecond = boostChroma(uSecondary, 1.32);
+      cSpecular = mix(uHighlight, vec3(1.0), 0.35);
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+
+// Drawn at full resolution: the pattern's lines, colored from the field. The
+// pattern textures hold primary, filigree and fill coverage, then how far along
+// its stroke each point sits.
+const ANYBG_INK_FRAGMENT_SOURCE = `
+    precision highp float;
+
+    uniform vec2 uResolution;
+    uniform float uDpr;
+    uniform float uPhaseDrift;
+    uniform float uMix;
+    uniform vec2 uOrigin;
+    uniform float uReach;
+    uniform sampler2D uTexFrom;
+    uniform sampler2D uTexTo;
+    uniform sampler2D uFieldFrom;
+    uniform sampler2D uFieldTo;
+    uniform vec2 uTileFrom;
+    uniform vec2 uTileTo;
+    uniform vec3 uStyleFrom;
+    uniform vec3 uStyleTo;
+    varying vec3 cDeep;
+    varying vec3 cMidA;
+    varying vec3 cPrimary;
+    varying vec3 cSecond;
+    varying vec3 cSpecular;
+
+    const float PI = 3.14159265359;
+    const float TRANSITION_SPREAD = 0.42;
+    const float PEN_SOFTNESS = 0.05;
+
+${ANYBG_FLUID_GLSL}
+    vec3 hueShift(vec3 col, float angle) {
+      const vec3 k = vec3(0.57735026919);
+      float cosA = cos(angle);
+      float sinA = sin(angle);
+      return clamp(
+        col * cosA + cross(k, col) * sinA + k * dot(k, col) * (1.0 - cosA),
+        0.0,
+        1.0
+      );
     }
 
-    vec3 samplePatternLayers(sampler2D tex, vec2 cssPos, vec2 tileSize) {
-      vec2 tileUV = cssPos / tileSize;
-      vec3 raw = texture2D(tex, tileUV).rgb;
+    vec3 boostChroma(vec3 col, float boost) {
+      float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      return clamp(mix(vec3(luma), col, boost), 0.0, 1.0);
+    }
+
+    vec4 patternTexel(sampler2D tex, vec2 cssPos, vec2 tileSize) {
+      return texture2D(tex, cssPos / tileSize);
+    }
+
+    // style: filigree strength, fill opacity, refraction in pixels.
+    vec3 patternLayers(vec4 texel, vec3 style) {
       return vec3(
-        smoothstep(0.05, 0.72, raw.r),
-        smoothstep(0.04, 0.68, raw.g),
-        clamp(raw.b, 0.0, 1.0)
+        smoothstep(0.05, 0.72, texel.r),
+        smoothstep(0.04, 0.68, texel.g) * style.x,
+        texel.b * style.y
       );
     }
 
     vec3 sampleIridescentPalette(
       float phase,
-      float iridescence,
-      vec3 cMidA,
-      vec3 cPrimary,
-      vec3 cSecond
+      float iridescence
     ) {
       float s = fract(phase);
       vec3 iridescent;
@@ -1923,147 +1863,82 @@ const ANYBG_FRAGMENT_SOURCE = `
       return mix(iridescent, hueShift(iridescent, iridescence * 0.34), 0.36);
     }
 
-    vec4 chiaroscuroStroke(
-      float mask,
-      float phase,
-      float energy,
-      float iridescence,
-      vec2 p,
-      vec3 cDeep,
-      vec3 cMidA,
-      vec3 cPrimary,
-      vec3 cSecond,
-      vec3 cSpecular
-    ) {
-      float e = clamp(energy, 0.0, 1.0);
-      vec3 iridescent = sampleIridescentPalette(phase, iridescence, cMidA, cPrimary, cSecond);
+    // Premultiplied: enamel fill, then filigree, then the primary lines.
+    vec4 ink(vec3 layers, vec3 field, vec2 p) {
+      float phase = field.x * 3.0 - 1.0 + uPhaseDrift;
+      float e = field.y;
+      float iridescence = field.z * 8.0 - 4.0;
+      // Quiets the pattern behind the word in the middle.
+      float centerQuiet = 1.0 - 0.14 * exp(-pow(p.y * 3.4, 2.0) - pow(p.x * 1.4, 2.0));
+      float fillCenterQuiet = 1.0 - 0.35 * exp(-pow(p.y * 3.0, 2.0) - pow(p.x * 1.3, 2.0));
 
-      vec3 col = mix(cDeep, iridescent, smoothstep(0.04, 0.60, e));
-      col = mix(col, cSpecular, pow(e, 2.75) * 0.76);
+      vec3 fillCol = mix(cDeep, sampleIridescentPalette(phase + 0.32, iridescence * 0.75), smoothstep(0.10, 0.85, e) * 0.72);
+      float fillA = layers.b * mix(0.35, 1.0, e) * fillCenterQuiet;
 
-      // Gentle optical quietening behind the bold centerpiece word
-      float centerQuiet = 1.0 - 0.14 * exp(-pow(p.y * 3.4, 2.0)) * exp(-pow(p.x * 1.4, 2.0));
-      float strokeAlpha = mix(0.24, 0.98, smoothstep(0.02, 0.84, e)) * centerQuiet;
-      return vec4(col, mask * strokeAlpha);
-    }
+      vec3 filCol = mix(cDeep, sampleIridescentPalette(phase + 0.17, iridescence * 0.9), smoothstep(0.05, 0.64, e));
+      filCol = mix(filCol, cSpecular, e * e * e * 0.45);
+      float filA = layers.g * mix(0.16, 0.78, smoothstep(0.04, 0.86, e)) * centerQuiet;
 
-    vec4 chiaroscuroLayered(
-      vec3 layers,
-      float phase,
-      float energy,
-      float iridescence,
-      float filigreeBoost,
-      float fillOpacity,
-      vec2 p,
-      vec3 cDeep,
-      vec3 cMidA,
-      vec3 cPrimary,
-      vec3 cSecond,
-      vec3 cSpecular
-    ) {
-      float e = clamp(energy, 0.0, 1.0);
-      float centerQuiet = 1.0 - 0.14 * exp(-pow(p.y * 3.4, 2.0)) * exp(-pow(p.x * 1.4, 2.0));
-      float fillCenterQuiet = 1.0 - 0.35 * exp(-pow(p.y * 3.0, 2.0)) * exp(-pow(p.x * 1.3, 2.0));
-
-      // Layer 1: subtle translucent jewel/enamel fill (B channel)
-      vec3 fillIridescent = sampleIridescentPalette(phase + 0.32, iridescence * 0.75, cMidA, cPrimary, cSecond);
-      vec3 fillCol = mix(cDeep, fillIridescent, smoothstep(0.10, 0.85, e) * 0.72);
-      float fillA = layers.b * fillOpacity * mix(0.35, 1.0, e) * fillCenterQuiet;
-
-      // Layer 2: secondary filigree engraving (G channel, phase-shifted & softer specular)
-      vec3 filIridescent = sampleIridescentPalette(phase + 0.17, iridescence * 0.9, cMidA, cPrimary, cSecond);
-      vec3 filCol = mix(cDeep, filIridescent, smoothstep(0.05, 0.64, e));
-      filCol = mix(filCol, cSpecular, pow(e, 3.0) * 0.45);
-      float filA = layers.g * mix(0.16, 0.78, smoothstep(0.04, 0.86, e)) * filigreeBoost * centerQuiet;
-
-      // Layer 3: primary structural ribs (R channel, full chiaroscuro & crisp specular)
-      vec3 priIridescent = sampleIridescentPalette(phase, iridescence, cMidA, cPrimary, cSecond);
-      vec3 priCol = mix(cDeep, priIridescent, smoothstep(0.04, 0.60, e));
+      vec3 priCol = mix(cDeep, sampleIridescentPalette(phase, iridescence), smoothstep(0.04, 0.60, e));
       priCol = mix(priCol, cSpecular, pow(e, 2.75) * 0.78);
       float priA = layers.r * mix(0.26, 0.98, smoothstep(0.02, 0.84, e)) * centerQuiet;
 
-      // Source-over composite in premultiplied space: fill -> filigree -> primary
-      vec3 accumRgb = fillCol * fillA;
-      float accumA = fillA;
-
-      accumRgb = filCol * filA + accumRgb * (1.0 - filA);
-      accumA = filA + accumA * (1.0 - filA);
-
-      accumRgb = priCol * priA + accumRgb * (1.0 - priA);
-      accumA = priA + accumA * (1.0 - priA);
-
-      vec3 straightRgb = accumRgb / max(accumA, 0.0001);
-      return vec4(clamp(straightRgb, 0.0, 1.0), clamp(accumA, 0.0, 1.0));
+      vec4 color = vec4(fillCol, 1.0) * fillA;
+      color = vec4(filCol, 1.0) * filA + color * (1.0 - filA);
+      return vec4(priCol, 1.0) * priA + color * (1.0 - priA);
     }
-
-${ANYBG_EFFECTS_GLSL}
 
     void main() {
-      vec2 uv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
-      vec2 cssPos = vec2(gl_FragCoord.x / uDpr, (uResolution.y - gl_FragCoord.y) / uDpr);
-      float aspect = uResolution.x / max(1.0, uResolution.y);
-      vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+      vec2 uv = gl_FragCoord.xy / uResolution;
+      vec2 p = (uv - 0.5) * vec2(uResolution.x / uResolution.y, 1.0);
+      vec2 cssPos = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uDpr;
+      vec2 slope = fluidSlope(vec2(uv.x, 1.0 - uv.y));
+      vec4 field = texture2D(uFieldFrom, uv);
+      vec3 layers;
 
-      // Sample real-time fluid heightfield, advected velocity, dye, and wave slope
-      vec2 fluidUV = vec2(uv.x, 1.0 - uv.y);
-      vec2 texel = vec2(1.0 / 128.0, 1.0 / 64.0);
-      vec4 fluid = texture2D(uFluidTex, fluidUV);
-      float h = (fluid.r - 0.5) * 2.0;
-      vec2 vel = (fluid.gb - 0.5) / 0.35;
-      float dye = fluid.a;
-      float hL = (texture2D(uFluidTex, fluidUV - vec2(texel.x, 0.0)).r - 0.5) * 2.0;
-      float hR = (texture2D(uFluidTex, fluidUV + vec2(texel.x, 0.0)).r - 0.5) * 2.0;
-      float hU = (texture2D(uFluidTex, fluidUV - vec2(0.0, texel.y)).r - 0.5) * 2.0;
-      float hD = (texture2D(uFluidTex, fluidUV + vec2(0.0, texel.y)).r - 0.5) * 2.0;
-      vec2 gradH = vec2(hR - hL, hD - hU);
-
-      vec3 cDeep = boostChroma(hueShift(uAccent, -0.40), 1.15) * 0.42;
-      vec3 cMidA = boostChroma(hueShift(uAccent, -0.58), 1.32);
-      vec3 cPrimary = boostChroma(uAccent, 1.25);
-      vec3 cSecond = boostChroma(uSecondary, 1.32);
-      vec3 cSpecular = mix(uHighlight, vec3(1.0), 0.35);
-
-      vec4 outCol;
-      if (uMix <= 0.001) {
-        outCol = evalEffect(uEffectFrom, uTexFrom, uTileFrom, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
-      } else if (uMix >= 0.999) {
-        outCol = evalEffect(uEffectTo, uTexTo, uTileTo, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      if (uMix <= 0.0) {
+        layers = patternLayers(patternTexel(uTexFrom, cssPos + slope * uStyleFrom.z, uTileFrom), uStyleFrom);
       } else {
-        vec4 fromCol = evalEffect(uEffectFrom, uTexFrom, uTileFrom, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
-        vec4 toCol = evalEffect(uEffectTo, uTexTo, uTileTo, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+        // Strokes further from the clicked button start later.
+        float delay = length(cssPos - uOrigin) / uReach * TRANSITION_SPREAD;
+        float local = clamp((uMix - delay) / (1.0 - TRANSITION_SPREAD), 0.0, 1.0);
+        float erase = smoothstep(0.0, 0.62, local);
+        float draw = smoothstep(0.22, 1.0, local);
 
-        float waveNoise = fbm(p * 3.0 + vec2(uTime * 0.28, -uTime * 0.22) + vel * 0.40) * 0.26;
-        float diag = (uv.x * 0.72 + (1.0 - uv.y) * 0.28) + waveNoise;
-        float edgePos = mix(-0.28, 1.42, uMix);
-        float blend = smoothstep(edgePos - 0.22, edgePos + 0.08, diag);
-        float frontier = exp(-pow((diag - edgePos) * 7.5, 2.0)) * sin(uMix * 3.14159265);
-        vec3 seamCol = mix(
-          mix(cMidA, cPrimary, 0.5 + 0.5 * sin(diag * 5.0 + uTime * 1.4)),
-          mix(cSecond, cSpecular, 0.6),
-          0.5 + 0.5 * cos(diag * 4.0 - uTime)
-        );
-        float strokePresence = max(fromCol.a, toCol.a);
-        outCol = mix(toCol, fromCol, blend);
-        outCol.rgb += seamCol * frontier * 0.55 * strokePresence;
+        vec4 fromTexel = patternTexel(uTexFrom, cssPos + slope * uStyleFrom.z, uTileFrom);
+        vec4 toTexel = patternTexel(uTexTo, cssPos + slope * uStyleTo.z, uTileTo);
+        float erasePen = mix(-PEN_SOFTNESS, 1.0 + PEN_SOFTNESS, erase);
+        float drawPen = mix(-PEN_SOFTNESS, 1.0 + PEN_SOFTNESS, draw);
+        float kept = smoothstep(erasePen - PEN_SOFTNESS, erasePen + PEN_SOFTNESS, fromTexel.a);
+        float drawn = 1.0 - smoothstep(drawPen - PEN_SOFTNESS, drawPen + PEN_SOFTNESS, toTexel.a);
+
+        vec3 fromLayers = patternLayers(fromTexel, uStyleFrom) * vec3(kept, kept, 1.0 - erase);
+        vec3 toLayers = patternLayers(toTexel, uStyleTo) * vec3(drawn, drawn, draw);
+        layers = max(fromLayers, toLayers);
+
+        // The pen's tip is brighter than the line behind it.
+        float tip = toLayers.r * exp(-pow((toTexel.a - drawPen) * 7.0, 2.0)) * sin(PI * draw);
+        field = mix(field, texture2D(uFieldTo, uv), smoothstep(0.2, 0.8, local));
+        field.y = min(1.0, field.y + tip * 0.8);
       }
 
-      // Full-panoramic fluid-modulated vertical horizon spread (no circular cutout)
-      float yDist = abs(uv.y - 0.5) * 2.0;
-      float fluidReach = dye * 0.19 + abs(h) * 0.11 + length(vel) * 0.07 + (fbm(vec2(p.x * 1.15 + uTime * 0.035, uTime * 0.042)) - 0.5) * 0.17;
-      float vSpread = 1.0 - smoothstep(0.16 + fluidReach, 0.98, yDist);
-      vSpread = pow(clamp(vSpread, 0.0, 1.0), 1.35);
-
-      outCol.rgb = clamp(outCol.rgb, 0.0, 1.0);
-      outCol.a = clamp(outCol.a * vSpread, 0.0, 1.0);
-      gl_FragColor = vec4(outCol.rgb * outCol.a, outCol.a);
+      gl_FragColor = clamp(ink(layers, field.xyz, p) * field.a, 0.0, 1.0);
     }
   `;
-// Normalize arbitrary CSS color strings (including oklch / display-p3) to [0..1] sRGB.
+const ANYBG_COLOR_SPACE =
+  "drawingBufferColorSpace" in (globalThis.WebGLRenderingContext?.prototype ?? {})
+    ? "display-p3"
+    : "srgb";
+
+// Returns CSS colors as [0..1] channels in ANYBG_COLOR_SPACE.
 function createAnybgColorReader() {
   const colorCanvas = document.createElement("canvas");
   colorCanvas.width = 1;
   colorCanvas.height = 1;
-  const colorCtx = colorCanvas.getContext("2d", { willReadFrequently: true });
+  const colorCtx = colorCanvas.getContext("2d", {
+    willReadFrequently: true,
+    colorSpace: ANYBG_COLOR_SPACE,
+  });
 
   return (property, fallback) => {
     if (!colorCtx) return [0.5, 0.5, 0.5];
@@ -2075,7 +1950,8 @@ function createAnybgColorReader() {
     colorCtx.fillStyle = fallback;
     colorCtx.fillStyle = value;
     colorCtx.fillRect(0, 0, 1, 1);
-    const data = colorCtx.getImageData(0, 0, 1, 1).data;
+    const data = colorCtx.getImageData(0, 0, 1, 1, { colorSpace: ANYBG_COLOR_SPACE })
+      .data;
     return [data[0] / 255, data[1] / 255, data[2] / 255];
   };
 }
@@ -2083,6 +1959,36 @@ function createAnybgColorReader() {
 function parseAnybgTransformScale(transform) {
   const match = transform?.match(/scale\(\s*([0-9.+-eE]+)/);
   return match ? Number(match[1]) || 1 : 1;
+}
+
+const ANYBG_STROKE_STEPS = 28;
+
+// Records how far along its stroke each point sits, as a gray level, so the
+// shader can draw the lines in. Each stroke is painted as short dashes that get
+// lighter: first wide, to give the line's soft edge a value too, then exact.
+function paintAnybgStrokeProgress(context, paths, scale) {
+  const strokes = paths.flatMap(({ d, width }) =>
+    d.split(/(?=M)/).filter((part) => part.trim()).map((part) => {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      element.setAttribute("d", part);
+      return { path: new Path2D(part), length: element.getTotalLength(), width };
+    }),
+  );
+  context.lineCap = "butt";
+  for (const margin of [1.4, 0]) {
+    for (const { path, length, width } of strokes) {
+      const dash = length / ANYBG_STROKE_STEPS;
+      context.lineWidth = (width + margin) / scale;
+      // The extra length hides the seam between neighboring dashes.
+      context.setLineDash([dash * 1.1, length * 2]);
+      for (let step = 0; step < ANYBG_STROKE_STEPS; step++) {
+        const level = Math.round(((step + 0.5) / ANYBG_STROKE_STEPS) * 255);
+        context.strokeStyle = `rgb(${level} ${level} ${level})`;
+        context.lineDashOffset = -step * dash;
+        context.stroke(path);
+      }
+    }
+  }
 }
 
 function bakeAnybgPatternTexture(stage, gl, key, texSize) {
@@ -2111,49 +2017,59 @@ function bakeAnybgPatternTexture(stage, gl, key, texSize) {
   const aspectW = Math.max(1, Math.min(1536, Math.round(rawW * aspectScale)));
   const aspectH = Math.max(1, Math.min(1536, Math.round(rawH * aspectScale)));
 
-  const bakeLayerToChannel = (layerName) => {
-    const matching = pathEls.filter(
-      (el) => (el.dataset.layer || "primary") === layerName,
-    );
-    if (matching.length === 0) return null;
+  const strokeWidthOf = (el, layerName) =>
+    Number(el.dataset.bakeWidth) || (layerName === "filigree" ? 0.9 : 1.45);
 
+  const bakeLayer = (paint) => {
     const aspectCanvas = document.createElement("canvas");
     aspectCanvas.width = aspectW;
     aspectCanvas.height = aspectH;
-    const aspectCtx = aspectCanvas.getContext("2d");
-    if (!aspectCtx) return null;
-
-    aspectCtx.scale(aspectW / rawW, aspectH / rawH);
-    aspectCtx.fillStyle = "#ffffff";
-    aspectCtx.strokeStyle = "#ffffff";
-    aspectCtx.lineCap = "round";
-    aspectCtx.lineJoin = "round";
-
-    for (const el of matching) {
-      const path2d = new Path2D(el.getAttribute("d"));
-      if (layerName === "fill") {
-        aspectCtx.fill(path2d, el.getAttribute("fill-rule") || "nonzero");
-      } else {
-        const defaultWidth = layerName === "filigree" ? 0.9 : 1.45;
-        const bakeWidth = Number(el.dataset.bakeWidth) || defaultWidth;
-        aspectCtx.lineWidth = bakeWidth / scale;
-        aspectCtx.stroke(path2d);
-      }
-    }
-
     const potCanvas = document.createElement("canvas");
     potCanvas.width = texW;
     potCanvas.height = texH;
+    const aspectCtx = aspectCanvas.getContext("2d");
     const potCtx = potCanvas.getContext("2d");
-    if (!potCtx) return null;
+    if (!aspectCtx || !potCtx) return null;
+
+    aspectCtx.scale(aspectW / rawW, aspectH / rawH);
+    aspectCtx.lineCap = "round";
+    aspectCtx.lineJoin = "round";
+    paint(aspectCtx);
     potCtx.drawImage(aspectCanvas, 0, 0, texW, texH);
     return potCtx.getImageData(0, 0, texW, texH).data;
   };
 
-  const primaryPixels = bakeLayerToChannel("primary");
-  const filigreePixels = bakeLayerToChannel("filigree");
-  const fillPixels = bakeLayerToChannel("fill");
+  const bakeCoverage = (layerName) => {
+    const matching = pathEls.filter(
+      (el) => (el.dataset.layer || "primary") === layerName,
+    );
+    if (matching.length === 0) return null;
+    return bakeLayer((context) => {
+      for (const el of matching) {
+        const path2d = new Path2D(el.getAttribute("d"));
+        if (layerName === "fill") {
+          context.fill(path2d, el.getAttribute("fill-rule") || "nonzero");
+        } else {
+          context.lineWidth = strokeWidthOf(el, layerName) / scale;
+          context.stroke(path2d);
+        }
+      }
+    });
+  };
+
+  const primaryPixels = bakeCoverage("primary");
+  const filigreePixels = bakeCoverage("filigree");
+  const fillPixels = bakeCoverage("fill");
   if (!primaryPixels && !filigreePixels && !fillPixels) return null;
+
+  const strokeProgress = bakeLayer((context) => {
+    const paths = ["filigree", "primary"].flatMap((layerName) =>
+      pathEls
+        .filter((el) => (el.dataset.layer || "primary") === layerName)
+        .map((el) => ({ d: el.getAttribute("d"), width: strokeWidthOf(el, layerName) })),
+    );
+    paintAnybgStrokeProgress(context, paths, scale);
+  });
 
   const count = texW * texH;
   const packed = new Uint8Array(count * 4);
@@ -2162,7 +2078,7 @@ function bakeAnybgPatternTexture(stage, gl, key, texSize) {
     packed[idx] = primaryPixels ? primaryPixels[idx + 3] : 0;
     packed[idx + 1] = filigreePixels ? filigreePixels[idx + 3] : 0;
     packed[idx + 2] = fillPixels ? fillPixels[idx + 3] : 0;
-    packed[idx + 3] = 255;
+    packed[idx + 3] = strokeProgress ? strokeProgress[idx] : 0;
   }
 
   const texture = gl.createTexture();
@@ -2221,6 +2137,7 @@ function createAnybgProgram(gl, vsSource, fsSource) {
   }
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
+  gl.bindAttribLocation(program, 0, "aPos");
   gl.linkProgram(program);
   gl.deleteShader(vs);
   gl.deleteShader(fs);
@@ -2254,6 +2171,51 @@ function createAnybgFluidTexture(gl, simW, simH, bytes) {
   );
   return texture;
 }
+
+function readAnybgUniforms(gl, program) {
+  const uniforms = {};
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < count; i++) {
+    const { name } = gl.getActiveUniform(program, i);
+    uniforms[name] = gl.getUniformLocation(program, name);
+  }
+  return uniforms;
+}
+
+// Half-float targets keep the stretched colors free of banding. 8-bit works
+// where they are missing.
+function createAnybgFieldTarget(gl) {
+  const halfFloat = gl.getExtension("OES_texture_half_float");
+  const canUseHalfFloat =
+    halfFloat &&
+    gl.getExtension("OES_texture_half_float_linear") &&
+    gl.getExtension("EXT_color_buffer_half_float");
+  const texture = gl.createTexture();
+  const framebuffer = gl.createFramebuffer();
+  if (!texture || !framebuffer) return null;
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+
+  let type = canUseHalfFloat ? halfFloat.HALF_FLOAT_OES : gl.UNSIGNED_BYTE;
+  const resize = (width, height) => {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, type, null);
+  };
+  resize(1, 1);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+    type = gl.UNSIGNED_BYTE;
+    resize(1, 1);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { texture, framebuffer, resize };
+}
 function initAnybgShader() {
   const stage = document.querySelector("[data-anybg-stage]");
   const canvas = stage?.querySelector("[data-anybg-shader]");
@@ -2275,15 +2237,29 @@ function initAnybgShader() {
     contours: [1024, 1024],
   };
 
+  // Filigree strength, fill opacity, and how far the fluid bends the lines.
+  const patternStyles = {
+    shippo: [0.88, 0.12, 0],
+    seigaiha: [0, 0, 0],
+    guilloche: [0.92, 0, 2.4],
+    strapwork: [0.82, 0, 0],
+    contours: [0.8, 0.08, 5.5],
+  };
+  const FIELD_CSS_PX = 4;
+
   const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   const fluid = createAnybgFluidSolver(128, 64);
   const readCssColor = createAnybgColorReader();
 
   let gl = null;
-  let program = null;
-  let uniforms = null;
-  let vertexBuffer = null;
-  let textures = [];
+  let fieldProgram = null;
+  let fieldUniforms = null;
+  let inkProgram = null;
+  let inkUniforms = null;
+  let fieldTargets = [];
+  let fieldWidth = 1;
+  let fieldHeight = 1;
+  let patterns = [];
   let fluidTexture = null;
   let warmedUp = false;
   let failed = false;
@@ -2301,9 +2277,11 @@ function initAnybgShader() {
     ),
   );
   let targetIndex = currentIndex;
+  let queuedIndex = null;
   let transitionProgress = 0;
-  let transitionStart = 0;
-  const transitionDuration = 680;
+  let transitionOrigin = [0, 0];
+  const TRANSITION_SECONDS = 1.1;
+  const QUEUED_TRANSITION_SPEED = 3;
 
   let scrollPhase = 0;
   let scrollTarget = 0;
@@ -2350,11 +2328,11 @@ function initAnybgShader() {
       canvasDpr = dpr;
       canvas.width = width;
       canvas.height = height;
+      fieldWidth = Math.max(1, Math.round(rect.width / FIELD_CSS_PX));
+      fieldHeight = Math.max(1, Math.round(rect.height / FIELD_CSS_PX));
+      for (const target of fieldTargets) target.resize(fieldWidth, fieldHeight);
     }
   };
-
-  const easeInOutCubic = (x) =>
-    x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
   const uploadFluidTexture = () => {
     if (!gl || !fluidTexture || gl.isContextLost()) return;
@@ -2373,62 +2351,78 @@ function initAnybgShader() {
     );
   };
 
+  const bindTexture = (unit, texture, location) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.uniform1i(location, unit);
+  };
+
+  const drawField = (target, patternIndex) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+    gl.uniform1i(fieldUniforms.uEffect, patternIndex);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
   const drawFrame = () => {
-    if (
-      !gl ||
-      !program ||
-      !fluidTexture ||
-      gl.isContextLost() ||
-      textures.length !== patternOrder.length
-    ) {
-      return false;
-    }
+    const from = patterns[currentIndex];
+    const to = patterns[targetIndex];
+    if (!gl || !from || !to || gl.isContextLost()) return false;
+    const isTransitioning = currentIndex !== targetIndex;
 
     updateCanvasSize();
+
+    gl.useProgram(fieldProgram);
+    gl.viewport(0, 0, fieldWidth, fieldHeight);
+    bindTexture(2, fluidTexture, fieldUniforms.uFluidTex);
+    gl.uniform2f(fieldUniforms.uFieldSize, fieldWidth, fieldHeight);
+    gl.uniform1f(fieldUniforms.uAspect, canvasWidth / canvasHeight);
+    gl.uniform1f(fieldUniforms.uTime, elapsedTime);
+    gl.uniform1f(fieldUniforms.uScroll, scrollPhase);
+    drawField(fieldTargets[0], currentIndex);
+    if (isTransitioning) drawField(fieldTargets[1], targetIndex);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.useProgram(inkProgram);
     gl.viewport(0, 0, canvasWidth, canvasHeight);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-
-    gl.useProgram(program);
-
-    const fromAsset = textures[currentIndex];
-    const toAsset = textures[targetIndex];
-    const easedMix =
-      currentIndex === targetIndex ? 0 : easeInOutCubic(transitionProgress);
-
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, fromAsset.texture);
-    gl.uniform1i(uniforms.uTexFrom, 0);
-    gl.uniform2f(
-      uniforms.uTileFrom,
-      fromAsset.tileSize[0],
-      fromAsset.tileSize[1],
-    );
-
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, toAsset.texture);
-    gl.uniform1i(uniforms.uTexTo, 1);
-    gl.uniform2f(uniforms.uTileTo, toAsset.tileSize[0], toAsset.tileSize[1]);
-
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, fluidTexture);
-    gl.uniform1i(uniforms.uFluidTex, 2);
-
-    gl.uniform2f(uniforms.uResolution, canvasWidth, canvasHeight);
-    gl.uniform1f(uniforms.uDpr, canvasDpr);
-    gl.uniform1f(uniforms.uTime, elapsedTime);
-    gl.uniform1f(uniforms.uScroll, scrollPhase);
-    gl.uniform2f(uniforms.uPointer, pointerX, pointerY);
-    gl.uniform1f(uniforms.uPointerStrength, pointerStrength);
-    gl.uniform3f(uniforms.uAccent, accent[0], accent[1], accent[2]);
-    gl.uniform3f(uniforms.uSecondary, secondary[0], secondary[1], secondary[2]);
-    gl.uniform3f(uniforms.uHighlight, highlight[0], highlight[1], highlight[2]);
-    gl.uniform1i(uniforms.uEffectFrom, currentIndex);
-    gl.uniform1i(uniforms.uEffectTo, targetIndex);
-    gl.uniform1f(uniforms.uMix, easedMix);
-
+    bindTexture(0, from.texture, inkUniforms.uTexFrom);
+    bindTexture(1, to.texture, inkUniforms.uTexTo);
+    bindTexture(2, fluidTexture, inkUniforms.uFluidTex);
+    bindTexture(3, fieldTargets[0].texture, inkUniforms.uFieldFrom);
+    bindTexture(4, fieldTargets[1].texture, inkUniforms.uFieldTo);
+    gl.uniform2fv(inkUniforms.uTileFrom, from.tileSize);
+    gl.uniform2fv(inkUniforms.uTileTo, to.tileSize);
+    gl.uniform3fv(inkUniforms.uStyleFrom, patternStyles[patternOrder[currentIndex]]);
+    gl.uniform3fv(inkUniforms.uStyleTo, patternStyles[patternOrder[targetIndex]]);
+    gl.uniform2f(inkUniforms.uResolution, canvasWidth, canvasHeight);
+    gl.uniform1f(inkUniforms.uDpr, canvasDpr);
+    gl.uniform1f(inkUniforms.uPhaseDrift, elapsedTime * 0.027);
+    gl.uniform3fv(inkUniforms.uAccent, accent);
+    gl.uniform3fv(inkUniforms.uSecondary, secondary);
+    gl.uniform3fv(inkUniforms.uHighlight, highlight);
+    gl.uniform1f(inkUniforms.uMix, isTransitioning ? transitionProgress : 0);
+    const [originX, originY] = transitionOrigin;
+    const reachX = Math.max(originX, canvasWidth / canvasDpr - originX);
+    const reachY = Math.max(originY, canvasHeight / canvasDpr - originY);
+    gl.uniform2f(inkUniforms.uOrigin, originX, originY);
+    gl.uniform1f(inkUniforms.uReach, Math.hypot(reachX, reachY));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
+  };
+
+  const ensurePattern = (index) => {
+    if (!patterns[index]) {
+      const key = patternOrder[index];
+      patterns[index] = bakeAnybgPatternTexture(stage, gl, key, patternTexSizes[key]);
+    }
+    return Boolean(patterns[index]);
+  };
+
+  // Baking a pattern blocks for a few frames, so the ones not on screen wait
+  // for idle time.
+  const bakeRemainingPatterns = () => {
+    const index = patternOrder.findIndex((_, candidate) => !patterns[candidate]);
+    if (index === -1 || !gl || gl.isContextLost() || !ensurePattern(index)) return;
+    runWhenIdle(bakeRemainingPatterns);
   };
 
   const initContext = () => {
@@ -2450,60 +2444,40 @@ function initAnybgShader() {
         return false;
       }
 
-      program = createAnybgProgram(
+      if ("drawingBufferColorSpace" in gl) gl.drawingBufferColorSpace = ANYBG_COLOR_SPACE;
+
+      fieldProgram = createAnybgProgram(
         gl,
-        ANYBG_VERTEX_SOURCE,
-        ANYBG_FRAGMENT_SOURCE,
+        ANYBG_FIELD_VERTEX_SOURCE,
+        ANYBG_FIELD_FRAGMENT_SOURCE,
       );
-      if (!program) {
+      inkProgram = createAnybgProgram(
+        gl,
+        ANYBG_INK_VERTEX_SOURCE,
+        ANYBG_INK_FRAGMENT_SOURCE,
+      );
+      fieldTargets = [createAnybgFieldTarget(gl), createAnybgFieldTarget(gl)];
+      if (!fieldProgram || !inkProgram || !fieldTargets.every(Boolean)) {
         failed = true;
         return false;
       }
+      fieldUniforms = readAnybgUniforms(gl, fieldProgram);
+      inkUniforms = readAnybgUniforms(gl, inkProgram);
 
-      vertexBuffer = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(
         gl.ARRAY_BUFFER,
         new Float32Array([-1, -1, 3, -1, -1, 3]),
         gl.STATIC_DRAW,
       );
-      const posLoc = gl.getAttribLocation(program, "aPos");
-      gl.enableVertexAttribArray(posLoc);
-      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-      uniforms = {
-        uResolution: gl.getUniformLocation(program, "uResolution"),
-        uDpr: gl.getUniformLocation(program, "uDpr"),
-        uTime: gl.getUniformLocation(program, "uTime"),
-        uScroll: gl.getUniformLocation(program, "uScroll"),
-        uPointer: gl.getUniformLocation(program, "uPointer"),
-        uPointerStrength: gl.getUniformLocation(program, "uPointerStrength"),
-        uAccent: gl.getUniformLocation(program, "uAccent"),
-        uSecondary: gl.getUniformLocation(program, "uSecondary"),
-        uHighlight: gl.getUniformLocation(program, "uHighlight"),
-        uEffectFrom: gl.getUniformLocation(program, "uEffectFrom"),
-        uEffectTo: gl.getUniformLocation(program, "uEffectTo"),
-        uMix: gl.getUniformLocation(program, "uMix"),
-        uTexFrom: gl.getUniformLocation(program, "uTexFrom"),
-        uTexTo: gl.getUniformLocation(program, "uTexTo"),
-        uFluidTex: gl.getUniformLocation(program, "uFluidTex"),
-        uTileFrom: gl.getUniformLocation(program, "uTileFrom"),
-        uTileTo: gl.getUniformLocation(program, "uTileTo"),
-      };
-
-      textures = [];
-      for (const key of patternOrder) {
-        const baked = bakeAnybgPatternTexture(
-          stage,
-          gl,
-          key,
-          patternTexSizes[key],
-        );
-        if (!baked) {
-          failed = true;
-          return false;
-        }
-        textures.push(baked);
+      canvasWidth = 0;
+      patterns = [];
+      if (!ensurePattern(currentIndex)) {
+        failed = true;
+        return false;
       }
 
       fluidTexture = createAnybgFluidTexture(
@@ -2528,6 +2502,30 @@ function initAnybgShader() {
       failed = true;
       return false;
     }
+  };
+
+  const runWhenIdle = (callback) => {
+    if (typeof requestIdleCallback === "function") {
+      requestIdleCallback(() => callback(), { timeout: 1200 });
+    } else {
+      window.setTimeout(callback, 450);
+    }
+  };
+
+  const startTransition = (index) => {
+    queuedIndex = null;
+    if (index === currentIndex || !ensurePattern(index)) return;
+    const swatch = stage.parentElement?.querySelector(
+      `[data-anybg-picker] [data-anybg-pattern="${patternOrder[index]}"]`,
+    );
+    const stageRect = stage.getBoundingClientRect();
+    const originRect = (swatch ?? stage).getBoundingClientRect();
+    transitionOrigin = [
+      originRect.left + originRect.width / 2 - stageRect.left,
+      originRect.top + originRect.height / 2 - stageRect.top,
+    ];
+    targetIndex = index;
+    transitionProgress = 0;
   };
 
   const stopLoop = () => {
@@ -2562,15 +2560,12 @@ function initAnybgShader() {
     }
 
     if (currentIndex !== targetIndex) {
-      if (!transitionStart) transitionStart = now;
-      transitionProgress = Math.min(
-        1,
-        (now - transitionStart) / transitionDuration,
-      );
+      const speed = queuedIndex === null ? 1 : QUEUED_TRANSITION_SPEED;
+      transitionProgress += (dt / TRANSITION_SECONDS) * speed;
       if (transitionProgress >= 1) {
         currentIndex = targetIndex;
         transitionProgress = 0;
-        transitionStart = 0;
+        if (queuedIndex !== null) startTransition(queuedIndex);
       }
     }
 
@@ -2691,6 +2686,7 @@ function initAnybgShader() {
       stage.dataset.anybgShaderState = "ready";
     }
     ensureLoop();
+    runWhenIdle(bakeRemainingPatterns);
   };
 
   canvas.addEventListener("webglcontextlost", (event) => {
@@ -2723,11 +2719,7 @@ function initAnybgShader() {
     prewarmObserver.observe(stage);
   }
 
-  if (typeof requestIdleCallback === "function") {
-    requestIdleCallback(() => warmUp(), { timeout: 1200 });
-  } else {
-    window.setTimeout(() => warmUp(), 450);
-  }
+  runWhenIdle(warmUp);
 
   observeGraphicActivity(stage, (active) => {
     isActive = active;
@@ -2809,21 +2801,16 @@ function initAnybgShader() {
     const nextIndex = patternOrder.indexOf(key);
     if (nextIndex === -1) return;
     warmUp();
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || !warmedUp) {
+      if (warmedUp && !ensurePattern(nextIndex)) return;
       currentIndex = nextIndex;
       targetIndex = nextIndex;
-      transitionProgress = 0;
-      transitionStart = 0;
       if (warmedUp) drawFrame();
       return;
     }
-    if (nextIndex === targetIndex) return;
-    if (currentIndex !== targetIndex && transitionProgress > 0.35) {
-      currentIndex = targetIndex;
-    }
-    targetIndex = nextIndex;
-    transitionProgress = 0;
-    transitionStart = 0;
+    const isTransitioning = currentIndex !== targetIndex;
+    if (isTransitioning) queuedIndex = nextIndex === targetIndex ? null : nextIndex;
+    else startTransition(nextIndex);
     // Gentle sweeping wave pulse on pattern switch
     fluid.splat(0.3, 0.5, 0.32, -0.1, 0.2, 0.22, 10.5);
     fluid.splat(0.7, 0.5, 0.32, 0.1, 0.2, 0.22, 10.5);

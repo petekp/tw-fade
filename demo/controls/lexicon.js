@@ -88,39 +88,6 @@ function springLexiconSelection(row) {
   }, 130);
 }
 
-// Hand-rolled smooth scroll. Native scroll-behavior:smooth is unreliable
-// (and untestable in headless), so we tween scrollTop ourselves with an
-// ease-out curve — consistent with the demo's local animation runtime.
-let lexiconScrollFrame = 0;
-
-function animateLexiconScrollTop(target, duration = 460) {
-  if (!lexiconList) return;
-  window.cancelAnimationFrame(lexiconScrollFrame);
-  const start = lexiconList.scrollTop;
-  const delta = target - start;
-  if (prefersReducedSurfaceMotion() || Math.abs(delta) < 1) {
-    lexiconList.scrollTop = target;
-    lexiconList.style.scrollSnapType = "";
-    return;
-  }
-  // Suspend CSS scroll snapping while we drive scrollTop frame-by-frame, so the
-  // browser's proximity snap doesn't fight (and stutter against) the tween. It
-  // is restored on the final frame, which already lands on a snap point.
-  lexiconList.style.scrollSnapType = "none";
-  const begin = performance.now();
-  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
-  const step = (now) => {
-    const progress = Math.min(1, (now - begin) / duration);
-    lexiconList.scrollTop = start + delta * easeOutCubic(progress);
-    if (progress < 1) {
-      lexiconScrollFrame = window.requestAnimationFrame(step);
-    } else {
-      lexiconList.style.scrollSnapType = "";
-    }
-  };
-  lexiconScrollFrame = window.requestAnimationFrame(step);
-}
-
 function scrollLexiconRowToCenter(row, animated = true) {
   if (!lexiconList) return;
   const listRect = lexiconList.getBoundingClientRect();
@@ -135,13 +102,10 @@ function scrollLexiconRowToCenter(row, animated = true) {
   );
   const top = Math.min(maxScrollTop, Math.max(0, nextScrollTop));
   if (animated) {
-    animateLexiconScrollTop(top);
+    animateScroll(lexiconList, "scrollTop", top);
   } else {
-    window.cancelAnimationFrame(lexiconScrollFrame);
+    stopScrollAnimation(lexiconList);
     lexiconList.scrollTop = top;
-    // A direct jump may interrupt an in-flight tween; make sure snapping is
-    // re-enabled so the resting scroll position still anchors to a row edge.
-    lexiconList.style.scrollSnapType = "";
   }
 }
 

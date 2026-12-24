@@ -9,7 +9,8 @@
     --demo-corner-shape: superellipse(1.35);
 }
 
-html[data-surface="graphite"] {
+[data-surface="graphite"] {
+    --demo-swatch: rgb(23 23 23);
     --demo-page-bg: rgb(10 10 10);
     --demo-panel-bg: rgb(10 10 10 / 0.75);
     --demo-panel-strong: rgb(10 10 10 / 0.95);
@@ -31,7 +32,8 @@ html[data-surface="graphite"] {
     --demo-warning-text-strong: rgb(254 243 199);
 }
 
-html[data-surface="cobalt"] {
+[data-surface="cobalt"] {
+    --demo-swatch: rgb(0 87 255);
     --demo-page-bg: rgb(3 9 33);
     --demo-panel-bg: rgb(6 20 58 / 0.82);
     --demo-panel-strong: rgb(3 13 45 / 0.97);
@@ -53,7 +55,8 @@ html[data-surface="cobalt"] {
     --demo-warning-text-strong: rgb(224 242 254);
 }
 
-html[data-surface="pine"] {
+[data-surface="pine"] {
+    --demo-swatch: rgb(0 196 126);
     --demo-page-bg: rgb(2 18 12);
     --demo-panel-bg: rgb(5 40 25 / 0.8);
     --demo-panel-strong: rgb(3 29 19 / 0.97);
@@ -75,7 +78,8 @@ html[data-surface="pine"] {
     --demo-warning-text-strong: rgb(236 252 203);
 }
 
-html[data-surface="berry"] {
+[data-surface="berry"] {
+    --demo-swatch: rgb(255 24 86);
     --demo-page-bg: rgb(34 4 20);
     --demo-panel-bg: rgb(72 13 47 / 0.8);
     --demo-panel-strong: rgb(48 7 31 / 0.97);
@@ -98,94 +102,98 @@ html[data-surface="berry"] {
 }
 
 /* RGB above is the fallback; this layer upgrades the theme to
-modern wide-gamut OKLCH/P3 color syntax. */
+wide-gamut OKLCH, which the color slider also mixes between. */
 @supports (color: oklch(50% 0.1 180)) and (color: color(display-p3 1 1 1)) {
-    html[data-surface="graphite"] {
+    [data-surface="graphite"] {
+        --demo-swatch: oklch(23.929% 0 0);
         --demo-page-bg: oklch(14.479% 0 0);
         --demo-panel-bg: oklch(14.479% 0 0 / 0.75);
         --demo-panel-strong: oklch(14.479% 0 0 / 0.95);
         --demo-panel-soft: oklch(14.479% 0 0 / 0.62);
         --demo-control-bg: oklch(100% 0 0 / 0.03);
-        --demo-control-active: color(display-p3 1 0.37 0.27 / 0.14);
+        --demo-control-active: oklch(70.571% 0.2373 30.55 / 0.14);
         --demo-border: oklch(100% 0 0 / 0.1);
         --demo-border-strong: oklch(100% 0 0 / 0.14);
-        --demo-focus: color(display-p3 1 0.37 0.27 / 0.62);
+        --demo-focus: oklch(70.571% 0.2373 30.55 / 0.62);
         --demo-text-strong: oklch(98.51% 0 0);
         --demo-text-primary: oklch(86.994% 0 0);
         --demo-text-muted: oklch(71.547% 0 0);
         --demo-text-subtle: oklch(58.971% 0 0);
-        --demo-accent-text: color(display-p3 1 0.52 0.42);
-        --demo-accent-text-strong: color(display-p3 1 0.8 0.74);
-        --demo-selection-bg: color(display-p3 1 0.37 0.27 / 0.82);
+        --demo-accent-text: oklch(75.869% 0.1852 31.4);
+        --demo-accent-text-strong: oklch(89.003% 0.0757 34.28);
+        --demo-selection-bg: oklch(70.571% 0.2373 30.55 / 0.82);
         --demo-selection-text: oklch(14.479% 0 0);
-        --demo-warning-text: oklch(92.428% 0.1151 95.75);
-        --demo-warning-text-strong: oklch(96.19% 0.058 95.62);
+        --demo-warning-text: oklch(92.428% 0.138 95.75);
+        --demo-warning-text-strong: oklch(96.19% 0.069 95.62);
     }
 
-    html[data-surface="cobalt"] {
+    [data-surface="cobalt"] {
+        --demo-swatch: oklch(59% 0.239 263);
         --demo-page-bg: oklch(15.072% 0.0524 265.72);
         --demo-panel-bg: oklch(20.759% 0.0764 264.6 / 0.82);
         --demo-panel-strong: oklch(17.42% 0.0669 264.29 / 0.97);
         --demo-panel-soft: oklch(25.933% 0.0975 263.45 / 0.58);
-        --demo-control-bg: oklch(62.308% 0.188 259.81 / 0.1);
+        --demo-control-bg: oklch(62.308% 0.202 259.81 / 0.1);
         --demo-control-active: oklch(82.837% 0.189 84.43 / 0.18);
-        --demo-border: oklch(71.374% 0.1434 254.62 / 0.22);
-        --demo-border-strong: oklch(71.374% 0.1434 254.62 / 0.32);
+        --demo-border: oklch(71.374% 0.155 254.62 / 0.22);
+        --demo-border-strong: oklch(71.374% 0.155 254.62 / 0.32);
         --demo-focus: oklch(82.837% 0.189 84.43 / 0.65);
         --demo-text-strong: oklch(98.006% 0.0096 252.81);
         --demo-text-primary: oklch(90.895% 0.0366 259.81);
         --demo-text-muted: oklch(79.782% 0.0599 257.19);
         --demo-text-subtle: oklch(70.292% 0.0762 258.1);
-        --demo-accent-text: oklch(87.9% 0.169 91.61);
-        --demo-accent-text-strong: oklch(96.2% 0.059 95.62);
+        --demo-accent-text: oklch(87.9% 0.202 91.61);
+        --demo-accent-text-strong: oklch(96.2% 0.07 95.62);
         --demo-selection-bg: oklch(82.837% 0.189 84.43 / 0.84);
         --demo-selection-text: oklch(15.072% 0.0524 265.72);
-        --demo-warning-text: oklch(90.138% 0.0555 230.9);
+        --demo-warning-text: oklch(90.138% 0.06 230.9);
         --demo-warning-text-strong: oklch(95.142% 0.025 236.82);
     }
 
-    html[data-surface="pine"] {
+    [data-surface="pine"] {
+        --demo-swatch: oklch(72% 0.23 157);
         --demo-page-bg: oklch(16.423% 0.0282 168.92);
         --demo-panel-bg: oklch(24.709% 0.0493 160.9 / 0.8);
         --demo-panel-strong: oklch(20.665% 0.0388 164.94 / 0.97);
         --demo-panel-soft: oklch(29.629% 0.0613 160 / 0.56);
-        --demo-control-bg: oklch(69.587% 0.1491 162.48 / 0.1);
+        --demo-control-bg: oklch(69.587% 0.204 162.48 / 0.1);
         --demo-control-active: oklch(68.7% 0.231 13.43 / 0.2);
-        --demo-border: oklch(77.294% 0.1535 163.22 / 0.2);
-        --demo-border-strong: oklch(77.294% 0.1535 163.22 / 0.3);
+        --demo-border: oklch(77.294% 0.21 163.22 / 0.2);
+        --demo-border-strong: oklch(77.294% 0.21 163.22 / 0.3);
         --demo-focus: oklch(68.7% 0.231 13.43 / 0.68);
         --demo-text-strong: oklch(98.193% 0.0181 155.83);
         --demo-text-primary: oklch(93.542% 0.0509 163.02);
         --demo-text-muted: oklch(82.708% 0.0684 164.53);
         --demo-text-subtle: oklch(69.47% 0.0657 162.82);
-        --demo-accent-text: oklch(76.8% 0.188 13.43);
-        --demo-accent-text-strong: oklch(91.5% 0.069 13.43);
+        --demo-accent-text: oklch(76.8% 0.18 13.43);
+        --demo-accent-text-strong: oklch(91.5% 0.057 13.43);
         --demo-selection-bg: oklch(68.7% 0.231 13.43 / 0.84);
         --demo-selection-text: oklch(16.423% 0.0282 168.92);
-        --demo-warning-text: oklch(89.715% 0.1786 126.67);
-        --demo-warning-text-strong: oklch(96.693% 0.0659 122.33);
+        --demo-warning-text: oklch(89.715% 0.208 126.67);
+        --demo-warning-text-strong: oklch(96.693% 0.07 122.33);
     }
 
-    html[data-surface="berry"] {
+    [data-surface="berry"] {
+        --demo-swatch: oklch(64% 0.28 18);
         --demo-page-bg: oklch(17.605% 0.058 350.48);
         --demo-panel-bg: oklch(27.815% 0.0958 349.86 / 0.8);
         --demo-panel-strong: oklch(21.601% 0.0726 348.75 / 0.97);
         --demo-panel-soft: oklch(32.889% 0.1149 351.16 / 0.56);
-        --demo-control-bg: oklch(64.503% 0.2154 16.44 / 0.1);
+        --demo-control-bg: oklch(64.503% 0.257 16.44 / 0.1);
         --demo-control-active: oklch(78.9% 0.154 211.53 / 0.18);
-        --demo-border: oklch(71.919% 0.169 13.43 / 0.22);
-        --demo-border-strong: oklch(71.919% 0.169 13.43 / 0.34);
+        --demo-border: oklch(71.919% 0.216 13.43 / 0.22);
+        --demo-border-strong: oklch(71.919% 0.216 13.43 / 0.34);
         --demo-focus: oklch(78.9% 0.154 211.53 / 0.65);
         --demo-text-strong: oklch(97.847% 0.011 3.49);
         --demo-text-primary: oklch(90.71% 0.0509 358.07);
         --demo-text-muted: oklch(78.893% 0.0905 359.72);
         --demo-text-subtle: oklch(67.638% 0.1084 356.22);
-        --demo-accent-text: oklch(86.5% 0.127 207.08);
-        --demo-accent-text-strong: oklch(95.6% 0.045 203.39);
+        --demo-accent-text: oklch(86.5% 0.137 207.08);
+        --demo-accent-text-strong: oklch(95.6% 0.048 203.39);
         --demo-selection-bg: oklch(78.9% 0.154 211.53 / 0.82);
         --demo-selection-text: oklch(17.605% 0.058 350.48);
-        --demo-warning-text: oklch(80.966% 0.1061 11.64);
-        --demo-warning-text-strong: oklch(94.137% 0.0298 12.58);
+        --demo-warning-text: oklch(80.966% 0.137 11.64);
+        --demo-warning-text-strong: oklch(94.137% 0.039 12.58);
     }
 }
 

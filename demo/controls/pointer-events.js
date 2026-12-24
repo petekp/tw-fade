@@ -42,40 +42,6 @@ function attachHoverPressSprings(el, getState, sync) {
   });
 }
 
-for (const button of surfaceButtons) {
-  syncSurfaceButtonSpring(button, false);
-
-  attachHoverPressSprings(button, surfaceStateFor, syncSurfaceButtonSpring);
-  button.addEventListener("pointerdown", (event) => {
-    surfaceLastPointerType.set(button, event.pointerType);
-  });
-  button.addEventListener("click", () => {
-    const animated = surfaceLastPointerType.get(button) !== "touch";
-    surfaceLastPointerType.delete(button);
-    setSurface(button.dataset.surfaceOption, { animated });
-  });
-  button.addEventListener("keydown", (event) => {
-    const direction =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
-        ? 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
-          ? -1
-          : 0;
-    if (!direction) return;
-    event.preventDefault();
-    const groupButtons = Array.from(
-      button
-        .closest("[data-surface-group]")
-        .querySelectorAll("[data-surface-option]"),
-    );
-    const nextIndex =
-      (groupButtons.indexOf(button) + direction + groupButtons.length) %
-      groupButtons.length;
-    groupButtons[nextIndex].focus();
-    setSurface(groupButtons[nextIndex].dataset.surfaceOption);
-  });
-}
-
 updateThemeFavicon();
 
 for (const card of railCards) {

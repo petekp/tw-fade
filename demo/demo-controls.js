@@ -1,9 +1,6 @@
 // Interactive controls for the demo page.
 // Depends on window.demoAnimations from demo-animations.js.
 
-const surfaceButtons = Array.from(
-  document.querySelectorAll("[data-surface-option]"),
-);
 const themeFaviconEnabled = Boolean(
   document.querySelector("[data-theme-favicon]"),
 );
@@ -39,6 +36,7 @@ const progressiveSwitch = document.querySelector('[data-blur-progressive-switch]
 const effectState = { fade: true, blur: false, progressive: false };
 
 const fadeOptionLabel = document.querySelector("[data-fade-option-label]");
+const fadeOptionNote = document.querySelector("[data-fade-option-note]");
 const fadeDepthValue = document.querySelector("[data-fade-depth-value]");
 const fadeTravelValue = document.querySelector("[data-fade-travel-value]");
 const fadeSpecimen = document.querySelector('[data-demo="type-specimen"]');
@@ -100,9 +98,6 @@ const themedFaviconCells = createThemedFaviconCells();
 let installCopyResetTimer = 0;
 let installLabelFlashTimer = 0;
 let installIconStackSpringControl = null;
-const surfaceMotionState = new WeakMap();
-const surfaceInteractionState = new WeakMap();
-const surfaceLastPointerType = new WeakMap();
 const swatchSpringControls = new WeakMap();
 const swatchInteractionState = new WeakMap();
 const edgeToggleSpringControls = new WeakMap();
@@ -114,6 +109,7 @@ const lexiconWordSpringControls = new WeakMap();
 const lexiconBarSpringControls = new WeakMap();
 const lexiconInteractionState = new WeakMap();
 let fadeOptionMorph = null;
+let latestCodeEntries = null;
 
 const paletteTooltip = floatingSurfacePalette?.querySelector("[data-palette-tooltip]");
 const PALETTE_TOOLTIP_OPEN_DELAY_MS = 225;
@@ -126,20 +122,25 @@ let paletteTooltipClosedAt = -Infinity;
 let paletteTooltipPressedTarget = null;
 
 function paletteTooltipControl(target) {
-  return target.matches(".palette-effect") ? target.querySelector("input") : target;
+  return target.querySelector("input");
+}
+
+function anchorToPaletteControl(element, target) {
+  const paletteBox = floatingSurfacePalette.getBoundingClientRect();
+  const targetBox = target.getBoundingClientRect();
+  element.style.setProperty("--palette-anchor-y", `${targetBox.top + targetBox.height / 2 - paletteBox.top}px`);
+  element.style.setProperty("--palette-anchor-x", `${targetBox.left + targetBox.width / 2 - paletteBox.left}px`);
 }
 
 function showPaletteTooltip(target) {
   if (!paletteTooltip || floatingSurfacePalette.dataset.visible !== "true") return;
   clearTimeout(paletteTooltipOpenTimer);
   clearTimeout(paletteTooltipCloseTimer);
-  const paletteBox = floatingSurfacePalette.getBoundingClientRect();
-  const targetBox = target.getBoundingClientRect();
+  hidePaletteCaption();
   const alreadyOpen = paletteTooltip.hasAttribute("data-open");
   paletteTooltip.toggleAttribute("data-gliding", alreadyOpen && paletteTooltipTarget !== target);
   paletteTooltip.textContent = paletteTooltipControl(target).getAttribute("aria-label");
-  paletteTooltip.style.setProperty("--tooltip-anchor-y", `${targetBox.top + targetBox.height / 2 - paletteBox.top}px`);
-  paletteTooltip.style.setProperty("--tooltip-anchor-x", `${targetBox.left + targetBox.width / 2 - paletteBox.left}px`);
+  anchorToPaletteControl(paletteTooltip, target);
   paletteTooltip.setAttribute("data-open", "");
   paletteTooltipTarget = target;
 }
@@ -161,7 +162,7 @@ function scheduleHidePaletteTooltip() {
 }
 
 if (paletteTooltip) {
-  for (const target of floatingSurfacePalette.querySelectorAll("[data-surface-option], .palette-effect")) {
+  for (const target of floatingSurfacePalette.querySelectorAll(".color-slider, .palette-effect")) {
     target.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "touch" || paletteTooltipPressedTarget === target) return;
       clearTimeout(paletteTooltipCloseTimer);
@@ -193,6 +194,45 @@ if (paletteTooltip) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && paletteTooltip.hasAttribute("data-open")) hidePaletteTooltip();
   }, { capture: true });
+}
+const paletteCaption = floatingSurfacePalette?.querySelector("[data-palette-caption]");
+const PALETTE_CAPTION_HOLD_MS = 1100;
+const PALETTE_CAPTION_EXIT_MS = 320;
+let paletteCaptionTarget = null;
+let paletteCaptionTimer = 0;
+
+function showPaletteCaption(target, text) {
+  if (!paletteCaption) return;
+  hidePaletteTooltip();
+  clearTimeout(paletteCaptionTimer);
+  const isContinuing =
+    paletteCaption.dataset.state === "open" && paletteCaptionTarget === target;
+  if (!isContinuing) {
+    delete paletteCaption.dataset.state;
+    // Commits the starting style, so a repeated selection animates again.
+    paletteCaption.getBoundingClientRect();
+  }
+  anchorToPaletteControl(paletteCaption, target);
+  paletteCaption.textContent = text;
+  paletteCaption.dataset.state = "open";
+  paletteCaptionTarget = target;
+  paletteCaptionTimer = setTimeout(hidePaletteCaption, PALETTE_CAPTION_HOLD_MS);
+}
+
+function hidePaletteCaption() {
+  if (paletteCaption?.dataset.state !== "open") return;
+  clearTimeout(paletteCaptionTimer);
+  paletteCaption.dataset.state = "closing";
+  paletteCaptionTimer = setTimeout(() => {
+    delete paletteCaption.dataset.state;
+  }, PALETTE_CAPTION_EXIT_MS);
+}
+
+for (const input of floatingSurfacePalette?.querySelectorAll(".palette-effect input") ?? []) {
+  input.addEventListener("change", () => {
+    const name = input.getAttribute("aria-label");
+    showPaletteCaption(input.parentElement, input.checked ? name : `${name} off`);
+  });
 }
 function prefersReducedSurfaceMotion() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -289,15 +329,6 @@ function updateThemeFavicon() {
   document.head.appendChild(link);
 }
 
-function scheduleThemeFaviconUpdate() {
-  if (!themeFaviconEnabled) return;
-  if (window.requestAnimationFrame) {
-    window.requestAnimationFrame(updateThemeFavicon);
-    return;
-  }
-  updateThemeFavicon();
-}
-
 function setInstallIconStackScale(scale, animated = true, transition) {
   if (!installCopyIconStack) return;
   const animation = window.demoAnimations;
@@ -359,85 +390,225 @@ function flashInstallLabel() {
   }, 160);
 }
 
-function surfaceStateFor(button) {
-  const existing = surfaceInteractionState.get(button);
-  if (existing) return existing;
-  const next = { hovered: false, pressed: false };
-  surfaceInteractionState.set(button, next);
-  return next;
+const colorSlider = document.querySelector("[data-color-slider]");
+const colorSliderInput = colorSlider?.querySelector("input");
+const colorSliderThumb = colorSlider?.querySelector("[data-color-slider-thumb]");
+const COLOR_STOPS = ["graphite", "cobalt", "berry", "pine"];
+const COLOR_STOP_GAP = 100;
+const COLOR_SNAP_DISTANCE = 10;
+const COLOR_TRACK_LIGHTNESS = 68;
+const COLOR_TOKENS = [
+  "--demo-swatch",
+  "--demo-page-bg",
+  "--demo-panel-bg",
+  "--demo-panel-strong",
+  "--demo-panel-soft",
+  "--demo-control-bg",
+  "--demo-control-active",
+  "--demo-border",
+  "--demo-border-strong",
+  "--demo-focus",
+  "--demo-text-strong",
+  "--demo-text-primary",
+  "--demo-text-muted",
+  "--demo-text-subtle",
+  "--demo-accent-text",
+  "--demo-accent-text-strong",
+  "--demo-selection-bg",
+  "--demo-selection-text",
+  "--demo-warning-text",
+  "--demo-warning-text-strong",
+];
+const SURFACE_NAMES = [
+  [20, "Garnet"], [50, "Umber"], [80, "Bronze"], [110, "Olive"], [140, "Moss"], [170, "Pine"],
+  [200, "Teal"], [235, "Navy"], [265, "Cobalt"], [300, "Violet"], [325, "Plum"], [350, "Berry"],
+];
+const ACCENT_NAMES = [
+  [13, "rose"], [33, "coral"], [58, "orange"], [91, "amber"], [125, "lime"], [150, "green"],
+  [178, "mint"], [207, "cyan"], [240, "sky"], [268, "periwinkle"], [300, "violet"], [335, "pink"],
+];
+const colorPresets = colorSlider ? readColorPresets() : null;
+let isDraggingColor = false;
+let colorFaviconTimer = 0;
+
+function parseOklch(value) {
+  const match = value.match(/^oklch\(([\d.]+)% ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/);
+  if (!match) return null;
+  const [lightness, chroma, hue, alpha = 1] = match.slice(1).map((part) => part && Number(part));
+  return { lightness, chroma, hue, alpha };
 }
 
-function setSurfaceScale(button, buttonScale, swatchScale, animated = true) {
-  const values = {
-    "--surface-button-scale": buttonScale,
-    "--surface-swatch-scale": swatchScale,
-  };
-  const motion = window.Motion;
+// theme.css owns the preset colors. Returns null where the browser falls back
+// to its rgb() values; the slider then steps between the presets.
+function readColorPresets() {
+  const probe = document.createElement("div");
+  probe.hidden = true;
+  document.body.append(probe);
+  const presets = COLOR_STOPS.map((name) => {
+    probe.dataset.surface = name;
+    const styles = getComputedStyle(probe);
+    return Object.fromEntries(
+      COLOR_TOKENS.map((token) => [token, parseOklch(styles.getPropertyValue(token).trim())]),
+    );
+  });
+  probe.remove();
+  return presets.every((preset) => Object.values(preset).every(Boolean)) ? presets : null;
+}
 
-  if (!motion) {
-    for (const [property, value] of Object.entries(values)) {
-      button.style.setProperty(property, String(value));
+function isInDisplayP3({ lightness, chroma, hue }) {
+  const angle = (hue * Math.PI) / 180;
+  const a = chroma * Math.cos(angle);
+  const b = chroma * Math.sin(angle);
+  const l = (lightness / 100 + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (lightness / 100 - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (lightness / 100 - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    3.1277689 * l - 2.2571358 * m + 0.1293669 * s,
+    -1.0910090 * l + 2.4133317 * m - 0.3223227 * s,
+    -0.0260108 * l - 0.5080414 * m + 1.5340522 * s,
+  ].every((channel) => channel >= -0.0005 && channel <= 1.0005);
+}
+
+// Browsers clip a color that is too vivid for the screen, which shifts its hue.
+// Lowering the chroma instead keeps the hue and lightness.
+function fitToDisplayP3(color) {
+  if (isInDisplayP3(color)) return color;
+  let inside = 0;
+  let outside = color.chroma;
+  for (let step = 0; step < 12; step++) {
+    const chroma = (inside + outside) / 2;
+    if (isInDisplayP3({ ...color, chroma })) inside = chroma;
+    else outside = chroma;
+  }
+  return { ...color, chroma: inside };
+}
+
+// Hue always turns the same way, so the page color and the accent travel round
+// the wheel together and stay far apart.
+function mixOklch(from, to, amount) {
+  const mix = (a, b) => a + (b - a) * amount;
+  const fromHue = from.chroma === 0 ? to.hue : from.hue;
+  const turn = (to.hue - fromHue + 360) % 360;
+  return {
+    lightness: mix(from.lightness, to.lightness),
+    chroma: mix(from.chroma, to.chroma),
+    hue: (fromHue + turn * amount) % 360,
+    alpha: mix(from.alpha, to.alpha),
+  };
+}
+
+function formatOklch({ lightness, chroma, hue, alpha }) {
+  return `oklch(${lightness.toFixed(3)}% ${chroma.toFixed(4)} ${hue.toFixed(2)} / ${alpha.toFixed(3)})`;
+}
+
+function colorAt(position, token) {
+  const index = Math.floor(position / COLOR_STOP_GAP);
+  const from = colorPresets[index];
+  // Past pine, the colors head back towards cobalt.
+  const to = colorPresets[index + 1] ?? colorPresets[1];
+  const mixed = mixOklch(from[token], to[token], (position % COLOR_STOP_GAP) / COLOR_STOP_GAP);
+  return fitToDisplayP3(mixed);
+}
+
+function nearestColorStop(position) {
+  const index = Math.min(COLOR_STOPS.length - 1, Math.round(position / COLOR_STOP_GAP));
+  return { name: COLOR_STOPS[index], position: index * COLOR_STOP_GAP };
+}
+
+function nameHue(hue, names) {
+  const distance = (other) => Math.abs(((hue - other + 540) % 360) - 180);
+  return names.reduce((best, entry) => (distance(entry[0]) < distance(best[0]) ? entry : best))[1];
+}
+
+function colorPairName(position) {
+  const page = colorAt(position, "--demo-page-bg");
+  const accent = colorAt(position, "--demo-accent-text");
+  const surfaceName = page.chroma < 0.012 ? "Graphite" : nameHue(page.hue, SURFACE_NAMES);
+  return `${surfaceName} and ${nameHue(accent.hue, ACCENT_NAMES)}`;
+}
+
+function setColorPosition(position) {
+  const root = document.documentElement;
+  const stop = nearestColorStop(position);
+  const isPreset = !colorPresets || stop.position === position;
+  root.dataset.surface = stop.name;
+  for (const token of COLOR_TOKENS) {
+    if (isPreset) root.style.removeProperty(token);
+    else root.style.setProperty(token, formatOklch(colorAt(position, token)));
+  }
+  const name = colorPresets ? colorPairName(position) : stop.name;
+  colorSlider.style.setProperty("--color-progress", String(position / Number(colorSliderInput.max)));
+  colorSliderInput.setAttribute("aria-valuetext", name);
+  window.demoAnimations?.syncAnybgSurface?.();
+  clearTimeout(colorFaviconTimer);
+  colorFaviconTimer = setTimeout(updateThemeFavicon, 120);
+  return name;
+}
+
+function paintColorTrack() {
+  const hues = [];
+  for (let position = 0; position <= Number(colorSliderInput.max); position += 10) {
+    const color = { ...colorAt(position, "--demo-swatch"), lightness: COLOR_TRACK_LIGHTNESS };
+    hues.push(formatOklch(fitToDisplayP3(color)));
+  }
+  colorSlider.style.setProperty("--color-track-hues", hues.join(", "));
+}
+
+if (colorSlider) {
+  if (colorPresets) paintColorTrack();
+  else colorSliderInput.step = String(COLOR_STOP_GAP);
+
+  colorSliderInput.addEventListener("pointerdown", () => {
+    isDraggingColor = true;
+  });
+  for (const type of ["pointerup", "pointercancel", "change"]) {
+    colorSliderInput.addEventListener(type, () => {
+      isDraggingColor = false;
+    });
+  }
+  colorSliderInput.addEventListener("input", () => {
+    let position = Number(colorSliderInput.value);
+    const stop = nearestColorStop(position);
+    // Only while dragging: snapping arrow keys would trap them at a preset.
+    if (isDraggingColor && Math.abs(stop.position - position) <= COLOR_SNAP_DISTANCE) {
+      position = stop.position;
+      colorSliderInput.value = String(position);
     }
+    showPaletteCaption(colorSliderThumb, setColorPosition(position));
+  });
+}
+// Native scroll-behavior:smooth is unreliable (and untestable in headless), so
+// the demo tweens scroll positions itself.
+const scrollAnimationFrames = new WeakMap();
+
+function stopScrollAnimation(scroller) {
+  window.cancelAnimationFrame(scrollAnimationFrames.get(scroller));
+  scrollAnimationFrames.delete(scroller);
+  scroller.style.scrollSnapType = "";
+}
+
+function animateScroll(scroller, property, target, duration = 460) {
+  stopScrollAnimation(scroller);
+  const start = scroller[property];
+  const delta = target - start;
+  if (prefersReducedSurfaceMotion() || Math.abs(delta) < 1) {
+    scroller[property] = target;
     return;
   }
-
-  let motionState = surfaceMotionState.get(button);
-  if (!motionState) {
-    const styles = getComputedStyle(button);
-    motionState = Object.fromEntries(
-      Object.keys(values).map((property) => {
-        const value = motion.motionValue(
-          parseFloat(styles.getPropertyValue(property)),
-        );
-        value.on("change", (latest) => {
-          button.style.setProperty(property, String(latest));
-        });
-        return [property, { value, target: value.get() }];
-      }),
-    );
-    surfaceMotionState.set(button, motionState);
-  }
-
-  const immediate = !animated || prefersReducedSurfaceMotion();
-  for (const [property, target] of Object.entries(values)) {
-    const state = motionState[property];
-    if (immediate) {
-      state.value.jump(target);
-    } else if (state.target !== target) {
-      motion.animate(state.value, target, {
-        type: "spring",
-        stiffness: 500,
-        damping: 24,
-        mass: 0.8,
-        restDelta: 0.001,
-        restSpeed: 0.02,
-      });
+  // Scroll snapping would fight the tween frame by frame.
+  scroller.style.scrollSnapType = "none";
+  const begin = performance.now();
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const step = (now) => {
+    const progress = Math.min(1, Math.max(0, (now - begin) / duration));
+    scroller[property] = start + delta * easeOutCubic(progress);
+    if (progress < 1) {
+      scrollAnimationFrames.set(scroller, window.requestAnimationFrame(step));
+    } else {
+      stopScrollAnimation(scroller);
     }
-    state.target = target;
-  }
-}
-
-function syncSurfaceButtonSpring(button, animated = true) {
-  const state = surfaceStateFor(button);
-  const checked = button.getAttribute("aria-checked") === "true";
-  const buttonScale = state.pressed
-    ? 0.92
-    : checked
-      ? 1.05
-      : state.hovered
-        ? 1.04
-        : 1;
-  const swatchScale = state.pressed
-    ? checked
-      ? 0.84
-      : 0.5
-    : checked
-      ? 0.92
-      : state.hovered
-        ? 0.68
-        : 0.54;
-
-  setSurfaceScale(button, buttonScale, swatchScale, animated);
+  };
+  scrollAnimationFrames.set(scroller, window.requestAnimationFrame(step));
 }
 
 // Background-picker thumbnails use the local spring runtime.
@@ -723,19 +894,6 @@ function springRailSelection(card) {
   }, 130);
 }
 
-function setSurface(nextSurface, { animated = true } = {}) {
-  document.documentElement.dataset.surface = nextSurface;
-  scheduleThemeFaviconUpdate();
-  window.demoAnimations?.syncAnybgSurface?.();
-  for (const button of surfaceButtons) {
-    const checked = button.dataset.surfaceOption === nextSurface;
-    button.setAttribute("aria-checked", String(checked));
-    button.tabIndex =
-      floatingSurfacePalette?.dataset.visible === "true" && checked ? 0 : -1;
-    syncSurfaceButtonSpring(button, animated);
-  }
-}
-
 function selectRailCard(nextCard, animated = true) {
   for (const card of railCards) {
     card.setAttribute("aria-selected", String(card === nextCard));
@@ -849,39 +1007,6 @@ function springLexiconSelection(row) {
   }, 130);
 }
 
-// Hand-rolled smooth scroll. Native scroll-behavior:smooth is unreliable
-// (and untestable in headless), so we tween scrollTop ourselves with an
-// ease-out curve — consistent with the demo's local animation runtime.
-let lexiconScrollFrame = 0;
-
-function animateLexiconScrollTop(target, duration = 460) {
-  if (!lexiconList) return;
-  window.cancelAnimationFrame(lexiconScrollFrame);
-  const start = lexiconList.scrollTop;
-  const delta = target - start;
-  if (prefersReducedSurfaceMotion() || Math.abs(delta) < 1) {
-    lexiconList.scrollTop = target;
-    lexiconList.style.scrollSnapType = "";
-    return;
-  }
-  // Suspend CSS scroll snapping while we drive scrollTop frame-by-frame, so the
-  // browser's proximity snap doesn't fight (and stutter against) the tween. It
-  // is restored on the final frame, which already lands on a snap point.
-  lexiconList.style.scrollSnapType = "none";
-  const begin = performance.now();
-  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
-  const step = (now) => {
-    const progress = Math.min(1, (now - begin) / duration);
-    lexiconList.scrollTop = start + delta * easeOutCubic(progress);
-    if (progress < 1) {
-      lexiconScrollFrame = window.requestAnimationFrame(step);
-    } else {
-      lexiconList.style.scrollSnapType = "";
-    }
-  };
-  lexiconScrollFrame = window.requestAnimationFrame(step);
-}
-
 function scrollLexiconRowToCenter(row, animated = true) {
   if (!lexiconList) return;
   const listRect = lexiconList.getBoundingClientRect();
@@ -896,13 +1021,10 @@ function scrollLexiconRowToCenter(row, animated = true) {
   );
   const top = Math.min(maxScrollTop, Math.max(0, nextScrollTop));
   if (animated) {
-    animateLexiconScrollTop(top);
+    animateScroll(lexiconList, "scrollTop", top);
   } else {
-    window.cancelAnimationFrame(lexiconScrollFrame);
+    stopScrollAnimation(lexiconList);
     lexiconList.scrollTop = top;
-    // A direct jump may interrupt an in-flight tween; make sure snapping is
-    // re-enabled so the resting scroll position still anchors to a row edge.
-    lexiconList.style.scrollSnapType = "";
   }
 }
 
@@ -933,6 +1055,74 @@ function selectLexiconRow(nextRow, { animated = true, scroll = true } = {}) {
   if (scroll) scrollLexiconRowToCenter(nextRow);
 }
 
+const FADE_EDGE_BLUR = "blur(3px)";
+const FADE_EDGE_MIN_RAMP_PX = 56;
+
+// Moves one gradient mask across the whole changed run of text, the way fade-x
+// crosses a scroller.
+function sweepFadeEdge(boxes, { rects, duration, animate }, isEntering) {
+  const left = Math.min(...rects.map((rect) => rect.left));
+  const right = Math.max(...rects.map((rect) => rect.right));
+  const width = right - left + 8;
+  const ramp = Math.max(FADE_EDGE_MIN_RAMP_PX, width * 0.9);
+  const [behind, ahead] = isEntering ? ["#000", "transparent"] : ["transparent", "#000"];
+  const mask = {
+    maskImage: `linear-gradient(to right, ${behind} ${width}px, ${ahead} ${width + ramp}px)`,
+    maskSize: `${width * 2 + ramp}px 100%`,
+    maskRepeat: "no-repeat",
+  };
+  const timing = isEntering
+    ? { duration, delay: duration * 0.12, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "backwards" }
+    : { duration: duration * 0.45, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "both" };
+  return boxes.map((box, index) => {
+    const offset = rects[index].left - left;
+    return animate(box, [
+      {
+        ...mask,
+        maskPosition: `${-(width + ramp) - offset}px 0`,
+        filter: isEntering ? FADE_EDGE_BLUR : "blur(0px)",
+      },
+      {
+        ...mask,
+        maskPosition: `${-offset}px 0`,
+        filter: isEntering ? "blur(0px)" : FADE_EDGE_BLUR,
+      },
+    ], timing);
+  });
+}
+
+function fadeEdgePlugin() {
+  return {
+    ...window.Torph.classic(),
+    name: "fade-edge",
+    runs: {
+      claim: () => true,
+      enter: (boxes, context) => sweepFadeEdge(boxes, context, true),
+      exit: (boxes, context) => sweepFadeEdge(boxes, context, false),
+    },
+  };
+}
+
+function accentGlowPlugin() {
+  const enter = (box) => {
+    const accent = getComputedStyle(box).getPropertyValue("--demo-accent-text").trim();
+    return [
+      box.animate([{ color: accent }, { color: accent, offset: 0.35 }, {}], {
+        duration: 1700,
+        easing: "ease-out",
+      }),
+    ];
+  };
+  return { name: "accent-glow", decorate: { "*": { enter } } };
+}
+
+function createFadeEdgeMorph(element) {
+  return new window.Torph.TextMorph({
+    element,
+    duration: 800,
+    plugins: [window.Torph.tokens(), fadeEdgePlugin(), accentGlowPlugin()],
+  });
+}
 function edgeUtilities(activeEdges, prefix = "fade") {
   const has = (edge) => activeEdges.includes(edge);
 
@@ -966,38 +1156,28 @@ function syncEdgeGradientDepth(depthIndex) {
   }
 }
 
-function setFadeOptionLabel(utilityClasses) {
-  const fullClassName = utilityClasses.join(" ");
-
-  const isFirstRender = !fadeOptionMorph;
-  if (isFirstRender) {
-    fadeOptionMorph = new window.Torph.TextMorph({
-      element: fadeOptionLabel,
-      onAnimationComplete: clearFadeOptionFlash,
-      onAnimationCancel: clearFadeOptionFlash,
-    });
-  }
-  const previousParts = new Set(fadeOptionLabel.querySelectorAll("[torph-item]"));
-  fadeOptionMorph.update(fullClassName);
-  fadeOptionLabel.setAttribute("aria-label", fullClassName);
-
-  if (isFirstRender) return;
-  // Torph builds the spans for entering segments synchronously in update(), so
-  // anything not present beforehand is a part of the class string that changed.
-  const enteringParts = [
-    ...fadeOptionLabel.querySelectorAll("[torph-item]:not([torph-exiting])"),
-  ].filter((part) => !previousParts.has(part));
-  // Entering segments fade in from zero opacity, so the accent holds until the
-  // morph settles (or is interrupted) and only then starts its slow decay.
-  for (const part of enteringParts) {
-    part.classList.add("is-flashing");
-  }
+function describeEdges(fadeClasses, blurClasses) {
+  if (fadeClasses.length + blurClasses.length === 0) return { code: "", note: "no edges selected" };
+  const hasBoth = fadeClasses.length > 0 && blurClasses.length > 0;
+  if (hasBoth && fadeClasses.length > 1)
+    return { code: fadeClasses.join(" "), note: "plus the matching fade-blur classes" };
+  return { code: [...fadeClasses, ...blurClasses].join(" "), note: "" };
 }
 
-function clearFadeOptionFlash() {
-  for (const part of fadeOptionLabel.querySelectorAll(".is-flashing")) {
-    part.classList.remove("is-flashing");
-  }
+// Shows the code for the control that changed last. One control can change
+// several entries, so they are listed with the most relevant first.
+function showLatestCode(entries) {
+  const changed = Object.keys(entries).find(
+    (key) => entries[key].code !== latestCodeEntries?.[key].code,
+  );
+  const isFirstRun = !latestCodeEntries;
+  latestCodeEntries = entries;
+  const entry = isFirstRun ? entries.edges : entries[changed];
+  if (!entry) return;
+  fadeOptionMorph ??= createFadeEdgeMorph(fadeOptionLabel);
+  fadeOptionMorph.update(entry.code);
+  fadeOptionLabel.setAttribute("aria-label", entry.code);
+  fadeOptionNote.textContent = entry.note;
 }
 
 function setFadeControls() {
@@ -1028,10 +1208,8 @@ function setFadeControls() {
     return button?.getAttribute("aria-pressed") === "true";
   });
   const hasBlur = blurSupported && effectState.blur;
-  const edgeClasses = [
-    ...(effectState.fade ? edgeUtilities(activeEdges) : []),
-    ...(hasBlur ? edgeUtilities(activeEdges, "fade-blur") : []),
-  ];
+  const fadeClasses = effectState.fade ? edgeUtilities(activeEdges) : [];
+  const blurClasses = hasBlur ? edgeUtilities(activeEdges, "fade-blur") : [];
   const strengthIndex = Math.min(
     blurStrengths.length - 1,
     Math.max(0, Number(blurStrengthSlider?.value ?? 1)),
@@ -1039,7 +1217,8 @@ function setFadeControls() {
   const strength = blurStrengths[strengthIndex];
   const travelClass = nextTravel.default ? null : nextTravel.className;
   const utilityClasses = [
-    ...edgeClasses,
+    ...fadeClasses,
+    ...blurClasses,
     travelClass,
   ].filter(Boolean);
 
@@ -1052,7 +1231,16 @@ function setFadeControls() {
   const blurProfile = effectState.progressive ? "progressive" : "standard";
   fadeFrame.dataset.blurConfig = `${blurProfile}-${strength.pixels}-${Math.round(nextSize.fraction * 100)}`;
   for (const frame of exampleFrames) frame.dataset.blurConfig = blurProfile;
-  setFadeOptionLabel(utilityClasses);
+  showLatestCode({
+    direction: { code: `dir="${fadeFrame.dir || "ltr"}"`, note: "" },
+    edges: describeEdges(fadeClasses, blurClasses),
+    travel: { code: nextTravel.className, note: "" },
+    size: hasBlur
+      ? { code: `size: ${nextSize.fraction}`, note: "blur setting" }
+      : { code: `fade-size-[${nextSize.value}]`, note: "" },
+    strength: { code: `strength: ${strength.pixels}`, note: "blur setting" },
+    progressive: { code: `progressive: ${effectState.progressive}`, note: "blur setting" },
+  });
   if (blurStrengthSlider && blurStrengthValue) {
     blurStrengthSlider.disabled = !hasBlur;
     blurStrengthValue.textContent = strength.value;
@@ -1075,13 +1263,8 @@ function setFloatingPaletteVisible(nextVisible) {
   if (!nextVisible) hidePaletteTooltip();
   floatingSurfacePalette.dataset.visible = String(nextVisible);
   floatingSurfacePalette.setAttribute("aria-hidden", String(!nextVisible));
-  for (const control of floatingSurfacePalette.querySelectorAll(
-    '[data-surface-option], input[name="example-effect"], input[name="example-progressive"]',
-  )) {
-    const isFocusable = control.matches("[data-surface-option]")
-      ? control.getAttribute("aria-checked") === "true"
-      : !control.disabled;
-    control.tabIndex = nextVisible && isFocusable ? 0 : -1;
+  for (const control of floatingSurfacePalette.querySelectorAll("input")) {
+    control.tabIndex = nextVisible && !control.disabled ? 0 : -1;
   }
 }
 
@@ -1155,40 +1338,6 @@ function attachHoverPressSprings(el, getState, sync) {
     state.hovered = false;
     state.pressed = false;
     sync(el, true);
-  });
-}
-
-for (const button of surfaceButtons) {
-  syncSurfaceButtonSpring(button, false);
-
-  attachHoverPressSprings(button, surfaceStateFor, syncSurfaceButtonSpring);
-  button.addEventListener("pointerdown", (event) => {
-    surfaceLastPointerType.set(button, event.pointerType);
-  });
-  button.addEventListener("click", () => {
-    const animated = surfaceLastPointerType.get(button) !== "touch";
-    surfaceLastPointerType.delete(button);
-    setSurface(button.dataset.surfaceOption, { animated });
-  });
-  button.addEventListener("keydown", (event) => {
-    const direction =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
-        ? 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
-          ? -1
-          : 0;
-    if (!direction) return;
-    event.preventDefault();
-    const groupButtons = Array.from(
-      button
-        .closest("[data-surface-group]")
-        .querySelectorAll("[data-surface-option]"),
-    );
-    const nextIndex =
-      (groupButtons.indexOf(button) + direction + groupButtons.length) %
-      groupButtons.length;
-    groupButtons[nextIndex].focus();
-    setSurface(groupButtons[nextIndex].dataset.surfaceOption);
   });
 }
 
@@ -1290,7 +1439,7 @@ function applyExampleEffect(effect) {
       both: [`fade-${axis}`, `fade-blur-${axis}`],
     }[effect];
     frame.classList.remove(`fade-${axis}`, `fade-blur-${axis}`);
-    frame.classList.add(...classes);
+    if (!frame.hasAttribute("data-gradient-overlay")) frame.classList.add(...classes);
     for (const readout of document.querySelectorAll(`[data-example-class="${axis}"]`)) {
       readout.textContent = classes.join(" ");
     }
@@ -1335,7 +1484,15 @@ for (const tooltipRoot of document.querySelectorAll(".support-tooltip-root")) {
   });
 }
 
+document.querySelector("[data-anybg-technique]")?.addEventListener("change", (event) => {
+  const isOverlay = event.target.value === "overlay";
+  document.querySelector(".anybg-frame").toggleAttribute("data-gradient-overlay", isOverlay);
+  applyExampleEffect(effectName(effectState));
+});
+
+const ANYBG_WORD_SCROLL_MS = 700;
 const anybgRail = document.querySelector('[data-demo="anybg"]');
+let advanceAnybgWord = () => {};
 if (anybgRail) {
   const anybgWords = Array.from(anybgRail.querySelectorAll(".anybg-word"));
   let wordCenters = [];
@@ -1422,6 +1579,35 @@ if (anybgRail) {
     }
     syncAnybgWordWeights();
   };
+  let targetWordIndex = null;
+
+  const centeredWordIndex = () => {
+    const maxScroll = anybgRail.scrollWidth - anybgRail.clientWidth;
+    // The last word sits too close to the end of the rail to reach its center.
+    if (anybgRail.scrollLeft >= maxScroll - 1) return anybgWords.length - 1;
+    const viewCenter = anybgRail.scrollLeft + anybgRail.clientWidth / 2;
+    const distances = wordCenters.map((center) => Math.abs(center - viewCenter));
+    return distances.indexOf(Math.min(...distances));
+  };
+
+  advanceAnybgWord = () => {
+    const isScrolling = scrollAnimationFrames.has(anybgRail);
+    const currentIndex = isScrolling ? targetWordIndex : centeredWordIndex();
+    targetWordIndex = (currentIndex + 1) % anybgWords.length;
+    const maxScroll = anybgRail.scrollWidth - anybgRail.clientWidth;
+    const left = wordCenters[targetWordIndex] - anybgRail.clientWidth / 2;
+    animateScroll(
+      anybgRail,
+      "scrollLeft",
+      Math.max(0, Math.min(maxScroll, left)),
+      ANYBG_WORD_SCROLL_MS,
+    );
+  };
+
+  for (const type of ["wheel", "pointerdown", "keydown"]) {
+    anybgRail.addEventListener(type, () => stopScrollAnimation(anybgRail), { passive: true });
+  }
+
   window.requestAnimationFrame(centerAnybgRail);
   document.fonts?.ready.then(centerAnybgRail);
 }
@@ -1438,6 +1624,7 @@ if (anybgPicker && anybgRect) {
     if (!key) return;
     anybgRect.setAttribute("fill", `url(#anybg-${key})`);
     window.demoAnimations?.setAnybgPattern?.(key);
+    advanceAnybgWord();
     for (const other of swatches) {
       const active = other === swatch;
       other.setAttribute("aria-checked", active ? "true" : "false");
@@ -1618,7 +1805,6 @@ if (dirGroup && fadeSpecimen) {
     if (!endButton) return;
     endButton.setAttribute("aria-pressed", "true");
     springEdgeToggleSelection(endButton);
-    setFadeControls();
   };
 
   const setDir = (dir, focus = false) => {
@@ -1631,6 +1817,7 @@ if (dirGroup && fadeSpecimen) {
       if (active && focus) option.focus();
     }
     if (dir === "rtl") ensureHorizontalEdgeVisible();
+    setFadeControls();
   };
 
   for (const option of dirOptions) {

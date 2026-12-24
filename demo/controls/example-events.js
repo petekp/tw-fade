@@ -33,7 +33,7 @@ function applyExampleEffect(effect) {
       both: [`fade-${axis}`, `fade-blur-${axis}`],
     }[effect];
     frame.classList.remove(`fade-${axis}`, `fade-blur-${axis}`);
-    frame.classList.add(...classes);
+    if (!frame.hasAttribute("data-gradient-overlay")) frame.classList.add(...classes);
     for (const readout of document.querySelectorAll(`[data-example-class="${axis}"]`)) {
       readout.textContent = classes.join(" ");
     }
@@ -78,7 +78,15 @@ for (const tooltipRoot of document.querySelectorAll(".support-tooltip-root")) {
   });
 }
 
+document.querySelector("[data-anybg-technique]")?.addEventListener("change", (event) => {
+  const isOverlay = event.target.value === "overlay";
+  document.querySelector(".anybg-frame").toggleAttribute("data-gradient-overlay", isOverlay);
+  applyExampleEffect(effectName(effectState));
+});
+
+const ANYBG_WORD_SCROLL_MS = 700;
 const anybgRail = document.querySelector('[data-demo="anybg"]');
+let advanceAnybgWord = () => {};
 if (anybgRail) {
   const anybgWords = Array.from(anybgRail.querySelectorAll(".anybg-word"));
   let wordCenters = [];
@@ -165,6 +173,35 @@ if (anybgRail) {
     }
     syncAnybgWordWeights();
   };
+  let targetWordIndex = null;
+
+  const centeredWordIndex = () => {
+    const maxScroll = anybgRail.scrollWidth - anybgRail.clientWidth;
+    // The last word sits too close to the end of the rail to reach its center.
+    if (anybgRail.scrollLeft >= maxScroll - 1) return anybgWords.length - 1;
+    const viewCenter = anybgRail.scrollLeft + anybgRail.clientWidth / 2;
+    const distances = wordCenters.map((center) => Math.abs(center - viewCenter));
+    return distances.indexOf(Math.min(...distances));
+  };
+
+  advanceAnybgWord = () => {
+    const isScrolling = scrollAnimationFrames.has(anybgRail);
+    const currentIndex = isScrolling ? targetWordIndex : centeredWordIndex();
+    targetWordIndex = (currentIndex + 1) % anybgWords.length;
+    const maxScroll = anybgRail.scrollWidth - anybgRail.clientWidth;
+    const left = wordCenters[targetWordIndex] - anybgRail.clientWidth / 2;
+    animateScroll(
+      anybgRail,
+      "scrollLeft",
+      Math.max(0, Math.min(maxScroll, left)),
+      ANYBG_WORD_SCROLL_MS,
+    );
+  };
+
+  for (const type of ["wheel", "pointerdown", "keydown"]) {
+    anybgRail.addEventListener(type, () => stopScrollAnimation(anybgRail), { passive: true });
+  }
+
   window.requestAnimationFrame(centerAnybgRail);
   document.fonts?.ready.then(centerAnybgRail);
 }
@@ -181,6 +218,7 @@ if (anybgPicker && anybgRect) {
     if (!key) return;
     anybgRect.setAttribute("fill", `url(#anybg-${key})`);
     window.demoAnimations?.setAnybgPattern?.(key);
+    advanceAnybgWord();
     for (const other of swatches) {
       const active = other === swatch;
       other.setAttribute("aria-checked", active ? "true" : "false");

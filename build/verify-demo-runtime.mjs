@@ -4,11 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { chromium, devices, errors as playwrightErrors, webkit } from 'playwright'
 import { demoDir, exportDemoStatic } from './demo-static.mjs'
-import {
-  checkSurfacePickerMotion,
-  checkTouchHoverInert,
-  checkTouchSurfacePickerIsSteady,
-} from './demo-runtime-motion.mjs'
+import { checkTouchHoverInert } from './demo-runtime-motion.mjs'
 
 const failures = []
 
@@ -67,71 +63,82 @@ async function exposePalette(page) {
   await page.waitForFunction(() => document.querySelector('[data-floating-surface-palette]').dataset.visible === 'true')
 }
 
-async function readPaletteRovingState(page) {
+async function readPaletteFocusState(page) {
   return page.evaluate(() => {
     const palette = document.querySelector('[data-floating-surface-palette]')
-    const buttons = Array.from(palette.querySelectorAll('[data-surface-option]'))
+    const slider = palette.querySelector('[data-color-slider] input')
     return {
       visible: palette.dataset.visible === 'true',
-      selected: buttons.find((button) => button.getAttribute('aria-checked') === 'true')?.dataset.surfaceOption,
-      tabStops: buttons.filter((button) => button.tabIndex === 0).map((button) => button.dataset.surfaceOption),
-      focused: document.activeElement?.dataset.surfaceOption,
+      surface: document.documentElement.dataset.surface,
+      sliderIsTabStop: slider.tabIndex === 0,
+      sliderIsFocused: document.activeElement === slider,
       focusedEffect: document.activeElement?.name === 'example-effect' ? document.activeElement.value : undefined,
       effectTabStops: Array.from(palette.querySelectorAll('input[name="example-effect"], input[name="example-progressive"]')).filter(input => input.tabIndex === 0).map(input => input.value),
     }
   })
 }
 
-async function checkSurfacePickerRovingTab(page, label) {
-  const hidden = await readPaletteRovingState(page)
-  assert(!hidden.visible && hidden.selected === 'graphite' && hidden.tabStops.length === 0 && hidden.effectTabStops.length === 0,
-    `${label}: hidden palette keeps its selected swatch out of the Tab order`, JSON.stringify(hidden))
-
-  const previous = page.locator('.footer-social-links a').last()
-  await previous.evaluate((element) => element.focus({ preventScroll: true }))
-  await exposePalette(page)
-  const firstReveal = await readPaletteRovingState(page)
-  assert(firstReveal.selected === 'graphite' && firstReveal.tabStops.join() === 'graphite',
-    `${label}: first reveal keeps one Tab stop on the selected swatch`, JSON.stringify(firstReveal))
-  await page.keyboard.press('Tab')
-  const firstEffectEntry = await readPaletteRovingState(page)
-  assert(firstEffectEntry.focusedEffect === 'fade',
-    `${label}: Tab enters the first reveal on the selected effect`, JSON.stringify(firstEffectEntry))
-  await page.keyboard.press('Tab')
-  const firstEntry = await readPaletteRovingState(page)
-  assert(firstEntry.focused === 'graphite' && firstEntry.tabStops.join() === 'graphite',
-    `${label}: the next Tab reaches the selected swatch`, JSON.stringify(firstEntry))
-
-  await page.locator('[data-surface-option="cobalt"]').click()
-  await page.waitForFunction(() => document.documentElement.dataset.surface === 'cobalt')
+async function hidePalette(page) {
   await page.evaluate(() => {
     document.body.scrollTop = 0
     document.body.dispatchEvent(new Event('scroll'))
   })
   await page.waitForFunction(() => document.querySelector('[data-floating-surface-palette]').dataset.visible === 'false')
-  const hiddenAgain = await readPaletteRovingState(page)
-  assert(hiddenAgain.selected === 'cobalt' && hiddenAgain.tabStops.length === 0 && hiddenAgain.effectTabStops.length === 0,
-    `${label}: hidden palette keeps the changed selection out of the Tab order`, JSON.stringify(hiddenAgain))
+}
 
-  await previous.evaluate((element) => element.focus({ preventScroll: true }))
+async function checkPaletteTabOrder(page, label) {
+  const hidden = await readPaletteFocusState(page)
+  assert(!hidden.visible && hidden.surface === 'graphite' && !hidden.sliderIsTabStop && hidden.effectTabStops.length === 0,
+    `${label}: hidden palette stays out of the Tab order`, JSON.stringify(hidden))
+
+  await page.locator('.footer-social-links a').last().evaluate((element) => element.focus({ preventScroll: true }))
   await exposePalette(page)
-  const secondReveal = await readPaletteRovingState(page)
-  assert(secondReveal.selected === 'cobalt' && secondReveal.tabStops.join() === 'cobalt',
-    `${label}: second reveal keeps one Tab stop on the changed selection`, JSON.stringify(secondReveal))
   await page.keyboard.press('Tab')
+  const effectEntry = await readPaletteFocusState(page)
+  assert(effectEntry.focusedEffect === 'fade',
+    `${label}: Tab enters the palette on the selected effect`, JSON.stringify(effectEntry))
   await page.keyboard.press('Tab')
-  const secondEntry = await readPaletteRovingState(page)
-  assert(secondEntry.focused === 'cobalt' && secondEntry.tabStops.join() === 'cobalt',
-    `${label}: the second reveal reaches its selected swatch after the effects`, JSON.stringify(secondEntry))
+  const sliderEntry = await readPaletteFocusState(page)
+  assert(sliderEntry.sliderIsFocused, `${label}: the next Tab reaches the color slider`, JSON.stringify(sliderEntry))
 
-  await page.locator('[data-surface-option="graphite"]').click()
-  await page.waitForFunction(() => document.documentElement.dataset.surface === 'graphite')
-  await page.locator('[data-surface-option="graphite"]').evaluate((element) => element.blur())
-  await page.evaluate(() => {
-    document.body.scrollTop = 0
-    document.body.dispatchEvent(new Event('scroll'))
-  })
-  await page.waitForFunction(() => document.querySelector('[data-floating-surface-palette]').dataset.visible === 'false')
+  await page.evaluate(() => document.activeElement.blur())
+  await hidePalette(page)
+  const hiddenAgain = await readPaletteFocusState(page)
+  assert(!hiddenAgain.sliderIsTabStop && hiddenAgain.effectTabStops.length === 0,
+    `${label}: palette leaves the Tab order when it hides again`, JSON.stringify(hiddenAgain))
+}
+
+async function dragColorSlider(page, progress) {
+  const box = await page.locator('[data-color-slider]').boundingBox()
+  const thumb = box.width
+  const x = box.x + box.width / 2
+  const start = await page.locator('[data-color-slider-thumb]').boundingBox()
+  await page.mouse.move(x, start.y + start.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(x, box.y + thumb / 2 + progress * (box.height - thumb), { steps: 6 })
+  await page.mouse.up()
+}
+
+async function checkColorSlider(page, label) {
+  await exposePalette(page)
+  await page.evaluate(() => Promise.all(document.querySelector('[data-floating-surface-palette]').getAnimations().map((animation) => animation.finished)))
+  const read = () => page.evaluate(() => ({
+    value: document.querySelector('[data-color-slider] input').value,
+    surface: document.documentElement.dataset.surface,
+    background: getComputedStyle(document.documentElement).getPropertyValue('--demo-page-bg').trim(),
+    caption: document.querySelector('[data-palette-caption]').textContent,
+    captionState: document.querySelector('[data-palette-caption]').dataset.state,
+  }))
+  await dragColorSlider(page, 104 / 360)
+  const preset = await read()
+  assert(preset.value === '100' && preset.surface === 'cobalt', `${label}: dragging near a preset snaps to it`, JSON.stringify(preset))
+  assert(preset.captionState === 'open' && preset.caption === 'Cobalt and amber', `${label}: the caption names the chosen colors`, JSON.stringify(preset))
+  await dragColorSlider(page, 150 / 360)
+  const blend = await read()
+  assert(blend.background !== preset.background && blend.caption !== preset.caption, `${label}: positions between presets get their own colors`, JSON.stringify(blend))
+  await page.waitForFunction(() => !document.querySelector('[data-palette-caption]').dataset.state, null, { timeout: 4000 })
+  await dragColorSlider(page, 0)
+  await hidePalette(page)
 }
 
 async function readPageState(page) {
@@ -195,30 +202,15 @@ async function readPageState(page) {
 
 async function runInteractions(page, label) {
   await exposePalette(page)
-  await page.locator('[data-surface-option="graphite"]').focus()
+  await page.locator('[data-color-slider] input').focus()
   await page.keyboard.press('ArrowRight')
-  await page.waitForTimeout(180)
-  const keyboardSurface = await page.evaluate(() => ({
-    surface: document.documentElement.dataset.surface,
-    cobaltChecked: document.querySelector('[data-surface-option="cobalt"]')?.getAttribute('aria-checked'),
-    tabStops: Array.from(document.querySelectorAll('[data-surface-option]')).filter((button) => button.tabIndex === 0).map((button) => button.dataset.surfaceOption),
-    focused: document.activeElement?.dataset.surfaceOption,
-  }))
-  assert(
-    keyboardSurface.surface === 'cobalt' && keyboardSurface.cobaltChecked === 'true',
-    `${label}: surface radio keyboard navigation updates theme`,
-    JSON.stringify(keyboardSurface),
-  )
-  assert(keyboardSurface.tabStops.join() === 'cobalt' && keyboardSurface.focused === 'cobalt', `${label}: selected surface is the only palette Tab stop`, JSON.stringify(keyboardSurface))
-  const focusStyle = await page.evaluate(() => {
-    const button = document.activeElement
-    const focused = { outline: getComputedStyle(button).outlineStyle, shadow: getComputedStyle(button).boxShadow }
-    button.blur()
-    const restingShadow = getComputedStyle(button).boxShadow
-    button.focus()
-    return { ...focused, restingShadow }
+  const keyboardColor = await page.evaluate(() => {
+    const slider = document.querySelector('[data-color-slider] input')
+    return { value: slider.value, name: slider.getAttribute('aria-valuetext') }
   })
-  assert(focusStyle.outline !== 'none' || focusStyle.shadow !== focusStyle.restingShadow, `${label}: keyboard focus is visible on the surface picker`, JSON.stringify(focusStyle))
+  assert(keyboardColor.value === '5' && keyboardColor.name.startsWith('Graphite and'), `${label}: arrow keys move the color slider without snapping back`, JSON.stringify(keyboardColor))
+  const focusOutline = await page.evaluate(() => getComputedStyle(document.querySelector('[data-color-slider-thumb]')).outlineStyle)
+  assert(focusOutline !== 'none', `${label}: keyboard focus is visible on the color slider`, focusOutline)
 
   await page.locator('.rail-card', { hasText: 'Dim' }).focus()
   await page.keyboard.press('Enter')
@@ -518,7 +510,8 @@ async function checkAdvancedEffects(page, label) {
     element.scrollLeft = (element.scrollWidth - element.clientWidth) / 2
     return [element.scrollTop, element.scrollLeft]
   })
-  for (const [mode, faded, blurred] of [['Blur', false, true], ['Both', true, true], ['Fade', true, false]]) {
+  const readout = page.locator('[data-fade-option-label]')
+  for (const [mode, faded, blurred, code] of [['Blur', false, true, 'fade-blur'], ['Both', true, true, 'fade fade-blur'], ['Fade', true, false, 'fade']]) {
     await controls.getByText(mode, { exact: true }).click()
     await page.waitForFunction(({ faded, blurred }) => {
       const style = getComputedStyle(document.querySelector('[data-demo="type-specimen"]').parentElement)
@@ -528,10 +521,10 @@ async function checkAdvancedEffects(page, label) {
     }, { faded, blurred }, { timeout: 3000 })
     const state = await specimen.evaluate((element) => ({
       position: [element.scrollTop, element.scrollLeft],
-      classes: [...element.parentElement.classList].filter((name) => name === 'fade' || (name.startsWith('fade-') && name !== 'fade-blur-frame')).join(' '),
+      classes: [...element.parentElement.classList],
     }))
     assert(state.position.every((value, index) => Math.abs(value - position[index]) <= 1), `${label}: advanced ${mode} preserves both scroll axes`, state)
-    assert(await page.locator('[data-fade-option-label]').getAttribute('aria-label') === state.classes, `${label}: advanced ${mode} readout matches the active utilities`)
+    assert(await readout.getAttribute('aria-label') === code && code.split(' ').every((name) => state.classes.includes(name)), `${label}: advanced ${mode} readout shows the active effect classes`, state)
     assert(await strength.isDisabled() === !blurred, `${label}: strength is available only with blur`)
   }
   await controls.locator('input[value="fade"]').focus()
@@ -544,6 +537,7 @@ async function checkAdvancedEffects(page, label) {
     await page.waitForFunction(pixels => document.querySelector('[data-blur-strength-value]').textContent === `${pixels}px`, pixels)
     const strengthState = await specimen.evaluate((element) => ({ kept: window.demoPageMarker === true, configuration: element.parentElement.dataset.blurConfig, strength: getComputedStyle(element.parentElement).getPropertyValue('--tw-band-strength').trim() }))
     assert(strengthState.kept && strengthState.strength === `${pixels}px` && strengthState.configuration.startsWith(`standard-${pixels}-`), `${label}: strength applies without reloading`, JSON.stringify(strengthState))
+    assert(await readout.getAttribute('aria-label') === `strength: ${pixels}`, `${label}: the readout shows the strength setting`)
     assert(await controls.locator('input[value="blur"]').isChecked(), `${label}: changing strength preserves the selected effect`)
   }
   const progressiveSwitch = page.locator('[data-blur-progressive-switch]')
@@ -650,7 +644,7 @@ async function smokePage(browser, options) {
     )
   }
   assert(state.verticalRows >= 5, `${label}: vertical list rendered`, String(state.verticalRows))
-  assert(state.advancedLabel === 'fade fade-travel-lg', `${label}: advanced controls initialize class readout`, state.advancedLabel)
+  assert(state.advancedLabel === 'fade', `${label}: advanced controls initialize class readout`, state.advancedLabel)
   assert(state.edgePressed === 'true,true,true,true', `${label}: all edge toggles initialize on`, state.edgePressed)
   assert(state.advancedScrollLeft === 100 && state.advancedScrollTop === 100, `${label}: advanced content starts scrolled 100px on both axes`, `${state.advancedScrollLeft},${state.advancedScrollTop}`)
   assert(state.easedLine && state.scrollAwareThumb && state.composableTokens >= 3, `${label}: key animated graphics rendered`)
@@ -675,7 +669,7 @@ async function smokePage(browser, options) {
   assert(/transform/.test(state.movingWillChange.railCard), `${label}: rail cards are composited`, state.movingWillChange.railCard)
   assert(/transform/.test(state.movingWillChange.easedLine), `${label}: eased line is composited`, state.movingWillChange.easedLine)
   assert(/opacity/.test(state.movingWillChange.token), `${label}: composable tokens expose compositor hints`, state.movingWillChange.token)
-  if (checkKeyboard) await checkSurfacePickerRovingTab(page, label)
+  if (checkKeyboard) await checkPaletteTabOrder(page, label)
 
   // Drive the scroll-linked wave field and confirm it morphs. Set scrollTop
   // directly (the most portable scroll primitive) and dispatch the `scroll`
@@ -721,9 +715,9 @@ async function smokePage(browser, options) {
   await page.waitForTimeout(120)
 
   await checkTouchHoverInert(page, label, assert)
-  await checkTouchSurfacePickerIsSteady(page, label, assert)
 
   if (checkKeyboard) {
+    await checkColorSlider(page, label)
     await runInteractions(page, label)
     await checkInstallCopy(page, label)
   }
@@ -788,16 +782,6 @@ try {
       checkRailInset: false,
       checkKeyboard: false,
     })
-    for (const [engine, label] of [[browser, 'Chromium'], [webkitBrowser, 'WebKit']]) {
-      await checkSurfacePickerMotion(engine, `${baseUrl}/tw-fade`, {
-        label: `${label} theme picker at 30 fps`,
-        slowFrames: true,
-      }, { assert, exposePalette })
-      await checkSurfacePickerMotion(engine, `${baseUrl}/tw-fade`, {
-        label: `${label} theme picker without Motion`,
-        motionUnavailable: true,
-      }, { assert, exposePalette })
-    }
   })
   }
 } finally {
@@ -813,4 +797,4 @@ if (failures.length) {
   process.exit(1)
 }
 
-console.log(previewUrl ? 'PASS  local Chromium and WebKit desktop controls, keyboard, scrolling, and pixels' : 'PASS  source HTTP, exported, mobile, WebKit iPhone, reduced-motion, keyboard, accessibility, compositing, and theme-picker Motion checks')
+console.log(previewUrl ? 'PASS  local Chromium and WebKit desktop controls, keyboard, scrolling, and pixels' : 'PASS  source HTTP, exported, mobile, WebKit iPhone, reduced-motion, keyboard, accessibility, compositing, and color slider checks')

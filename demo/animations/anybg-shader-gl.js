@@ -1,9 +1,17 @@
-// Normalize arbitrary CSS color strings (including oklch / display-p3) to [0..1] sRGB.
+const ANYBG_COLOR_SPACE =
+  "drawingBufferColorSpace" in (globalThis.WebGLRenderingContext?.prototype ?? {})
+    ? "display-p3"
+    : "srgb";
+
+// Returns CSS colors as [0..1] channels in ANYBG_COLOR_SPACE.
 function createAnybgColorReader() {
   const colorCanvas = document.createElement("canvas");
   colorCanvas.width = 1;
   colorCanvas.height = 1;
-  const colorCtx = colorCanvas.getContext("2d", { willReadFrequently: true });
+  const colorCtx = colorCanvas.getContext("2d", {
+    willReadFrequently: true,
+    colorSpace: ANYBG_COLOR_SPACE,
+  });
 
   return (property, fallback) => {
     if (!colorCtx) return [0.5, 0.5, 0.5];
@@ -15,7 +23,8 @@ function createAnybgColorReader() {
     colorCtx.fillStyle = fallback;
     colorCtx.fillStyle = value;
     colorCtx.fillRect(0, 0, 1, 1);
-    const data = colorCtx.getImageData(0, 0, 1, 1).data;
+    const data = colorCtx.getImageData(0, 0, 1, 1, { colorSpace: ANYBG_COLOR_SPACE })
+      .data;
     return [data[0] / 255, data[1] / 255, data[2] / 255];
   };
 }
@@ -23,6 +32,36 @@ function createAnybgColorReader() {
 function parseAnybgTransformScale(transform) {
   const match = transform?.match(/scale\(\s*([0-9.+-eE]+)/);
   return match ? Number(match[1]) || 1 : 1;
+}
+
+const ANYBG_STROKE_STEPS = 28;
+
+// Records how far along its stroke each point sits, as a gray level, so the
+// shader can draw the lines in. Each stroke is painted as short dashes that get
+// lighter: first wide, to give the line's soft edge a value too, then exact.
+function paintAnybgStrokeProgress(context, paths, scale) {
+  const strokes = paths.flatMap(({ d, width }) =>
+    d.split(/(?=M)/).filter((part) => part.trim()).map((part) => {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      element.setAttribute("d", part);
+      return { path: new Path2D(part), length: element.getTotalLength(), width };
+    }),
+  );
+  context.lineCap = "butt";
+  for (const margin of [1.4, 0]) {
+    for (const { path, length, width } of strokes) {
+      const dash = length / ANYBG_STROKE_STEPS;
+      context.lineWidth = (width + margin) / scale;
+      // The extra length hides the seam between neighboring dashes.
+      context.setLineDash([dash * 1.1, length * 2]);
+      for (let step = 0; step < ANYBG_STROKE_STEPS; step++) {
+        const level = Math.round(((step + 0.5) / ANYBG_STROKE_STEPS) * 255);
+        context.strokeStyle = `rgb(${level} ${level} ${level})`;
+        context.lineDashOffset = -step * dash;
+        context.stroke(path);
+      }
+    }
+  }
 }
 
 function bakeAnybgPatternTexture(stage, gl, key, texSize) {
@@ -51,49 +90,59 @@ function bakeAnybgPatternTexture(stage, gl, key, texSize) {
   const aspectW = Math.max(1, Math.min(1536, Math.round(rawW * aspectScale)));
   const aspectH = Math.max(1, Math.min(1536, Math.round(rawH * aspectScale)));
 
-  const bakeLayerToChannel = (layerName) => {
-    const matching = pathEls.filter(
-      (el) => (el.dataset.layer || "primary") === layerName,
-    );
-    if (matching.length === 0) return null;
+  const strokeWidthOf = (el, layerName) =>
+    Number(el.dataset.bakeWidth) || (layerName === "filigree" ? 0.9 : 1.45);
 
+  const bakeLayer = (paint) => {
     const aspectCanvas = document.createElement("canvas");
     aspectCanvas.width = aspectW;
     aspectCanvas.height = aspectH;
-    const aspectCtx = aspectCanvas.getContext("2d");
-    if (!aspectCtx) return null;
-
-    aspectCtx.scale(aspectW / rawW, aspectH / rawH);
-    aspectCtx.fillStyle = "#ffffff";
-    aspectCtx.strokeStyle = "#ffffff";
-    aspectCtx.lineCap = "round";
-    aspectCtx.lineJoin = "round";
-
-    for (const el of matching) {
-      const path2d = new Path2D(el.getAttribute("d"));
-      if (layerName === "fill") {
-        aspectCtx.fill(path2d, el.getAttribute("fill-rule") || "nonzero");
-      } else {
-        const defaultWidth = layerName === "filigree" ? 0.9 : 1.45;
-        const bakeWidth = Number(el.dataset.bakeWidth) || defaultWidth;
-        aspectCtx.lineWidth = bakeWidth / scale;
-        aspectCtx.stroke(path2d);
-      }
-    }
-
     const potCanvas = document.createElement("canvas");
     potCanvas.width = texW;
     potCanvas.height = texH;
+    const aspectCtx = aspectCanvas.getContext("2d");
     const potCtx = potCanvas.getContext("2d");
-    if (!potCtx) return null;
+    if (!aspectCtx || !potCtx) return null;
+
+    aspectCtx.scale(aspectW / rawW, aspectH / rawH);
+    aspectCtx.lineCap = "round";
+    aspectCtx.lineJoin = "round";
+    paint(aspectCtx);
     potCtx.drawImage(aspectCanvas, 0, 0, texW, texH);
     return potCtx.getImageData(0, 0, texW, texH).data;
   };
 
-  const primaryPixels = bakeLayerToChannel("primary");
-  const filigreePixels = bakeLayerToChannel("filigree");
-  const fillPixels = bakeLayerToChannel("fill");
+  const bakeCoverage = (layerName) => {
+    const matching = pathEls.filter(
+      (el) => (el.dataset.layer || "primary") === layerName,
+    );
+    if (matching.length === 0) return null;
+    return bakeLayer((context) => {
+      for (const el of matching) {
+        const path2d = new Path2D(el.getAttribute("d"));
+        if (layerName === "fill") {
+          context.fill(path2d, el.getAttribute("fill-rule") || "nonzero");
+        } else {
+          context.lineWidth = strokeWidthOf(el, layerName) / scale;
+          context.stroke(path2d);
+        }
+      }
+    });
+  };
+
+  const primaryPixels = bakeCoverage("primary");
+  const filigreePixels = bakeCoverage("filigree");
+  const fillPixels = bakeCoverage("fill");
   if (!primaryPixels && !filigreePixels && !fillPixels) return null;
+
+  const strokeProgress = bakeLayer((context) => {
+    const paths = ["filigree", "primary"].flatMap((layerName) =>
+      pathEls
+        .filter((el) => (el.dataset.layer || "primary") === layerName)
+        .map((el) => ({ d: el.getAttribute("d"), width: strokeWidthOf(el, layerName) })),
+    );
+    paintAnybgStrokeProgress(context, paths, scale);
+  });
 
   const count = texW * texH;
   const packed = new Uint8Array(count * 4);
@@ -102,7 +151,7 @@ function bakeAnybgPatternTexture(stage, gl, key, texSize) {
     packed[idx] = primaryPixels ? primaryPixels[idx + 3] : 0;
     packed[idx + 1] = filigreePixels ? filigreePixels[idx + 3] : 0;
     packed[idx + 2] = fillPixels ? fillPixels[idx + 3] : 0;
-    packed[idx + 3] = 255;
+    packed[idx + 3] = strokeProgress ? strokeProgress[idx] : 0;
   }
 
   const texture = gl.createTexture();
@@ -161,6 +210,7 @@ function createAnybgProgram(gl, vsSource, fsSource) {
   }
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
+  gl.bindAttribLocation(program, 0, "aPos");
   gl.linkProgram(program);
   gl.deleteShader(vs);
   gl.deleteShader(fs);
@@ -193,4 +243,49 @@ function createAnybgFluidTexture(gl, simW, simH, bytes) {
     bytes,
   );
   return texture;
+}
+
+function readAnybgUniforms(gl, program) {
+  const uniforms = {};
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < count; i++) {
+    const { name } = gl.getActiveUniform(program, i);
+    uniforms[name] = gl.getUniformLocation(program, name);
+  }
+  return uniforms;
+}
+
+// Half-float targets keep the stretched colors free of banding. 8-bit works
+// where they are missing.
+function createAnybgFieldTarget(gl) {
+  const halfFloat = gl.getExtension("OES_texture_half_float");
+  const canUseHalfFloat =
+    halfFloat &&
+    gl.getExtension("OES_texture_half_float_linear") &&
+    gl.getExtension("EXT_color_buffer_half_float");
+  const texture = gl.createTexture();
+  const framebuffer = gl.createFramebuffer();
+  if (!texture || !framebuffer) return null;
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+
+  let type = canUseHalfFloat ? halfFloat.HALF_FLOAT_OES : gl.UNSIGNED_BYTE;
+  const resize = (width, height) => {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, type, null);
+  };
+  resize(1, 1);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+    type = gl.UNSIGNED_BYTE;
+    resize(1, 1);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { texture, framebuffer, resize };
 }

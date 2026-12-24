@@ -16,18 +16,6 @@
     initial-value: 1;
 }
 
-@property --surface-button-scale {
-    syntax: "<number>";
-    inherits: false;
-    initial-value: 1;
-}
-
-@property --surface-swatch-scale {
-    syntax: "<number>";
-    inherits: true;
-    initial-value: 0.54;
-}
-
 @property --swatch-scale {
     syntax: "<number>";
     inherits: false;
@@ -303,8 +291,14 @@
     white-space: nowrap;
 }
 
+.fade-option-note {
+    color: var(--demo-text-subtle);
+    white-space: nowrap;
+}
+
 .fade-option-label-scroller {
     display: flex;
+    gap: 0.75rem;
     flex: 1 1 0;
     align-self: stretch;
     align-items: flex-end;
@@ -315,15 +309,5 @@
 
 .fade-option-label-scroller::-webkit-scrollbar {
     display: none;
-}
-
-/* Torph renders each morph segment as a [torph-item] span. Entering segments get a
-   brief accent flash that decays over the long color transition. */
-.fade-option-label [torph-item] {
-    transition: color 1800ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.fade-option-label [torph-item].is-flashing {
-    color: var(--demo-accent-text-strong);
 }
 

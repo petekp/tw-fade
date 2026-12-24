@@ -16,12 +16,16 @@
     --color-neutral-950: oklch(14.5% 0 0);
     --spacing: 0.25rem;
     --container-6xl: 72rem;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
     --text-base: 1rem;
     --text-base--line-height: calc(1.5 / 1);
     --text-lg: 1.125rem;
     --text-lg--line-height: calc(1.75 / 1.125);
     --text-xl: 1.25rem;
     --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
     --font-weight-normal: 400;
     --font-weight-medium: 500;
     --radius-md: 0.375rem;
@@ -2500,6 +2504,9 @@
   .mt-2 {
     margin-top: calc(var(--spacing) * 2);
   }
+  .mt-10 {
+    margin-top: calc(var(--spacing) * 10);
+  }
   .mt-11 {
     margin-top: calc(var(--spacing) * 11);
   }
@@ -2676,6 +2683,9 @@
       margin-block-start: calc(4.5rem * var(--tw-space-y-reverse));
       margin-block-end: calc(4.5rem * calc(1 - var(--tw-space-y-reverse)));
     }
+  }
+  .gap-x-4 {
+    column-gap: calc(var(--spacing) * 4);
   }
   .overflow-auto {
     overflow: auto;
@@ -4641,6 +4651,10 @@
   .font-mono {
     font-family: var(--font-mono);
   }
+  .text-2xl {
+    font-size: var(--text-2xl);
+    line-height: var(--tw-leading, var(--text-2xl--line-height));
+  }
   .text-base {
     font-size: var(--text-base);
     line-height: var(--tw-leading, var(--text-base--line-height));
@@ -4648,6 +4662,10 @@
   .text-lg {
     font-size: var(--text-lg);
     line-height: var(--tw-leading, var(--text-lg--line-height));
+  }
+  .text-sm {
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
   }
   .text-\[0\.9375rem\] {
     font-size: 0.9375rem;
@@ -4773,11 +4791,11 @@
   .fade-size-x-\[24\%\] {
     --tw-fade-size-x: 24%;
   }
+  .fade-size-y-\[16\%\] {
+    --tw-fade-size-y: 16%;
+  }
   .fade-size-y-\[24\%\] {
     --tw-fade-size-y: 24%;
-  }
-  .fade-size-y-\[48\%\] {
-    --tw-fade-size-y: 48%;
   }
   .fade-travel-2xl {
     --tw-fade-travel: var(--fade-travel-2xl);
@@ -4830,6 +4848,11 @@
       justify-content: space-between;
     }
   }
+  .sm\:gap-x-6 {
+    @media (width >= 40rem) {
+      column-gap: calc(var(--spacing) * 6);
+    }
+  }
   .sm\:px-6 {
     @media (width >= 40rem) {
       padding-inline: calc(var(--spacing) * 6);
@@ -4839,6 +4862,11 @@
     @media (width >= 40rem) {
       font-size: var(--text-xl);
       line-height: var(--tw-leading, var(--text-xl--line-height));
+    }
+  }
+  .sm\:text-\[1\.875rem\] {
+    @media (width >= 40rem) {
+      font-size: 1.875rem;
     }
   }
   .lg\:grid-cols-2 {

@@ -31,38 +31,28 @@ function syncEdgeGradientDepth(depthIndex) {
   }
 }
 
-function setFadeOptionLabel(utilityClasses) {
-  const fullClassName = utilityClasses.join(" ");
-
-  const isFirstRender = !fadeOptionMorph;
-  if (isFirstRender) {
-    fadeOptionMorph = new window.Torph.TextMorph({
-      element: fadeOptionLabel,
-      onAnimationComplete: clearFadeOptionFlash,
-      onAnimationCancel: clearFadeOptionFlash,
-    });
-  }
-  const previousParts = new Set(fadeOptionLabel.querySelectorAll("[torph-item]"));
-  fadeOptionMorph.update(fullClassName);
-  fadeOptionLabel.setAttribute("aria-label", fullClassName);
-
-  if (isFirstRender) return;
-  // Torph builds the spans for entering segments synchronously in update(), so
-  // anything not present beforehand is a part of the class string that changed.
-  const enteringParts = [
-    ...fadeOptionLabel.querySelectorAll("[torph-item]:not([torph-exiting])"),
-  ].filter((part) => !previousParts.has(part));
-  // Entering segments fade in from zero opacity, so the accent holds until the
-  // morph settles (or is interrupted) and only then starts its slow decay.
-  for (const part of enteringParts) {
-    part.classList.add("is-flashing");
-  }
+function describeEdges(fadeClasses, blurClasses) {
+  if (fadeClasses.length + blurClasses.length === 0) return { code: "", note: "no edges selected" };
+  const hasBoth = fadeClasses.length > 0 && blurClasses.length > 0;
+  if (hasBoth && fadeClasses.length > 1)
+    return { code: fadeClasses.join(" "), note: "plus the matching fade-blur classes" };
+  return { code: [...fadeClasses, ...blurClasses].join(" "), note: "" };
 }
 
-function clearFadeOptionFlash() {
-  for (const part of fadeOptionLabel.querySelectorAll(".is-flashing")) {
-    part.classList.remove("is-flashing");
-  }
+// Shows the code for the control that changed last. One control can change
+// several entries, so they are listed with the most relevant first.
+function showLatestCode(entries) {
+  const changed = Object.keys(entries).find(
+    (key) => entries[key].code !== latestCodeEntries?.[key].code,
+  );
+  const isFirstRun = !latestCodeEntries;
+  latestCodeEntries = entries;
+  const entry = isFirstRun ? entries.edges : entries[changed];
+  if (!entry) return;
+  fadeOptionMorph ??= createFadeEdgeMorph(fadeOptionLabel);
+  fadeOptionMorph.update(entry.code);
+  fadeOptionLabel.setAttribute("aria-label", entry.code);
+  fadeOptionNote.textContent = entry.note;
 }
 
 function setFadeControls() {
@@ -93,10 +83,8 @@ function setFadeControls() {
     return button?.getAttribute("aria-pressed") === "true";
   });
   const hasBlur = blurSupported && effectState.blur;
-  const edgeClasses = [
-    ...(effectState.fade ? edgeUtilities(activeEdges) : []),
-    ...(hasBlur ? edgeUtilities(activeEdges, "fade-blur") : []),
-  ];
+  const fadeClasses = effectState.fade ? edgeUtilities(activeEdges) : [];
+  const blurClasses = hasBlur ? edgeUtilities(activeEdges, "fade-blur") : [];
   const strengthIndex = Math.min(
     blurStrengths.length - 1,
     Math.max(0, Number(blurStrengthSlider?.value ?? 1)),
@@ -104,7 +92,8 @@ function setFadeControls() {
   const strength = blurStrengths[strengthIndex];
   const travelClass = nextTravel.default ? null : nextTravel.className;
   const utilityClasses = [
-    ...edgeClasses,
+    ...fadeClasses,
+    ...blurClasses,
     travelClass,
   ].filter(Boolean);
 
@@ -117,7 +106,16 @@ function setFadeControls() {
   const blurProfile = effectState.progressive ? "progressive" : "standard";
   fadeFrame.dataset.blurConfig = `${blurProfile}-${strength.pixels}-${Math.round(nextSize.fraction * 100)}`;
   for (const frame of exampleFrames) frame.dataset.blurConfig = blurProfile;
-  setFadeOptionLabel(utilityClasses);
+  showLatestCode({
+    direction: { code: `dir="${fadeFrame.dir || "ltr"}"`, note: "" },
+    edges: describeEdges(fadeClasses, blurClasses),
+    travel: { code: nextTravel.className, note: "" },
+    size: hasBlur
+      ? { code: `size: ${nextSize.fraction}`, note: "blur setting" }
+      : { code: `fade-size-[${nextSize.value}]`, note: "" },
+    strength: { code: `strength: ${strength.pixels}`, note: "blur setting" },
+    progressive: { code: `progressive: ${effectState.progressive}`, note: "blur setting" },
+  });
   if (blurStrengthSlider && blurStrengthValue) {
     blurStrengthSlider.disabled = !hasBlur;
     blurStrengthValue.textContent = strength.value;
@@ -140,13 +138,8 @@ function setFloatingPaletteVisible(nextVisible) {
   if (!nextVisible) hidePaletteTooltip();
   floatingSurfacePalette.dataset.visible = String(nextVisible);
   floatingSurfacePalette.setAttribute("aria-hidden", String(!nextVisible));
-  for (const control of floatingSurfacePalette.querySelectorAll(
-    '[data-surface-option], input[name="example-effect"], input[name="example-progressive"]',
-  )) {
-    const isFocusable = control.matches("[data-surface-option]")
-      ? control.getAttribute("aria-checked") === "true"
-      : !control.disabled;
-    control.tabIndex = nextVisible && isFocusable ? 0 : -1;
+  for (const control of floatingSurfacePalette.querySelectorAll("input")) {
+    control.tabIndex = nextVisible && !control.disabled ? 0 : -1;
   }
 }
 

@@ -1,14 +1,23 @@
 <div
                     class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
                 >
-                    <div>
-                        <h2
-                            id="any-bg-title"
-                            class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
-                        >
-                            Works on any background
-                        </h2>
-                    </div>
+                    <h2 id="any-bg-title" class="sr-only">
+                        Works on any background
+                    </h2>
+                    <fieldset
+                        class="technique-switch ml-4 flex select-none flex-wrap gap-x-4 text-2xl font-medium leading-9 sm:gap-x-6 sm:text-[1.875rem]"
+                        data-anybg-technique
+                    >
+                        <legend class="sr-only">Fade technique</legend>
+                        <label>
+                            <input class="sr-only" type="radio" name="anybg-technique" value="tw-fade" autocomplete="off" checked />
+                            tw-fade
+                        </label>
+                        <label>
+                            <input class="sr-only" type="radio" name="anybg-technique" value="overlay" autocomplete="off" />
+                            Gradient overlay
+                        </label>
+                    </fieldset>
                     <!-- Pattern selector — swaps the background lattice. Each
                          swatch previews the shared <pattern> def by id; the JS
                          (demo-controls) points the stage rect at the chosen
