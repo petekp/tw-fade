@@ -1532,7 +1532,7 @@ function createAnybgFluidSolver(simW = 128, simH = 64) {
   };
 }
 const ANYBG_EFFECTS_GLSL = `
-    // 0: Seigaiha — Fluid-Advected Bioluminescent Tidal Caustics
+    // 1: Seigaiha — Fluid-Advected Bioluminescent Tidal Caustics
     vec4 evalSeigaiha(
       sampler2D tex,
       vec2 tileSize,
@@ -1585,8 +1585,8 @@ const ANYBG_EFFECTS_GLSL = `
       );
     }
 
-    // 1: Asanoha — Fluid-Refracted 6-Fold Prism Interference
-    vec4 evalAsanoha(
+    // 2: Guilloché — Engine-Turned Silver Chatoyance
+    vec4 evalGuilloche(
       sampler2D tex,
       vec2 tileSize,
       vec2 cssPos,
@@ -1602,36 +1602,27 @@ const ANYBG_EFFECTS_GLSL = `
       vec3 cSecond,
       vec3 cSpecular
     ) {
-      float mask = samplePatternMask(tex, cssPos, tileSize);
-      float t = uTime * 0.27;
-      vec2 sp = p * 1.10 + vec2(uScroll * 0.00065, 0.0) - vel * 0.20 + gradH * 0.21;
+      vec3 layers = samplePatternLayers(tex, cssPos + gradH * 2.4, tileSize);
+      float t = uTime * 0.25;
+      vec2 sp = p * 1.06 + vec2(uScroll * 0.00065, 0.0) - vel * 0.18;
 
-      vec2 d0 = vec2(1.0, 0.0);
-      vec2 d1 = vec2(0.5, 0.8660254);
-      vec2 d2 = vec2(-0.5, 0.8660254);
+      float aniso = sin(sp.x * 5.0 + gradH.x * 4.5 + sin(sp.y * 3.2 - t * 1.2) * 1.4 - t * 1.45);
+      float sweep = cos(sp.x * 3.1 - sp.y * 6.4 + h * 1.8 + t * 1.15);
+      float glint = 0.5 + 0.5 * sin((aniso * 1.35 + sweep * 1.15) * 1.25);
+      float satin = 0.5 + 0.5 * cos(sp.y * 9.5 + aniso * 1.8 - t * 0.9);
 
-      float w0 = sin(dot(sp, d0) * 6.2 - t * 1.45 + 0.65 * sin(sp.y * 2.2 + t) + h * 1.65);
-      float w1 = sin(dot(sp, d1) * 6.2 + t * 1.20 + 0.65 * cos(sp.x * 2.2 - t) - h * 1.40);
-      float w2 = sin(dot(sp, d2) * 6.2 - t * 1.35 + dot(vel, d2) * 1.45);
-      float latticeWave = (w0 + w1 + w2) / 3.0;
+      float slopeGlow = clamp(length(gradH) * 1.1, 0.0, 1.0);
+      float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.48, 0.0, 1.0);
+      float energy = pow(clamp(glint * 0.68 + satin * 0.32, 0.0, 1.0), 1.42) * 0.78 + wake * 0.54;
+      float phase = 0.44 * glint + 0.26 * satin + 0.10 * t + 0.16 * dye + 0.14 * h;
 
-      vec2 prismA = vec2(cos(t * 0.62), sin(t * 0.48) * 0.48) * 0.64;
-      vec2 prismB = vec2(-cos(t * 0.45), -sin(t * 0.58) * 0.48) * 0.60;
-      float rA = length(p - prismA);
-      float rB = length(p - prismB);
-      float facet = 0.5 + 0.5 * sin(rA * 8.5 - rB * 7.0 + latticeWave * 2.6 - t * 1.5 + h * 1.75);
-
-      float slopeGlow = clamp(length(gradH) * 1.05, 0.0, 1.0);
-      float beam = 0.5 + 0.5 * latticeWave;
-      float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.46, 0.0, 1.0);
-      float energy = pow(clamp(beam * 0.58 + facet * 0.42, 0.0, 1.0), 1.55) * 0.76 + wake * 0.54;
-      float phase = 0.36 * latticeWave + 0.40 * facet + 0.11 * t + 0.17 * dye + 0.14 * h;
-
-      return chiaroscuroStroke(
-        mask,
+      return chiaroscuroLayered(
+        layers,
         phase,
         energy,
-        (w0 - w2) + dot(gradH, d1) * 1.30,
+        (aniso - sweep) + (vel.x - vel.y) * 0.9,
+        0.92,
+        0.0,
         p,
         cDeep,
         cMidA,
@@ -1641,8 +1632,8 @@ const ANYBG_EFFECTS_GLSL = `
       );
     }
 
-    // 2: Star8cross — Fluid-Swirled 8-Fold Zellige Mandala Spirals
-    vec4 evalStar8cross(
+    // 3: Strapwork — Woven Bronze Damascus Oil-Film Ribbons
+    vec4 evalStrapwork(
       sampler2D tex,
       vec2 tileSize,
       vec2 cssPos,
@@ -1658,61 +1649,7 @@ const ANYBG_EFFECTS_GLSL = `
       vec3 cSecond,
       vec3 cSpecular
     ) {
-      float mask = samplePatternMask(tex, cssPos, tileSize);
-      float t = uTime * 0.26;
-      vec2 sp = p * 0.92 + vec2(uScroll * 0.0006, 0.0) - vel * 0.18;
-
-      vec2 poleA = vec2(sin(t * 0.42) * 0.34, cos(t * 0.35) * 0.16);
-      vec2 poleB = vec2(-sin(t * 0.38) * 0.32, -cos(t * 0.44) * 0.14);
-      vec2 dA = sp - poleA;
-      vec2 dB = sp - poleB;
-      float radA = length(dA);
-      float radB = length(dB);
-      float angA = atan(dA.y, dA.x) + h * 0.23;
-      float angB = atan(dB.y, dB.x) - h * 0.20;
-
-      float spiralA = sin(8.0 * angA + radA * 11.0 - t * 2.0);
-      float spiralB = sin(8.0 * angB - radB * 9.5 + t * 1.75);
-      float rings = sin((radA + radB) * 12.5 - t * 2.2 + h * 2.15);
-      float mandala = 0.5 + 0.5 * sin((spiralA + spiralB) * 1.25 + rings * 0.85);
-
-      float slopeGlow = clamp(length(gradH) * 1.05, 0.0, 1.0);
-      float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.46, 0.0, 1.0);
-      float energy = pow(clamp(mandala, 0.0, 1.0), 1.55) * 0.76 + 0.12 * (0.5 + 0.5 * rings) + wake * 0.54;
-      float phase = 0.42 * mandala + 0.26 * (0.5 + 0.5 * rings) + 0.11 * t + 0.12 * (angA / TAU) + 0.17 * dye;
-
-      return chiaroscuroStroke(
-        mask,
-        phase,
-        energy,
-        (spiralA - spiralB) + length(vel) * 0.85,
-        p,
-        cDeep,
-        cMidA,
-        cPrimary,
-        cSecond,
-        cSpecular
-      );
-    }
-
-    // 3: Hexweave — Fluid-Driven Serpentine Mercury Oil-Film Ribbons
-    vec4 evalHexweave(
-      sampler2D tex,
-      vec2 tileSize,
-      vec2 cssPos,
-      vec2 uv,
-      vec2 p,
-      float h,
-      vec2 vel,
-      float dye,
-      vec2 gradH,
-      vec3 cDeep,
-      vec3 cMidA,
-      vec3 cPrimary,
-      vec3 cSecond,
-      vec3 cSpecular
-    ) {
-      float mask = samplePatternMask(tex, cssPos, tileSize);
+      vec3 layers = samplePatternLayers(tex, cssPos, tileSize);
       float t = uTime * 0.27;
       vec2 sp = p * 1.02 + vec2(uScroll * 0.00065, 0.0) - vel * 0.22 + gradH * 0.18;
 
@@ -1731,11 +1668,118 @@ const ANYBG_EFFECTS_GLSL = `
       float energy = pow(clamp(ribbon * 0.65 + film * 0.35, 0.0, 1.0), 1.5) * 0.74 + wake * 0.54;
       float phase = 0.50 * film + 0.26 * n2 + 0.11 * t + 0.17 * dye + 0.13 * h;
 
-      return chiaroscuroStroke(
-        mask,
+      return chiaroscuroLayered(
+        layers,
         phase,
         energy,
         (n1 - n2) + (vel.x + vel.y) * 0.80,
+        0.82,
+        0.0,
+        p,
+        cDeep,
+        cMidA,
+        cPrimary,
+        cSecond,
+        cSpecular
+      );
+    }
+
+    // 0: Shippō — Cloisonné Enamel & 4-Fold Crystalline Prism Interference
+    vec4 evalShippo(
+      sampler2D tex,
+      vec2 tileSize,
+      vec2 cssPos,
+      vec2 uv,
+      vec2 p,
+      float h,
+      vec2 vel,
+      float dye,
+      vec2 gradH,
+      vec3 cDeep,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond,
+      vec3 cSpecular
+    ) {
+      vec3 layers = samplePatternLayers(tex, cssPos, tileSize);
+      float t = uTime * 0.27;
+      vec2 sp = p * 1.08 + vec2(uScroll * 0.00065, 0.0) - vel * 0.20 + gradH * 0.20;
+
+      vec2 d0 = vec2(1.0, 0.0);
+      vec2 d1 = vec2(0.0, 1.0);
+      vec2 d2 = vec2(0.70710678, 0.70710678);
+      vec2 d3 = vec2(-0.70710678, 0.70710678);
+
+      float w0 = sin(dot(sp, d0) * 6.0 - t * 1.35 + 0.55 * sin(sp.y * 2.4 + t) + h * 1.55);
+      float w1 = sin(dot(sp, d1) * 6.0 + t * 1.15 + 0.55 * cos(sp.x * 2.4 - t) - h * 1.35);
+      float w2 = sin(dot(sp, d2) * 5.6 - t * 1.25 + dot(vel, d2) * 1.40);
+      float w3 = sin(dot(sp, d3) * 5.6 + t * 1.10 - dot(vel, d3) * 1.35);
+      float latticeWave = (w0 + w1 + w2 + w3) * 0.25;
+
+      vec2 prismA = vec2(cos(t * 0.58), sin(t * 0.44) * 0.48) * 0.62;
+      vec2 prismB = vec2(-cos(t * 0.42), -sin(t * 0.54) * 0.48) * 0.58;
+      float facet = 0.5 + 0.5 * sin(length(p - prismA) * 8.2 - length(p - prismB) * 6.8 + latticeWave * 2.4 - t * 1.4 + h * 1.7);
+
+      float slopeGlow = clamp(length(gradH) * 1.05, 0.0, 1.0);
+      float beam = 0.5 + 0.5 * latticeWave;
+      float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.46, 0.0, 1.0);
+      float energy = pow(clamp(beam * 0.55 + facet * 0.45, 0.0, 1.0), 1.52) * 0.76 + wake * 0.54;
+      float phase = 0.36 * latticeWave + 0.40 * facet + 0.11 * t + 0.17 * dye + 0.14 * h;
+
+      return chiaroscuroLayered(
+        layers,
+        phase,
+        energy,
+        (w2 - w3) + dot(gradH, d0 + d1) * 1.15,
+        0.88,
+        0.12,
+        p,
+        cDeep,
+        cMidA,
+        cPrimary,
+        cSecond,
+        cSpecular
+      );
+    }
+
+    // 4: Contours — Liquid Cartographic Isobars
+    vec4 evalContours(
+      sampler2D tex,
+      vec2 tileSize,
+      vec2 cssPos,
+      vec2 uv,
+      vec2 p,
+      float h,
+      vec2 vel,
+      float dye,
+      vec2 gradH,
+      vec3 cDeep,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond,
+      vec3 cSpecular
+    ) {
+      vec3 layers = samplePatternLayers(tex, cssPos + gradH * 5.5, tileSize);
+      float t = uTime * 0.24;
+      vec2 sp = p * 1.02 + vec2(uScroll * 0.00062, 0.0) - vel * 0.22;
+
+      float ridgeA = fbm(sp * 1.45 + vec2(t * 0.18, -t * 0.14) + vel * 0.25);
+      float ridgeB = fbm(sp * 1.85 + ridgeA * 1.6 + vec2(-t * 0.16, t * 0.20) + gradH * 0.45);
+      float isobarWave = 0.5 + 0.5 * sin(ridgeB * 10.5 - t * 1.45 + h * 2.1);
+      float crest = 0.5 + 0.5 * cos((sp.x * 2.4 - sp.y * 2.9) + ridgeA * 4.2 + t * 0.85);
+
+      float slopeGlow = clamp(length(gradH) * 1.1, 0.0, 1.0);
+      float wake = clamp(dye * 0.58 + abs(h) * 0.38 + slopeGlow * 0.48, 0.0, 1.0);
+      float energy = pow(clamp(isobarWave * 0.62 + crest * 0.38, 0.0, 1.0), 1.46) * 0.76 + wake * 0.56;
+      float phase = 0.46 * ridgeB + 0.28 * isobarWave + 0.10 * t + 0.16 * dye + 0.15 * h;
+
+      return chiaroscuroLayered(
+        layers,
+        phase,
+        energy,
+        (ridgeA - ridgeB) + (vel.x - vel.y) * 0.9,
+        0.80,
+        0.08,
         p,
         cDeep,
         cMidA,
@@ -1762,10 +1806,11 @@ const ANYBG_EFFECTS_GLSL = `
       vec3 cSecond,
       vec3 cSpecular
     ) {
-      if (id == 0) return evalSeigaiha(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
-      if (id == 1) return evalAsanoha(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
-      if (id == 2) return evalStar8cross(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
-      return evalHexweave(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      if (id == 0) return evalShippo(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      if (id == 1) return evalSeigaiha(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      if (id == 2) return evalGuilloche(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      if (id == 3) return evalStrapwork(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
+      return evalContours(tex, tileSize, cssPos, uv, p, h, vel, dye, gradH, cDeep, cMidA, cPrimary, cSecond, cSpecular);
     }
 `;
 const ANYBG_VERTEX_SOURCE = `
@@ -1849,6 +1894,35 @@ const ANYBG_FRAGMENT_SOURCE = `
       return smoothstep(0.05, 0.72, rawMask);
     }
 
+    vec3 samplePatternLayers(sampler2D tex, vec2 cssPos, vec2 tileSize) {
+      vec2 tileUV = cssPos / tileSize;
+      vec3 raw = texture2D(tex, tileUV).rgb;
+      return vec3(
+        smoothstep(0.05, 0.72, raw.r),
+        smoothstep(0.04, 0.68, raw.g),
+        clamp(raw.b, 0.0, 1.0)
+      );
+    }
+
+    vec3 sampleIridescentPalette(
+      float phase,
+      float iridescence,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond
+    ) {
+      float s = fract(phase);
+      vec3 iridescent;
+      if (s < 0.3333) {
+        iridescent = mix(cMidA, cPrimary, s * 3.0);
+      } else if (s < 0.6667) {
+        iridescent = mix(cPrimary, cSecond, (s - 0.3333) * 3.0);
+      } else {
+        iridescent = mix(cSecond, cMidA, (s - 0.6667) * 3.0);
+      }
+      return mix(iridescent, hueShift(iridescent, iridescence * 0.34), 0.36);
+    }
+
     vec4 chiaroscuroStroke(
       float mask,
       float phase,
@@ -1862,16 +1936,7 @@ const ANYBG_FRAGMENT_SOURCE = `
       vec3 cSpecular
     ) {
       float e = clamp(energy, 0.0, 1.0);
-      float s = fract(phase);
-      vec3 iridescent;
-      if (s < 0.3333) {
-        iridescent = mix(cMidA, cPrimary, s * 3.0);
-      } else if (s < 0.6667) {
-        iridescent = mix(cPrimary, cSecond, (s - 0.3333) * 3.0);
-      } else {
-        iridescent = mix(cSecond, cMidA, (s - 0.6667) * 3.0);
-      }
-      iridescent = mix(iridescent, hueShift(iridescent, iridescence * 0.34), 0.36);
+      vec3 iridescent = sampleIridescentPalette(phase, iridescence, cMidA, cPrimary, cSecond);
 
       vec3 col = mix(cDeep, iridescent, smoothstep(0.04, 0.60, e));
       col = mix(col, cSpecular, pow(e, 2.75) * 0.76);
@@ -1880,6 +1945,55 @@ const ANYBG_FRAGMENT_SOURCE = `
       float centerQuiet = 1.0 - 0.14 * exp(-pow(p.y * 3.4, 2.0)) * exp(-pow(p.x * 1.4, 2.0));
       float strokeAlpha = mix(0.24, 0.98, smoothstep(0.02, 0.84, e)) * centerQuiet;
       return vec4(col, mask * strokeAlpha);
+    }
+
+    vec4 chiaroscuroLayered(
+      vec3 layers,
+      float phase,
+      float energy,
+      float iridescence,
+      float filigreeBoost,
+      float fillOpacity,
+      vec2 p,
+      vec3 cDeep,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond,
+      vec3 cSpecular
+    ) {
+      float e = clamp(energy, 0.0, 1.0);
+      float centerQuiet = 1.0 - 0.14 * exp(-pow(p.y * 3.4, 2.0)) * exp(-pow(p.x * 1.4, 2.0));
+      float fillCenterQuiet = 1.0 - 0.35 * exp(-pow(p.y * 3.0, 2.0)) * exp(-pow(p.x * 1.3, 2.0));
+
+      // Layer 1: subtle translucent jewel/enamel fill (B channel)
+      vec3 fillIridescent = sampleIridescentPalette(phase + 0.32, iridescence * 0.75, cMidA, cPrimary, cSecond);
+      vec3 fillCol = mix(cDeep, fillIridescent, smoothstep(0.10, 0.85, e) * 0.72);
+      float fillA = layers.b * fillOpacity * mix(0.35, 1.0, e) * fillCenterQuiet;
+
+      // Layer 2: secondary filigree engraving (G channel, phase-shifted & softer specular)
+      vec3 filIridescent = sampleIridescentPalette(phase + 0.17, iridescence * 0.9, cMidA, cPrimary, cSecond);
+      vec3 filCol = mix(cDeep, filIridescent, smoothstep(0.05, 0.64, e));
+      filCol = mix(filCol, cSpecular, pow(e, 3.0) * 0.45);
+      float filA = layers.g * mix(0.16, 0.78, smoothstep(0.04, 0.86, e)) * filigreeBoost * centerQuiet;
+
+      // Layer 3: primary structural ribs (R channel, full chiaroscuro & crisp specular)
+      vec3 priIridescent = sampleIridescentPalette(phase, iridescence, cMidA, cPrimary, cSecond);
+      vec3 priCol = mix(cDeep, priIridescent, smoothstep(0.04, 0.60, e));
+      priCol = mix(priCol, cSpecular, pow(e, 2.75) * 0.78);
+      float priA = layers.r * mix(0.26, 0.98, smoothstep(0.02, 0.84, e)) * centerQuiet;
+
+      // Source-over composite in premultiplied space: fill -> filigree -> primary
+      vec3 accumRgb = fillCol * fillA;
+      float accumA = fillA;
+
+      accumRgb = filCol * filA + accumRgb * (1.0 - filA);
+      accumA = filA + accumA * (1.0 - filA);
+
+      accumRgb = priCol * priA + accumRgb * (1.0 - priA);
+      accumA = priA + accumA * (1.0 - priA);
+
+      vec3 straightRgb = accumRgb / max(accumA, 0.0001);
+      return vec4(clamp(straightRgb, 0.0, 1.0), clamp(accumA, 0.0, 1.0));
     }
 
 ${ANYBG_EFFECTS_GLSL}
@@ -1973,9 +2087,14 @@ function parseAnybgTransformScale(transform) {
 
 function bakeAnybgPatternTexture(stage, gl, key, texSize) {
   const patternEl = stage.querySelector(`#anybg-${key}`);
-  const pathEl = patternEl?.querySelector("path");
-  const d = pathEl?.getAttribute("d");
-  if (!patternEl || !d || typeof Path2D !== "function") return null;
+  const pathEls = patternEl
+    ? Array.from(patternEl.querySelectorAll("path")).filter((el) =>
+        el.getAttribute("d"),
+      )
+    : [];
+  if (!patternEl || pathEls.length === 0 || typeof Path2D !== "function") {
+    return null;
+  }
 
   const rawW = Number(patternEl.getAttribute("width")) || 64;
   const rawH = Number(patternEl.getAttribute("height")) || 64;
@@ -1983,42 +2102,66 @@ function bakeAnybgPatternTexture(stage, gl, key, texSize) {
     patternEl.getAttribute("patternTransform"),
   );
   const tileSize = [rawW * scale, rawH * scale];
-
-  // Step 1: Draw the path once onto an exact-aspect offscreen canvas to match SVG clipping.
-  const aspectScale = 512 / Math.max(rawW, rawH);
-  const aspectW = Math.max(1, Math.round(rawW * aspectScale));
-  const aspectH = Math.max(1, Math.round(rawH * aspectScale));
-  const aspectCanvas = document.createElement("canvas");
-  aspectCanvas.width = aspectW;
-  aspectCanvas.height = aspectH;
-  const aspectCtx = aspectCanvas.getContext("2d");
-  if (!aspectCtx) return null;
-
-  aspectCtx.scale(aspectW / rawW, aspectH / rawH);
-  aspectCtx.strokeStyle = "#ffffff";
-  aspectCtx.lineWidth = 1.45 / scale;
-  aspectCtx.lineCap = "round";
-  aspectCtx.lineJoin = "round";
-  aspectCtx.stroke(new Path2D(d));
-
-  // Step 2: Resample to power-of-two dimensions for WebGL1 REPEAT + mipmaps.
   const [texW, texH] = texSize || [512, 512];
-  const potCanvas = document.createElement("canvas");
-  potCanvas.width = texW;
-  potCanvas.height = texH;
-  const potCtx = potCanvas.getContext("2d");
-  if (!potCtx) return null;
-  potCtx.drawImage(aspectCanvas, 0, 0, texW, texH);
 
-  const pixels = potCtx.getImageData(0, 0, texW, texH).data;
+  // Step 1: Oversample each layer onto an exact-aspect offscreen canvas so
+  // strokes stay crisp across non-square tiles and anti-aliasing survives mipmaps.
+  const targetRes = Math.max(512, texW, texH);
+  const aspectScale = Math.min(targetRes, 1536) / Math.max(rawW, rawH);
+  const aspectW = Math.max(1, Math.min(1536, Math.round(rawW * aspectScale)));
+  const aspectH = Math.max(1, Math.min(1536, Math.round(rawH * aspectScale)));
+
+  const bakeLayerToChannel = (layerName) => {
+    const matching = pathEls.filter(
+      (el) => (el.dataset.layer || "primary") === layerName,
+    );
+    if (matching.length === 0) return null;
+
+    const aspectCanvas = document.createElement("canvas");
+    aspectCanvas.width = aspectW;
+    aspectCanvas.height = aspectH;
+    const aspectCtx = aspectCanvas.getContext("2d");
+    if (!aspectCtx) return null;
+
+    aspectCtx.scale(aspectW / rawW, aspectH / rawH);
+    aspectCtx.fillStyle = "#ffffff";
+    aspectCtx.strokeStyle = "#ffffff";
+    aspectCtx.lineCap = "round";
+    aspectCtx.lineJoin = "round";
+
+    for (const el of matching) {
+      const path2d = new Path2D(el.getAttribute("d"));
+      if (layerName === "fill") {
+        aspectCtx.fill(path2d, el.getAttribute("fill-rule") || "nonzero");
+      } else {
+        const defaultWidth = layerName === "filigree" ? 0.9 : 1.45;
+        const bakeWidth = Number(el.dataset.bakeWidth) || defaultWidth;
+        aspectCtx.lineWidth = bakeWidth / scale;
+        aspectCtx.stroke(path2d);
+      }
+    }
+
+    const potCanvas = document.createElement("canvas");
+    potCanvas.width = texW;
+    potCanvas.height = texH;
+    const potCtx = potCanvas.getContext("2d");
+    if (!potCtx) return null;
+    potCtx.drawImage(aspectCanvas, 0, 0, texW, texH);
+    return potCtx.getImageData(0, 0, texW, texH).data;
+  };
+
+  const primaryPixels = bakeLayerToChannel("primary");
+  const filigreePixels = bakeLayerToChannel("filigree");
+  const fillPixels = bakeLayerToChannel("fill");
+  if (!primaryPixels && !filigreePixels && !fillPixels) return null;
+
   const count = texW * texH;
   const packed = new Uint8Array(count * 4);
   for (let i = 0; i < count; i++) {
     const idx = i * 4;
-    const a = pixels[idx + 3];
-    packed[idx] = a;
-    packed[idx + 1] = a;
-    packed[idx + 2] = a;
+    packed[idx] = primaryPixels ? primaryPixels[idx + 3] : 0;
+    packed[idx + 1] = filigreePixels ? filigreePixels[idx + 3] : 0;
+    packed[idx + 2] = fillPixels ? fillPixels[idx + 3] : 0;
     packed[idx + 3] = 255;
   }
 
@@ -2117,12 +2260,19 @@ function initAnybgShader() {
   const rail = stage?.querySelector('[data-demo="anybg"]');
   if (!stage || !canvas) return;
 
-  const patternOrder = ["seigaiha", "asanoha", "star8cross", "hexweave"];
+  const patternOrder = [
+    "shippo",
+    "seigaiha",
+    "guilloche",
+    "strapwork",
+    "contours",
+  ];
   const patternTexSizes = {
+    shippo: [512, 512],
     seigaiha: [512, 256],
-    asanoha: [256, 512],
-    star8cross: [512, 512],
-    hexweave: [256, 512],
+    guilloche: [1024, 1024],
+    strapwork: [512, 512],
+    contours: [1024, 1024],
   };
 
   const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -2147,7 +2297,7 @@ function initAnybgShader() {
     patternOrder.indexOf(
       stage.parentElement
         ?.querySelector('[data-anybg-picker] [aria-checked="true"]')
-        ?.getAttribute("data-anybg-pattern") || "seigaiha",
+        ?.getAttribute("data-anybg-pattern") || "shippo",
     ),
   );
   let targetIndex = currentIndex;

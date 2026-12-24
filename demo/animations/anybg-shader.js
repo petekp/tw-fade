@@ -4,12 +4,19 @@ function initAnybgShader() {
   const rail = stage?.querySelector('[data-demo="anybg"]');
   if (!stage || !canvas) return;
 
-  const patternOrder = ["seigaiha", "asanoha", "star8cross", "hexweave"];
+  const patternOrder = [
+    "shippo",
+    "seigaiha",
+    "guilloche",
+    "strapwork",
+    "contours",
+  ];
   const patternTexSizes = {
+    shippo: [512, 512],
     seigaiha: [512, 256],
-    asanoha: [256, 512],
-    star8cross: [512, 512],
-    hexweave: [256, 512],
+    guilloche: [1024, 1024],
+    strapwork: [512, 512],
+    contours: [1024, 1024],
   };
 
   const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -34,7 +41,7 @@ function initAnybgShader() {
     patternOrder.indexOf(
       stage.parentElement
         ?.querySelector('[data-anybg-picker] [aria-checked="true"]')
-        ?.getAttribute("data-anybg-pattern") || "seigaiha",
+        ?.getAttribute("data-anybg-pattern") || "shippo",
     ),
   );
   let targetIndex = currentIndex;

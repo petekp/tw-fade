@@ -79,6 +79,35 @@ const ANYBG_FRAGMENT_SOURCE = `
       return smoothstep(0.05, 0.72, rawMask);
     }
 
+    vec3 samplePatternLayers(sampler2D tex, vec2 cssPos, vec2 tileSize) {
+      vec2 tileUV = cssPos / tileSize;
+      vec3 raw = texture2D(tex, tileUV).rgb;
+      return vec3(
+        smoothstep(0.05, 0.72, raw.r),
+        smoothstep(0.04, 0.68, raw.g),
+        clamp(raw.b, 0.0, 1.0)
+      );
+    }
+
+    vec3 sampleIridescentPalette(
+      float phase,
+      float iridescence,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond
+    ) {
+      float s = fract(phase);
+      vec3 iridescent;
+      if (s < 0.3333) {
+        iridescent = mix(cMidA, cPrimary, s * 3.0);
+      } else if (s < 0.6667) {
+        iridescent = mix(cPrimary, cSecond, (s - 0.3333) * 3.0);
+      } else {
+        iridescent = mix(cSecond, cMidA, (s - 0.6667) * 3.0);
+      }
+      return mix(iridescent, hueShift(iridescent, iridescence * 0.34), 0.36);
+    }
+
     vec4 chiaroscuroStroke(
       float mask,
       float phase,
@@ -92,16 +121,7 @@ const ANYBG_FRAGMENT_SOURCE = `
       vec3 cSpecular
     ) {
       float e = clamp(energy, 0.0, 1.0);
-      float s = fract(phase);
-      vec3 iridescent;
-      if (s < 0.3333) {
-        iridescent = mix(cMidA, cPrimary, s * 3.0);
-      } else if (s < 0.6667) {
-        iridescent = mix(cPrimary, cSecond, (s - 0.3333) * 3.0);
-      } else {
-        iridescent = mix(cSecond, cMidA, (s - 0.6667) * 3.0);
-      }
-      iridescent = mix(iridescent, hueShift(iridescent, iridescence * 0.34), 0.36);
+      vec3 iridescent = sampleIridescentPalette(phase, iridescence, cMidA, cPrimary, cSecond);
 
       vec3 col = mix(cDeep, iridescent, smoothstep(0.04, 0.60, e));
       col = mix(col, cSpecular, pow(e, 2.75) * 0.76);
@@ -110,6 +130,55 @@ const ANYBG_FRAGMENT_SOURCE = `
       float centerQuiet = 1.0 - 0.14 * exp(-pow(p.y * 3.4, 2.0)) * exp(-pow(p.x * 1.4, 2.0));
       float strokeAlpha = mix(0.24, 0.98, smoothstep(0.02, 0.84, e)) * centerQuiet;
       return vec4(col, mask * strokeAlpha);
+    }
+
+    vec4 chiaroscuroLayered(
+      vec3 layers,
+      float phase,
+      float energy,
+      float iridescence,
+      float filigreeBoost,
+      float fillOpacity,
+      vec2 p,
+      vec3 cDeep,
+      vec3 cMidA,
+      vec3 cPrimary,
+      vec3 cSecond,
+      vec3 cSpecular
+    ) {
+      float e = clamp(energy, 0.0, 1.0);
+      float centerQuiet = 1.0 - 0.14 * exp(-pow(p.y * 3.4, 2.0)) * exp(-pow(p.x * 1.4, 2.0));
+      float fillCenterQuiet = 1.0 - 0.35 * exp(-pow(p.y * 3.0, 2.0)) * exp(-pow(p.x * 1.3, 2.0));
+
+      // Layer 1: subtle translucent jewel/enamel fill (B channel)
+      vec3 fillIridescent = sampleIridescentPalette(phase + 0.32, iridescence * 0.75, cMidA, cPrimary, cSecond);
+      vec3 fillCol = mix(cDeep, fillIridescent, smoothstep(0.10, 0.85, e) * 0.72);
+      float fillA = layers.b * fillOpacity * mix(0.35, 1.0, e) * fillCenterQuiet;
+
+      // Layer 2: secondary filigree engraving (G channel, phase-shifted & softer specular)
+      vec3 filIridescent = sampleIridescentPalette(phase + 0.17, iridescence * 0.9, cMidA, cPrimary, cSecond);
+      vec3 filCol = mix(cDeep, filIridescent, smoothstep(0.05, 0.64, e));
+      filCol = mix(filCol, cSpecular, pow(e, 3.0) * 0.45);
+      float filA = layers.g * mix(0.16, 0.78, smoothstep(0.04, 0.86, e)) * filigreeBoost * centerQuiet;
+
+      // Layer 3: primary structural ribs (R channel, full chiaroscuro & crisp specular)
+      vec3 priIridescent = sampleIridescentPalette(phase, iridescence, cMidA, cPrimary, cSecond);
+      vec3 priCol = mix(cDeep, priIridescent, smoothstep(0.04, 0.60, e));
+      priCol = mix(priCol, cSpecular, pow(e, 2.75) * 0.78);
+      float priA = layers.r * mix(0.26, 0.98, smoothstep(0.02, 0.84, e)) * centerQuiet;
+
+      // Source-over composite in premultiplied space: fill -> filigree -> primary
+      vec3 accumRgb = fillCol * fillA;
+      float accumA = fillA;
+
+      accumRgb = filCol * filA + accumRgb * (1.0 - filA);
+      accumA = filA + accumA * (1.0 - filA);
+
+      accumRgb = priCol * priA + accumRgb * (1.0 - priA);
+      accumA = priA + accumA * (1.0 - priA);
+
+      vec3 straightRgb = accumRgb / max(accumA, 0.0001);
+      return vec4(clamp(straightRgb, 0.0, 1.0), clamp(accumA, 0.0, 1.0));
     }
 
 ${ANYBG_EFFECTS_GLSL}

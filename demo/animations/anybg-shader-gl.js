@@ -27,9 +27,14 @@ function parseAnybgTransformScale(transform) {
 
 function bakeAnybgPatternTexture(stage, gl, key, texSize) {
   const patternEl = stage.querySelector(`#anybg-${key}`);
-  const pathEl = patternEl?.querySelector("path");
-  const d = pathEl?.getAttribute("d");
-  if (!patternEl || !d || typeof Path2D !== "function") return null;
+  const pathEls = patternEl
+    ? Array.from(patternEl.querySelectorAll("path")).filter((el) =>
+        el.getAttribute("d"),
+      )
+    : [];
+  if (!patternEl || pathEls.length === 0 || typeof Path2D !== "function") {
+    return null;
+  }
 
   const rawW = Number(patternEl.getAttribute("width")) || 64;
   const rawH = Number(patternEl.getAttribute("height")) || 64;
@@ -37,42 +42,66 @@ function bakeAnybgPatternTexture(stage, gl, key, texSize) {
     patternEl.getAttribute("patternTransform"),
   );
   const tileSize = [rawW * scale, rawH * scale];
-
-  // Step 1: Draw the path once onto an exact-aspect offscreen canvas to match SVG clipping.
-  const aspectScale = 512 / Math.max(rawW, rawH);
-  const aspectW = Math.max(1, Math.round(rawW * aspectScale));
-  const aspectH = Math.max(1, Math.round(rawH * aspectScale));
-  const aspectCanvas = document.createElement("canvas");
-  aspectCanvas.width = aspectW;
-  aspectCanvas.height = aspectH;
-  const aspectCtx = aspectCanvas.getContext("2d");
-  if (!aspectCtx) return null;
-
-  aspectCtx.scale(aspectW / rawW, aspectH / rawH);
-  aspectCtx.strokeStyle = "#ffffff";
-  aspectCtx.lineWidth = 1.45 / scale;
-  aspectCtx.lineCap = "round";
-  aspectCtx.lineJoin = "round";
-  aspectCtx.stroke(new Path2D(d));
-
-  // Step 2: Resample to power-of-two dimensions for WebGL1 REPEAT + mipmaps.
   const [texW, texH] = texSize || [512, 512];
-  const potCanvas = document.createElement("canvas");
-  potCanvas.width = texW;
-  potCanvas.height = texH;
-  const potCtx = potCanvas.getContext("2d");
-  if (!potCtx) return null;
-  potCtx.drawImage(aspectCanvas, 0, 0, texW, texH);
 
-  const pixels = potCtx.getImageData(0, 0, texW, texH).data;
+  // Step 1: Oversample each layer onto an exact-aspect offscreen canvas so
+  // strokes stay crisp across non-square tiles and anti-aliasing survives mipmaps.
+  const targetRes = Math.max(512, texW, texH);
+  const aspectScale = Math.min(targetRes, 1536) / Math.max(rawW, rawH);
+  const aspectW = Math.max(1, Math.min(1536, Math.round(rawW * aspectScale)));
+  const aspectH = Math.max(1, Math.min(1536, Math.round(rawH * aspectScale)));
+
+  const bakeLayerToChannel = (layerName) => {
+    const matching = pathEls.filter(
+      (el) => (el.dataset.layer || "primary") === layerName,
+    );
+    if (matching.length === 0) return null;
+
+    const aspectCanvas = document.createElement("canvas");
+    aspectCanvas.width = aspectW;
+    aspectCanvas.height = aspectH;
+    const aspectCtx = aspectCanvas.getContext("2d");
+    if (!aspectCtx) return null;
+
+    aspectCtx.scale(aspectW / rawW, aspectH / rawH);
+    aspectCtx.fillStyle = "#ffffff";
+    aspectCtx.strokeStyle = "#ffffff";
+    aspectCtx.lineCap = "round";
+    aspectCtx.lineJoin = "round";
+
+    for (const el of matching) {
+      const path2d = new Path2D(el.getAttribute("d"));
+      if (layerName === "fill") {
+        aspectCtx.fill(path2d, el.getAttribute("fill-rule") || "nonzero");
+      } else {
+        const defaultWidth = layerName === "filigree" ? 0.9 : 1.45;
+        const bakeWidth = Number(el.dataset.bakeWidth) || defaultWidth;
+        aspectCtx.lineWidth = bakeWidth / scale;
+        aspectCtx.stroke(path2d);
+      }
+    }
+
+    const potCanvas = document.createElement("canvas");
+    potCanvas.width = texW;
+    potCanvas.height = texH;
+    const potCtx = potCanvas.getContext("2d");
+    if (!potCtx) return null;
+    potCtx.drawImage(aspectCanvas, 0, 0, texW, texH);
+    return potCtx.getImageData(0, 0, texW, texH).data;
+  };
+
+  const primaryPixels = bakeLayerToChannel("primary");
+  const filigreePixels = bakeLayerToChannel("filigree");
+  const fillPixels = bakeLayerToChannel("fill");
+  if (!primaryPixels && !filigreePixels && !fillPixels) return null;
+
   const count = texW * texH;
   const packed = new Uint8Array(count * 4);
   for (let i = 0; i < count; i++) {
     const idx = i * 4;
-    const a = pixels[idx + 3];
-    packed[idx] = a;
-    packed[idx + 1] = a;
-    packed[idx + 2] = a;
+    packed[idx] = primaryPixels ? primaryPixels[idx + 3] : 0;
+    packed[idx + 1] = filigreePixels ? filigreePixels[idx + 3] : 0;
+    packed[idx + 2] = fillPixels ? fillPixels[idx + 3] : 0;
     packed[idx + 3] = 255;
   }
 
