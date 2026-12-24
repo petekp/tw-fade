@@ -7,14 +7,12 @@ function initAnybgShader() {
   const patternOrder = [
     "shippo",
     "seigaiha",
-    "guilloche",
     "strapwork",
     "contours",
   ];
   const patternTexSizes = {
     shippo: [512, 512],
     seigaiha: [512, 256],
-    guilloche: [1024, 1024],
     strapwork: [512, 512],
     contours: [1024, 1024],
   };
@@ -23,7 +21,6 @@ function initAnybgShader() {
   const patternStyles = {
     shippo: [0.88, 0.12, 0],
     seigaiha: [0, 0, 0],
-    guilloche: [0.92, 0, 2.4],
     strapwork: [0.82, 0, 0],
     contours: [0.8, 0.08, 5.5],
   };

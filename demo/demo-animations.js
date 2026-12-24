@@ -1561,25 +1561,7 @@ const ANYBG_EFFECTS_GLSL = `
       return vec3(phase, energy, (c1 - c2) + (vel.x - vel.y) * 0.95);
     }
 
-    // 2: Guilloché — Engine-Turned Silver Chatoyance
-    vec3 fieldGuilloche(vec2 p, float h, vec2 vel, float dye, vec2 gradH) {
-      float t = uTime * 0.25;
-      vec2 sp = p * 1.06 + vec2(uScroll * 0.00065, 0.0) - vel * 0.18;
-
-      float aniso = sin(sp.x * 5.0 + gradH.x * 4.5 + sin(sp.y * 3.2 - t * 1.2) * 1.4 - t * 1.45);
-      float sweep = cos(sp.x * 3.1 - sp.y * 6.4 + h * 1.8 + t * 1.15);
-      float glint = 0.5 + 0.5 * sin((aniso * 1.35 + sweep * 1.15) * 1.25);
-      float satin = 0.5 + 0.5 * cos(sp.y * 9.5 + aniso * 1.8 - t * 0.9);
-
-      float slopeGlow = clamp(length(gradH) * 1.1, 0.0, 1.0);
-      float wake = clamp(dye * 0.56 + abs(h) * 0.36 + slopeGlow * 0.48, 0.0, 1.0);
-      float energy = pow(clamp(glint * 0.68 + satin * 0.32, 0.0, 1.0), 1.42) * 0.78 + wake * 0.54;
-      float phase = 0.44 * glint + 0.26 * satin + 0.16 * dye + 0.14 * h;
-
-      return vec3(phase, energy, (aniso - sweep) + (vel.x - vel.y) * 0.9);
-    }
-
-    // 3: Strapwork — Woven Bronze Damascus Oil-Film Ribbons
+    // 2: Strapwork — Woven Bronze Damascus Oil-Film Ribbons
     vec3 fieldStrapwork(vec2 p, float h, vec2 vel, float dye, vec2 gradH) {
       float t = uTime * 0.27;
       vec2 sp = p * 1.02 + vec2(uScroll * 0.00065, 0.0) - vel * 0.22 + gradH * 0.18;
@@ -1631,7 +1613,7 @@ const ANYBG_EFFECTS_GLSL = `
       return vec3(phase, energy, (w2 - w3) + dot(gradH, d0 + d1) * 1.15);
     }
 
-    // 4: Contours — Liquid Cartographic Isobars
+    // 3: Contours — Liquid Cartographic Isobars
     vec3 fieldContours(vec2 p, float h, vec2 vel, float dye, vec2 gradH) {
       float t = uTime * 0.24;
       vec2 sp = p * 1.02 + vec2(uScroll * 0.00062, 0.0) - vel * 0.22;
@@ -1652,8 +1634,7 @@ const ANYBG_EFFECTS_GLSL = `
     vec3 patternField(int id, vec2 p, float h, vec2 vel, float dye, vec2 gradH) {
       if (id == 0) return fieldShippo(p, h, vel, dye, gradH);
       if (id == 1) return fieldSeigaiha(p, h, vel, dye, gradH);
-      if (id == 2) return fieldGuilloche(p, h, vel, dye, gradH);
-      if (id == 3) return fieldStrapwork(p, h, vel, dye, gradH);
+      if (id == 2) return fieldStrapwork(p, h, vel, dye, gradH);
       return fieldContours(p, h, vel, dye, gradH);
     }
 `;
@@ -2225,14 +2206,12 @@ function initAnybgShader() {
   const patternOrder = [
     "shippo",
     "seigaiha",
-    "guilloche",
     "strapwork",
     "contours",
   ];
   const patternTexSizes = {
     shippo: [512, 512],
     seigaiha: [512, 256],
-    guilloche: [1024, 1024],
     strapwork: [512, 512],
     contours: [1024, 1024],
   };
@@ -2241,7 +2220,6 @@ function initAnybgShader() {
   const patternStyles = {
     shippo: [0.88, 0.12, 0],
     seigaiha: [0, 0, 0],
-    guilloche: [0.92, 0, 2.4],
     strapwork: [0.82, 0, 0],
     contours: [0.8, 0.08, 5.5],
   };

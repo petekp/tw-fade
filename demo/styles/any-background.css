@@ -16,7 +16,7 @@
 }
 
 /* World pattern lattice — fine accent line-work in an SVG <pattern>, swappable
-   via the selector top-right (shippo, seigaiha, guilloche, strapwork, contours). Only the strokes
+   via the selector top-right (shippo, seigaiha, strapwork, contours). Only the strokes
    are opaque; the motif interiors and the gaps stay transparent, so the page
    shows straight through. It sits behind the rail (the words dissolve over it via
    the rail's own fade-x).
