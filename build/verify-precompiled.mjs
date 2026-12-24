@@ -50,7 +50,6 @@ const html = `<!doctype html>
     .compact-content { flex: none; width: 760px; height: 40px; background: repeating-linear-gradient(90deg, #fff 0 12px, #111 12px 24px); }
     .compact-solid { flex: none; width: 760px; height: 20px; background: #257cc8; }
     .disable-filter::before, .disable-filter::after, .disable-filter > .fade-blur-layer, .disable-filter > .fade-blur-layer::before, .disable-filter > .fade-blur-layer::after, .disable-filter > .fade-blur-scroll::before, .disable-filter > .fade-blur-scroll::after { content: none !important; display: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-    .disable-inner > .fade-blur-scroll::before, .disable-inner > .fade-blur-scroll::after { content: none !important; display: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   </style>
 </head>
 <body>
@@ -67,6 +66,11 @@ const html = `<!doctype html>
     </div>
     <div id="vprog-frame" class="card fade-blur-frame fade-travel-lg author-animated">
       <div id="vprog" class="vscroll fade-blur-scroll fade-y fade-blur-vprog" tabindex="0">
+        <div class="vcontent"></div>
+      </div>
+    </div>
+    <div class="card fade-blur-frame fade-blur-mask fade-y">
+      <div id="masked-card" class="vscroll fade-blur-scroll fade-blur-y" tabindex="0">
         <div class="vcontent"></div>
       </div>
     </div>
@@ -353,45 +357,85 @@ try {
   );
   assert.ok(matchedTopBandDelta.max <= 1, `matched solid top blur band has no uniform drift (${matchedTopBandDelta.max})`);
 
-  // Verify 2-div progressive with fade-y + fade-travel-lg + author animation on frame:
+  // Verify Option A1 zero-DOM 2-layer progressive with fade-y + fade-travel-lg + author animation on frame:
   // 1) author animation stays intact, 2) fade-travel-lg propagates to both blur and opacity,
-  // 3) scroller does not become a containing block, 4) inner bands stay pinned at edges after scroll.
+  // 3) scroller has zero pseudos (no Backdrop Root trap), 4) frame ::before/::after hold 2-layer dual masks,
+  // 5) real edge blur renders at t=0.5 while center stays sharp.
   const vprogCheck = await page.locator("#vprog").evaluate((el) => {
     const frame = el.parentElement;
+    const fb = getComputedStyle(frame, "::before");
+    const fa = getComputedStyle(frame, "::after");
+    const sb = getComputedStyle(el, "::before");
     return {
       frameAnim: getComputedStyle(frame).animationName,
       frameTravel: getComputedStyle(frame).getPropertyValue("--tw-band-travel").trim(),
       childTravel: getComputedStyle(el).getPropertyValue("--tw-fade-travel").trim(),
       childBackdrop: getComputedStyle(el).backdropFilter,
+      scrollerBefore: sb.content,
+      beforeFilter: fb.backdropFilter,
+      afterFilter: fa.backdropFilter,
+      beforeMask: fb.maskImage,
+      afterMask: fa.maskImage,
     };
   });
   assert.ok(vprogCheck.frameAnim.includes("author-pulse"), `frame keeps author animation (${vprogCheck.frameAnim})`);
   assert.equal(vprogCheck.frameTravel, vprogCheck.childTravel, "frame fade-travel-* applies identically to blur and child opacity");
   assert.equal(vprogCheck.childBackdrop, "none", "2-div progressive scroller skips Chromium backdrop-filter");
+  assert.equal(vprogCheck.scrollerBefore, "none", "Option A1 emits no scroller ::before pseudo-element");
+  assert.match(vprogCheck.beforeFilter, /^blur\(/, `frame ::before holds tier 1 blur (${vprogCheck.beforeFilter})`);
+  assert.match(vprogCheck.afterFilter, /^blur\(/, `frame ::after holds tier 2 blur (${vprogCheck.afterFilter})`);
+  assert.ok(vprogCheck.beforeMask.split("linear-gradient(").length >= 5, "frame ::before has dual leading+trailing masks");
+  assert.ok(vprogCheck.afterMask.split("linear-gradient(").length >= 5, "frame ::after has dual leading+trailing masks");
 
   await page.locator("#vprog").evaluate((el) => { el.scrollTop = 120; });
   await page.waitForTimeout(80);
   const vpBox = await page.locator("#vprog").boundingBox();
   const vpOn = (await page.screenshot({ caret: "initial" })).toString("base64");
-  await page.locator("#vprog-frame").evaluate((el) => el.classList.add("disable-inner"));
+  await page.locator("#vprog-frame").evaluate((el) => el.classList.add("disable-filter"));
   await page.waitForTimeout(60);
-  const vpInnerOff = (await page.screenshot({ caret: "initial" })).toString("base64");
-  await page.locator("#vprog-frame").evaluate((el) => el.classList.remove("disable-inner"));
-  const vpTopInner = regionDelta(
-    await decodePngRegion(page, vpOn, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 18), w: 170, h: 18 }),
-    await decodePngRegion(page, vpInnerOff, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 18), w: 170, h: 18 }),
+  const vpOff = (await page.screenshot({ caret: "initial" })).toString("base64");
+  await page.locator("#vprog-frame").evaluate((el) => el.classList.remove("disable-filter"));
+  const vpTopOuter = regionDelta(
+    await decodePngRegion(page, vpOn, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 4), w: 170, h: 12 }),
+    await decodePngRegion(page, vpOff, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 4), w: 170, h: 12 }),
   );
-  const vpBottomInner = regionDelta(
+  const vpTopMid = regionDelta(
+    await decodePngRegion(page, vpOn, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 18), w: 170, h: 18 }),
+    await decodePngRegion(page, vpOff, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 18), w: 170, h: 18 }),
+  );
+  const vpBottom = regionDelta(
     await decodePngRegion(page, vpOn, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 164), w: 170, h: 18 }),
-    await decodePngRegion(page, vpInnerOff, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 164), w: 170, h: 18 }),
+    await decodePngRegion(page, vpOff, { x: Math.round(vpBox.x + 24), y: Math.round(vpBox.y + 164), w: 170, h: 18 }),
   );
   const vpCenter = regionDelta(
     await decodePngRegion(page, vpOn, { x: Math.round(vpBox.x + 40), y: Math.round(vpBox.y + 70), w: 140, h: 60 }),
-    await decodePngRegion(page, vpInnerOff, { x: Math.round(vpBox.x + 40), y: Math.round(vpBox.y + 70), w: 140, h: 60 }),
+    await decodePngRegion(page, vpOff, { x: Math.round(vpBox.x + 40), y: Math.round(vpBox.y + 70), w: 140, h: 60 }),
   );
-  assert.ok(vpTopInner.mean > 0.5, `2-div progressive inner leading band blurred top edge after scroll (${vpTopInner.mean})`);
-  assert.ok(vpBottomInner.mean > 0.5, `2-div progressive inner trailing band stayed pinned at bottom (${vpBottomInner.mean})`);
-  assert.ok(vpCenter.max <= 1, `2-div progressive center stayed crisp after scroll (${vpCenter.max})`);
+  assert.ok(vpTopOuter.mean > 0.5 || vpTopMid.mean > 0.5, `Option A1 2-div progressive blurred top edge with fade-y (outer=${vpTopOuter.mean}, mid=${vpTopMid.mean})`);
+  assert.ok(vpBottom.mean > 0.5, `Option A1 2-div progressive blurred bottom edge with fade-y (${vpBottom.mean})`);
+  assert.ok(vpCenter.max <= 1, `Option A1 2-div progressive center stayed crisp after scroll (${vpCenter.max})`);
+
+  // Verify opt-in .fade-blur-mask (Blur-then-Fade) seals outer edge row to page background (#123452)
+  await page.locator("#masked-card").evaluate((el) => { el.scrollTop = 120; });
+  await page.waitForTimeout(80);
+  const maskedBox = await page.locator("#masked-card").boundingBox();
+  const maskedShot = (await page.screenshot({ caret: "initial" })).toString("base64");
+  const maskedRow0 = await decodePngRegion(page, maskedShot, {
+    x: Math.round(maskedBox.x + 20),
+    y: Math.round(maskedBox.y),
+    w: 180,
+    h: 1,
+  });
+  let maxMaskedEdgeDiff = 0;
+  for (let i = 0; i < maskedRow0.length; i += 4) {
+    maxMaskedEdgeDiff = Math.max(
+      maxMaskedEdgeDiff,
+      Math.abs(maskedRow0[i] - 0x12),
+      Math.abs(maskedRow0[i + 1] - 0x34),
+      Math.abs(maskedRow0[i + 2] - 0x52),
+    );
+  }
+  assert.ok(maxMaskedEdgeDiff <= 1, `.fade-blur-mask row0 matches background cleanly (${maxMaskedEdgeDiff})`);
 
   await page.locator("#hframe").evaluate((el) => el.setAttribute("dir", "ltr"));
   await page.locator("#h").evaluate((el) => {

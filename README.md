@@ -103,7 +103,7 @@ Opacity can inherit `dir` from an ancestor. For horizontal precompiled blur, set
 
 ### Blur setup
 
-For live children use [precompiled blur with Vite](./BLUR-SETUP.md) or [standalone generation](./docs/blur-manual.md). Both include the base opacity CSS. With the default vertical profile, put `fade-blur-scroll fade-blur-y` on the scrolling child. Include `fade-y` to add opacity.
+For live children use [precompiled blur with Vite](./BLUR-SETUP.md) or [standalone generation](./docs/blur-manual.md). Both include the base opacity CSS (a 24-stop C² polynomial ramp with symmetric DPR-exact ordered dithering and smoothstep scroll onset). With the default vertical profile, put `fade-blur-scroll fade-blur-y` on the scrolling child. Include `fade-y` to add opacity, or add `fade-blur-mask` on an opaque frame with `fade-y` on the frame for Blur-then-Fade. Progressive blur uses a minimax MTF-optimal Gaussian cascade at an exact `1.00×` cumulative peak across both two-layer zero-DOM dual masks and five-layer spans.
 
 ```html
 <div class="fade-blur-frame">

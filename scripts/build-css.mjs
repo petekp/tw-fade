@@ -44,7 +44,7 @@ const SCALE = 'xs,sm,md,lg,xl,2xl,3xl,4xl'
 const DIRECTIONS = 'x,y,top,bottom,start,end'
 const CLASSES = [
   `fade fade-{${DIRECTIONS}}`,
-  `fade-blur fade-blur-{${DIRECTIONS}} fade-blur-{sm,md,lg} fade-blur-layer fade-blur-frame`,
+  `fade-blur fade-blur-{${DIRECTIONS}} fade-blur-{sm,md,lg} fade-blur-layer fade-blur-frame fade-blur-mask`,
   `fade-{always,auto,none} fade-{always,auto,none}-{${DIRECTIONS}}`,
   `fade-blur-{always,auto,none} fade-blur-{always,auto,none}-{${DIRECTIONS}}`,
   `fade-size-{${SCALE}} fade-size-{${DIRECTIONS}}-{${SCALE}}`,
@@ -143,7 +143,7 @@ export function compileCss({ classes = CLASSES } = {}) {
     })
 
     let css = fs.readFileSync(tmpOut, 'utf8')
-    css = css.replace(/^\/\*![^\n]*\*\/\n?/, '')
+    css = css.replace(/^\/\*![^\n]*\*\/\n?/, '').replace(/^[ \t]+/gm, '')
     return BANNER + css.trimStart()
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })

@@ -1,5 +1,7 @@
 @import "./fade/tokens.css";
 @import "./fade/controls.css";
 @import "./fade/base.css";
+@import "./fade/dither.css";
 @import "./fade/renderers.css";
+@import "./fade/overlay.css";
 @import "./fade/utilities.css";

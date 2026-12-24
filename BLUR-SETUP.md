@@ -87,7 +87,7 @@ The frame owns the background, `--fade-blur-corner-radius` and `fade-travel-*`. 
 
 The scroller must be the frame's first element child, after any glass surface. Keep the frame and scroller free of padding and borders. Put spacing on the content and decoration on an outer wrapper. Keep `transform`, `will-change`, `filter` and `backdrop-filter` off the scroller. Reserve both elements' `::before` and `::after` for the blur bands.
 
-Add `fade-y` beside `fade-blur-y` for both effects. Toggle blur with literal `fade-blur-always` or `fade-blur-none` on the scroller, optionally scoped to the matching axis with `-x` or `-y`. Remove the mode to resume automatic blur. Precompiled blur does not read per-edge or responsive mode classes. See [scrollbars](./docs/utilities.md#scrollbars) for `fade-scrollbar-safe-*`.
+Add `fade-y` beside `fade-blur-y` for both effects (combined fade + blur staggers the blur band `1.5×` deeper than opacity and adds a `1.2σ` outer opacity dead zone). For opaque frames where you want zero outer-edge blur leakage, add `fade-blur-mask` to `.fade-blur-frame` and put `fade-y` on the frame itself (Blur-then-Fade). Toggle blur with literal `fade-blur-always` or `fade-blur-none` on the scroller, optionally scoped to the matching axis with `-x` or `-y`. Remove the mode to resume automatic blur. Precompiled blur does not read per-edge or responsive mode classes. See [scrollbars](./docs/utilities.md#scrollbars) for `fade-scrollbar-safe-*`.
 
 ### Horizontal lists
 
@@ -109,7 +109,7 @@ The bands also read everything the frame paints, so a `border`, `outline` or `bo
 
 On translucent frames, leave off `will-change: filter` and `backdrop-filter`. Either can leave content sharp under the blur. For frosted glass, put the glass on a `fade-blur-surface` first child, immediately before the scroller. A plain tint needs no surface.
 
-The surface fills the frame and inherits its radius. The blur bands fade near its corners to keep the page outside the curve from showing through. Standard and five-layer progressive blur also fade the content there as you scroll. Two-layer progressive blur skips that content fade. An opacity class such as `fade-y` replaces it with its own mask.
+The surface fills the frame and inherits its radius. The blur bands fade near its corners to keep the page outside the curve from showing through, and the content fades there too as you scroll across standard, two-layer, and five-layer progressive blur. An opacity class such as `fade-y` replaces that content fade with its own mask.
 
 ```html
 <div class="fade-blur-frame glass-frame">
@@ -159,9 +159,9 @@ Use one profile class on the scrolling child alongside `fade-blur-scroll`:
 
 The [schema](./tw-fade.config.schema.json) lists name restrictions and reserved words. The default profile exists only when you omit configuration or include `"default"` in `profiles`.
 
-Each profile uses one axis and covers both ends. `axis` defaults to `"y"`. `strength` accepts finite nonnegative numbers in nominal CSS pixels. Zero disables blur. Each band covers 20% of the viewport along that axis. Adjust onset with `fade-travel-*` on the frame. For individual edges or different band sizes in trusted HTML strings, see [renderFadeBlur](./BLUR.md).
+Each profile uses one axis and covers both ends. `axis` defaults to `"y"`. `strength` accepts finite nonnegative numbers in nominal CSS pixels. Zero disables blur. Each band covers up to `min(20%, 4.5rem)` along that axis, clamped to `min(50%, band + 2σ)`. Adjust onset with `fade-travel-*` on the frame; scroll onset follows a staggered smoothstep curve with `--tw-fade-onset` defaulting to `1`. For individual edges or different band sizes in trusted HTML strings, see [renderFadeBlur](./BLUR.md).
 
-Standard blur needs only the frame and scroller. Set `progressive: true` for two blur layers with the same markup. For five layers, add exactly four empty `<span class="fade-blur-layer" aria-hidden="true"></span>` siblings after the scroller inside the frame.
+Standard blur needs only the frame and scroller. Set `progressive: true` for a minimax MTF-optimal progressive Gaussian cascade normalized to an exact `1.00×` cumulative peak: two zero-DOM dual-masked layers on the frame with the same markup (including `fade-y` on transparent scrollers and rounded glass frames). For five layers, add exactly four empty `<span class="fade-blur-layer" aria-hidden="true"></span>` siblings after the scroller inside the frame.
 
 Rebuild after settings change. The Vite dev server reloads when the settings file changes.
 

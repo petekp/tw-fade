@@ -3,2070 +3,1893 @@
 @layer properties;
 @layer theme, base, components, utilities;
 @layer utilities {
-  .fade-scrollbar-safe-xy {
-    @supports (animation-timeline: scroll()) {
-      &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
-        scrollbar-gutter: stable;
-      }
-      @supports selector(::-webkit-scrollbar) {
-        --tw-fade-scrollbar: max(0px, var(--tw-fade-scrollbar-width, 15px));
-        --tw-fade-scrollbar-block: max(0px, var(--tw-fade-scrollbar-width, 15px));
-        &::-webkit-scrollbar {
-          width: max(0px, var(--tw-fade-scrollbar-width, 15px));
-          height: max(0px, var(--tw-fade-scrollbar-width, 15px));
-        }
-        &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar {
-          width: max(0px, var(--tw-fade-scrollbar-width, 15px));
-          height: max(0px, var(--tw-fade-scrollbar-width, 15px));
-        }
-        &::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-thumb {
-          background: var(--tw-fade-scrollbar-thumb, currentColor);
-          @supports (color: color-mix(in lab, red, red)) {
-            background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
-          }
-          border-radius: 999px;
-          @media (prefers-contrast: more) {
-            background: var(--tw-fade-scrollbar-thumb, currentColor);
-          }
-          @media (forced-colors: active) {
-            background: var(--tw-fade-scrollbar-thumb, CanvasText);
-          }
-        }
-      }
-      @supports not selector(::-webkit-scrollbar) {
-        &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
-          scrollbar-width: thin;
-          scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
-          @supports (color: color-mix(in lab, red, red)) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
-          }
-          @media (prefers-contrast: more) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
-          }
-          @media (forced-colors: active) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
-          }
-        }
-      }
-    }
-  }
-  .fade-scrollbar-safe-y {
-    @supports (animation-timeline: scroll()) {
-      &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
-        scrollbar-gutter: stable;
-      }
-      @supports selector(::-webkit-scrollbar) {
-        --tw-fade-scrollbar: max(0px, var(--tw-fade-scrollbar-width, 15px));
-        &::-webkit-scrollbar {
-          width: max(0px, var(--tw-fade-scrollbar-width, 15px));
-          height: max(0px, var(--tw-fade-scrollbar-width, 15px));
-        }
-        &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar {
-          width: max(0px, var(--tw-fade-scrollbar-width, 15px));
-          height: max(0px, var(--tw-fade-scrollbar-width, 15px));
-        }
-        &::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-thumb {
-          background: var(--tw-fade-scrollbar-thumb, currentColor);
-          @supports (color: color-mix(in lab, red, red)) {
-            background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
-          }
-          border-radius: 999px;
-          @media (prefers-contrast: more) {
-            background: var(--tw-fade-scrollbar-thumb, currentColor);
-          }
-          @media (forced-colors: active) {
-            background: var(--tw-fade-scrollbar-thumb, CanvasText);
-          }
-        }
-      }
-      @supports not selector(::-webkit-scrollbar) {
-        &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
-          scrollbar-width: thin;
-          scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
-          @supports (color: color-mix(in lab, red, red)) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
-          }
-          @media (prefers-contrast: more) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
-          }
-          @media (forced-colors: active) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
-          }
-        }
-      }
-    }
-  }
-  .fade-scrollbar-safe-x {
-    @supports (animation-timeline: scroll()) {
-      @supports selector(::-webkit-scrollbar) {
-        --tw-fade-scrollbar-block: max(0px, var(--tw-fade-scrollbar-width, 15px));
-        &::-webkit-scrollbar {
-          width: max(0px, var(--tw-fade-scrollbar-width, 15px));
-          height: max(0px, var(--tw-fade-scrollbar-width, 15px));
-        }
-        &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar {
-          width: max(0px, var(--tw-fade-scrollbar-width, 15px));
-          height: max(0px, var(--tw-fade-scrollbar-width, 15px));
-        }
-        &::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        &::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-thumb {
-          background: var(--tw-fade-scrollbar-thumb, currentColor);
-          @supports (color: color-mix(in lab, red, red)) {
-            background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
-          }
-          border-radius: 999px;
-          @media (prefers-contrast: more) {
-            background: var(--tw-fade-scrollbar-thumb, currentColor);
-          }
-          @media (forced-colors: active) {
-            background: var(--tw-fade-scrollbar-thumb, CanvasText);
-          }
-        }
-      }
-      @supports not selector(::-webkit-scrollbar) {
-        &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
-          scrollbar-width: thin;
-          scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
-          @supports (color: color-mix(in lab, red, red)) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
-          }
-          @media (prefers-contrast: more) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
-          }
-          @media (forced-colors: active) {
-            scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
-          }
-        }
-      }
-    }
-  }
-  .fade {
-    --tw-fade-ltr-end-animation: tw-fade-travel-r;
-    --tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
-    --tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-ltr-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-    --tw-fade-rtl-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
-        )
-        calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
-    --tw-fade-ltr-start-animation: tw-fade-travel-l;
-    --tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
-    --tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-    --tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-    --tw-fade-animation-b: tw-fade-travel-b;
-    --tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
-    --tw-fade-animation-range-b: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-    --tw-fade-animation-t: tw-fade-travel-t;
-    --tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
-    --tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-    --tw-fade-select-top: 1;
-    --tw-fade-select-bottom: 1;
-    --tw-fade-select-start: 1;
-    --tw-fade-select-end: 1;
-  }
-  .fade-blur {
-    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
-      &:where(.fade-blur-frame) {
-        --tw-fade-ltr-end-animation: tw-fade-travel-r;
-        --tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
-        --tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-ltr-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-        --tw-fade-rtl-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
-        )
-        calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
-        --tw-fade-ltr-start-animation: tw-fade-travel-l;
-        --tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
-        --tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-        --tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-        --tw-fade-animation-b: tw-fade-travel-b;
-        --tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
-        --tw-fade-animation-range-b: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-        --tw-fade-animation-t: tw-fade-travel-t;
-        --tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
-        --tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-        --tw-fade-blur-select-top: 1;
-        --tw-fade-blur-select-bottom: 1;
-        --tw-fade-blur-select-start: 1;
-        --tw-fade-blur-select-end: 1;
-      }
-    }
-  }
-  .fade-blur-x {
-    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
-      &:where(.fade-blur-frame) {
-        --tw-fade-ltr-end-animation: tw-fade-travel-r;
-        --tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
-        --tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-ltr-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-        --tw-fade-rtl-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
-        )
-        calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
-        --tw-fade-ltr-start-animation: tw-fade-travel-l;
-        --tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
-        --tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-        --tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-        --tw-fade-blur-select-start: 1;
-        --tw-fade-blur-select-end: 1;
-      }
-    }
-  }
-  .fade-x {
-    --tw-fade-ltr-end-animation: tw-fade-travel-r;
-    --tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
-    --tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-ltr-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-    --tw-fade-rtl-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
-        )
-        calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
-    --tw-fade-ltr-start-animation: tw-fade-travel-l;
-    --tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
-    --tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-    --tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-    --tw-fade-select-start: 1;
-    --tw-fade-select-end: 1;
-  }
-  .fade-blur-y {
-    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
-      &:where(.fade-blur-frame) {
-        --tw-fade-animation-b: tw-fade-travel-b;
-        --tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
-        --tw-fade-animation-range-b: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-        --tw-fade-animation-t: tw-fade-travel-t;
-        --tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
-        --tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-        --tw-fade-blur-select-top: 1;
-        --tw-fade-blur-select-bottom: 1;
-      }
-    }
-  }
-  .fade-y {
-    --tw-fade-animation-b: tw-fade-travel-b;
-    --tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
-    --tw-fade-animation-range-b: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-    --tw-fade-animation-t: tw-fade-travel-t;
-    --tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
-    --tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-    --tw-fade-select-top: 1;
-    --tw-fade-select-bottom: 1;
-  }
-  .fade-blur-end {
-    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
-      &:where(.fade-blur-frame) {
-        --tw-fade-ltr-end-animation: tw-fade-travel-r;
-        --tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
-        --tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-ltr-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-        --tw-fade-rtl-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
-        )
-        calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
-        --tw-fade-blur-select-end: 1;
-      }
-    }
-  }
-  .fade-blur-start {
-    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
-      &:where(.fade-blur-frame) {
-        --tw-fade-ltr-start-animation: tw-fade-travel-l;
-        --tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
-        --tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-        --tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-        --tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-        --tw-fade-blur-select-start: 1;
-      }
-    }
-  }
-  .fade-end {
-    --tw-fade-ltr-end-animation: tw-fade-travel-r;
-    --tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
-    --tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-ltr-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-    --tw-fade-rtl-end-animation-range: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
-        )
-        calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
-    --tw-fade-select-end: 1;
-  }
-  .fade-start {
-    --tw-fade-ltr-start-animation: tw-fade-travel-l;
-    --tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
-    --tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
-    --tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-    --tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-    --tw-fade-select-start: 1;
-  }
-  .fade-blur-bottom {
-    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
-      &:where(.fade-blur-frame) {
-        --tw-fade-animation-b: tw-fade-travel-b;
-        --tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
-        --tw-fade-animation-range-b: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-        --tw-fade-blur-select-bottom: 1;
-      }
-    }
-  }
-  .fade-blur-top {
-    @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
-      &:where(.fade-blur-frame) {
-        --tw-fade-animation-t: tw-fade-travel-t;
-        --tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
-        --tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-        --tw-fade-blur-select-top: 1;
-      }
-    }
-  }
-  .fade-bottom {
-    --tw-fade-animation-b: tw-fade-travel-b;
-    --tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
-    --tw-fade-animation-range-b: min(
-            calc(100% - var(--tw-fade-travel-active)),
-            calc(100% - var(--tw-fade-scroll-epsilon))
-        )
-        calc(100% - var(--tw-fade-scroll-epsilon));
-    --tw-fade-select-bottom: 1;
-  }
-  .fade-top {
-    --tw-fade-animation-t: tw-fade-travel-t;
-    --tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
-    --tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
-        max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
-    --tw-fade-select-top: 1;
-  }
-  .fade-always {
-    --tw-fade-mode: 1;
-  }
-  .fade-always-bottom {
-    --tw-fade-mode-bottom: 1;
-  }
-  .fade-always-end {
-    --tw-fade-mode-end: 1;
-  }
-  .fade-always-start {
-    --tw-fade-mode-start: 1;
-  }
-  .fade-always-top {
-    --tw-fade-mode-top: 1;
-  }
-  .fade-always-x {
-    --tw-fade-mode-x: 1;
-  }
-  .fade-always-y {
-    --tw-fade-mode-y: 1;
-  }
-  .fade-auto {
-    --tw-fade-mode: -1;
-  }
-  .fade-auto-bottom {
-    --tw-fade-mode-bottom: -1;
-  }
-  .fade-auto-end {
-    --tw-fade-mode-end: -1;
-  }
-  .fade-auto-start {
-    --tw-fade-mode-start: -1;
-  }
-  .fade-auto-top {
-    --tw-fade-mode-top: -1;
-  }
-  .fade-auto-x {
-    --tw-fade-mode-x: -1;
-  }
-  .fade-auto-y {
-    --tw-fade-mode-y: -1;
-  }
-  .fade-blur-always {
-    --tw-fade-blur-mode: 1;
-  }
-  .fade-blur-always-bottom {
-    --tw-fade-blur-mode-bottom: 1;
-  }
-  .fade-blur-always-end {
-    --tw-fade-blur-mode-end: 1;
-  }
-  .fade-blur-always-start {
-    --tw-fade-blur-mode-start: 1;
-  }
-  .fade-blur-always-top {
-    --tw-fade-blur-mode-top: 1;
-  }
-  .fade-blur-always-x {
-    --tw-fade-blur-mode-x: 1;
-  }
-  .fade-blur-always-y {
-    --tw-fade-blur-mode-y: 1;
-  }
-  .fade-blur-auto {
-    --tw-fade-blur-mode: -1;
-  }
-  .fade-blur-auto-bottom {
-    --tw-fade-blur-mode-bottom: -1;
-  }
-  .fade-blur-auto-end {
-    --tw-fade-blur-mode-end: -1;
-  }
-  .fade-blur-auto-start {
-    --tw-fade-blur-mode-start: -1;
-  }
-  .fade-blur-auto-top {
-    --tw-fade-blur-mode-top: -1;
-  }
-  .fade-blur-auto-x {
-    --tw-fade-blur-mode-x: -1;
-  }
-  .fade-blur-auto-y {
-    --tw-fade-blur-mode-y: -1;
-  }
-  .fade-blur-lg {
-    --tw-fade-blur-strength: var(--fade-blur-lg, 6px);
-  }
-  .fade-blur-md {
-    --tw-fade-blur-strength: var(--fade-blur-md, 3px);
-  }
-  .fade-blur-none {
-    --tw-fade-blur-mode: 0;
-  }
-  .fade-blur-none-bottom {
-    --tw-fade-blur-mode-bottom: 0;
-  }
-  .fade-blur-none-end {
-    --tw-fade-blur-mode-end: 0;
-  }
-  .fade-blur-none-start {
-    --tw-fade-blur-mode-start: 0;
-  }
-  .fade-blur-none-top {
-    --tw-fade-blur-mode-top: 0;
-  }
-  .fade-blur-none-x {
-    --tw-fade-blur-mode-x: 0;
-  }
-  .fade-blur-none-y {
-    --tw-fade-blur-mode-y: 0;
-  }
-  .fade-blur-sm {
-    --tw-fade-blur-strength: var(--fade-blur-sm, 2px);
-  }
-  .fade-clear-2xl {
-    --tw-fade-clear: var(--fade-clear-2xl);
-  }
-  .fade-clear-3xl {
-    --tw-fade-clear: var(--fade-clear-3xl);
-  }
-  .fade-clear-4xl {
-    --tw-fade-clear: var(--fade-clear-4xl);
-  }
-  .fade-clear-bottom-2xl {
-    --tw-fade-clear-bottom: var(--fade-clear-2xl);
-  }
-  .fade-clear-bottom-3xl {
-    --tw-fade-clear-bottom: var(--fade-clear-3xl);
-  }
-  .fade-clear-bottom-4xl {
-    --tw-fade-clear-bottom: var(--fade-clear-4xl);
-  }
-  .fade-clear-bottom-lg {
-    --tw-fade-clear-bottom: var(--fade-clear-lg);
-  }
-  .fade-clear-bottom-md {
-    --tw-fade-clear-bottom: var(--fade-clear-md);
-  }
-  .fade-clear-bottom-sm {
-    --tw-fade-clear-bottom: var(--fade-clear-sm);
-  }
-  .fade-clear-bottom-var {
-    --tw-fade-clear-bottom: var(--fade-clear-bottom, var(--fade-clear-y, var(--fade-clear, 0px)));
-  }
-  .fade-clear-bottom-xl {
-    --tw-fade-clear-bottom: var(--fade-clear-xl);
-  }
-  .fade-clear-bottom-xs {
-    --tw-fade-clear-bottom: var(--fade-clear-xs);
-  }
-  .fade-clear-end-2xl {
-    --tw-fade-clear-end: var(--fade-clear-2xl);
-  }
-  .fade-clear-end-3xl {
-    --tw-fade-clear-end: var(--fade-clear-3xl);
-  }
-  .fade-clear-end-4xl {
-    --tw-fade-clear-end: var(--fade-clear-4xl);
-  }
-  .fade-clear-end-lg {
-    --tw-fade-clear-end: var(--fade-clear-lg);
-  }
-  .fade-clear-end-md {
-    --tw-fade-clear-end: var(--fade-clear-md);
-  }
-  .fade-clear-end-sm {
-    --tw-fade-clear-end: var(--fade-clear-sm);
-  }
-  .fade-clear-end-var {
-    --tw-fade-clear-end: var(--fade-clear-end, var(--fade-clear-x, var(--fade-clear, 0px)));
-  }
-  .fade-clear-end-xl {
-    --tw-fade-clear-end: var(--fade-clear-xl);
-  }
-  .fade-clear-end-xs {
-    --tw-fade-clear-end: var(--fade-clear-xs);
-  }
-  .fade-clear-lg {
-    --tw-fade-clear: var(--fade-clear-lg);
-  }
-  .fade-clear-md {
-    --tw-fade-clear: var(--fade-clear-md);
-  }
-  .fade-clear-sm {
-    --tw-fade-clear: var(--fade-clear-sm);
-  }
-  .fade-clear-start-2xl {
-    --tw-fade-clear-start: var(--fade-clear-2xl);
-  }
-  .fade-clear-start-3xl {
-    --tw-fade-clear-start: var(--fade-clear-3xl);
-  }
-  .fade-clear-start-4xl {
-    --tw-fade-clear-start: var(--fade-clear-4xl);
-  }
-  .fade-clear-start-lg {
-    --tw-fade-clear-start: var(--fade-clear-lg);
-  }
-  .fade-clear-start-md {
-    --tw-fade-clear-start: var(--fade-clear-md);
-  }
-  .fade-clear-start-sm {
-    --tw-fade-clear-start: var(--fade-clear-sm);
-  }
-  .fade-clear-start-var {
-    --tw-fade-clear-start: var(--fade-clear-start, var(--fade-clear-x, var(--fade-clear, 0px)));
-  }
-  .fade-clear-start-xl {
-    --tw-fade-clear-start: var(--fade-clear-xl);
-  }
-  .fade-clear-start-xs {
-    --tw-fade-clear-start: var(--fade-clear-xs);
-  }
-  .fade-clear-top-2xl {
-    --tw-fade-clear-top: var(--fade-clear-2xl);
-  }
-  .fade-clear-top-3xl {
-    --tw-fade-clear-top: var(--fade-clear-3xl);
-  }
-  .fade-clear-top-4xl {
-    --tw-fade-clear-top: var(--fade-clear-4xl);
-  }
-  .fade-clear-top-lg {
-    --tw-fade-clear-top: var(--fade-clear-lg);
-  }
-  .fade-clear-top-md {
-    --tw-fade-clear-top: var(--fade-clear-md);
-  }
-  .fade-clear-top-sm {
-    --tw-fade-clear-top: var(--fade-clear-sm);
-  }
-  .fade-clear-top-var {
-    --tw-fade-clear-top: var(--fade-clear-top, var(--fade-clear-y, var(--fade-clear, 0px)));
-  }
-  .fade-clear-top-xl {
-    --tw-fade-clear-top: var(--fade-clear-xl);
-  }
-  .fade-clear-top-xs {
-    --tw-fade-clear-top: var(--fade-clear-xs);
-  }
-  .fade-clear-var {
-    --tw-fade-clear: var(--fade-clear, 0px);
-  }
-  .fade-clear-x-2xl {
-    --tw-fade-clear-x: var(--fade-clear-2xl);
-  }
-  .fade-clear-x-3xl {
-    --tw-fade-clear-x: var(--fade-clear-3xl);
-  }
-  .fade-clear-x-4xl {
-    --tw-fade-clear-x: var(--fade-clear-4xl);
-  }
-  .fade-clear-x-lg {
-    --tw-fade-clear-x: var(--fade-clear-lg);
-  }
-  .fade-clear-x-md {
-    --tw-fade-clear-x: var(--fade-clear-md);
-  }
-  .fade-clear-x-sm {
-    --tw-fade-clear-x: var(--fade-clear-sm);
-  }
-  .fade-clear-x-var {
-    --tw-fade-clear-x: var(--fade-clear-x, var(--fade-clear, 0px));
-  }
-  .fade-clear-x-xl {
-    --tw-fade-clear-x: var(--fade-clear-xl);
-  }
-  .fade-clear-x-xs {
-    --tw-fade-clear-x: var(--fade-clear-xs);
-  }
-  .fade-clear-xl {
-    --tw-fade-clear: var(--fade-clear-xl);
-  }
-  .fade-clear-xs {
-    --tw-fade-clear: var(--fade-clear-xs);
-  }
-  .fade-clear-y-2xl {
-    --tw-fade-clear-y: var(--fade-clear-2xl);
-  }
-  .fade-clear-y-3xl {
-    --tw-fade-clear-y: var(--fade-clear-3xl);
-  }
-  .fade-clear-y-4xl {
-    --tw-fade-clear-y: var(--fade-clear-4xl);
-  }
-  .fade-clear-y-lg {
-    --tw-fade-clear-y: var(--fade-clear-lg);
-  }
-  .fade-clear-y-md {
-    --tw-fade-clear-y: var(--fade-clear-md);
-  }
-  .fade-clear-y-sm {
-    --tw-fade-clear-y: var(--fade-clear-sm);
-  }
-  .fade-clear-y-var {
-    --tw-fade-clear-y: var(--fade-clear-y, var(--fade-clear, 0px));
-  }
-  .fade-clear-y-xl {
-    --tw-fade-clear-y: var(--fade-clear-xl);
-  }
-  .fade-clear-y-xs {
-    --tw-fade-clear-y: var(--fade-clear-xs);
-  }
-  .fade-none {
-    --tw-fade-mode: 0;
-  }
-  .fade-none-bottom {
-    --tw-fade-mode-bottom: 0;
-  }
-  .fade-none-end {
-    --tw-fade-mode-end: 0;
-  }
-  .fade-none-start {
-    --tw-fade-mode-start: 0;
-  }
-  .fade-none-top {
-    --tw-fade-mode-top: 0;
-  }
-  .fade-none-x {
-    --tw-fade-mode-x: 0;
-  }
-  .fade-none-y {
-    --tw-fade-mode-y: 0;
-  }
-  .fade-scrollbar-width-lg {
-    --tw-fade-scrollbar-width: var(--fade-scrollbar-width-lg);
-  }
-  .fade-scrollbar-width-md {
-    --tw-fade-scrollbar-width: var(--fade-scrollbar-width-md);
-  }
-  .fade-scrollbar-width-sm {
-    --tw-fade-scrollbar-width: var(--fade-scrollbar-width-sm);
-  }
-  .fade-size-2xl {
-    --tw-fade-size: var(--fade-size-2xl);
-  }
-  .fade-size-3xl {
-    --tw-fade-size: var(--fade-size-3xl);
-  }
-  .fade-size-4xl {
-    --tw-fade-size: var(--fade-size-4xl);
-  }
-  .fade-size-bottom-2xl {
-    --tw-fade-size-bottom: var(--fade-size-2xl);
-  }
-  .fade-size-bottom-3xl {
-    --tw-fade-size-bottom: var(--fade-size-3xl);
-  }
-  .fade-size-bottom-4xl {
-    --tw-fade-size-bottom: var(--fade-size-4xl);
-  }
-  .fade-size-bottom-lg {
-    --tw-fade-size-bottom: var(--fade-size-lg);
-  }
-  .fade-size-bottom-md {
-    --tw-fade-size-bottom: var(--fade-size-md);
-  }
-  .fade-size-bottom-sm {
-    --tw-fade-size-bottom: var(--fade-size-sm);
-  }
-  .fade-size-bottom-xl {
-    --tw-fade-size-bottom: var(--fade-size-xl);
-  }
-  .fade-size-bottom-xs {
-    --tw-fade-size-bottom: var(--fade-size-xs);
-  }
-  .fade-size-end-2xl {
-    --tw-fade-size-end: var(--fade-size-2xl);
-  }
-  .fade-size-end-3xl {
-    --tw-fade-size-end: var(--fade-size-3xl);
-  }
-  .fade-size-end-4xl {
-    --tw-fade-size-end: var(--fade-size-4xl);
-  }
-  .fade-size-end-lg {
-    --tw-fade-size-end: var(--fade-size-lg);
-  }
-  .fade-size-end-md {
-    --tw-fade-size-end: var(--fade-size-md);
-  }
-  .fade-size-end-sm {
-    --tw-fade-size-end: var(--fade-size-sm);
-  }
-  .fade-size-end-xl {
-    --tw-fade-size-end: var(--fade-size-xl);
-  }
-  .fade-size-end-xs {
-    --tw-fade-size-end: var(--fade-size-xs);
-  }
-  .fade-size-lg {
-    --tw-fade-size: var(--fade-size-lg);
-  }
-  .fade-size-md {
-    --tw-fade-size: var(--fade-size-md);
-  }
-  .fade-size-sm {
-    --tw-fade-size: var(--fade-size-sm);
-  }
-  .fade-size-start-2xl {
-    --tw-fade-size-start: var(--fade-size-2xl);
-  }
-  .fade-size-start-3xl {
-    --tw-fade-size-start: var(--fade-size-3xl);
-  }
-  .fade-size-start-4xl {
-    --tw-fade-size-start: var(--fade-size-4xl);
-  }
-  .fade-size-start-lg {
-    --tw-fade-size-start: var(--fade-size-lg);
-  }
-  .fade-size-start-md {
-    --tw-fade-size-start: var(--fade-size-md);
-  }
-  .fade-size-start-sm {
-    --tw-fade-size-start: var(--fade-size-sm);
-  }
-  .fade-size-start-xl {
-    --tw-fade-size-start: var(--fade-size-xl);
-  }
-  .fade-size-start-xs {
-    --tw-fade-size-start: var(--fade-size-xs);
-  }
-  .fade-size-top-2xl {
-    --tw-fade-size-top: var(--fade-size-2xl);
-  }
-  .fade-size-top-3xl {
-    --tw-fade-size-top: var(--fade-size-3xl);
-  }
-  .fade-size-top-4xl {
-    --tw-fade-size-top: var(--fade-size-4xl);
-  }
-  .fade-size-top-lg {
-    --tw-fade-size-top: var(--fade-size-lg);
-  }
-  .fade-size-top-md {
-    --tw-fade-size-top: var(--fade-size-md);
-  }
-  .fade-size-top-sm {
-    --tw-fade-size-top: var(--fade-size-sm);
-  }
-  .fade-size-top-xl {
-    --tw-fade-size-top: var(--fade-size-xl);
-  }
-  .fade-size-top-xs {
-    --tw-fade-size-top: var(--fade-size-xs);
-  }
-  .fade-size-x-2xl {
-    --tw-fade-size-x: var(--fade-size-2xl);
-  }
-  .fade-size-x-3xl {
-    --tw-fade-size-x: var(--fade-size-3xl);
-  }
-  .fade-size-x-4xl {
-    --tw-fade-size-x: var(--fade-size-4xl);
-  }
-  .fade-size-x-lg {
-    --tw-fade-size-x: var(--fade-size-lg);
-  }
-  .fade-size-x-md {
-    --tw-fade-size-x: var(--fade-size-md);
-  }
-  .fade-size-x-sm {
-    --tw-fade-size-x: var(--fade-size-sm);
-  }
-  .fade-size-x-xl {
-    --tw-fade-size-x: var(--fade-size-xl);
-  }
-  .fade-size-x-xs {
-    --tw-fade-size-x: var(--fade-size-xs);
-  }
-  .fade-size-xl {
-    --tw-fade-size: var(--fade-size-xl);
-  }
-  .fade-size-xs {
-    --tw-fade-size: var(--fade-size-xs);
-  }
-  .fade-size-y-2xl {
-    --tw-fade-size-y: var(--fade-size-2xl);
-  }
-  .fade-size-y-3xl {
-    --tw-fade-size-y: var(--fade-size-3xl);
-  }
-  .fade-size-y-4xl {
-    --tw-fade-size-y: var(--fade-size-4xl);
-  }
-  .fade-size-y-lg {
-    --tw-fade-size-y: var(--fade-size-lg);
-  }
-  .fade-size-y-md {
-    --tw-fade-size-y: var(--fade-size-md);
-  }
-  .fade-size-y-sm {
-    --tw-fade-size-y: var(--fade-size-sm);
-  }
-  .fade-size-y-xl {
-    --tw-fade-size-y: var(--fade-size-xl);
-  }
-  .fade-size-y-xs {
-    --tw-fade-size-y: var(--fade-size-xs);
-  }
-  .fade-travel-2xl {
-    --tw-fade-travel: var(--fade-travel-2xl);
-  }
-  .fade-travel-3xl {
-    --tw-fade-travel: var(--fade-travel-3xl);
-  }
-  .fade-travel-4xl {
-    --tw-fade-travel: var(--fade-travel-4xl);
-  }
-  .fade-travel-lg {
-    --tw-fade-travel: var(--fade-travel-lg);
-  }
-  .fade-travel-md {
-    --tw-fade-travel: var(--fade-travel-md);
-  }
-  .fade-travel-sm {
-    --tw-fade-travel: var(--fade-travel-sm);
-  }
-  .fade-travel-xl {
-    --tw-fade-travel: var(--fade-travel-xl);
-  }
-  .fade-travel-xs {
-    --tw-fade-travel: var(--fade-travel-xs);
-  }
+.fade-scrollbar-safe-xy {
+@supports (animation-timeline: scroll()) {
+&:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
+scrollbar-gutter: stable;
+}
+@supports selector(::-webkit-scrollbar) {
+--tw-fade-scrollbar: max(0px, var(--tw-fade-scrollbar-width, 15px));
+--tw-fade-scrollbar-block: max(0px, var(--tw-fade-scrollbar-width, 15px));
+&::-webkit-scrollbar {
+width: max(0px, var(--tw-fade-scrollbar-width, 15px));
+height: max(0px, var(--tw-fade-scrollbar-width, 15px));
+}
+&:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar {
+width: max(0px, var(--tw-fade-scrollbar-width, 15px));
+height: max(0px, var(--tw-fade-scrollbar-width, 15px));
+}
+&::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-track {
+background: transparent;
+}
+&::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-thumb {
+background: var(--tw-fade-scrollbar-thumb, currentColor);
+@supports (color: color-mix(in lab, red, red)) {
+background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
+}
+border-radius: 999px;
+@media (prefers-contrast: more) {
+background: var(--tw-fade-scrollbar-thumb, currentColor);
+}
+@media (forced-colors: active) {
+background: var(--tw-fade-scrollbar-thumb, CanvasText);
+}
+}
+}
+@supports not selector(::-webkit-scrollbar) {
+&:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
+scrollbar-width: thin;
+scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+@supports (color: color-mix(in lab, red, red)) {
+scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
+}
+@media (prefers-contrast: more) {
+scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+}
+@media (forced-colors: active) {
+scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
+}
+}
+}
+}
+}
+.fade-scrollbar-safe-y {
+@supports (animation-timeline: scroll()) {
+&:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
+scrollbar-gutter: stable;
+}
+@supports selector(::-webkit-scrollbar) {
+--tw-fade-scrollbar: max(0px, var(--tw-fade-scrollbar-width, 15px));
+&::-webkit-scrollbar {
+width: max(0px, var(--tw-fade-scrollbar-width, 15px));
+height: max(0px, var(--tw-fade-scrollbar-width, 15px));
+}
+&:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar {
+width: max(0px, var(--tw-fade-scrollbar-width, 15px));
+height: max(0px, var(--tw-fade-scrollbar-width, 15px));
+}
+&::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-track {
+background: transparent;
+}
+&::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-thumb {
+background: var(--tw-fade-scrollbar-thumb, currentColor);
+@supports (color: color-mix(in lab, red, red)) {
+background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
+}
+border-radius: 999px;
+@media (prefers-contrast: more) {
+background: var(--tw-fade-scrollbar-thumb, currentColor);
+}
+@media (forced-colors: active) {
+background: var(--tw-fade-scrollbar-thumb, CanvasText);
+}
+}
+}
+@supports not selector(::-webkit-scrollbar) {
+&:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
+scrollbar-width: thin;
+scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+@supports (color: color-mix(in lab, red, red)) {
+scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
+}
+@media (prefers-contrast: more) {
+scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+}
+@media (forced-colors: active) {
+scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
+}
+}
+}
+}
+}
+.fade-scrollbar-safe-x {
+@supports (animation-timeline: scroll()) {
+@supports selector(::-webkit-scrollbar) {
+--tw-fade-scrollbar-block: max(0px, var(--tw-fade-scrollbar-width, 15px));
+&::-webkit-scrollbar {
+width: max(0px, var(--tw-fade-scrollbar-width, 15px));
+height: max(0px, var(--tw-fade-scrollbar-width, 15px));
+}
+&:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar {
+width: max(0px, var(--tw-fade-scrollbar-width, 15px));
+height: max(0px, var(--tw-fade-scrollbar-width, 15px));
+}
+&::-webkit-scrollbar-track, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-track {
+background: transparent;
+}
+&::-webkit-scrollbar-thumb, &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface)))::-webkit-scrollbar-thumb {
+background: var(--tw-fade-scrollbar-thumb, currentColor);
+@supports (color: color-mix(in lab, red, red)) {
+background: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent));
+}
+border-radius: 999px;
+@media (prefers-contrast: more) {
+background: var(--tw-fade-scrollbar-thumb, currentColor);
+}
+@media (forced-colors: active) {
+background: var(--tw-fade-scrollbar-thumb, CanvasText);
+}
+}
+}
+@supports not selector(::-webkit-scrollbar) {
+&:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
+scrollbar-width: thin;
+scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+@supports (color: color-mix(in lab, red, red)) {
+scrollbar-color: var(--tw-fade-scrollbar-thumb, color-mix(in srgb, currentColor 30%, transparent)) transparent;
+}
+@media (prefers-contrast: more) {
+scrollbar-color: var(--tw-fade-scrollbar-thumb, currentColor) transparent;
+}
+@media (forced-colors: active) {
+scrollbar-color: var(--tw-fade-scrollbar-thumb, CanvasText) Canvas;
+}
+}
+}
+}
+}
+.fade {
+--tw-fade-ltr-end-animation: tw-fade-travel-r;
+--tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
+--tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-rtl-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
+)
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
+--tw-fade-ltr-start-animation: tw-fade-travel-l;
+--tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
+--tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-animation-b: tw-fade-travel-b;
+--tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-b: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-animation-t: tw-fade-travel-t;
+--tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-select-top: 1;
+--tw-fade-select-bottom: 1;
+--tw-fade-select-start: 1;
+--tw-fade-select-end: 1;
+}
+.fade-blur {
+@supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+&:where(.fade-blur-frame) {
+--tw-fade-ltr-end-animation: tw-fade-travel-r;
+--tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
+--tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-rtl-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
+)
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
+--tw-fade-ltr-start-animation: tw-fade-travel-l;
+--tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
+--tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-animation-b: tw-fade-travel-b;
+--tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-b: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-animation-t: tw-fade-travel-t;
+--tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-blur-select-top: 1;
+--tw-fade-blur-select-bottom: 1;
+--tw-fade-blur-select-start: 1;
+--tw-fade-blur-select-end: 1;
+}
+}
+}
+.fade-blur-x {
+@supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+&:where(.fade-blur-frame) {
+--tw-fade-ltr-end-animation: tw-fade-travel-r;
+--tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
+--tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-rtl-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
+)
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
+--tw-fade-ltr-start-animation: tw-fade-travel-l;
+--tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
+--tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-blur-select-start: 1;
+--tw-fade-blur-select-end: 1;
+}
+}
+}
+.fade-x {
+--tw-fade-ltr-end-animation: tw-fade-travel-r;
+--tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
+--tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-rtl-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
+)
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
+--tw-fade-ltr-start-animation: tw-fade-travel-l;
+--tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
+--tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-select-start: 1;
+--tw-fade-select-end: 1;
+}
+.fade-blur-y {
+@supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+&:where(.fade-blur-frame) {
+--tw-fade-animation-b: tw-fade-travel-b;
+--tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-b: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-animation-t: tw-fade-travel-t;
+--tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-blur-select-top: 1;
+--tw-fade-blur-select-bottom: 1;
+}
+}
+}
+.fade-y {
+--tw-fade-animation-b: tw-fade-travel-b;
+--tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-b: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-animation-t: tw-fade-travel-t;
+--tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-select-top: 1;
+--tw-fade-select-bottom: 1;
+}
+.fade-blur-end {
+@supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+&:where(.fade-blur-frame) {
+--tw-fade-ltr-end-animation: tw-fade-travel-r;
+--tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
+--tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-rtl-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
+)
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
+--tw-fade-blur-select-end: 1;
+}
+}
+}
+.fade-blur-start {
+@supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+&:where(.fade-blur-frame) {
+--tw-fade-ltr-start-animation: tw-fade-travel-l;
+--tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
+--tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-blur-select-start: 1;
+}
+}
+}
+.fade-end {
+--tw-fade-ltr-end-animation: tw-fade-travel-r;
+--tw-fade-rtl-end-animation: tw-fade-travel-l-trailing;
+--tw-fade-ltr-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-end-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-rtl-end-animation-range: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)))
+)
+calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
+--tw-fade-select-end: 1;
+}
+.fade-start {
+--tw-fade-ltr-start-animation: tw-fade-travel-l;
+--tw-fade-rtl-start-animation: tw-fade-travel-r-leading;
+--tw-fade-ltr-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-rtl-start-timeline: var(--tw-fade-scroll-inline, scroll(self inline));
+--tw-fade-ltr-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-rtl-start-animation-range: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-select-start: 1;
+}
+.fade-blur-bottom {
+@supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+&:where(.fade-blur-frame) {
+--tw-fade-animation-b: tw-fade-travel-b;
+--tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-b: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-blur-select-bottom: 1;
+}
+}
+}
+.fade-blur-top {
+@supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+&:where(.fade-blur-frame) {
+--tw-fade-animation-t: tw-fade-travel-t;
+--tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-blur-select-top: 1;
+}
+}
+}
+.fade-bottom {
+--tw-fade-animation-b: tw-fade-travel-b;
+--tw-fade-timeline-b: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-b: min(
+calc(100% - var(--tw-fade-travel-active)),
+calc(100% - var(--tw-fade-scroll-epsilon))
+)
+calc(100% - var(--tw-fade-scroll-epsilon));
+--tw-fade-select-bottom: 1;
+}
+.fade-top {
+--tw-fade-animation-t: tw-fade-travel-t;
+--tw-fade-timeline-t: var(--tw-fade-scroll-y, scroll(self y));
+--tw-fade-animation-range-t: var(--tw-fade-scroll-epsilon)
+max(var(--tw-fade-scroll-epsilon), var(--tw-fade-travel-active));
+--tw-fade-select-top: 1;
+}
+.fade-always {
+--tw-fade-mode: 1;
+}
+.fade-always-bottom {
+--tw-fade-mode-bottom: 1;
+}
+.fade-always-end {
+--tw-fade-mode-end: 1;
+}
+.fade-always-start {
+--tw-fade-mode-start: 1;
+}
+.fade-always-top {
+--tw-fade-mode-top: 1;
+}
+.fade-always-x {
+--tw-fade-mode-x: 1;
+}
+.fade-always-y {
+--tw-fade-mode-y: 1;
+}
+.fade-auto {
+--tw-fade-mode: -1;
+}
+.fade-auto-bottom {
+--tw-fade-mode-bottom: -1;
+}
+.fade-auto-end {
+--tw-fade-mode-end: -1;
+}
+.fade-auto-start {
+--tw-fade-mode-start: -1;
+}
+.fade-auto-top {
+--tw-fade-mode-top: -1;
+}
+.fade-auto-x {
+--tw-fade-mode-x: -1;
+}
+.fade-auto-y {
+--tw-fade-mode-y: -1;
+}
+.fade-blur-always {
+--tw-fade-blur-mode: 1;
+}
+.fade-blur-always-bottom {
+--tw-fade-blur-mode-bottom: 1;
+}
+.fade-blur-always-end {
+--tw-fade-blur-mode-end: 1;
+}
+.fade-blur-always-start {
+--tw-fade-blur-mode-start: 1;
+}
+.fade-blur-always-top {
+--tw-fade-blur-mode-top: 1;
+}
+.fade-blur-always-x {
+--tw-fade-blur-mode-x: 1;
+}
+.fade-blur-always-y {
+--tw-fade-blur-mode-y: 1;
+}
+.fade-blur-auto {
+--tw-fade-blur-mode: -1;
+}
+.fade-blur-auto-bottom {
+--tw-fade-blur-mode-bottom: -1;
+}
+.fade-blur-auto-end {
+--tw-fade-blur-mode-end: -1;
+}
+.fade-blur-auto-start {
+--tw-fade-blur-mode-start: -1;
+}
+.fade-blur-auto-top {
+--tw-fade-blur-mode-top: -1;
+}
+.fade-blur-auto-x {
+--tw-fade-blur-mode-x: -1;
+}
+.fade-blur-auto-y {
+--tw-fade-blur-mode-y: -1;
+}
+.fade-blur-lg {
+--tw-fade-blur-strength: var(--fade-blur-lg, 6px);
+}
+.fade-blur-md {
+--tw-fade-blur-strength: var(--fade-blur-md, 3px);
+}
+.fade-blur-none {
+--tw-fade-blur-mode: 0;
+}
+.fade-blur-none-bottom {
+--tw-fade-blur-mode-bottom: 0;
+}
+.fade-blur-none-end {
+--tw-fade-blur-mode-end: 0;
+}
+.fade-blur-none-start {
+--tw-fade-blur-mode-start: 0;
+}
+.fade-blur-none-top {
+--tw-fade-blur-mode-top: 0;
+}
+.fade-blur-none-x {
+--tw-fade-blur-mode-x: 0;
+}
+.fade-blur-none-y {
+--tw-fade-blur-mode-y: 0;
+}
+.fade-blur-sm {
+--tw-fade-blur-strength: var(--fade-blur-sm, 2px);
+}
+.fade-clear-2xl {
+--tw-fade-clear: var(--fade-clear-2xl);
+}
+.fade-clear-3xl {
+--tw-fade-clear: var(--fade-clear-3xl);
+}
+.fade-clear-4xl {
+--tw-fade-clear: var(--fade-clear-4xl);
+}
+.fade-clear-bottom-2xl {
+--tw-fade-clear-bottom: var(--fade-clear-2xl);
+}
+.fade-clear-bottom-3xl {
+--tw-fade-clear-bottom: var(--fade-clear-3xl);
+}
+.fade-clear-bottom-4xl {
+--tw-fade-clear-bottom: var(--fade-clear-4xl);
+}
+.fade-clear-bottom-lg {
+--tw-fade-clear-bottom: var(--fade-clear-lg);
+}
+.fade-clear-bottom-md {
+--tw-fade-clear-bottom: var(--fade-clear-md);
+}
+.fade-clear-bottom-sm {
+--tw-fade-clear-bottom: var(--fade-clear-sm);
+}
+.fade-clear-bottom-var {
+--tw-fade-clear-bottom: var(--fade-clear-bottom, var(--fade-clear-y, var(--fade-clear, 0px)));
+}
+.fade-clear-bottom-xl {
+--tw-fade-clear-bottom: var(--fade-clear-xl);
+}
+.fade-clear-bottom-xs {
+--tw-fade-clear-bottom: var(--fade-clear-xs);
+}
+.fade-clear-end-2xl {
+--tw-fade-clear-end: var(--fade-clear-2xl);
+}
+.fade-clear-end-3xl {
+--tw-fade-clear-end: var(--fade-clear-3xl);
+}
+.fade-clear-end-4xl {
+--tw-fade-clear-end: var(--fade-clear-4xl);
+}
+.fade-clear-end-lg {
+--tw-fade-clear-end: var(--fade-clear-lg);
+}
+.fade-clear-end-md {
+--tw-fade-clear-end: var(--fade-clear-md);
+}
+.fade-clear-end-sm {
+--tw-fade-clear-end: var(--fade-clear-sm);
+}
+.fade-clear-end-var {
+--tw-fade-clear-end: var(--fade-clear-end, var(--fade-clear-x, var(--fade-clear, 0px)));
+}
+.fade-clear-end-xl {
+--tw-fade-clear-end: var(--fade-clear-xl);
+}
+.fade-clear-end-xs {
+--tw-fade-clear-end: var(--fade-clear-xs);
+}
+.fade-clear-lg {
+--tw-fade-clear: var(--fade-clear-lg);
+}
+.fade-clear-md {
+--tw-fade-clear: var(--fade-clear-md);
+}
+.fade-clear-sm {
+--tw-fade-clear: var(--fade-clear-sm);
+}
+.fade-clear-start-2xl {
+--tw-fade-clear-start: var(--fade-clear-2xl);
+}
+.fade-clear-start-3xl {
+--tw-fade-clear-start: var(--fade-clear-3xl);
+}
+.fade-clear-start-4xl {
+--tw-fade-clear-start: var(--fade-clear-4xl);
+}
+.fade-clear-start-lg {
+--tw-fade-clear-start: var(--fade-clear-lg);
+}
+.fade-clear-start-md {
+--tw-fade-clear-start: var(--fade-clear-md);
+}
+.fade-clear-start-sm {
+--tw-fade-clear-start: var(--fade-clear-sm);
+}
+.fade-clear-start-var {
+--tw-fade-clear-start: var(--fade-clear-start, var(--fade-clear-x, var(--fade-clear, 0px)));
+}
+.fade-clear-start-xl {
+--tw-fade-clear-start: var(--fade-clear-xl);
+}
+.fade-clear-start-xs {
+--tw-fade-clear-start: var(--fade-clear-xs);
+}
+.fade-clear-top-2xl {
+--tw-fade-clear-top: var(--fade-clear-2xl);
+}
+.fade-clear-top-3xl {
+--tw-fade-clear-top: var(--fade-clear-3xl);
+}
+.fade-clear-top-4xl {
+--tw-fade-clear-top: var(--fade-clear-4xl);
+}
+.fade-clear-top-lg {
+--tw-fade-clear-top: var(--fade-clear-lg);
+}
+.fade-clear-top-md {
+--tw-fade-clear-top: var(--fade-clear-md);
+}
+.fade-clear-top-sm {
+--tw-fade-clear-top: var(--fade-clear-sm);
+}
+.fade-clear-top-var {
+--tw-fade-clear-top: var(--fade-clear-top, var(--fade-clear-y, var(--fade-clear, 0px)));
+}
+.fade-clear-top-xl {
+--tw-fade-clear-top: var(--fade-clear-xl);
+}
+.fade-clear-top-xs {
+--tw-fade-clear-top: var(--fade-clear-xs);
+}
+.fade-clear-var {
+--tw-fade-clear: var(--fade-clear, 0px);
+}
+.fade-clear-x-2xl {
+--tw-fade-clear-x: var(--fade-clear-2xl);
+}
+.fade-clear-x-3xl {
+--tw-fade-clear-x: var(--fade-clear-3xl);
+}
+.fade-clear-x-4xl {
+--tw-fade-clear-x: var(--fade-clear-4xl);
+}
+.fade-clear-x-lg {
+--tw-fade-clear-x: var(--fade-clear-lg);
+}
+.fade-clear-x-md {
+--tw-fade-clear-x: var(--fade-clear-md);
+}
+.fade-clear-x-sm {
+--tw-fade-clear-x: var(--fade-clear-sm);
+}
+.fade-clear-x-var {
+--tw-fade-clear-x: var(--fade-clear-x, var(--fade-clear, 0px));
+}
+.fade-clear-x-xl {
+--tw-fade-clear-x: var(--fade-clear-xl);
+}
+.fade-clear-x-xs {
+--tw-fade-clear-x: var(--fade-clear-xs);
+}
+.fade-clear-xl {
+--tw-fade-clear: var(--fade-clear-xl);
+}
+.fade-clear-xs {
+--tw-fade-clear: var(--fade-clear-xs);
+}
+.fade-clear-y-2xl {
+--tw-fade-clear-y: var(--fade-clear-2xl);
+}
+.fade-clear-y-3xl {
+--tw-fade-clear-y: var(--fade-clear-3xl);
+}
+.fade-clear-y-4xl {
+--tw-fade-clear-y: var(--fade-clear-4xl);
+}
+.fade-clear-y-lg {
+--tw-fade-clear-y: var(--fade-clear-lg);
+}
+.fade-clear-y-md {
+--tw-fade-clear-y: var(--fade-clear-md);
+}
+.fade-clear-y-sm {
+--tw-fade-clear-y: var(--fade-clear-sm);
+}
+.fade-clear-y-var {
+--tw-fade-clear-y: var(--fade-clear-y, var(--fade-clear, 0px));
+}
+.fade-clear-y-xl {
+--tw-fade-clear-y: var(--fade-clear-xl);
+}
+.fade-clear-y-xs {
+--tw-fade-clear-y: var(--fade-clear-xs);
+}
+.fade-none {
+--tw-fade-mode: 0;
+}
+.fade-none-bottom {
+--tw-fade-mode-bottom: 0;
+}
+.fade-none-end {
+--tw-fade-mode-end: 0;
+}
+.fade-none-start {
+--tw-fade-mode-start: 0;
+}
+.fade-none-top {
+--tw-fade-mode-top: 0;
+}
+.fade-none-x {
+--tw-fade-mode-x: 0;
+}
+.fade-none-y {
+--tw-fade-mode-y: 0;
+}
+.fade-scrollbar-width-lg {
+--tw-fade-scrollbar-width: var(--fade-scrollbar-width-lg);
+}
+.fade-scrollbar-width-md {
+--tw-fade-scrollbar-width: var(--fade-scrollbar-width-md);
+}
+.fade-scrollbar-width-sm {
+--tw-fade-scrollbar-width: var(--fade-scrollbar-width-sm);
+}
+.fade-size-2xl {
+--tw-fade-size: var(--fade-size-2xl);
+}
+.fade-size-3xl {
+--tw-fade-size: var(--fade-size-3xl);
+}
+.fade-size-4xl {
+--tw-fade-size: var(--fade-size-4xl);
+}
+.fade-size-bottom-2xl {
+--tw-fade-size-bottom: var(--fade-size-2xl);
+}
+.fade-size-bottom-3xl {
+--tw-fade-size-bottom: var(--fade-size-3xl);
+}
+.fade-size-bottom-4xl {
+--tw-fade-size-bottom: var(--fade-size-4xl);
+}
+.fade-size-bottom-lg {
+--tw-fade-size-bottom: var(--fade-size-lg);
+}
+.fade-size-bottom-md {
+--tw-fade-size-bottom: var(--fade-size-md);
+}
+.fade-size-bottom-sm {
+--tw-fade-size-bottom: var(--fade-size-sm);
+}
+.fade-size-bottom-xl {
+--tw-fade-size-bottom: var(--fade-size-xl);
+}
+.fade-size-bottom-xs {
+--tw-fade-size-bottom: var(--fade-size-xs);
+}
+.fade-size-end-2xl {
+--tw-fade-size-end: var(--fade-size-2xl);
+}
+.fade-size-end-3xl {
+--tw-fade-size-end: var(--fade-size-3xl);
+}
+.fade-size-end-4xl {
+--tw-fade-size-end: var(--fade-size-4xl);
+}
+.fade-size-end-lg {
+--tw-fade-size-end: var(--fade-size-lg);
+}
+.fade-size-end-md {
+--tw-fade-size-end: var(--fade-size-md);
+}
+.fade-size-end-sm {
+--tw-fade-size-end: var(--fade-size-sm);
+}
+.fade-size-end-xl {
+--tw-fade-size-end: var(--fade-size-xl);
+}
+.fade-size-end-xs {
+--tw-fade-size-end: var(--fade-size-xs);
+}
+.fade-size-lg {
+--tw-fade-size: var(--fade-size-lg);
+}
+.fade-size-md {
+--tw-fade-size: var(--fade-size-md);
+}
+.fade-size-sm {
+--tw-fade-size: var(--fade-size-sm);
+}
+.fade-size-start-2xl {
+--tw-fade-size-start: var(--fade-size-2xl);
+}
+.fade-size-start-3xl {
+--tw-fade-size-start: var(--fade-size-3xl);
+}
+.fade-size-start-4xl {
+--tw-fade-size-start: var(--fade-size-4xl);
+}
+.fade-size-start-lg {
+--tw-fade-size-start: var(--fade-size-lg);
+}
+.fade-size-start-md {
+--tw-fade-size-start: var(--fade-size-md);
+}
+.fade-size-start-sm {
+--tw-fade-size-start: var(--fade-size-sm);
+}
+.fade-size-start-xl {
+--tw-fade-size-start: var(--fade-size-xl);
+}
+.fade-size-start-xs {
+--tw-fade-size-start: var(--fade-size-xs);
+}
+.fade-size-top-2xl {
+--tw-fade-size-top: var(--fade-size-2xl);
+}
+.fade-size-top-3xl {
+--tw-fade-size-top: var(--fade-size-3xl);
+}
+.fade-size-top-4xl {
+--tw-fade-size-top: var(--fade-size-4xl);
+}
+.fade-size-top-lg {
+--tw-fade-size-top: var(--fade-size-lg);
+}
+.fade-size-top-md {
+--tw-fade-size-top: var(--fade-size-md);
+}
+.fade-size-top-sm {
+--tw-fade-size-top: var(--fade-size-sm);
+}
+.fade-size-top-xl {
+--tw-fade-size-top: var(--fade-size-xl);
+}
+.fade-size-top-xs {
+--tw-fade-size-top: var(--fade-size-xs);
+}
+.fade-size-x-2xl {
+--tw-fade-size-x: var(--fade-size-2xl);
+}
+.fade-size-x-3xl {
+--tw-fade-size-x: var(--fade-size-3xl);
+}
+.fade-size-x-4xl {
+--tw-fade-size-x: var(--fade-size-4xl);
+}
+.fade-size-x-lg {
+--tw-fade-size-x: var(--fade-size-lg);
+}
+.fade-size-x-md {
+--tw-fade-size-x: var(--fade-size-md);
+}
+.fade-size-x-sm {
+--tw-fade-size-x: var(--fade-size-sm);
+}
+.fade-size-x-xl {
+--tw-fade-size-x: var(--fade-size-xl);
+}
+.fade-size-x-xs {
+--tw-fade-size-x: var(--fade-size-xs);
+}
+.fade-size-xl {
+--tw-fade-size: var(--fade-size-xl);
+}
+.fade-size-xs {
+--tw-fade-size: var(--fade-size-xs);
+}
+.fade-size-y-2xl {
+--tw-fade-size-y: var(--fade-size-2xl);
+}
+.fade-size-y-3xl {
+--tw-fade-size-y: var(--fade-size-3xl);
+}
+.fade-size-y-4xl {
+--tw-fade-size-y: var(--fade-size-4xl);
+}
+.fade-size-y-lg {
+--tw-fade-size-y: var(--fade-size-lg);
+}
+.fade-size-y-md {
+--tw-fade-size-y: var(--fade-size-md);
+}
+.fade-size-y-sm {
+--tw-fade-size-y: var(--fade-size-sm);
+}
+.fade-size-y-xl {
+--tw-fade-size-y: var(--fade-size-xl);
+}
+.fade-size-y-xs {
+--tw-fade-size-y: var(--fade-size-xs);
+}
+.fade-travel-2xl {
+--tw-fade-travel: var(--fade-travel-2xl);
+}
+.fade-travel-3xl {
+--tw-fade-travel: var(--fade-travel-3xl);
+}
+.fade-travel-4xl {
+--tw-fade-travel: var(--fade-travel-4xl);
+}
+.fade-travel-lg {
+--tw-fade-travel: var(--fade-travel-lg);
+}
+.fade-travel-md {
+--tw-fade-travel: var(--fade-travel-md);
+}
+.fade-travel-sm {
+--tw-fade-travel: var(--fade-travel-sm);
+}
+.fade-travel-xl {
+--tw-fade-travel: var(--fade-travel-xl);
+}
+.fade-travel-xs {
+--tw-fade-travel: var(--fade-travel-xs);
+}
 }
 @property --tw-fade-scroll-y {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-scroll-inline {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-t {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-b {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-l {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-r {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-size {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-size-y {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-size-x {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-size-top {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-size-bottom {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-size-start {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-size-end {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-travel {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-clear {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-clear-y {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-clear-x {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-clear-top {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-clear-bottom {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-clear-start {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-clear-end {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
+}
+@property --tw-fade-deadzone-t {
+syntax: "<length>";
+inherits: false;
+initial-value: 0px;
+}
+@property --tw-fade-deadzone-b {
+syntax: "<length>";
+inherits: false;
+initial-value: 0px;
+}
+@property --tw-fade-deadzone-l {
+syntax: "<length>";
+inherits: false;
+initial-value: 0px;
+}
+@property --tw-fade-deadzone-r {
+syntax: "<length>";
+inherits: false;
+initial-value: 0px;
 }
 @property --tw-fade-scrollbar {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
+syntax: "<length>";
+inherits: false;
+initial-value: 0px;
 }
 @property --tw-fade-scrollbar-block {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
+syntax: "<length>";
+inherits: false;
+initial-value: 0px;
 }
 @property --tw-fade-scrollbar-width {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 15px;
+syntax: "<length>";
+inherits: true;
+initial-value: 15px;
 }
 @property --tw-fade-ltr-start-animation {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-ltr-end-animation {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-rtl-start-animation {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-rtl-end-animation {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-ltr-start-timeline {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-ltr-end-timeline {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-rtl-start-timeline {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-rtl-end-timeline {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-ltr-start-animation-range {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-ltr-end-animation-range {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-rtl-start-animation-range {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-rtl-end-animation-range {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 :root, :host {
-  --fade-size-xs: calc(var(--spacing, 0.25rem) * 6);
-  --fade-size-sm: calc(var(--spacing, 0.25rem) * 8);
-  --fade-size-md: calc(var(--spacing, 0.25rem) * 12);
-  --fade-size-lg: calc(var(--spacing, 0.25rem) * 16);
-  --fade-size-xl: calc(var(--spacing, 0.25rem) * 20);
-  --fade-size-2xl: calc(var(--spacing, 0.25rem) * 24);
-  --fade-size-3xl: calc(var(--spacing, 0.25rem) * 32);
-  --fade-size-4xl: calc(var(--spacing, 0.25rem) * 40);
-  --fade-travel-xs: calc(var(--spacing, 0.25rem) * 6);
-  --fade-travel-sm: calc(var(--spacing, 0.25rem) * 8);
-  --fade-travel-md: calc(var(--spacing, 0.25rem) * 12);
-  --fade-travel-lg: calc(var(--spacing, 0.25rem) * 16);
-  --fade-travel-xl: calc(var(--spacing, 0.25rem) * 20);
-  --fade-travel-2xl: calc(var(--spacing, 0.25rem) * 24);
-  --fade-travel-3xl: calc(var(--spacing, 0.25rem) * 32);
-  --fade-travel-4xl: calc(var(--spacing, 0.25rem) * 40);
-  --fade-clear-xs: calc(var(--spacing, 0.25rem) * 6);
-  --fade-clear-sm: calc(var(--spacing, 0.25rem) * 8);
-  --fade-clear-md: calc(var(--spacing, 0.25rem) * 12);
-  --fade-clear-lg: calc(var(--spacing, 0.25rem) * 16);
-  --fade-clear-xl: calc(var(--spacing, 0.25rem) * 20);
-  --fade-clear-2xl: calc(var(--spacing, 0.25rem) * 24);
-  --fade-clear-3xl: calc(var(--spacing, 0.25rem) * 32);
-  --fade-clear-4xl: calc(var(--spacing, 0.25rem) * 40);
-  --fade-scrollbar-width-sm: 11px;
-  --fade-scrollbar-width-md: 15px;
-  --fade-scrollbar-width-lg: 17px;
-  --fade-blur-sm: 2px;
-  --fade-blur-md: 3px;
-  --fade-blur-lg: 6px;
+--fade-size-xs: calc(var(--spacing, 0.25rem) * 6);
+--fade-size-sm: calc(var(--spacing, 0.25rem) * 8);
+--fade-size-md: calc(var(--spacing, 0.25rem) * 12);
+--fade-size-lg: calc(var(--spacing, 0.25rem) * 16);
+--fade-size-xl: calc(var(--spacing, 0.25rem) * 20);
+--fade-size-2xl: calc(var(--spacing, 0.25rem) * 24);
+--fade-size-3xl: calc(var(--spacing, 0.25rem) * 32);
+--fade-size-4xl: calc(var(--spacing, 0.25rem) * 40);
+--fade-travel-xs: calc(var(--spacing, 0.25rem) * 6);
+--fade-travel-sm: calc(var(--spacing, 0.25rem) * 8);
+--fade-travel-md: calc(var(--spacing, 0.25rem) * 12);
+--fade-travel-lg: calc(var(--spacing, 0.25rem) * 16);
+--fade-travel-xl: calc(var(--spacing, 0.25rem) * 20);
+--fade-travel-2xl: calc(var(--spacing, 0.25rem) * 24);
+--fade-travel-3xl: calc(var(--spacing, 0.25rem) * 32);
+--fade-travel-4xl: calc(var(--spacing, 0.25rem) * 40);
+--fade-clear-xs: calc(var(--spacing, 0.25rem) * 6);
+--fade-clear-sm: calc(var(--spacing, 0.25rem) * 8);
+--fade-clear-md: calc(var(--spacing, 0.25rem) * 12);
+--fade-clear-lg: calc(var(--spacing, 0.25rem) * 16);
+--fade-clear-xl: calc(var(--spacing, 0.25rem) * 20);
+--fade-clear-2xl: calc(var(--spacing, 0.25rem) * 24);
+--fade-clear-3xl: calc(var(--spacing, 0.25rem) * 32);
+--fade-clear-4xl: calc(var(--spacing, 0.25rem) * 40);
+--fade-scrollbar-width-sm: 11px;
+--fade-scrollbar-width-md: 15px;
+--fade-scrollbar-width-lg: 17px;
+--fade-blur-sm: 2px;
+--fade-blur-md: 3px;
+--fade-blur-lg: 6px;
 }
 @keyframes tw-fade-travel-t {
-  from {
-    --tw-fade-t: 0;
-  }
-  to {
-    --tw-fade-t: 1;
-  }
+from {
+--tw-fade-t: 0;
+}
+to {
+--tw-fade-t: 1;
+}
 }
 @keyframes tw-fade-travel-b {
-  from {
-    --tw-fade-b: 1;
-  }
-  to {
-    --tw-fade-b: 0;
-  }
+from {
+--tw-fade-b: 1;
+}
+to {
+--tw-fade-b: 0;
+}
 }
 @keyframes tw-fade-travel-l {
-  from {
-    --tw-fade-l: 0;
-  }
-  to {
-    --tw-fade-l: 1;
-  }
+from {
+--tw-fade-l: 0;
+}
+to {
+--tw-fade-l: 1;
+}
 }
 @keyframes tw-fade-travel-r {
-  from {
-    --tw-fade-r: 1;
-  }
-  to {
-    --tw-fade-r: 0;
-  }
+from {
+--tw-fade-r: 1;
+}
+to {
+--tw-fade-r: 0;
+}
 }
 @keyframes tw-fade-travel-r-leading {
-  from {
-    --tw-fade-r: 0;
-  }
-  to {
-    --tw-fade-r: 1;
-  }
+from {
+--tw-fade-r: 0;
+}
+to {
+--tw-fade-r: 1;
+}
 }
 @keyframes tw-fade-travel-l-trailing {
-  from {
-    --tw-fade-l: 1;
-  }
-  to {
-    --tw-fade-l: 0;
-  }
+from {
+--tw-fade-l: 1;
+}
+to {
+--tw-fade-l: 0;
+}
 }
 @property --tw-fade-mode {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-mode-x {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-mode-y {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-mode-top {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-mode-bottom {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-mode-start {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-mode-end {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-select-top {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-select-bottom {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-select-start {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-select-end {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-blur-mode {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-blur-mode-x {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-blur-mode-y {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-blur-mode-top {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-blur-mode-bottom {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-blur-mode-start {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-blur-mode-end {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-blur-select-top {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-blur-select-bottom {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-blur-select-start {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-blur-select-end {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-opacity-t {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-opacity-b {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-opacity-l {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-opacity-r {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+syntax: "<number>";
+inherits: false;
+initial-value: 0;
 }
 @property --tw-fade-blur-t {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
+syntax: "<number>";
+inherits: true;
+initial-value: 0;
 }
 @property --tw-fade-blur-b {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
+syntax: "<number>";
+inherits: true;
+initial-value: 0;
 }
 @property --tw-fade-blur-l {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
+syntax: "<number>";
+inherits: true;
+initial-value: 0;
 }
 @property --tw-fade-blur-r {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
+syntax: "<number>";
+inherits: true;
+initial-value: 0;
 }
 @property --tw-fade-blur-strength {
-  syntax: "*";
-  inherits: false;
+syntax: "*";
+inherits: false;
 }
 @property --tw-fade-onset {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 8;
+syntax: "<number>";
+inherits: false;
+initial-value: 1;
 }
 @layer base {
-  :where(*) {
-    --tw-fade-scroll-y: initial;
-    --tw-fade-scroll-inline: initial;
-    --tw-fade-mode: initial;
-    --tw-fade-mode-x: initial;
-    --tw-fade-mode-y: initial;
-    --tw-fade-mode-top: initial;
-    --tw-fade-mode-bottom: initial;
-    --tw-fade-mode-start: initial;
-    --tw-fade-mode-end: initial;
-    --tw-fade-select-top: 0;
-    --tw-fade-select-bottom: 0;
-    --tw-fade-select-start: 0;
-    --tw-fade-select-end: 0;
-    --tw-fade-blur-mode: initial;
-    --tw-fade-blur-mode-x: initial;
-    --tw-fade-blur-mode-y: initial;
-    --tw-fade-blur-mode-top: initial;
-    --tw-fade-blur-mode-bottom: initial;
-    --tw-fade-blur-mode-start: initial;
-    --tw-fade-blur-mode-end: initial;
-    --tw-fade-blur-select-top: 0;
-    --tw-fade-blur-select-bottom: 0;
-    --tw-fade-blur-select-start: 0;
-    --tw-fade-blur-select-end: 0;
-    --tw-fade-size: initial;
-    --tw-fade-size-y: initial;
-    --tw-fade-size-x: initial;
-    --tw-fade-size-top: initial;
-    --tw-fade-size-bottom: initial;
-    --tw-fade-size-start: initial;
-    --tw-fade-size-end: initial;
-    --tw-fade-travel: initial;
-    --tw-fade-clear: initial;
-    --tw-fade-clear-y: initial;
-    --tw-fade-clear-x: initial;
-    --tw-fade-clear-top: initial;
-    --tw-fade-clear-bottom: initial;
-    --tw-fade-clear-start: initial;
-    --tw-fade-clear-end: initial;
-    --tw-fade-scrollbar: initial;
-    --tw-fade-scrollbar-block: initial;
-    --tw-fade-ltr-start-animation: initial;
-    --tw-fade-ltr-end-animation: initial;
-    --tw-fade-rtl-start-animation: initial;
-    --tw-fade-rtl-end-animation: initial;
-    --tw-fade-ltr-start-timeline: initial;
-    --tw-fade-ltr-end-timeline: initial;
-    --tw-fade-rtl-start-timeline: initial;
-    --tw-fade-rtl-end-timeline: initial;
-    --tw-fade-ltr-start-animation-range: initial;
-    --tw-fade-ltr-end-animation-range: initial;
-    --tw-fade-rtl-start-animation-range: initial;
-    --tw-fade-rtl-end-animation-range: initial;
-    --tw-fade-blur-strength: initial;
-    --tw-fade-onset: initial;
-    --tw-fade-animation-t: none;
-    --tw-fade-timeline-t: none;
-    --tw-fade-animation-range-t: normal;
-    --tw-fade-animation-b: none;
-    --tw-fade-timeline-b: none;
-    --tw-fade-animation-range-b: normal;
-  }
+:where(*) {
+--tw-fade-scroll-y: initial;
+--tw-fade-scroll-inline: initial;
+--tw-fade-mode: initial;
+--tw-fade-mode-x: initial;
+--tw-fade-mode-y: initial;
+--tw-fade-mode-top: initial;
+--tw-fade-mode-bottom: initial;
+--tw-fade-mode-start: initial;
+--tw-fade-mode-end: initial;
+--tw-fade-select-top: 0;
+--tw-fade-select-bottom: 0;
+--tw-fade-select-start: 0;
+--tw-fade-select-end: 0;
+--tw-fade-blur-mode: initial;
+--tw-fade-blur-mode-x: initial;
+--tw-fade-blur-mode-y: initial;
+--tw-fade-blur-mode-top: initial;
+--tw-fade-blur-mode-bottom: initial;
+--tw-fade-blur-mode-start: initial;
+--tw-fade-blur-mode-end: initial;
+--tw-fade-blur-select-top: 0;
+--tw-fade-blur-select-bottom: 0;
+--tw-fade-blur-select-start: 0;
+--tw-fade-blur-select-end: 0;
+--tw-fade-size: initial;
+--tw-fade-size-y: initial;
+--tw-fade-size-x: initial;
+--tw-fade-size-top: initial;
+--tw-fade-size-bottom: initial;
+--tw-fade-size-start: initial;
+--tw-fade-size-end: initial;
+--tw-fade-travel: initial;
+--tw-fade-clear: initial;
+--tw-fade-clear-y: initial;
+--tw-fade-clear-x: initial;
+--tw-fade-clear-top: initial;
+--tw-fade-clear-bottom: initial;
+--tw-fade-clear-start: initial;
+--tw-fade-clear-end: initial;
+--tw-fade-deadzone-t: 0px;
+--tw-fade-deadzone-b: 0px;
+--tw-fade-deadzone-l: 0px;
+--tw-fade-deadzone-r: 0px;
+--tw-fade-scrollbar: initial;
+--tw-fade-scrollbar-block: initial;
+--tw-fade-ltr-start-animation: initial;
+--tw-fade-ltr-end-animation: initial;
+--tw-fade-rtl-start-animation: initial;
+--tw-fade-rtl-end-animation: initial;
+--tw-fade-ltr-start-timeline: initial;
+--tw-fade-ltr-end-timeline: initial;
+--tw-fade-rtl-start-timeline: initial;
+--tw-fade-rtl-end-timeline: initial;
+--tw-fade-ltr-start-animation-range: initial;
+--tw-fade-ltr-end-animation-range: initial;
+--tw-fade-rtl-start-animation-range: initial;
+--tw-fade-rtl-end-animation-range: initial;
+--tw-fade-blur-strength: initial;
+--tw-fade-onset: initial;
+--tw-fade-animation-t: none;
+--tw-fade-timeline-t: none;
+--tw-fade-animation-range-t: normal;
+--tw-fade-animation-b: none;
+--tw-fade-timeline-b: none;
+--tw-fade-animation-range-b: normal;
+}
 }
 @layer utilities {
-  :is(.fade, .fade-x, .fade-y, .fade-top, .fade-bottom, .fade-start, .fade-end) {
-    --tw-fade-dither-unit: 2px;
-    @media (min-resolution: 1.5dppx) {
-      --tw-fade-dither-unit: 1px;
-    }
-    --tw-fade-dither-a: repeating-linear-gradient(
-        to right,
-        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
-        rgb(0 0 0 / 0.032) 0 var(--tw-fade-dither-unit),
-        rgb(0 0 0 / 0.008) 0 calc(var(--tw-fade-dither-unit) * 1.5),
-        rgb(0 0 0 / 0.04) 0 calc(var(--tw-fade-dither-unit) * 2)
-    );
-    --tw-fade-dither-b: repeating-linear-gradient(
-        to bottom,
-        rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
-        rgb(0 0 0 / 0.016) 0 var(--tw-fade-dither-unit),
-        rgb(0 0 0 / 0.004) 0 calc(var(--tw-fade-dither-unit) * 1.5),
-        rgb(0 0 0 / 0.02) 0 calc(var(--tw-fade-dither-unit) * 2)
-    );
-    --tw-fade-guard-t: linear-gradient(
-        to bottom,
-        #000 0 var(--tw-fade-edge-clear-t),
-        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-t)) * 34)) var(--tw-fade-edge-clear-t),
-        #000 calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.1108)
-    );
-    --tw-fade-guard-b: linear-gradient(
-        to top,
-        #000 0 var(--tw-fade-edge-clear-b),
-        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-b)) * 34)) var(--tw-fade-edge-clear-b),
-        #000 calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.1108)
-    );
-    --tw-fade-guard-l: linear-gradient(
-        to right,
-        #000 0 var(--tw-fade-edge-clear-l),
-        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-l)) * 34)) var(--tw-fade-edge-clear-l),
-        #000 calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.1108)
-    );
-    --tw-fade-guard-r: linear-gradient(
-        to left,
-        #000 0 var(--tw-fade-edge-clear-r),
-        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-r)) * 34)) var(--tw-fade-edge-clear-r),
-        #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
-    );
-    @supports (-webkit-app-region: drag) or (app-region: drag) {
-      :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame > :nth-child(1 of :where(:not(.fade-blur-surface))):not(.fade-blur-scroll)) {
-        backdrop-filter: opacity(1);
-      }
-    }
-    &:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
-      mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
-      mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
-      mask-repeat: no-repeat;
-      mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box;
-      mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), 100% 100%, 100% 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
-      mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r), 0 0, 0 0, 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
-    }
-    --tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
-    --tw-fade-travel-active: var(--tw-fade-travel, var(--fade-travel-sm, calc(var(--spacing, 0.25rem) * 8)));
-    --tw-fade-scroll-epsilon: 0.1px;
-    --tw-fade-identity-mask: linear-gradient(#000, #000);
-    --tw-fade-edge-size-t: var(--tw-fade-size-top, var(--tw-fade-size-y, var(--tw-fade-size, var(--tw-fade-size-default))));
-    --tw-fade-edge-size-b: var(--tw-fade-size-bottom, var(--tw-fade-size-y, var(--tw-fade-size, var(--tw-fade-size-default))));
-    --tw-fade-edge-size-l: var(--tw-fade-size-start, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
-    --tw-fade-edge-size-r: var(--tw-fade-size-end, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
-    --tw-fade-edge-clear-t: var(--tw-fade-clear-top, var(--tw-fade-clear-y, var(--tw-fade-clear, 0px)));
-    --tw-fade-edge-clear-b: var(--tw-fade-clear-bottom, var(--tw-fade-clear-y, var(--tw-fade-clear, 0px)));
-    --tw-fade-edge-clear-l: var(--tw-fade-clear-start, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
-    --tw-fade-edge-clear-r: var(--tw-fade-clear-end, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
-    --tw-fade-edge-band-t: calc(var(--tw-fade-edge-size-t) * var(--tw-fade-opacity-t));
-    --tw-fade-edge-band-b: calc(var(--tw-fade-edge-size-b) * var(--tw-fade-opacity-b));
-    --tw-fade-edge-band-l: calc(var(--tw-fade-edge-size-l) * var(--tw-fade-opacity-l));
-    --tw-fade-edge-band-r: calc(var(--tw-fade-edge-size-r) * var(--tw-fade-opacity-r));
-    --tw-fade-alpha-t: min(1, calc(var(--tw-fade-opacity-t) * var(--tw-fade-onset, 8)));
-    --tw-fade-alpha-b: min(1, calc(var(--tw-fade-opacity-b) * var(--tw-fade-onset, 8)));
-    --tw-fade-alpha-l: min(1, calc(var(--tw-fade-opacity-l) * var(--tw-fade-onset, 8)));
-    --tw-fade-alpha-r: min(1, calc(var(--tw-fade-opacity-r) * var(--tw-fade-onset, 8)));
-    --tw-fade-gradient-t: linear-gradient(
-        to bottom,
-        #000 0 var(--tw-fade-edge-clear-t),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t)
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.1108),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.962))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.88))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.773))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.649))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.515))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.382))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.258))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.151))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.069))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.018))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.91667),
-        rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t))
-    );
-    --tw-fade-gradient-b: linear-gradient(
-        to top,
-        #000 0 var(--tw-fade-edge-clear-b),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b)
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.1108),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.962))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.88))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.773))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.649))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.515))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.382))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.258))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.151))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.069))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.018))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.91667),
-        rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b))
-    );
-    --tw-fade-gradient-l: linear-gradient(
-        to right,
-        #000 0 var(--tw-fade-edge-clear-l),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l)
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.1108),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.962))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.88))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.773))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.649))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.515))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.382))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.258))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.151))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.069))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.018))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.91667),
-        rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l))
-    );
-    --tw-fade-gradient-r: linear-gradient(
-        to left,
-        #000 0 var(--tw-fade-edge-clear-r),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r)
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.962))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.88))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.773))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.649))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.515))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.382))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.258))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.151))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.069))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.018))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.91667),
-        rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r))
-    );
-    --tw-fade-animation-l: var(--tw-fade-ltr-start-animation, none);
-    --tw-fade-animation-r: var(--tw-fade-ltr-end-animation, none);
-    --tw-fade-timeline-l: var(--tw-fade-ltr-start-timeline, none);
-    --tw-fade-timeline-r: var(--tw-fade-ltr-end-timeline, none);
-    --tw-fade-animation-range-l: var(--tw-fade-ltr-start-animation-range, normal);
-    --tw-fade-animation-range-r: var(--tw-fade-ltr-end-animation-range, normal);
-    --tw-fade-scrollbar-pos: 100% 0%;
-    --tw-fade-mask-size-l: 100% 100%;
-    --tw-fade-mask-size-r: calc(100% - var(--tw-fade-scrollbar, 0px)) 100%;
-    --tw-fade-mask-pos-l: 0% 0%;
-    --tw-fade-mask-pos-r: 0% 0%;
-    --tw-fade-mode-t: var(--tw-fade-mode-top, var(--tw-fade-mode-y, var(--tw-fade-mode, -1)));
-    --tw-fade-selected-t: var(--tw-fade-select-top, 0);
-    --tw-fade-opacity-t: calc(var(--tw-fade-selected-t) * (max(0, var(--tw-fade-mode-t)) + max(0, calc(-1 * var(--tw-fade-mode-t))) * var(--tw-fade-t, 1)));
-    --tw-fade-mode-b: var(--tw-fade-mode-bottom, var(--tw-fade-mode-y, var(--tw-fade-mode, -1)));
-    --tw-fade-selected-b: var(--tw-fade-select-bottom, 0);
-    --tw-fade-opacity-b: calc(var(--tw-fade-selected-b) * (max(0, var(--tw-fade-mode-b)) + max(0, calc(-1 * var(--tw-fade-mode-b))) * var(--tw-fade-b, 1)));
-    --tw-fade-mode-l: var(--tw-fade-mode-start, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
-    --tw-fade-selected-l: var(--tw-fade-select-start, 0);
-    --tw-fade-opacity-l: calc(var(--tw-fade-selected-l) * (max(0, var(--tw-fade-mode-l)) + max(0, calc(-1 * var(--tw-fade-mode-l))) * var(--tw-fade-l, 1)));
-    --tw-fade-mode-r: var(--tw-fade-mode-end, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
-    --tw-fade-selected-r: var(--tw-fade-select-end, 0);
-    --tw-fade-opacity-r: calc(var(--tw-fade-selected-r) * (max(0, var(--tw-fade-mode-r)) + max(0, calc(-1 * var(--tw-fade-mode-r))) * var(--tw-fade-r, 1)));
-    --tw-fade-blur-mode-t: var(--tw-fade-blur-mode-top, var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1)));
-    --tw-fade-blur-selected-t: var(--tw-fade-blur-select-top, 0);
-    --tw-fade-blur-t: calc(var(--tw-fade-blur-selected-t) * (max(0, var(--tw-fade-blur-mode-t)) + max(0, calc(-1 * var(--tw-fade-blur-mode-t))) * var(--tw-fade-t, 1)));
-    --tw-fade-blur-mode-b: var(--tw-fade-blur-mode-bottom, var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1)));
-    --tw-fade-blur-selected-b: var(--tw-fade-blur-select-bottom, 0);
-    --tw-fade-blur-b: calc(var(--tw-fade-blur-selected-b) * (max(0, var(--tw-fade-blur-mode-b)) + max(0, calc(-1 * var(--tw-fade-blur-mode-b))) * var(--tw-fade-b, 1)));
-    --tw-fade-blur-mode-l: var(--tw-fade-blur-mode-start, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
-    --tw-fade-blur-selected-l: var(--tw-fade-blur-select-start, 0);
-    --tw-fade-blur-l: calc(var(--tw-fade-blur-selected-l) * (max(0, var(--tw-fade-blur-mode-l)) + max(0, calc(-1 * var(--tw-fade-blur-mode-l))) * var(--tw-fade-l, 1)));
-    --tw-fade-blur-mode-r: var(--tw-fade-blur-mode-end, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
-    --tw-fade-blur-selected-r: var(--tw-fade-blur-select-end, 0);
-    --tw-fade-blur-r: calc(var(--tw-fade-blur-selected-r) * (max(0, var(--tw-fade-blur-mode-r)) + max(0, calc(-1 * var(--tw-fade-blur-mode-r))) * var(--tw-fade-r, 1)));
-    &:where(:dir(rtl)) {
-      --tw-fade-edge-size-l: var(--tw-fade-size-end, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
-      --tw-fade-edge-size-r: var(--tw-fade-size-start, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
-      --tw-fade-edge-clear-l: var(--tw-fade-clear-end, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
-      --tw-fade-edge-clear-r: var(--tw-fade-clear-start, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
-      --tw-fade-scrollbar-pos: 0% 0%;
-      --tw-fade-mask-size-l: calc(100% - var(--tw-fade-scrollbar, 0px)) 100%;
-      --tw-fade-mask-size-r: 100% 100%;
-      --tw-fade-mask-pos-l: 100% 0%;
-      --tw-fade-mask-pos-r: 0% 0%;
-      --tw-fade-animation-l: var(--tw-fade-rtl-end-animation, none);
-      --tw-fade-animation-r: var(--tw-fade-rtl-start-animation, none);
-      --tw-fade-timeline-l: var(--tw-fade-rtl-end-timeline, none);
-      --tw-fade-timeline-r: var(--tw-fade-rtl-start-timeline, none);
-      --tw-fade-animation-range-l: var(--tw-fade-rtl-end-animation-range, normal);
-      --tw-fade-animation-range-r: var(--tw-fade-rtl-start-animation-range, normal);
-      --tw-fade-mode-l: var(--tw-fade-mode-end, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
-      --tw-fade-selected-l: var(--tw-fade-select-end, 0);
-      --tw-fade-mode-r: var(--tw-fade-mode-start, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
-      --tw-fade-selected-r: var(--tw-fade-select-start, 0);
-      --tw-fade-blur-mode-l: var(--tw-fade-blur-mode-end, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
-      --tw-fade-blur-selected-l: var(--tw-fade-blur-select-end, 0);
-      --tw-fade-blur-mode-r: var(--tw-fade-blur-mode-start, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
-      --tw-fade-blur-selected-r: var(--tw-fade-blur-select-start, 0);
-    }
-    @supports (animation-timeline: scroll()) {
-      animation-name: var(--tw-fade-animation-t, none), var(--tw-fade-animation-b, none), var(--tw-fade-animation-l, none), var(--tw-fade-animation-r, none);
-      animation-duration: auto;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: var(--tw-fade-timeline-t, none), var(--tw-fade-timeline-b, none), var(--tw-fade-timeline-l, none), var(--tw-fade-timeline-r, none);
-      animation-range: var(--tw-fade-animation-range-t, normal), var(--tw-fade-animation-range-b, normal), var(--tw-fade-animation-range-l, normal), var(--tw-fade-animation-range-r, normal);
-    }
-    @supports not (animation-timeline: scroll()) {
-      --tw-fade-t: 1;
-      --tw-fade-b: 1;
-      --tw-fade-l: 1;
-      --tw-fade-r: 1;
-    }
-  }
-  @supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
-    :is(.fade-blur, .fade-blur-x, .fade-blur-y, .fade-blur-top, .fade-blur-bottom, .fade-blur-start, .fade-blur-end):where(.fade-blur-frame) {
-      @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and selector(:nth-child(1 of .fade-blur-layer)) {
-        anchor-scope: --tw-fade-blur;
-        --tw-fade-blur-size-t: var(--tw-fade-edge-size-t, 0px);
-        --tw-fade-blur-size-b: var(--tw-fade-edge-size-b, 0px);
-        --tw-fade-blur-size-l: var(--tw-fade-edge-size-l, 0px);
-        --tw-fade-blur-size-r: var(--tw-fade-edge-size-r, 0px);
-        --tw-fade-blur-clear-t: var(--tw-fade-edge-clear-t, 0px);
-        --tw-fade-blur-clear-b: var(--tw-fade-edge-clear-b, 0px);
-        --tw-fade-blur-clear-l: var(--tw-fade-edge-clear-l, 0px);
-        --tw-fade-blur-clear-r: var(--tw-fade-edge-clear-r, 0px);
-        --tw-fade-blur-onset: var(--tw-fade-onset, 8);
-        --tw-fade-blur-scrollbar: var(--tw-fade-scrollbar, 0px);
-        --tw-fade-blur-scrollbar-block: var(--tw-fade-scrollbar-block, 0px);
-        --tw-fade-blur-gutter-position: 0% 0%;
-        --tw-fade-blur-mask-size-l: var(--tw-fade-mask-size-l, 100% 100%);
-        --tw-fade-blur-mask-size-r: var(--tw-fade-mask-size-r, 100% 100%);
-        --tw-fade-blur-mask-pos-l: var(--tw-fade-mask-pos-l, 0% 0%);
-        --tw-fade-blur-mask-pos-r: var(--tw-fade-mask-pos-r, 0% 0%);
-        --tw-fade-blur-radius: var(--tw-fade-blur-strength, var(--fade-blur-md, 3px));
-        &:where(:dir(rtl)) {
-          --tw-fade-blur-gutter-position: 100% 0%;
-        }
-        &::after, &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) > .fade-blur-layer {
-          --tw-fade-blur-radius-factor: 1;
-          --tw-fade-blur-solid: 0.5;
-          --tw-fade-blur-end: 1;
-          --tw-fade-blur-order: 0;
-          --tw-fade-blur-alpha-t: min(1, calc(var(--tw-fade-blur-t) * var(--tw-fade-blur-onset)));
-          --tw-fade-blur-alpha-b: min(1, calc(var(--tw-fade-blur-b) * var(--tw-fade-blur-onset)));
-          --tw-fade-blur-alpha-l: min(1, calc(var(--tw-fade-blur-l) * var(--tw-fade-blur-onset)));
-          --tw-fade-blur-alpha-r: min(1, calc(var(--tw-fade-blur-r) * var(--tw-fade-blur-onset)));
-          --tw-fade-blur-band-t: calc(var(--tw-fade-blur-size-t) * var(--tw-fade-blur-t));
-          --tw-fade-blur-band-b: calc(var(--tw-fade-blur-size-b) * var(--tw-fade-blur-b));
-          --tw-fade-blur-band-l: calc(var(--tw-fade-blur-size-l) * var(--tw-fade-blur-l));
-          --tw-fade-blur-band-r: calc(var(--tw-fade-blur-size-r) * var(--tw-fade-blur-r));
-          position: absolute;
-          position-anchor: --tw-fade-blur;
-          top: anchor(top, 0px);
-          left: anchor(left, 0px);
-          width: anchor-size(width, 0px);
-          height: anchor-size(height, 0px);
-          box-sizing: border-box;
-          margin: 0;
-          padding: 0;
-          border-style: solid;
-          border-width: 0;
-          border-color: transparent;
-          border-radius: var(--tw-fade-blur-corner-radius, 0px);
-          background: transparent;
-          pointer-events: none;
-          z-index: calc(1000 + var(--tw-fade-blur-order));
-          backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
-          -webkit-backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
-          @media (forced-colors: active) {
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-          }
-          mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient( to bottom, transparent 0 var(--tw-fade-blur-clear-t), rgb(0 0 0 / var(--tw-fade-blur-alpha-t)) var(--tw-fade-blur-clear-t) calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-end)) ), linear-gradient( to top, transparent 0 var(--tw-fade-blur-clear-b), rgb(0 0 0 / var(--tw-fade-blur-alpha-b)) var(--tw-fade-blur-clear-b) calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-end)) ), linear-gradient( to right, transparent 0 var(--tw-fade-blur-clear-l), rgb(0 0 0 / var(--tw-fade-blur-alpha-l)) var(--tw-fade-blur-clear-l) calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-end)) ), linear-gradient( to left, transparent 0 var(--tw-fade-blur-clear-r), rgb(0 0 0 / var(--tw-fade-blur-alpha-r)) var(--tw-fade-blur-clear-r) calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-end)) );
-          mask-composite: intersect, intersect, add, add, add, add;
-          mask-mode: alpha;
-          mask-repeat: no-repeat;
-          mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box;
-          mask-size: calc(100% - var(--tw-fade-blur-scrollbar)) 100%, 100% calc(100% - var(--tw-fade-blur-scrollbar-block)), 100% 100%, 100% calc(100% - var(--tw-fade-blur-scrollbar-block)), var(--tw-fade-blur-mask-size-l), var(--tw-fade-blur-mask-size-r);
-          mask-position: var(--tw-fade-blur-gutter-position), 0% 0%, 0% 0%, 0% 0%, var(--tw-fade-blur-mask-pos-l), var(--tw-fade-blur-mask-pos-r);
-          content: "";
-        }
-        &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) {
-          &::after {
-            --tw-fade-blur-radius-factor: 0.4;
-            --tw-fade-blur-solid: 0.8;
-          }
-          & > .fade-blur-layer {
-            display: block;
-          }
-        }
-        & > .fade-blur-layer:nth-child(1 of .fade-blur-layer) {
-          --tw-fade-blur-radius-factor: 0.69282032;
-          --tw-fade-blur-solid: 0.6;
-          --tw-fade-blur-end: 0.8;
-          --tw-fade-blur-order: 1;
-        }
-        & > .fade-blur-layer:nth-child(2 of .fade-blur-layer) {
-          --tw-fade-blur-radius-factor: 0.89442719;
-          --tw-fade-blur-solid: 0.4;
-          --tw-fade-blur-end: 0.6;
-          --tw-fade-blur-order: 2;
-        }
-        & > .fade-blur-layer:nth-child(3 of .fade-blur-layer) {
-          --tw-fade-blur-radius-factor: 1.05830052;
-          --tw-fade-blur-solid: 0.2;
-          --tw-fade-blur-end: 0.4;
-          --tw-fade-blur-order: 3;
-        }
-        & > .fade-blur-layer:nth-child(4 of .fade-blur-layer) {
-          --tw-fade-blur-radius-factor: 1.2;
-          --tw-fade-blur-solid: 0;
-          --tw-fade-blur-end: 0.2;
-          --tw-fade-blur-order: 4;
-        }
-      }
-      --tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
-      --tw-fade-travel-active: var(--tw-fade-travel, var(--fade-travel-sm, calc(var(--spacing, 0.25rem) * 8)));
-      --tw-fade-scroll-epsilon: 0.1px;
-      --tw-fade-identity-mask: linear-gradient(#000, #000);
-      --tw-fade-edge-size-t: var(--tw-fade-size-top, var(--tw-fade-size-y, var(--tw-fade-size, var(--tw-fade-size-default))));
-      --tw-fade-edge-size-b: var(--tw-fade-size-bottom, var(--tw-fade-size-y, var(--tw-fade-size, var(--tw-fade-size-default))));
-      --tw-fade-edge-size-l: var(--tw-fade-size-start, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
-      --tw-fade-edge-size-r: var(--tw-fade-size-end, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
-      --tw-fade-edge-clear-t: var(--tw-fade-clear-top, var(--tw-fade-clear-y, var(--tw-fade-clear, 0px)));
-      --tw-fade-edge-clear-b: var(--tw-fade-clear-bottom, var(--tw-fade-clear-y, var(--tw-fade-clear, 0px)));
-      --tw-fade-edge-clear-l: var(--tw-fade-clear-start, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
-      --tw-fade-edge-clear-r: var(--tw-fade-clear-end, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
-      --tw-fade-edge-band-t: calc(var(--tw-fade-edge-size-t) * var(--tw-fade-opacity-t));
-      --tw-fade-edge-band-b: calc(var(--tw-fade-edge-size-b) * var(--tw-fade-opacity-b));
-      --tw-fade-edge-band-l: calc(var(--tw-fade-edge-size-l) * var(--tw-fade-opacity-l));
-      --tw-fade-edge-band-r: calc(var(--tw-fade-edge-size-r) * var(--tw-fade-opacity-r));
-      --tw-fade-alpha-t: min(1, calc(var(--tw-fade-opacity-t) * var(--tw-fade-onset, 8)));
-      --tw-fade-alpha-b: min(1, calc(var(--tw-fade-opacity-b) * var(--tw-fade-onset, 8)));
-      --tw-fade-alpha-l: min(1, calc(var(--tw-fade-opacity-l) * var(--tw-fade-onset, 8)));
-      --tw-fade-alpha-r: min(1, calc(var(--tw-fade-opacity-r) * var(--tw-fade-onset, 8)));
-      --tw-fade-gradient-t: linear-gradient(
-        to bottom,
-        #000 0 var(--tw-fade-edge-clear-t),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t)
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.1108),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.962))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.88))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.773))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.649))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.515))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.382))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.258))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.151))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.069))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-t) * 0.018))
-            calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.91667),
-        rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t))
-    );
-      --tw-fade-gradient-b: linear-gradient(
-        to top,
-        #000 0 var(--tw-fade-edge-clear-b),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b)
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.1108),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.962))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.88))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.773))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.649))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.515))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.382))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.258))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.151))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.069))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-b) * 0.018))
-            calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.91667),
-        rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b))
-    );
-      --tw-fade-gradient-l: linear-gradient(
-        to right,
-        #000 0 var(--tw-fade-edge-clear-l),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l)
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.1108),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.962))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.88))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.773))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.649))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.515))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.382))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.258))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.151))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.069))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-l) * 0.018))
-            calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.91667),
-        rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l))
-    );
-      --tw-fade-gradient-r: linear-gradient(
-        to left,
-        #000 0 var(--tw-fade-edge-clear-r),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r)
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.962))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.16667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.88))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.25),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.773))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.33333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.649))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.41667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.515))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.5),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.382))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.58333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.258))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.66667),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.151))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.75),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.069))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.83333),
-        rgb(0 0 0 / calc(1 - var(--tw-fade-alpha-r) * 0.018))
-            calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.91667),
-        rgb(0 0 0 / 1) calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r))
-    );
-      --tw-fade-animation-l: var(--tw-fade-ltr-start-animation, none);
-      --tw-fade-animation-r: var(--tw-fade-ltr-end-animation, none);
-      --tw-fade-timeline-l: var(--tw-fade-ltr-start-timeline, none);
-      --tw-fade-timeline-r: var(--tw-fade-ltr-end-timeline, none);
-      --tw-fade-animation-range-l: var(--tw-fade-ltr-start-animation-range, normal);
-      --tw-fade-animation-range-r: var(--tw-fade-ltr-end-animation-range, normal);
-      --tw-fade-scrollbar-pos: 100% 0%;
-      --tw-fade-mask-size-l: 100% 100%;
-      --tw-fade-mask-size-r: calc(100% - var(--tw-fade-scrollbar, 0px)) 100%;
-      --tw-fade-mask-pos-l: 0% 0%;
-      --tw-fade-mask-pos-r: 0% 0%;
-      --tw-fade-mode-t: var(--tw-fade-mode-top, var(--tw-fade-mode-y, var(--tw-fade-mode, -1)));
-      --tw-fade-selected-t: var(--tw-fade-select-top, 0);
-      --tw-fade-opacity-t: calc(var(--tw-fade-selected-t) * (max(0, var(--tw-fade-mode-t)) + max(0, calc(-1 * var(--tw-fade-mode-t))) * var(--tw-fade-t, 1)));
-      --tw-fade-mode-b: var(--tw-fade-mode-bottom, var(--tw-fade-mode-y, var(--tw-fade-mode, -1)));
-      --tw-fade-selected-b: var(--tw-fade-select-bottom, 0);
-      --tw-fade-opacity-b: calc(var(--tw-fade-selected-b) * (max(0, var(--tw-fade-mode-b)) + max(0, calc(-1 * var(--tw-fade-mode-b))) * var(--tw-fade-b, 1)));
-      --tw-fade-mode-l: var(--tw-fade-mode-start, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
-      --tw-fade-selected-l: var(--tw-fade-select-start, 0);
-      --tw-fade-opacity-l: calc(var(--tw-fade-selected-l) * (max(0, var(--tw-fade-mode-l)) + max(0, calc(-1 * var(--tw-fade-mode-l))) * var(--tw-fade-l, 1)));
-      --tw-fade-mode-r: var(--tw-fade-mode-end, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
-      --tw-fade-selected-r: var(--tw-fade-select-end, 0);
-      --tw-fade-opacity-r: calc(var(--tw-fade-selected-r) * (max(0, var(--tw-fade-mode-r)) + max(0, calc(-1 * var(--tw-fade-mode-r))) * var(--tw-fade-r, 1)));
-      --tw-fade-blur-mode-t: var(--tw-fade-blur-mode-top, var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1)));
-      --tw-fade-blur-selected-t: var(--tw-fade-blur-select-top, 0);
-      --tw-fade-blur-t: calc(var(--tw-fade-blur-selected-t) * (max(0, var(--tw-fade-blur-mode-t)) + max(0, calc(-1 * var(--tw-fade-blur-mode-t))) * var(--tw-fade-t, 1)));
-      --tw-fade-blur-mode-b: var(--tw-fade-blur-mode-bottom, var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1)));
-      --tw-fade-blur-selected-b: var(--tw-fade-blur-select-bottom, 0);
-      --tw-fade-blur-b: calc(var(--tw-fade-blur-selected-b) * (max(0, var(--tw-fade-blur-mode-b)) + max(0, calc(-1 * var(--tw-fade-blur-mode-b))) * var(--tw-fade-b, 1)));
-      --tw-fade-blur-mode-l: var(--tw-fade-blur-mode-start, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
-      --tw-fade-blur-selected-l: var(--tw-fade-blur-select-start, 0);
-      --tw-fade-blur-l: calc(var(--tw-fade-blur-selected-l) * (max(0, var(--tw-fade-blur-mode-l)) + max(0, calc(-1 * var(--tw-fade-blur-mode-l))) * var(--tw-fade-l, 1)));
-      --tw-fade-blur-mode-r: var(--tw-fade-blur-mode-end, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
-      --tw-fade-blur-selected-r: var(--tw-fade-blur-select-end, 0);
-      --tw-fade-blur-r: calc(var(--tw-fade-blur-selected-r) * (max(0, var(--tw-fade-blur-mode-r)) + max(0, calc(-1 * var(--tw-fade-blur-mode-r))) * var(--tw-fade-r, 1)));
-      &:where(:dir(rtl)) {
-        --tw-fade-edge-size-l: var(--tw-fade-size-end, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
-        --tw-fade-edge-size-r: var(--tw-fade-size-start, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
-        --tw-fade-edge-clear-l: var(--tw-fade-clear-end, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
-        --tw-fade-edge-clear-r: var(--tw-fade-clear-start, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
-        --tw-fade-scrollbar-pos: 0% 0%;
-        --tw-fade-mask-size-l: calc(100% - var(--tw-fade-scrollbar, 0px)) 100%;
-        --tw-fade-mask-size-r: 100% 100%;
-        --tw-fade-mask-pos-l: 100% 0%;
-        --tw-fade-mask-pos-r: 0% 0%;
-        --tw-fade-animation-l: var(--tw-fade-rtl-end-animation, none);
-        --tw-fade-animation-r: var(--tw-fade-rtl-start-animation, none);
-        --tw-fade-timeline-l: var(--tw-fade-rtl-end-timeline, none);
-        --tw-fade-timeline-r: var(--tw-fade-rtl-start-timeline, none);
-        --tw-fade-animation-range-l: var(--tw-fade-rtl-end-animation-range, normal);
-        --tw-fade-animation-range-r: var(--tw-fade-rtl-start-animation-range, normal);
-        --tw-fade-mode-l: var(--tw-fade-mode-end, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
-        --tw-fade-selected-l: var(--tw-fade-select-end, 0);
-        --tw-fade-mode-r: var(--tw-fade-mode-start, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
-        --tw-fade-selected-r: var(--tw-fade-select-start, 0);
-        --tw-fade-blur-mode-l: var(--tw-fade-blur-mode-end, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
-        --tw-fade-blur-selected-l: var(--tw-fade-blur-select-end, 0);
-        --tw-fade-blur-mode-r: var(--tw-fade-blur-mode-start, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
-        --tw-fade-blur-selected-r: var(--tw-fade-blur-select-start, 0);
-      }
-      @supports (animation-timeline: scroll()) {
-        animation-name: var(--tw-fade-animation-t, none), var(--tw-fade-animation-b, none), var(--tw-fade-animation-l, none), var(--tw-fade-animation-r, none);
-        animation-duration: auto;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: var(--tw-fade-timeline-t, none), var(--tw-fade-timeline-b, none), var(--tw-fade-timeline-l, none), var(--tw-fade-timeline-r, none);
-        animation-range: var(--tw-fade-animation-range-t, normal), var(--tw-fade-animation-range-b, normal), var(--tw-fade-animation-range-l, normal), var(--tw-fade-animation-range-r, normal);
-      }
-      @supports not (animation-timeline: scroll()) {
-        --tw-fade-t: 1;
-        --tw-fade-b: 1;
-        --tw-fade-l: 1;
-        --tw-fade-r: 1;
-      }
-    }
-  }
+:is(.fade, .fade-x, .fade-y, .fade-top, .fade-bottom, .fade-start, .fade-end) {
+--tw-fade-dz-t: min(calc(var(--tw-fade-edge-band-t) * 0.25), var(--tw-fade-deadzone-t, 0px));
+--tw-fade-dz-b: min(calc(var(--tw-fade-edge-band-b) * 0.25), var(--tw-fade-deadzone-b, 0px));
+--tw-fade-dz-l: min(calc(var(--tw-fade-edge-band-l) * 0.25), var(--tw-fade-deadzone-l, 0px));
+--tw-fade-dz-r: min(calc(var(--tw-fade-edge-band-r) * 0.25), var(--tw-fade-deadzone-r, 0px));
+--tw-fade-span-t: max(0px, calc(var(--tw-fade-edge-band-t) - var(--tw-fade-dz-t)));
+--tw-fade-span-b: max(0px, calc(var(--tw-fade-edge-band-b) - var(--tw-fade-dz-b)));
+--tw-fade-span-l: max(0px, calc(var(--tw-fade-edge-band-l) - var(--tw-fade-dz-l)));
+--tw-fade-span-r: max(0px, calc(var(--tw-fade-edge-band-r) - var(--tw-fade-dz-r)));
+--tw-fade-o-t: calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-dz-t));
+--tw-fade-o-b: calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-dz-b));
+--tw-fade-o-l: calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-dz-l));
+--tw-fade-o-r: calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-dz-r));
+--tw-fade-gradient-t: linear-gradient(to bottom,#000 0 var(--tw-fade-edge-clear-t),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.112),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.994)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.125),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.965)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.167),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.927)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.208),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.881)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.25),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.827)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.292),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.769)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.333),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.706)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.375),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.642)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.417),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.576)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.458),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.51)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.5),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.444)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.542),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.378)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.583),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.314)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.625),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.251)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.667),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.193)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.708),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.139)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.75),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.092)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.792),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.054)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.833),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.026)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.875),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.009)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.917),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t)*.001)) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.958),#000 calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t)));
+--tw-fade-gradient-b: linear-gradient(to top,#000 0 var(--tw-fade-edge-clear-b),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.112),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.994)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.125),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.965)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.167),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.927)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.208),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.881)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.25),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.827)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.292),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.769)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.333),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.706)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.375),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.642)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.417),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.576)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.458),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.51)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.5),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.444)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.542),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.378)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.583),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.314)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.625),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.251)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.667),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.193)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.708),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.139)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.75),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.092)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.792),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.054)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.833),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.026)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.875),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.009)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.917),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b)*.001)) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.958),#000 calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b)));
+--tw-fade-gradient-l: linear-gradient(to right,#000 0 var(--tw-fade-edge-clear-l),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.112),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.994)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.125),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.965)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.167),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.927)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.208),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.881)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.25),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.827)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.292),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.769)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.333),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.706)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.375),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.642)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.417),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.576)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.458),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.51)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.5),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.444)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.542),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.378)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.583),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.314)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.625),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.251)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.667),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.193)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.708),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.139)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.75),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.092)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.792),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.054)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.833),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.026)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.875),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.009)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.917),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l)*.001)) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.958),#000 calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l)));
+--tw-fade-gradient-r: linear-gradient(to left,#000 0 var(--tw-fade-edge-clear-r),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.112),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.994)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.125),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.965)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.167),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.927)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.208),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.881)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.25),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.827)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.292),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.769)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.333),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.706)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.375),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.642)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.417),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.576)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.458),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.51)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.5),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.444)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.542),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.378)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.583),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.314)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.625),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.251)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.667),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.193)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.708),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.139)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.75),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.092)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.792),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.054)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.833),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.026)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.875),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.009)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.917),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r)*.001)) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.958),#000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r)));
+--tw-fade-dither-unit: 2px;
+@media (min-resolution: 1.2dppx) {
+--tw-fade-dither-unit: 1.6px;
+}
+@media (min-resolution: 1.4dppx) {
+--tw-fade-dither-unit: 1.333333px;
+}
+@media (min-resolution: 1.8dppx) {
+--tw-fade-dither-unit: 1px;
+}
+@media (min-resolution: 2.5dppx) {
+--tw-fade-dither-unit: 0.666667px;
+}
+--tw-fade-dither-a: repeating-linear-gradient(
+to right,
+rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+rgb(0 0 0 / 0.01176) 0 var(--tw-fade-dither-unit),
+rgb(0 0 0 / 0.00784) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+rgb(0 0 0 / 0.01961) 0 calc(var(--tw-fade-dither-unit) * 2)
+);
+--tw-fade-dither-b: repeating-linear-gradient(
+to bottom,
+rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
+rgb(0 0 0 / 0.01176) 0 var(--tw-fade-dither-unit),
+rgb(0 0 0 / 0.00784) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+rgb(0 0 0 / 0.01961) 0 calc(var(--tw-fade-dither-unit) * 2)
+);
+--tw-fade-guard-t: linear-gradient(to bottom,#000 0 var(--tw-fade-edge-clear-t),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t) var(--tw-fade-o-t),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t))/(1 - var(--tw-fade-alpha-t)*.98049))) var(--tw-fade-o-t),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t)*.9998)/(1 - var(--tw-fade-alpha-t)*.98049))) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.0224),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t)*.9984)/(1 - var(--tw-fade-alpha-t)*.98049))) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.0449),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t)*.9951)/(1 - var(--tw-fade-alpha-t)*.98049))) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.0673),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t)*.9892)/(1 - var(--tw-fade-alpha-t)*.98049))) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.0897),#000 calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.1122));
+--tw-fade-guard-b: linear-gradient(to top,#000 0 var(--tw-fade-edge-clear-b),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b) var(--tw-fade-o-b),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b))/(1 - var(--tw-fade-alpha-b)*.98049))) var(--tw-fade-o-b),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b)*.9998)/(1 - var(--tw-fade-alpha-b)*.98049))) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.0224),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b)*.9984)/(1 - var(--tw-fade-alpha-b)*.98049))) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.0449),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b)*.9951)/(1 - var(--tw-fade-alpha-b)*.98049))) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.0673),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b)*.9892)/(1 - var(--tw-fade-alpha-b)*.98049))) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.0897),#000 calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.1122));
+--tw-fade-guard-l: linear-gradient(to right,#000 0 var(--tw-fade-edge-clear-l),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l) var(--tw-fade-o-l),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l))/(1 - var(--tw-fade-alpha-l)*.98049))) var(--tw-fade-o-l),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l)*.9998)/(1 - var(--tw-fade-alpha-l)*.98049))) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.0224),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l)*.9984)/(1 - var(--tw-fade-alpha-l)*.98049))) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.0449),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l)*.9951)/(1 - var(--tw-fade-alpha-l)*.98049))) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.0673),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l)*.9892)/(1 - var(--tw-fade-alpha-l)*.98049))) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.0897),#000 calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.1122));
+--tw-fade-guard-r: linear-gradient(to left,#000 0 var(--tw-fade-edge-clear-r),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r) var(--tw-fade-o-r),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r))/(1 - var(--tw-fade-alpha-r)*.98049))) var(--tw-fade-o-r),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r)*.9998)/(1 - var(--tw-fade-alpha-r)*.98049))) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.0224),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r)*.9984)/(1 - var(--tw-fade-alpha-r)*.98049))) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.0449),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r)*.9951)/(1 - var(--tw-fade-alpha-r)*.98049))) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.0673),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r)*.9892)/(1 - var(--tw-fade-alpha-r)*.98049))) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.0897),#000 calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.1122));
+@supports (-webkit-app-region: drag) or (app-region: drag) {
+:where(&:not(.fade-blur-frame):not(.fade-blur-scroll)), :where(&.fade-blur-frame:not(.fade-blur-mask) > :nth-child(1 of :where(:not(.fade-blur-surface))):not(.fade-blur-scroll)) {
+backdrop-filter: opacity(1);
+}
+}
+&:where(:not(.fade-blur-frame)), &:where(.fade-blur-frame.fade-blur-mask), &:where(.fade-blur-frame:not(.fade-blur-mask)) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
+mask-image: var(--tw-fade-identity-mask), var(--tw-fade-identity-mask), var(--tw-fade-guard-t), var(--tw-fade-guard-b), var(--tw-fade-guard-l), var(--tw-fade-guard-r), var(--tw-fade-dither-a), var(--tw-fade-dither-b), var(--tw-fade-gradient-t), var(--tw-fade-gradient-b), var(--tw-fade-gradient-l), var(--tw-fade-gradient-r);
+mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
+mask-repeat: no-repeat;
+mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box, border-box;
+mask-size: 100% var(--tw-fade-scrollbar-block, 0px), var(--tw-fade-scrollbar, 0px) 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r), 100% 100%, 100% 100%, 100% 100%, 100% calc(100% - var(--tw-fade-scrollbar-block, 0px)), var(--tw-fade-mask-size-l), var(--tw-fade-mask-size-r);
+mask-position: 0% 100%, var(--tw-fade-scrollbar-pos), 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r), 0 0, 0 0, 0% 0%, 0% 0%, var(--tw-fade-mask-pos-l), var(--tw-fade-mask-pos-r);
+}
+--tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
+--tw-fade-travel-active: var(--tw-fade-travel, var(--fade-travel-sm, calc(var(--spacing, 0.25rem) * 8)));
+--tw-fade-scroll-epsilon: 0.1px;
+--tw-fade-identity-mask: linear-gradient(#000, #000);
+--tw-fade-edge-size-t: var(--tw-fade-size-top, var(--tw-fade-size-y, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-size-b: var(--tw-fade-size-bottom, var(--tw-fade-size-y, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-size-l: var(--tw-fade-size-start, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-size-r: var(--tw-fade-size-end, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-clear-t: var(--tw-fade-clear-top, var(--tw-fade-clear-y, var(--tw-fade-clear, 0px)));
+--tw-fade-edge-clear-b: var(--tw-fade-clear-bottom, var(--tw-fade-clear-y, var(--tw-fade-clear, 0px)));
+--tw-fade-edge-clear-l: var(--tw-fade-clear-start, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
+--tw-fade-edge-clear-r: var(--tw-fade-clear-end, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
+--tw-fade-edge-band-t: calc(var(--tw-fade-edge-size-t) * (0.3 + 0.7 * var(--tw-fade-opacity-t)));
+--tw-fade-edge-band-b: calc(var(--tw-fade-edge-size-b) * (0.3 + 0.7 * var(--tw-fade-opacity-b)));
+--tw-fade-edge-band-l: calc(var(--tw-fade-edge-size-l) * (0.3 + 0.7 * var(--tw-fade-opacity-l)));
+--tw-fade-edge-band-r: calc(var(--tw-fade-edge-size-r) * (0.3 + 0.7 * var(--tw-fade-opacity-r)));
+--tw-fade-alpha-t: min(1, calc(var(--tw-fade-opacity-t) * var(--tw-fade-onset, 1)));
+--tw-fade-alpha-b: min(1, calc(var(--tw-fade-opacity-b) * var(--tw-fade-onset, 1)));
+--tw-fade-alpha-l: min(1, calc(var(--tw-fade-opacity-l) * var(--tw-fade-onset, 1)));
+--tw-fade-alpha-r: min(1, calc(var(--tw-fade-opacity-r) * var(--tw-fade-onset, 1)));
+--tw-fade-animation-l: var(--tw-fade-ltr-start-animation, none);
+--tw-fade-animation-r: var(--tw-fade-ltr-end-animation, none);
+--tw-fade-timeline-l: var(--tw-fade-ltr-start-timeline, none);
+--tw-fade-timeline-r: var(--tw-fade-ltr-end-timeline, none);
+--tw-fade-animation-range-l: var(--tw-fade-ltr-start-animation-range, normal);
+--tw-fade-animation-range-r: var(--tw-fade-ltr-end-animation-range, normal);
+--tw-fade-scrollbar-pos: 100% 0%;
+--tw-fade-mask-size-l: 100% 100%;
+--tw-fade-mask-size-r: calc(100% - var(--tw-fade-scrollbar, 0px)) 100%;
+--tw-fade-mask-pos-l: 0% 0%;
+--tw-fade-mask-pos-r: 0% 0%;
+--tw-fade-mode-t: var(--tw-fade-mode-top, var(--tw-fade-mode-y, var(--tw-fade-mode, -1)));
+--tw-fade-selected-t: var(--tw-fade-select-top, 0);
+--tw-fade-opacity-t: calc(var(--tw-fade-selected-t) * (max(0, var(--tw-fade-mode-t)) + max(0, calc(-1 * var(--tw-fade-mode-t))) * var(--tw-fade-t, 1)));
+--tw-fade-mode-b: var(--tw-fade-mode-bottom, var(--tw-fade-mode-y, var(--tw-fade-mode, -1)));
+--tw-fade-selected-b: var(--tw-fade-select-bottom, 0);
+--tw-fade-opacity-b: calc(var(--tw-fade-selected-b) * (max(0, var(--tw-fade-mode-b)) + max(0, calc(-1 * var(--tw-fade-mode-b))) * var(--tw-fade-b, 1)));
+--tw-fade-mode-l: var(--tw-fade-mode-start, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
+--tw-fade-selected-l: var(--tw-fade-select-start, 0);
+--tw-fade-opacity-l: calc(var(--tw-fade-selected-l) * (max(0, var(--tw-fade-mode-l)) + max(0, calc(-1 * var(--tw-fade-mode-l))) * var(--tw-fade-l, 1)));
+--tw-fade-mode-r: var(--tw-fade-mode-end, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
+--tw-fade-selected-r: var(--tw-fade-select-end, 0);
+--tw-fade-opacity-r: calc(var(--tw-fade-selected-r) * (max(0, var(--tw-fade-mode-r)) + max(0, calc(-1 * var(--tw-fade-mode-r))) * var(--tw-fade-r, 1)));
+--tw-fade-blur-mode-t: var(--tw-fade-blur-mode-top, var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-t: var(--tw-fade-blur-select-top, 0);
+--tw-fade-blur-t: calc(var(--tw-fade-blur-selected-t) * (max(0, var(--tw-fade-blur-mode-t)) + max(0, calc(-1 * var(--tw-fade-blur-mode-t))) * var(--tw-fade-t, 1)));
+--tw-fade-blur-mode-b: var(--tw-fade-blur-mode-bottom, var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-b: var(--tw-fade-blur-select-bottom, 0);
+--tw-fade-blur-b: calc(var(--tw-fade-blur-selected-b) * (max(0, var(--tw-fade-blur-mode-b)) + max(0, calc(-1 * var(--tw-fade-blur-mode-b))) * var(--tw-fade-b, 1)));
+--tw-fade-blur-mode-l: var(--tw-fade-blur-mode-start, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-l: var(--tw-fade-blur-select-start, 0);
+--tw-fade-blur-l: calc(var(--tw-fade-blur-selected-l) * (max(0, var(--tw-fade-blur-mode-l)) + max(0, calc(-1 * var(--tw-fade-blur-mode-l))) * var(--tw-fade-l, 1)));
+--tw-fade-blur-mode-r: var(--tw-fade-blur-mode-end, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-r: var(--tw-fade-blur-select-end, 0);
+--tw-fade-blur-r: calc(var(--tw-fade-blur-selected-r) * (max(0, var(--tw-fade-blur-mode-r)) + max(0, calc(-1 * var(--tw-fade-blur-mode-r))) * var(--tw-fade-r, 1)));
+&:where(:dir(rtl)) {
+--tw-fade-edge-size-l: var(--tw-fade-size-end, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-size-r: var(--tw-fade-size-start, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-clear-l: var(--tw-fade-clear-end, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
+--tw-fade-edge-clear-r: var(--tw-fade-clear-start, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
+--tw-fade-scrollbar-pos: 0% 0%;
+--tw-fade-mask-size-l: calc(100% - var(--tw-fade-scrollbar, 0px)) 100%;
+--tw-fade-mask-size-r: 100% 100%;
+--tw-fade-mask-pos-l: 100% 0%;
+--tw-fade-mask-pos-r: 0% 0%;
+--tw-fade-animation-l: var(--tw-fade-rtl-end-animation, none);
+--tw-fade-animation-r: var(--tw-fade-rtl-start-animation, none);
+--tw-fade-timeline-l: var(--tw-fade-rtl-end-timeline, none);
+--tw-fade-timeline-r: var(--tw-fade-rtl-start-timeline, none);
+--tw-fade-animation-range-l: var(--tw-fade-rtl-end-animation-range, normal);
+--tw-fade-animation-range-r: var(--tw-fade-rtl-start-animation-range, normal);
+--tw-fade-mode-l: var(--tw-fade-mode-end, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
+--tw-fade-selected-l: var(--tw-fade-select-end, 0);
+--tw-fade-mode-r: var(--tw-fade-mode-start, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
+--tw-fade-selected-r: var(--tw-fade-select-start, 0);
+--tw-fade-blur-mode-l: var(--tw-fade-blur-mode-end, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-l: var(--tw-fade-blur-select-end, 0);
+--tw-fade-blur-mode-r: var(--tw-fade-blur-mode-start, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-r: var(--tw-fade-blur-select-start, 0);
+}
+@supports (animation-timeline: scroll()) {
+animation-name: var(--tw-fade-animation-t, none), var(--tw-fade-animation-b, none), var(--tw-fade-animation-l, none), var(--tw-fade-animation-r, none);
+animation-duration: auto;
+animation-timing-function: linear(0, 0.028, 0.104, 0.216, 0.352, 0.5, 0.648, 0.784, 0.896, 0.972, 1);
+animation-fill-mode: both;
+animation-timeline: var(--tw-fade-timeline-t, none), var(--tw-fade-timeline-b, none), var(--tw-fade-timeline-l, none), var(--tw-fade-timeline-r, none);
+animation-range: var(--tw-fade-animation-range-t, normal), var(--tw-fade-animation-range-b, normal), var(--tw-fade-animation-range-l, normal), var(--tw-fade-animation-range-r, normal);
+}
+@supports not (animation-timeline: scroll()) {
+--tw-fade-t: 1;
+--tw-fade-b: 1;
+--tw-fade-l: 1;
+--tw-fade-r: 1;
+}
+}
+@supports (animation-timeline: scroll()) and (timeline-scope: --tw-fade-y) {
+:is(.fade-blur, .fade-blur-x, .fade-blur-y, .fade-blur-top, .fade-blur-bottom, .fade-blur-start, .fade-blur-end):where(.fade-blur-frame) {
+@supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and selector(:nth-child(1 of .fade-blur-layer)) {
+anchor-scope: --tw-fade-blur;
+--tw-fade-blur-size-t: var(--tw-fade-edge-size-t, 0px);
+--tw-fade-blur-size-b: var(--tw-fade-edge-size-b, 0px);
+--tw-fade-blur-size-l: var(--tw-fade-edge-size-l, 0px);
+--tw-fade-blur-size-r: var(--tw-fade-edge-size-r, 0px);
+--tw-fade-blur-clear-t: var(--tw-fade-edge-clear-t, 0px);
+--tw-fade-blur-clear-b: var(--tw-fade-edge-clear-b, 0px);
+--tw-fade-blur-clear-l: var(--tw-fade-edge-clear-l, 0px);
+--tw-fade-blur-clear-r: var(--tw-fade-edge-clear-r, 0px);
+--tw-fade-blur-onset: var(--tw-fade-onset, 1);
+--tw-fade-blur-scrollbar: var(--tw-fade-scrollbar, 0px);
+--tw-fade-blur-scrollbar-block: var(--tw-fade-scrollbar-block, 0px);
+--tw-fade-blur-gutter-position: 0% 0%;
+--tw-fade-blur-mask-size-l: var(--tw-fade-mask-size-l, 100% 100%);
+--tw-fade-blur-mask-size-r: var(--tw-fade-mask-size-r, 100% 100%);
+--tw-fade-blur-mask-pos-l: var(--tw-fade-mask-pos-l, 0% 0%);
+--tw-fade-blur-mask-pos-r: var(--tw-fade-mask-pos-r, 0% 0%);
+--tw-fade-blur-radius: var(--tw-fade-blur-strength, var(--fade-blur-md, 3px));
+&:where(:dir(rtl)) {
+--tw-fade-blur-gutter-position: 100% 0%;
+}
+&::after, &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) > .fade-blur-layer {
+--tw-fade-blur-radius-factor: 1;
+--tw-fade-blur-solid: 0.5;
+--tw-fade-blur-end: 1;
+--tw-fade-blur-order: 0;
+--tw-fade-blur-alpha-t: min(1, calc(var(--tw-fade-blur-t) * var(--tw-fade-blur-onset)));
+--tw-fade-blur-alpha-b: min(1, calc(var(--tw-fade-blur-b) * var(--tw-fade-blur-onset)));
+--tw-fade-blur-alpha-l: min(1, calc(var(--tw-fade-blur-l) * var(--tw-fade-blur-onset)));
+--tw-fade-blur-alpha-r: min(1, calc(var(--tw-fade-blur-r) * var(--tw-fade-blur-onset)));
+--tw-fade-blur-band-t: calc(var(--tw-fade-blur-size-t) * (0.3 + 0.7 * var(--tw-fade-blur-t)));
+--tw-fade-blur-band-b: calc(var(--tw-fade-blur-size-b) * (0.3 + 0.7 * var(--tw-fade-blur-b)));
+--tw-fade-blur-band-l: calc(var(--tw-fade-blur-size-l) * (0.3 + 0.7 * var(--tw-fade-blur-l)));
+--tw-fade-blur-band-r: calc(var(--tw-fade-blur-size-r) * (0.3 + 0.7 * var(--tw-fade-blur-r)));
+position: absolute;
+position-anchor: --tw-fade-blur;
+top: anchor(top, 0px);
+left: anchor(left, 0px);
+width: anchor-size(width, 0px);
+height: anchor-size(height, 0px);
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+border-style: solid;
+border-width: 0;
+border-color: transparent;
+border-radius: var(--tw-fade-blur-corner-radius, 0px);
+background: transparent;
+pointer-events: none;
+z-index: calc(1000 + var(--tw-fade-blur-order));
+backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
+-webkit-backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
+@media (forced-colors: active) {
+backdrop-filter: none;
+-webkit-backdrop-filter: none;
+}
+mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient( to bottom, transparent 0 var(--tw-fade-blur-clear-t), rgb(0 0 0 / var(--tw-fade-blur-alpha-t)) var(--tw-fade-blur-clear-t) calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-end)) ), linear-gradient( to top, transparent 0 var(--tw-fade-blur-clear-b), rgb(0 0 0 / var(--tw-fade-blur-alpha-b)) var(--tw-fade-blur-clear-b) calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-end)) ), linear-gradient( to right, transparent 0 var(--tw-fade-blur-clear-l), rgb(0 0 0 / var(--tw-fade-blur-alpha-l)) var(--tw-fade-blur-clear-l) calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-end)) ), linear-gradient( to left, transparent 0 var(--tw-fade-blur-clear-r), rgb(0 0 0 / var(--tw-fade-blur-alpha-r)) var(--tw-fade-blur-clear-r) calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-solid)), transparent calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-end)) );
+mask-composite: intersect, intersect, add, add, add, add;
+mask-mode: alpha;
+mask-repeat: no-repeat;
+mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box;
+mask-size: calc(100% - var(--tw-fade-blur-scrollbar)) 100%, 100% calc(100% - var(--tw-fade-blur-scrollbar-block)), 100% 100%, 100% calc(100% - var(--tw-fade-blur-scrollbar-block)), var(--tw-fade-blur-mask-size-l), var(--tw-fade-blur-mask-size-r);
+mask-position: var(--tw-fade-blur-gutter-position), 0% 0%, 0% 0%, 0% 0%, var(--tw-fade-blur-mask-pos-l), var(--tw-fade-blur-mask-pos-r);
+content: "";
+}
+&:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) {
+&::after {
+--tw-fade-blur-radius-factor: 0.15833;
+--tw-fade-blur-solid: 0.8325;
+}
+& > .fade-blur-layer {
+display: block;
+}
+}
+& > .fade-blur-layer:nth-child(1 of .fade-blur-layer) {
+--tw-fade-blur-radius-factor: 0.19347;
+--tw-fade-blur-solid: 0.74083;
+--tw-fade-blur-end: 0.85083;
+--tw-fade-blur-order: 1;
+}
+& > .fade-blur-layer:nth-child(2 of .fade-blur-layer) {
+--tw-fade-blur-radius-factor: 0.3015;
+--tw-fade-blur-solid: 0.59417;
+--tw-fade-blur-end: 0.75917;
+--tw-fade-blur-order: 2;
+}
+& > .fade-blur-layer:nth-child(3 of .fade-blur-layer) {
+--tw-fade-blur-radius-factor: 0.48705;
+--tw-fade-blur-solid: 0.35167;
+--tw-fade-blur-end: 0.6225;
+--tw-fade-blur-order: 3;
+}
+& > .fade-blur-layer:nth-child(4 of .fade-blur-layer) {
+--tw-fade-blur-radius-factor: 0.78062;
+--tw-fade-blur-solid: 0;
+--tw-fade-blur-end: 0.39833;
+--tw-fade-blur-order: 4;
+}
+}
+--tw-fade-size-default: min(12%, var(--fade-size-md, calc(var(--spacing, 0.25rem) * 12)));
+--tw-fade-travel-active: var(--tw-fade-travel, var(--fade-travel-sm, calc(var(--spacing, 0.25rem) * 8)));
+--tw-fade-scroll-epsilon: 0.1px;
+--tw-fade-identity-mask: linear-gradient(#000, #000);
+--tw-fade-edge-size-t: var(--tw-fade-size-top, var(--tw-fade-size-y, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-size-b: var(--tw-fade-size-bottom, var(--tw-fade-size-y, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-size-l: var(--tw-fade-size-start, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-size-r: var(--tw-fade-size-end, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-clear-t: var(--tw-fade-clear-top, var(--tw-fade-clear-y, var(--tw-fade-clear, 0px)));
+--tw-fade-edge-clear-b: var(--tw-fade-clear-bottom, var(--tw-fade-clear-y, var(--tw-fade-clear, 0px)));
+--tw-fade-edge-clear-l: var(--tw-fade-clear-start, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
+--tw-fade-edge-clear-r: var(--tw-fade-clear-end, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
+--tw-fade-edge-band-t: calc(var(--tw-fade-edge-size-t) * (0.3 + 0.7 * var(--tw-fade-opacity-t)));
+--tw-fade-edge-band-b: calc(var(--tw-fade-edge-size-b) * (0.3 + 0.7 * var(--tw-fade-opacity-b)));
+--tw-fade-edge-band-l: calc(var(--tw-fade-edge-size-l) * (0.3 + 0.7 * var(--tw-fade-opacity-l)));
+--tw-fade-edge-band-r: calc(var(--tw-fade-edge-size-r) * (0.3 + 0.7 * var(--tw-fade-opacity-r)));
+--tw-fade-alpha-t: min(1, calc(var(--tw-fade-opacity-t) * var(--tw-fade-onset, 1)));
+--tw-fade-alpha-b: min(1, calc(var(--tw-fade-opacity-b) * var(--tw-fade-onset, 1)));
+--tw-fade-alpha-l: min(1, calc(var(--tw-fade-opacity-l) * var(--tw-fade-onset, 1)));
+--tw-fade-alpha-r: min(1, calc(var(--tw-fade-opacity-r) * var(--tw-fade-onset, 1)));
+--tw-fade-animation-l: var(--tw-fade-ltr-start-animation, none);
+--tw-fade-animation-r: var(--tw-fade-ltr-end-animation, none);
+--tw-fade-timeline-l: var(--tw-fade-ltr-start-timeline, none);
+--tw-fade-timeline-r: var(--tw-fade-ltr-end-timeline, none);
+--tw-fade-animation-range-l: var(--tw-fade-ltr-start-animation-range, normal);
+--tw-fade-animation-range-r: var(--tw-fade-ltr-end-animation-range, normal);
+--tw-fade-scrollbar-pos: 100% 0%;
+--tw-fade-mask-size-l: 100% 100%;
+--tw-fade-mask-size-r: calc(100% - var(--tw-fade-scrollbar, 0px)) 100%;
+--tw-fade-mask-pos-l: 0% 0%;
+--tw-fade-mask-pos-r: 0% 0%;
+--tw-fade-mode-t: var(--tw-fade-mode-top, var(--tw-fade-mode-y, var(--tw-fade-mode, -1)));
+--tw-fade-selected-t: var(--tw-fade-select-top, 0);
+--tw-fade-opacity-t: calc(var(--tw-fade-selected-t) * (max(0, var(--tw-fade-mode-t)) + max(0, calc(-1 * var(--tw-fade-mode-t))) * var(--tw-fade-t, 1)));
+--tw-fade-mode-b: var(--tw-fade-mode-bottom, var(--tw-fade-mode-y, var(--tw-fade-mode, -1)));
+--tw-fade-selected-b: var(--tw-fade-select-bottom, 0);
+--tw-fade-opacity-b: calc(var(--tw-fade-selected-b) * (max(0, var(--tw-fade-mode-b)) + max(0, calc(-1 * var(--tw-fade-mode-b))) * var(--tw-fade-b, 1)));
+--tw-fade-mode-l: var(--tw-fade-mode-start, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
+--tw-fade-selected-l: var(--tw-fade-select-start, 0);
+--tw-fade-opacity-l: calc(var(--tw-fade-selected-l) * (max(0, var(--tw-fade-mode-l)) + max(0, calc(-1 * var(--tw-fade-mode-l))) * var(--tw-fade-l, 1)));
+--tw-fade-mode-r: var(--tw-fade-mode-end, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
+--tw-fade-selected-r: var(--tw-fade-select-end, 0);
+--tw-fade-opacity-r: calc(var(--tw-fade-selected-r) * (max(0, var(--tw-fade-mode-r)) + max(0, calc(-1 * var(--tw-fade-mode-r))) * var(--tw-fade-r, 1)));
+--tw-fade-blur-mode-t: var(--tw-fade-blur-mode-top, var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-t: var(--tw-fade-blur-select-top, 0);
+--tw-fade-blur-t: calc(var(--tw-fade-blur-selected-t) * (max(0, var(--tw-fade-blur-mode-t)) + max(0, calc(-1 * var(--tw-fade-blur-mode-t))) * var(--tw-fade-t, 1)));
+--tw-fade-blur-mode-b: var(--tw-fade-blur-mode-bottom, var(--tw-fade-blur-mode-y, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-b: var(--tw-fade-blur-select-bottom, 0);
+--tw-fade-blur-b: calc(var(--tw-fade-blur-selected-b) * (max(0, var(--tw-fade-blur-mode-b)) + max(0, calc(-1 * var(--tw-fade-blur-mode-b))) * var(--tw-fade-b, 1)));
+--tw-fade-blur-mode-l: var(--tw-fade-blur-mode-start, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-l: var(--tw-fade-blur-select-start, 0);
+--tw-fade-blur-l: calc(var(--tw-fade-blur-selected-l) * (max(0, var(--tw-fade-blur-mode-l)) + max(0, calc(-1 * var(--tw-fade-blur-mode-l))) * var(--tw-fade-l, 1)));
+--tw-fade-blur-mode-r: var(--tw-fade-blur-mode-end, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-r: var(--tw-fade-blur-select-end, 0);
+--tw-fade-blur-r: calc(var(--tw-fade-blur-selected-r) * (max(0, var(--tw-fade-blur-mode-r)) + max(0, calc(-1 * var(--tw-fade-blur-mode-r))) * var(--tw-fade-r, 1)));
+&:where(:dir(rtl)) {
+--tw-fade-edge-size-l: var(--tw-fade-size-end, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-size-r: var(--tw-fade-size-start, var(--tw-fade-size-x, var(--tw-fade-size, var(--tw-fade-size-default))));
+--tw-fade-edge-clear-l: var(--tw-fade-clear-end, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
+--tw-fade-edge-clear-r: var(--tw-fade-clear-start, var(--tw-fade-clear-x, var(--tw-fade-clear, 0px)));
+--tw-fade-scrollbar-pos: 0% 0%;
+--tw-fade-mask-size-l: calc(100% - var(--tw-fade-scrollbar, 0px)) 100%;
+--tw-fade-mask-size-r: 100% 100%;
+--tw-fade-mask-pos-l: 100% 0%;
+--tw-fade-mask-pos-r: 0% 0%;
+--tw-fade-animation-l: var(--tw-fade-rtl-end-animation, none);
+--tw-fade-animation-r: var(--tw-fade-rtl-start-animation, none);
+--tw-fade-timeline-l: var(--tw-fade-rtl-end-timeline, none);
+--tw-fade-timeline-r: var(--tw-fade-rtl-start-timeline, none);
+--tw-fade-animation-range-l: var(--tw-fade-rtl-end-animation-range, normal);
+--tw-fade-animation-range-r: var(--tw-fade-rtl-start-animation-range, normal);
+--tw-fade-mode-l: var(--tw-fade-mode-end, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
+--tw-fade-selected-l: var(--tw-fade-select-end, 0);
+--tw-fade-mode-r: var(--tw-fade-mode-start, var(--tw-fade-mode-x, var(--tw-fade-mode, -1)));
+--tw-fade-selected-r: var(--tw-fade-select-start, 0);
+--tw-fade-blur-mode-l: var(--tw-fade-blur-mode-end, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-l: var(--tw-fade-blur-select-end, 0);
+--tw-fade-blur-mode-r: var(--tw-fade-blur-mode-start, var(--tw-fade-blur-mode-x, var(--tw-fade-blur-mode, -1)));
+--tw-fade-blur-selected-r: var(--tw-fade-blur-select-start, 0);
+}
+@supports (animation-timeline: scroll()) {
+animation-name: var(--tw-fade-animation-t, none), var(--tw-fade-animation-b, none), var(--tw-fade-animation-l, none), var(--tw-fade-animation-r, none);
+animation-duration: auto;
+animation-timing-function: linear(0, 0.028, 0.104, 0.216, 0.352, 0.5, 0.648, 0.784, 0.896, 0.972, 1);
+animation-fill-mode: both;
+animation-timeline: var(--tw-fade-timeline-t, none), var(--tw-fade-timeline-b, none), var(--tw-fade-timeline-l, none), var(--tw-fade-timeline-r, none);
+animation-range: var(--tw-fade-animation-range-t, normal), var(--tw-fade-animation-range-b, normal), var(--tw-fade-animation-range-l, normal), var(--tw-fade-animation-range-r, normal);
+}
+@supports not (animation-timeline: scroll()) {
+--tw-fade-t: 1;
+--tw-fade-b: 1;
+--tw-fade-l: 1;
+--tw-fade-r: 1;
+}
+}
+}
 }
 @layer utilities {
-  .fade-blur-frame {
-    position: relative;
-    contain: paint;
-    overflow: hidden;
-    timeline-scope: --tw-fade-y, --tw-fade-inline;
-    --tw-fade-scroll-y: --tw-fade-y;
-    --tw-fade-scroll-inline: --tw-fade-inline;
-    & > :nth-child(1 of :where(:not(.fade-blur-surface))) {
-      scroll-timeline: --tw-fade-y y, --tw-fade-inline inline;
-      anchor-name: --tw-fade-blur;
-    }
-    @supports not (timeline-scope: --tw-fade-y) {
-      --tw-fade-t: 1;
-      --tw-fade-b: 1;
-      --tw-fade-l: 1;
-      --tw-fade-r: 1;
-    }
-  }
-  :where(.fade-blur-frame > :nth-child(1 of :where(:not(.fade-blur-surface)))) {
-    --tw-fade-travel: inherit;
-    --tw-fade-scrollbar: inherit;
-    --tw-fade-scrollbar-block: inherit;
-  }
-  .fade-blur-layer {
-    display: none;
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .fade-blur-frame::after, .fade-blur-frame > .fade-blur-layer {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-  }
+.fade-blur-frame {
+position: relative;
+contain: paint;
+overflow: hidden;
+timeline-scope: --tw-fade-y, --tw-fade-inline;
+--tw-fade-scroll-y: --tw-fade-y;
+--tw-fade-scroll-inline: --tw-fade-inline;
+& > :nth-child(1 of :where(:not(.fade-blur-surface))) {
+scroll-timeline: --tw-fade-y y, --tw-fade-inline inline;
+anchor-name: --tw-fade-blur;
+}
+@supports not (timeline-scope: --tw-fade-y) {
+--tw-fade-t: 1;
+--tw-fade-b: 1;
+--tw-fade-l: 1;
+--tw-fade-r: 1;
+}
+}
+:where(.fade-blur-frame > :nth-child(1 of :where(:not(.fade-blur-surface)))) {
+--tw-fade-travel: inherit;
+--tw-fade-scrollbar: inherit;
+--tw-fade-scrollbar-block: inherit;
+}
+.fade-blur-layer {
+display: none;
+}
+.fade-blur-mask {
+--tw-fade-deadzone-t: 0px;
+--tw-fade-deadzone-b: 0px;
+--tw-fade-deadzone-l: 0px;
+--tw-fade-deadzone-r: 0px;
+}
+@media (prefers-reduced-transparency: reduce) {
+.fade-blur-frame::after, .fade-blur-frame > .fade-blur-layer {
+backdrop-filter: none !important;
+-webkit-backdrop-filter: none !important;
+}
+}
 }
 @layer properties {
-  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
-    :root, :host {
-      --tw-fade-scrollbar-width: 15px;
-      --tw-fade-blur-t: 0;
-      --tw-fade-blur-b: 0;
-      --tw-fade-blur-l: 0;
-      --tw-fade-blur-r: 0;
-    }
-    *, ::before, ::after, ::backdrop {
-      --tw-fade-scroll-y: initial;
-      --tw-fade-scroll-inline: initial;
-      --tw-fade-t: 0;
-      --tw-fade-b: 0;
-      --tw-fade-l: 0;
-      --tw-fade-r: 0;
-      --tw-fade-size: initial;
-      --tw-fade-size-y: initial;
-      --tw-fade-size-x: initial;
-      --tw-fade-size-top: initial;
-      --tw-fade-size-bottom: initial;
-      --tw-fade-size-start: initial;
-      --tw-fade-size-end: initial;
-      --tw-fade-travel: initial;
-      --tw-fade-clear: initial;
-      --tw-fade-clear-y: initial;
-      --tw-fade-clear-x: initial;
-      --tw-fade-clear-top: initial;
-      --tw-fade-clear-bottom: initial;
-      --tw-fade-clear-start: initial;
-      --tw-fade-clear-end: initial;
-      --tw-fade-scrollbar: 0px;
-      --tw-fade-scrollbar-block: 0px;
-      --tw-fade-ltr-start-animation: initial;
-      --tw-fade-ltr-end-animation: initial;
-      --tw-fade-rtl-start-animation: initial;
-      --tw-fade-rtl-end-animation: initial;
-      --tw-fade-ltr-start-timeline: initial;
-      --tw-fade-ltr-end-timeline: initial;
-      --tw-fade-rtl-start-timeline: initial;
-      --tw-fade-rtl-end-timeline: initial;
-      --tw-fade-ltr-start-animation-range: initial;
-      --tw-fade-ltr-end-animation-range: initial;
-      --tw-fade-rtl-start-animation-range: initial;
-      --tw-fade-rtl-end-animation-range: initial;
-      --tw-fade-mode: initial;
-      --tw-fade-mode-x: initial;
-      --tw-fade-mode-y: initial;
-      --tw-fade-mode-top: initial;
-      --tw-fade-mode-bottom: initial;
-      --tw-fade-mode-start: initial;
-      --tw-fade-mode-end: initial;
-      --tw-fade-select-top: 0;
-      --tw-fade-select-bottom: 0;
-      --tw-fade-select-start: 0;
-      --tw-fade-select-end: 0;
-      --tw-fade-blur-mode: initial;
-      --tw-fade-blur-mode-x: initial;
-      --tw-fade-blur-mode-y: initial;
-      --tw-fade-blur-mode-top: initial;
-      --tw-fade-blur-mode-bottom: initial;
-      --tw-fade-blur-mode-start: initial;
-      --tw-fade-blur-mode-end: initial;
-      --tw-fade-blur-select-top: 0;
-      --tw-fade-blur-select-bottom: 0;
-      --tw-fade-blur-select-start: 0;
-      --tw-fade-blur-select-end: 0;
-      --tw-fade-opacity-t: 0;
-      --tw-fade-opacity-b: 0;
-      --tw-fade-opacity-l: 0;
-      --tw-fade-opacity-r: 0;
-      --tw-fade-blur-strength: initial;
-      --tw-fade-onset: 8;
-    }
-  }
+@supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+:root, :host {
+--tw-fade-scrollbar-width: 15px;
+--tw-fade-blur-t: 0;
+--tw-fade-blur-b: 0;
+--tw-fade-blur-l: 0;
+--tw-fade-blur-r: 0;
+}
+*, ::before, ::after, ::backdrop {
+--tw-fade-scroll-y: initial;
+--tw-fade-scroll-inline: initial;
+--tw-fade-t: 0;
+--tw-fade-b: 0;
+--tw-fade-l: 0;
+--tw-fade-r: 0;
+--tw-fade-size: initial;
+--tw-fade-size-y: initial;
+--tw-fade-size-x: initial;
+--tw-fade-size-top: initial;
+--tw-fade-size-bottom: initial;
+--tw-fade-size-start: initial;
+--tw-fade-size-end: initial;
+--tw-fade-travel: initial;
+--tw-fade-clear: initial;
+--tw-fade-clear-y: initial;
+--tw-fade-clear-x: initial;
+--tw-fade-clear-top: initial;
+--tw-fade-clear-bottom: initial;
+--tw-fade-clear-start: initial;
+--tw-fade-clear-end: initial;
+--tw-fade-deadzone-t: 0px;
+--tw-fade-deadzone-b: 0px;
+--tw-fade-deadzone-l: 0px;
+--tw-fade-deadzone-r: 0px;
+--tw-fade-scrollbar: 0px;
+--tw-fade-scrollbar-block: 0px;
+--tw-fade-ltr-start-animation: initial;
+--tw-fade-ltr-end-animation: initial;
+--tw-fade-rtl-start-animation: initial;
+--tw-fade-rtl-end-animation: initial;
+--tw-fade-ltr-start-timeline: initial;
+--tw-fade-ltr-end-timeline: initial;
+--tw-fade-rtl-start-timeline: initial;
+--tw-fade-rtl-end-timeline: initial;
+--tw-fade-ltr-start-animation-range: initial;
+--tw-fade-ltr-end-animation-range: initial;
+--tw-fade-rtl-start-animation-range: initial;
+--tw-fade-rtl-end-animation-range: initial;
+--tw-fade-mode: initial;
+--tw-fade-mode-x: initial;
+--tw-fade-mode-y: initial;
+--tw-fade-mode-top: initial;
+--tw-fade-mode-bottom: initial;
+--tw-fade-mode-start: initial;
+--tw-fade-mode-end: initial;
+--tw-fade-select-top: 0;
+--tw-fade-select-bottom: 0;
+--tw-fade-select-start: 0;
+--tw-fade-select-end: 0;
+--tw-fade-blur-mode: initial;
+--tw-fade-blur-mode-x: initial;
+--tw-fade-blur-mode-y: initial;
+--tw-fade-blur-mode-top: initial;
+--tw-fade-blur-mode-bottom: initial;
+--tw-fade-blur-mode-start: initial;
+--tw-fade-blur-mode-end: initial;
+--tw-fade-blur-select-top: 0;
+--tw-fade-blur-select-bottom: 0;
+--tw-fade-blur-select-start: 0;
+--tw-fade-blur-select-end: 0;
+--tw-fade-opacity-t: 0;
+--tw-fade-opacity-b: 0;
+--tw-fade-opacity-l: 0;
+--tw-fade-opacity-r: 0;
+--tw-fade-blur-strength: initial;
+--tw-fade-onset: 1;
+}
+}
 }

@@ -127,7 +127,7 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
 @property --tw-fade-blur-l { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --tw-fade-blur-r { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --tw-fade-blur-strength { syntax: "*"; inherits: false; }
-@property --tw-fade-onset { syntax: "<number>"; inherits: false; initial-value: 8; }
+@property --tw-fade-onset { syntax: "<number>"; inherits: false; initial-value: 1; }
 
 /* Base-layer resets cover variant and @apply hosts without class matching;
    private settings would inherit into nested fades without @property. */
@@ -172,6 +172,10 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
         --tw-fade-clear-bottom: initial;
         --tw-fade-clear-start: initial;
         --tw-fade-clear-end: initial;
+        --tw-fade-deadzone-t: 0px;
+        --tw-fade-deadzone-b: 0px;
+        --tw-fade-deadzone-l: 0px;
+        --tw-fade-deadzone-r: 0px;
         --tw-fade-scrollbar: initial;
         --tw-fade-scrollbar-block: initial;
         --tw-fade-ltr-start-animation: initial;

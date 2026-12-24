@@ -84,6 +84,26 @@
     syntax: "*";
     inherits: false;
 }
+@property --tw-fade-deadzone-t {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+@property --tw-fade-deadzone-b {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+@property --tw-fade-deadzone-l {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+@property --tw-fade-deadzone-r {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
 /*
 Opt-in scrollbar protection. Width of the opaque mask strip that shields a
 space-consuming (classic) scrollbar's inline-end column from the fade. Default
