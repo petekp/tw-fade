@@ -100,8 +100,8 @@ function bakeAnybgPatternTexture(stage, gl, key, texSize) {
     const potCanvas = document.createElement("canvas");
     potCanvas.width = texW;
     potCanvas.height = texH;
-    const aspectCtx = aspectCanvas.getContext("2d");
-    const potCtx = potCanvas.getContext("2d");
+    const aspectCtx = aspectCanvas.getContext("2d", { willReadFrequently: true });
+    const potCtx = potCanvas.getContext("2d", { willReadFrequently: true });
     if (!aspectCtx || !potCtx) return null;
 
     aspectCtx.scale(aspectW / rawW, aspectH / rawH);
