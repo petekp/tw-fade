@@ -27,11 +27,26 @@
         rgb(0 0 0 / 0.00784) 0 calc(var(--tw-fade-dither-unit) * 1.5),
         rgb(0 0 0 / 0.01961) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
-    /* Exact non-squaring guard ratio G(t,a) = (1 - a*(1-A(t))) / (1 - a*(1-mu_D)) across [0, t_zero=0.1122]. */
-    --tw-fade-guard-t: linear-gradient(to bottom,#000 0 var(--tw-fade-edge-clear-t),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t) var(--tw-fade-o-t),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t))/(1 - var(--tw-fade-alpha-t)*.98049))) var(--tw-fade-o-t),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t)*.9998)/(1 - var(--tw-fade-alpha-t)*.98049))) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.0224),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t)*.9984)/(1 - var(--tw-fade-alpha-t)*.98049))) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.0449),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t)*.9951)/(1 - var(--tw-fade-alpha-t)*.98049))) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.0673),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t)*.9892)/(1 - var(--tw-fade-alpha-t)*.98049))) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.0897),#000 calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.1122));
-    --tw-fade-guard-b: linear-gradient(to top,#000 0 var(--tw-fade-edge-clear-b),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b) var(--tw-fade-o-b),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b))/(1 - var(--tw-fade-alpha-b)*.98049))) var(--tw-fade-o-b),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b)*.9998)/(1 - var(--tw-fade-alpha-b)*.98049))) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.0224),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b)*.9984)/(1 - var(--tw-fade-alpha-b)*.98049))) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.0449),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b)*.9951)/(1 - var(--tw-fade-alpha-b)*.98049))) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.0673),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b)*.9892)/(1 - var(--tw-fade-alpha-b)*.98049))) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.0897),#000 calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.1122));
-    --tw-fade-guard-l: linear-gradient(to right,#000 0 var(--tw-fade-edge-clear-l),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l) var(--tw-fade-o-l),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l))/(1 - var(--tw-fade-alpha-l)*.98049))) var(--tw-fade-o-l),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l)*.9998)/(1 - var(--tw-fade-alpha-l)*.98049))) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.0224),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l)*.9984)/(1 - var(--tw-fade-alpha-l)*.98049))) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.0449),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l)*.9951)/(1 - var(--tw-fade-alpha-l)*.98049))) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.0673),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l)*.9892)/(1 - var(--tw-fade-alpha-l)*.98049))) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.0897),#000 calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.1122));
-    --tw-fade-guard-r: linear-gradient(to left,#000 0 var(--tw-fade-edge-clear-r),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r) var(--tw-fade-o-r),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r))/(1 - var(--tw-fade-alpha-r)*.98049))) var(--tw-fade-o-r),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r)*.9998)/(1 - var(--tw-fade-alpha-r)*.98049))) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.0224),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r)*.9984)/(1 - var(--tw-fade-alpha-r)*.98049))) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.0449),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r)*.9951)/(1 - var(--tw-fade-alpha-r)*.98049))) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.0673),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r)*.9892)/(1 - var(--tw-fade-alpha-r)*.98049))) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.0897),#000 calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.1122));
+    /* Minimax 1-interior-stop non-squaring guard ratio G(t,a) = (1 - a*(1-A(t))) / (1 - a*(1-mu_D)) across [0, t_zero=0.1122] (max final error 0.41 LSB). */
+    --tw-fade-guard-t: linear-gradient(to bottom,#000 0 var(--tw-fade-edge-clear-t),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t) var(--tw-fade-o-t),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t))/(1 - var(--tw-fade-alpha-t)*.98049))) var(--tw-fade-o-t),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t)*.9957)/(1 - var(--tw-fade-alpha-t)*.98049))) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.0645),#000 calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.1122));
+    --tw-fade-guard-b: linear-gradient(to top,#000 0 var(--tw-fade-edge-clear-b),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b) var(--tw-fade-o-b),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b))/(1 - var(--tw-fade-alpha-b)*.98049))) var(--tw-fade-o-b),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b)*.9957)/(1 - var(--tw-fade-alpha-b)*.98049))) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.0645),#000 calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.1122));
+    --tw-fade-guard-l: linear-gradient(to right,#000 0 var(--tw-fade-edge-clear-l),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l) var(--tw-fade-o-l),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l))/(1 - var(--tw-fade-alpha-l)*.98049))) var(--tw-fade-o-l),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l)*.9957)/(1 - var(--tw-fade-alpha-l)*.98049))) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.0645),#000 calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.1122));
+    --tw-fade-guard-r: linear-gradient(to left,#000 0 var(--tw-fade-edge-clear-r),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r) var(--tw-fade-o-r),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r))/(1 - var(--tw-fade-alpha-r)*.98049))) var(--tw-fade-o-r),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r)*.9957)/(1 - var(--tw-fade-alpha-r)*.98049))) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.0645),#000 calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.1122));
+    /* Only active edges bind their multi-stop gradients and guards; unselected edges stay 2-stop identity masks. */
+    --tw-fade-layer-t: var(--tw-fade-mask-t, var(--tw-fade-identity-mask));
+    --tw-fade-layer-b: var(--tw-fade-mask-b, var(--tw-fade-identity-mask));
+    --tw-fade-layer-l: var(--tw-fade-ltr-start-mask, var(--tw-fade-identity-mask));
+    --tw-fade-layer-r: var(--tw-fade-ltr-end-mask, var(--tw-fade-identity-mask));
+    --tw-fade-layer-guard-t: var(--tw-fade-mask-guard-t, var(--tw-fade-identity-mask));
+    --tw-fade-layer-guard-b: var(--tw-fade-mask-guard-b, var(--tw-fade-identity-mask));
+    --tw-fade-layer-guard-l: var(--tw-fade-ltr-start-guard, var(--tw-fade-identity-mask));
+    --tw-fade-layer-guard-r: var(--tw-fade-ltr-end-guard, var(--tw-fade-identity-mask));
+    &:where(:dir(rtl)) {
+        --tw-fade-layer-l: var(--tw-fade-rtl-end-mask, var(--tw-fade-identity-mask));
+        --tw-fade-layer-r: var(--tw-fade-rtl-start-mask, var(--tw-fade-identity-mask));
+        --tw-fade-layer-guard-l: var(--tw-fade-rtl-end-guard, var(--tw-fade-identity-mask));
+        --tw-fade-layer-guard-r: var(--tw-fade-rtl-start-guard, var(--tw-fade-identity-mask));
+    }
     /* Chromium composites masked elements through an 8-bit premultiplied pass unless a backdrop-filter keeps blending single-pass; zero specificity lets author utilities override it. */
     @supports (-webkit-app-region: drag) or (app-region: drag) {
         /* The scroller is the frame's first child that is not a .fade-blur-surface.
@@ -47,16 +62,16 @@
         mask-image:
             var(--tw-fade-identity-mask),
             var(--tw-fade-identity-mask),
-            var(--tw-fade-guard-t),
-            var(--tw-fade-guard-b),
-            var(--tw-fade-guard-l),
-            var(--tw-fade-guard-r),
+            var(--tw-fade-layer-guard-t),
+            var(--tw-fade-layer-guard-b),
+            var(--tw-fade-layer-guard-l),
+            var(--tw-fade-layer-guard-r),
             var(--tw-fade-dither-a),
             var(--tw-fade-dither-b),
-            var(--tw-fade-gradient-t),
-            var(--tw-fade-gradient-b),
-            var(--tw-fade-gradient-l),
-            var(--tw-fade-gradient-r);
+            var(--tw-fade-layer-t),
+            var(--tw-fade-layer-b),
+            var(--tw-fade-layer-l),
+            var(--tw-fade-layer-r);
         mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
         mask-repeat: no-repeat;
 

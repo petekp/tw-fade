@@ -232,6 +232,54 @@ below native trades pointer accuracy for looks, which is not a default's call.
     syntax: "*";
     inherits: false;
 }
+@property --tw-fade-mask-t {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-mask-b {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-mask-guard-t {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-mask-guard-b {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-start-mask {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-end-mask {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-start-mask {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-end-mask {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-start-guard {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-end-guard {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-start-guard {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-end-guard {
+    syntax: "*";
+    inherits: false;
+}
 
 @theme {
     --fade-size-xs: calc(var(--spacing, 0.25rem) * 6);
