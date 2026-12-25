@@ -111,7 +111,7 @@ async function pixels(page) {
       return Math.max(...values.slice(1).map((value, i) => value - values[i])) / contrast
     }
     return {
-      edge: profile(24), outerEdge: profile(4), center: profile(120), clear: profile(16),
+      edge: profile(24), midEdge: profile(16), center: profile(120), clear: profile(16),
       nearEdge: context.getImageData(60, 1, 1, 1).data[0],
       inside: context.getImageData(60, 60, 1, 1).data[0],
       nearBottom: context.getImageData(60, image.height - 2, 1, 1).data[0],
@@ -537,7 +537,7 @@ async function checkBlurPixels(browserType, label, { stylesheet = css, represent
     check(got.pseudo.filter === 'blur(3px)', `${label}: selector alone uses default 3px strength`, got.pseudo)
     await renderWithStylesheet('fade-top fade-blur-top fade-always fade-blur-always fade-size-sm', { count: 4 })
     const progressive = await pixels(page)
-    check(progressive.outerEdge < plain.outerEdge - 0.1 && Math.abs(progressive.edge - single.edge) > 0.05, `${label}: four-span progressive blur matches peak edge blur with a distinct taper`, { plain, single, progressive })
+    check(progressive.midEdge < plain.midEdge - 0.1 && Math.abs(progressive.midEdge - single.midEdge) > 0.05, `${label}: four-span progressive blur matches peak edge blur with a distinct taper`, { plain, single, progressive })
     check(single.center === plain.center && progressive.center === plain.center, `${label}: both renderers keep the center crisp`)
 
     if (representativeOnly) {
@@ -552,7 +552,7 @@ async function checkBlurPixels(browserType, label, { stylesheet = css, represent
       await renderWithStylesheet('fade-blur-top fade-blur-always fade-size-sm', { count })
       const blurOnly = await pixels(page)
       const active = await state(page)
-      const edgeBlurred = count === 4 ? blurOnly.outerEdge < 1 : blurOnly.edge < 1
+      const edgeBlurred = count === 4 ? blurOnly.midEdge < 1 : blurOnly.edge < 1
       check(blurOnly.nearEdge === 0 && edgeBlurred && active.mask === 'none' && allNear(active.opacity, zero), `${label}: ${count} spans preserve blur without opacity fading`, { blurOnly, active })
       check(active.layers.filter((layer) => layer.display !== 'none').length === (count === 4 ? 4 : 0), `${label}: exact-four selects progressive; ${count} spans`, active.layers)
       if (count === 4) {
@@ -567,14 +567,15 @@ async function checkBlurPixels(browserType, label, { stylesheet = css, represent
       await renderWithStylesheet('fade-top fade-blur-top fade-always fade-blur-always fade-size-sm fade-clear-top-sm', { count })
       check((await pixels(page)).clear === plainWithClearZone.clear, `${label}: ${count ? 'progressive' : 'single'} preserves the clear zone`)
       await renderWithStylesheet('fade-top fade-blur-top fade-always fade-blur-always fade-size-sm', { count, contentStyle: 'position:relative;z-index:20' })
-      check(Math.abs((await pixels(page)).edge - (count ? progressive : single).edge) < 0.02, `${label}: positioned content remains beneath blur`)
+      const sampleKey = count ? 'midEdge' : 'edge'
+      check(Math.abs((await pixels(page))[sampleKey] - (count ? progressive : single)[sampleKey]) < 0.02, `${label}: positioned content remains beneath blur`)
       for (const style of ['transform:translateZ(0)', 'contain:paint']) {
         for (const classes of ['fade-top fade-always', 'fade-blur-top fade-blur-always', 'fade-top fade-blur-top fade-always fade-blur-always']) {
           await renderWithStylesheet(`${classes} fade-size-sm`, { count, style })
           const fallback = await pixels(page)
           const hasBlur = classes.includes('fade-blur-top')
           const expectedEdge = count === 4
-            ? (hasBlur ? fallback.outerEdge < plain.outerEdge : fallback.edge === plain.edge)
+            ? (hasBlur ? fallback.midEdge < plain.midEdge - 0.1 : fallback.midEdge === plain.midEdge)
             : (hasBlur ? fallback.edge < plain.edge : fallback.edge === plain.edge)
           check(expectedEdge && fallback.center === plain.center && (classes.includes('fade-top') || fallback.nearEdge === 0), `${label}: frame supports ${style}, ${classes}, ${count} spans`, fallback)
         }
