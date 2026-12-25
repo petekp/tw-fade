@@ -245,6 +245,21 @@ async function runInteractions(page, label) {
   )
 }
 
+async function readKeyboardScrollState(scroller, axis) {
+  return scroller.evaluate(async (element, axis) => {
+    const askedAt = performance.now()
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const { activeElement } = document
+    return JSON.stringify({
+      position: element[axis],
+      scrollableDistance: axis === 'scrollLeft' ? element.scrollWidth - element.clientWidth : element.scrollHeight - element.clientHeight,
+      isFocused: activeElement === element,
+      activeElement: `${activeElement?.tagName} ${activeElement?.className}`,
+      twoFramesTookMs: Math.round(performance.now() - askedAt),
+    })
+  }, axis)
+}
+
 async function verifyKeyboardScroll(page, label, targets, modePrefix = '') {
   for (const [demo, key, axis] of targets) {
     const scroller = page.locator(`[data-demo="${demo}"]`)
@@ -274,7 +289,8 @@ async function verifyKeyboardScroll(page, label, targets, modePrefix = '') {
     } finally {
       await page.keyboard.up(key)
     }
-    assert(moved, `${label}: keyboard scrolls the ${modePrefix}${demo} example`)
+    const scrollState = moved ? undefined : await readKeyboardScrollState(scroller, axis)
+    assert(moved, `${label}: keyboard scrolls the ${modePrefix}${demo} example`, scrollState)
   }
 }
 
