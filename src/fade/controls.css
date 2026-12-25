@@ -127,7 +127,7 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
 @property --tw-fade-blur-l { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --tw-fade-blur-r { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --tw-fade-blur-strength { syntax: "*"; inherits: false; }
-@property --tw-fade-onset { syntax: "<number>"; inherits: false; initial-value: 8; }
+@property --tw-fade-onset { syntax: "<number>"; inherits: false; initial-value: 1; }
 
 /* Base-layer resets cover variant and @apply hosts without class matching;
    private settings would inherit into nested fades without @property. */
@@ -172,6 +172,10 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
         --tw-fade-clear-bottom: initial;
         --tw-fade-clear-start: initial;
         --tw-fade-clear-end: initial;
+        --tw-fade-deadzone-t: 0px;
+        --tw-fade-deadzone-b: 0px;
+        --tw-fade-deadzone-l: 0px;
+        --tw-fade-deadzone-r: 0px;
         --tw-fade-scrollbar: initial;
         --tw-fade-scrollbar-block: initial;
         --tw-fade-ltr-start-animation: initial;
@@ -186,6 +190,18 @@ the scrollbar consumers clamp them to 0px before they reach geometry or masks.
         --tw-fade-ltr-end-animation-range: initial;
         --tw-fade-rtl-start-animation-range: initial;
         --tw-fade-rtl-end-animation-range: initial;
+        --tw-fade-mask-t: initial;
+        --tw-fade-mask-b: initial;
+        --tw-fade-mask-guard-t: initial;
+        --tw-fade-mask-guard-b: initial;
+        --tw-fade-ltr-start-mask: initial;
+        --tw-fade-ltr-end-mask: initial;
+        --tw-fade-rtl-start-mask: initial;
+        --tw-fade-rtl-end-mask: initial;
+        --tw-fade-ltr-start-guard: initial;
+        --tw-fade-ltr-end-guard: initial;
+        --tw-fade-rtl-start-guard: initial;
+        --tw-fade-rtl-end-guard: initial;
         --tw-fade-blur-strength: initial;
         --tw-fade-onset: initial;
         --tw-fade-animation-t: none;

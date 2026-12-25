@@ -84,6 +84,26 @@
     syntax: "*";
     inherits: false;
 }
+@property --tw-fade-deadzone-t {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+@property --tw-fade-deadzone-b {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+@property --tw-fade-deadzone-l {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+@property --tw-fade-deadzone-r {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
 /*
 Opt-in scrollbar protection. Width of the opaque mask strip that shields a
 space-consuming (classic) scrollbar's inline-end column from the fade. Default
@@ -209,6 +229,54 @@ below native trades pointer accuracy for looks, which is not a default's call.
     inherits: false;
 }
 @property --tw-fade-rtl-end-animation-range {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-mask-t {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-mask-b {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-mask-guard-t {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-mask-guard-b {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-start-mask {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-end-mask {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-start-mask {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-end-mask {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-start-guard {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-ltr-end-guard {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-start-guard {
+    syntax: "*";
+    inherits: false;
+}
+@property --tw-fade-rtl-end-guard {
     syntax: "*";
     inherits: false;
 }

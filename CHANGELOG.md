@@ -18,13 +18,23 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 **Migration:** For precompiled blur, [check the built site](./AGENTS.md#verify-the-app). If you read `classes` or `profiles` from inline Vite options, pass `--dist` after building.
 
+### Added
+
+- Opt-in `.fade-blur-mask` structural marker on `.fade-blur-frame` applies opacity masking to the frame itself (Blur-then-Fade) for opaque frames with zero outer-edge blur leakage. Put `fade-*` opacity classes on the frame alongside `.fade-blur-mask` (and keep blur classes on the scroller).
+
 ### Changed
 
+- Progressive blur now uses a minimax MTF-optimal Gaussian cascade (`src/blur/schedule.mjs`) normalized to an exact `1.00×` cumulative quadrature peak across standard, 2-layer, and 5-layer progressive modes.
+- Two-layer precompiled progressive blur now renders both tiers on the frame's own `::before` and `::after` with zero-DOM dual masks, fixing blur loss when combined with `fade-y` on transparent scrollers and aligning rounded frosted-glass corners uniformly across standard, 2-layer, and 5-layer frames.
+- Blur bands clamp inward to `min(50%, band + 2σ)` (with `--tw-band-span` normalizing mask percentages against the unpadded band) and default to `min(20%, 4.5rem)` (`1.5×` opacity stagger). Combined fade + blur injects a `1.2σ` outer opacity dead zone when `.fade-blur-mask` is not set (reset under `forced-colors` and `prefers-reduced-transparency`).
+- Opacity fades use a 14-knot minimax C² 7th-degree polynomial curve with symmetric `[0, 3, 2, 5]/255` DPR-exact ordered dithering (peak `9.90 LSB`, RMS `2.52 LSB`), a compact non-squaring edge guard, and per-edge mask activation so unselected edges stay 2-stop identity masks.
+- Scroll onset uses a smoothstep `linear(...)` curve with floor-coupled band growth (`0.3 + 0.7 × amount`), staggered tier `animation-range` delays, and `--tw-fade-onset` defaulting to `1`.
 - `tw-fade check` flags misplaced scrollers and unknown or multiple blur profiles. Each Vite entry must load the tagged stylesheet from the build. A direct plugin import alone reports empty profile and class lists until you check the build.
 - [The agent guide](./AGENTS.md) separates opacity, precompiled blur and server-generated HTML. Each path has its own verification steps.
 
 ### Fixed
 
+- Two-layer precompiled progressive blur no longer drops edge blur when combined with `fade-y` on transparent scrollers.
 - `tw-fade check --dist` reads emitted profiles, resolves standalone stylesheets relative to their manifests and distinguishes asset checks from HTML checks.
 - `tw-fade generate` directs borders and shadows to an outer wrapper and calls out horizontal frame direction.
 

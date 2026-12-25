@@ -4,38 +4,74 @@
     --tw-fade-select-bottom: 1;
     --tw-fade-select-start: 1;
     --tw-fade-select-end: 1;
+    --tw-fade-mask-t: var(--tw-fade-gradient-t);
+    --tw-fade-mask-b: var(--tw-fade-gradient-b);
+    --tw-fade-mask-guard-t: var(--tw-fade-guard-t);
+    --tw-fade-mask-guard-b: var(--tw-fade-guard-b);
+    --tw-fade-ltr-start-mask: var(--tw-fade-gradient-l);
+    --tw-fade-ltr-end-mask: var(--tw-fade-gradient-r);
+    --tw-fade-rtl-start-mask: var(--tw-fade-gradient-r);
+    --tw-fade-rtl-end-mask: var(--tw-fade-gradient-l);
+    --tw-fade-ltr-start-guard: var(--tw-fade-guard-l);
+    --tw-fade-ltr-end-guard: var(--tw-fade-guard-r);
+    --tw-fade-rtl-start-guard: var(--tw-fade-guard-r);
+    --tw-fade-rtl-end-guard: var(--tw-fade-guard-l);
 }
 
 @utility fade-y {
     @apply tw-fade-base tw-fade-mask tw-fade-raw-top tw-fade-raw-bottom;
     --tw-fade-select-top: 1;
     --tw-fade-select-bottom: 1;
+    --tw-fade-mask-t: var(--tw-fade-gradient-t);
+    --tw-fade-mask-b: var(--tw-fade-gradient-b);
+    --tw-fade-mask-guard-t: var(--tw-fade-guard-t);
+    --tw-fade-mask-guard-b: var(--tw-fade-guard-b);
 }
 
 @utility fade-x {
     @apply tw-fade-base tw-fade-mask tw-fade-raw-start tw-fade-raw-end;
     --tw-fade-select-start: 1;
     --tw-fade-select-end: 1;
+    --tw-fade-ltr-start-mask: var(--tw-fade-gradient-l);
+    --tw-fade-ltr-end-mask: var(--tw-fade-gradient-r);
+    --tw-fade-rtl-start-mask: var(--tw-fade-gradient-r);
+    --tw-fade-rtl-end-mask: var(--tw-fade-gradient-l);
+    --tw-fade-ltr-start-guard: var(--tw-fade-guard-l);
+    --tw-fade-ltr-end-guard: var(--tw-fade-guard-r);
+    --tw-fade-rtl-start-guard: var(--tw-fade-guard-r);
+    --tw-fade-rtl-end-guard: var(--tw-fade-guard-l);
 }
 
 @utility fade-top {
     @apply tw-fade-base tw-fade-mask tw-fade-raw-top;
     --tw-fade-select-top: 1;
+    --tw-fade-mask-t: var(--tw-fade-gradient-t);
+    --tw-fade-mask-guard-t: var(--tw-fade-guard-t);
 }
 
 @utility fade-bottom {
     @apply tw-fade-base tw-fade-mask tw-fade-raw-bottom;
     --tw-fade-select-bottom: 1;
+    --tw-fade-mask-b: var(--tw-fade-gradient-b);
+    --tw-fade-mask-guard-b: var(--tw-fade-guard-b);
 }
 
 @utility fade-start {
     @apply tw-fade-base tw-fade-mask tw-fade-raw-start;
     --tw-fade-select-start: 1;
+    --tw-fade-ltr-start-mask: var(--tw-fade-gradient-l);
+    --tw-fade-rtl-start-mask: var(--tw-fade-gradient-r);
+    --tw-fade-ltr-start-guard: var(--tw-fade-guard-l);
+    --tw-fade-rtl-start-guard: var(--tw-fade-guard-r);
 }
 
 @utility fade-end {
     @apply tw-fade-base tw-fade-mask tw-fade-raw-end;
     --tw-fade-select-end: 1;
+    --tw-fade-ltr-end-mask: var(--tw-fade-gradient-r);
+    --tw-fade-rtl-end-mask: var(--tw-fade-gradient-l);
+    --tw-fade-ltr-end-guard: var(--tw-fade-guard-r);
+    --tw-fade-rtl-end-guard: var(--tw-fade-guard-l);
 }
 
 @layer utilities {

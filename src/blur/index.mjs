@@ -1,6 +1,7 @@
 import { parseFragment, serialize } from "parse5";
 import { createHash, randomUUID } from "node:crypto";
-import { horizontalBands } from "./precompile.mjs";
+import { horizontalBands, layerTierRules } from "./precompile.mjs";
+import { bandPad, deadZone } from "./schedule.mjs";
 
 const nativeScrollElements = new Set([
   "div",
@@ -184,13 +185,26 @@ export function renderFadeBlur({
       : [];
   frame.childNodes = [scroller, ...layers];
   for (const child of frame.childNodes) child.parentNode = frame;
+  const hasY = classes.some((c) => /^fade-blur(?:-(?:y|top|bottom))?$/.test(c));
+  const hasX = classes.some((c) => /^fade-blur(?:-(?:x|start|end))?$/.test(c));
+  const dzPx = deadZone(strength);
+  const deadzoneDecls =
+    strength > 0 && !classes.includes("fade-blur-mask")
+      ? `${hasY ? `--tw-fade-deadzone-t:${dzPx};--tw-fade-deadzone-b:${dzPx};` : ""}${hasX ? `--tw-fade-deadzone-l:${dzPx};--tw-fade-deadzone-r:${dzPx};` : ""}`
+      : "";
+  const progressiveTierCss = layers.length
+    ? `.${instance}:is(.fade-blur-y,.fade-blur-top,.fade-blur-bottom,.fade-blur-x,.fade-blur-start,.fade-blur-end){${layerTierRules(strength)}}`
+    : "";
   const css = `.${instance}{
     --tw-fade-size:${size * 100}%;--tw-fade-blur-strength:${strength}px;
     --tw-band-size:${size * 100}%;--tw-band-strength:${strength}px;
+    --tw-band-pad:${bandPad(strength)};
     --tw-band-content:${strength ? '""' : "none"};--tw-fade-blur-corner-radius:${cornerRadius}px;
-    ${layers.length ? "--tw-band-layer-display:contents;--tw-band-factor:.3;--tw-band-solid:.8;" : ""}
+    ${layers.length ? "--tw-band-layer-display:contents;" : ""}
   }
+  ${deadzoneDecls ? `.${instance}:not(.fade-blur-mask) > .tw-fade-scroll{${deadzoneDecls}}` : ""}
   .${instance}:is(.fade-blur-x,.fade-blur-start,.fade-blur-end){${horizontalBands}}
+  ${progressiveTierCss}
   ${strength === 0 ? `.${instance}::before,.${instance}::after,.${instance} > .fade-blur-layer{display:none!important;content:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}` : ""}`;
   return { html: serialize(generated), css };
 }

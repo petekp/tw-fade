@@ -53,7 +53,9 @@ The caller supplies one native scroll container and gives it a height or width t
 
 `strength` accepts finite, nonnegative numbers, including fractions. Because Chromium, Firefox, and Safari render blur through GPU-composited `backdrop-filter` overlays rather than SVG convolution kernels, there is no SVG work-budget cap. Exact blur appearance varies by browser and display density.
 
-Use `progressive: true` to emit four `.fade-blur-layer` spans inside `.tw-fade-generated`, producing a 5-layer progressive blur ramp (`1` frame pseudo-element tier plus `4` layer span tiers; single-axis frames use band-sized strips). Standard blur uses a single uniform edge blur (`::before` / `::after` band strips for single-axis frames, or a single `::after` overlay for four-edge frames).
+Use `progressive: true` to emit four `.fade-blur-layer` spans inside `.tw-fade-generated`, producing a 5-layer progressive blur ramp (`1` frame pseudo-element tier plus `4` layer span tiers; single-axis frames use band-sized strips) scheduled by the minimax MTF-optimal Gaussian cascade with an exact `1.00×` cumulative peak. Standard blur uses a single uniform edge blur (`::before` / `::after` band strips for single-axis frames, or a single `::after` overlay for four-edge frames).
+
+When combining opacity fading with blur on an opaque frame, you can add `fade-blur-mask` to `className` so the opacity mask wraps the blurred frame (Blur-then-Fade) for zero outer-edge leakage. Without `fade-blur-mask`, the generator adds a `1.2σ` outer opacity dead zone automatically.
 
 Change strength, size, corners, or progression by generating new output. Existing size, clear-zone, corner, and blur-strength utility classes are rejected on generated frames. Responsive and state variants of effect classes are also rejected. Use your own layout CSS for responsive container dimensions.
 

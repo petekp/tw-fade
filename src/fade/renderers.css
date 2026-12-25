@@ -1,70 +1,77 @@
 @utility tw-fade-mask {
+    @apply tw-fade-mask-gradients;
     --tw-fade-dither-unit: 2px;
-    @media (min-resolution: 1.5dppx) {
+    @media (min-resolution: 1.2dppx) {
+        --tw-fade-dither-unit: 1.6px;
+    }
+    @media (min-resolution: 1.4dppx) {
+        --tw-fade-dither-unit: 1.333333px;
+    }
+    @media (min-resolution: 1.8dppx) {
         --tw-fade-dither-unit: 1px;
+    }
+    @media (min-resolution: 2.5dppx) {
+        --tw-fade-dither-unit: 0.666667px;
     }
     --tw-fade-dither-a: repeating-linear-gradient(
         to right,
         rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
-        rgb(0 0 0 / 0.032) 0 var(--tw-fade-dither-unit),
-        rgb(0 0 0 / 0.008) 0 calc(var(--tw-fade-dither-unit) * 1.5),
-        rgb(0 0 0 / 0.04) 0 calc(var(--tw-fade-dither-unit) * 2)
+        rgb(0 0 0 / 0.01176) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.00784) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.01961) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
     --tw-fade-dither-b: repeating-linear-gradient(
         to bottom,
         rgb(0 0 0 / 0) 0 calc(var(--tw-fade-dither-unit) * 0.5),
-        rgb(0 0 0 / 0.016) 0 var(--tw-fade-dither-unit),
-        rgb(0 0 0 / 0.004) 0 calc(var(--tw-fade-dither-unit) * 1.5),
-        rgb(0 0 0 / 0.02) 0 calc(var(--tw-fade-dither-unit) * 2)
+        rgb(0 0 0 / 0.01176) 0 var(--tw-fade-dither-unit),
+        rgb(0 0 0 / 0.00784) 0 calc(var(--tw-fade-dither-unit) * 1.5),
+        rgb(0 0 0 / 0.01961) 0 calc(var(--tw-fade-dither-unit) * 2)
     );
-    --tw-fade-guard-t: linear-gradient(
-        to bottom,
-        #000 0 var(--tw-fade-edge-clear-t),
-        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-t)) * 34)) var(--tw-fade-edge-clear-t),
-        #000 calc(var(--tw-fade-edge-clear-t) + var(--tw-fade-edge-band-t) * 0.1108)
-    );
-    --tw-fade-guard-b: linear-gradient(
-        to top,
-        #000 0 var(--tw-fade-edge-clear-b),
-        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-b)) * 34)) var(--tw-fade-edge-clear-b),
-        #000 calc(var(--tw-fade-edge-clear-b) + var(--tw-fade-edge-band-b) * 0.1108)
-    );
-    --tw-fade-guard-l: linear-gradient(
-        to right,
-        #000 0 var(--tw-fade-edge-clear-l),
-        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-l)) * 34)) var(--tw-fade-edge-clear-l),
-        #000 calc(var(--tw-fade-edge-clear-l) + var(--tw-fade-edge-band-l) * 0.1108)
-    );
-    --tw-fade-guard-r: linear-gradient(
-        to left,
-        #000 0 var(--tw-fade-edge-clear-r),
-        rgb(0 0 0 / calc((1 - var(--tw-fade-alpha-r)) * 34)) var(--tw-fade-edge-clear-r),
-        #000 calc(var(--tw-fade-edge-clear-r) + var(--tw-fade-edge-band-r) * 0.1108)
-    );
+    /* Minimax 1-interior-stop non-squaring guard ratio G(t,a) = (1 - a*(1-A(t))) / (1 - a*(1-mu_D)) across [0, t_zero=0.1122] (max final error 0.41 LSB). */
+    --tw-fade-guard-t: linear-gradient(to bottom,#000 0 var(--tw-fade-edge-clear-t),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-t))) var(--tw-fade-edge-clear-t) var(--tw-fade-o-t),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t))/(1 - var(--tw-fade-alpha-t)*.98049))) var(--tw-fade-o-t),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-t)*.9957)/(1 - var(--tw-fade-alpha-t)*.98049))) calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.0645),#000 calc(var(--tw-fade-o-t) + var(--tw-fade-span-t)*.1122));
+    --tw-fade-guard-b: linear-gradient(to top,#000 0 var(--tw-fade-edge-clear-b),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-b))) var(--tw-fade-edge-clear-b) var(--tw-fade-o-b),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b))/(1 - var(--tw-fade-alpha-b)*.98049))) var(--tw-fade-o-b),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-b)*.9957)/(1 - var(--tw-fade-alpha-b)*.98049))) calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.0645),#000 calc(var(--tw-fade-o-b) + var(--tw-fade-span-b)*.1122));
+    --tw-fade-guard-l: linear-gradient(to right,#000 0 var(--tw-fade-edge-clear-l),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-l))) var(--tw-fade-edge-clear-l) var(--tw-fade-o-l),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l))/(1 - var(--tw-fade-alpha-l)*.98049))) var(--tw-fade-o-l),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-l)*.9957)/(1 - var(--tw-fade-alpha-l)*.98049))) calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.0645),#000 calc(var(--tw-fade-o-l) + var(--tw-fade-span-l)*.1122));
+    --tw-fade-guard-r: linear-gradient(to left,#000 0 var(--tw-fade-edge-clear-r),rgb(0 0 0/calc(1 - var(--tw-fade-alpha-r))) var(--tw-fade-edge-clear-r) var(--tw-fade-o-r),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r))/(1 - var(--tw-fade-alpha-r)*.98049))) var(--tw-fade-o-r),rgb(0 0 0/calc((1 - var(--tw-fade-alpha-r)*.9957)/(1 - var(--tw-fade-alpha-r)*.98049))) calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.0645),#000 calc(var(--tw-fade-o-r) + var(--tw-fade-span-r)*.1122));
+    /* Only active edges bind their multi-stop gradients and guards; unselected edges stay 2-stop identity masks. */
+    --tw-fade-layer-t: var(--tw-fade-mask-t, var(--tw-fade-identity-mask));
+    --tw-fade-layer-b: var(--tw-fade-mask-b, var(--tw-fade-identity-mask));
+    --tw-fade-layer-l: var(--tw-fade-ltr-start-mask, var(--tw-fade-identity-mask));
+    --tw-fade-layer-r: var(--tw-fade-ltr-end-mask, var(--tw-fade-identity-mask));
+    --tw-fade-layer-guard-t: var(--tw-fade-mask-guard-t, var(--tw-fade-identity-mask));
+    --tw-fade-layer-guard-b: var(--tw-fade-mask-guard-b, var(--tw-fade-identity-mask));
+    --tw-fade-layer-guard-l: var(--tw-fade-ltr-start-guard, var(--tw-fade-identity-mask));
+    --tw-fade-layer-guard-r: var(--tw-fade-ltr-end-guard, var(--tw-fade-identity-mask));
+    &:where(:dir(rtl)) {
+        --tw-fade-layer-l: var(--tw-fade-rtl-end-mask, var(--tw-fade-identity-mask));
+        --tw-fade-layer-r: var(--tw-fade-rtl-start-mask, var(--tw-fade-identity-mask));
+        --tw-fade-layer-guard-l: var(--tw-fade-rtl-end-guard, var(--tw-fade-identity-mask));
+        --tw-fade-layer-guard-r: var(--tw-fade-rtl-start-guard, var(--tw-fade-identity-mask));
+    }
     /* Chromium composites masked elements through an 8-bit premultiplied pass unless a backdrop-filter keeps blending single-pass; zero specificity lets author utilities override it. */
     @supports (-webkit-app-region: drag) or (app-region: drag) {
         /* The scroller is the frame's first child that is not a .fade-blur-surface.
            :where() keeps the specificity :first-child had. */
         :where(&:not(.fade-blur-frame):not(.fade-blur-scroll)),
-        :where(&.fade-blur-frame > :nth-child(1 of :where(:not(.fade-blur-surface))):not(.fade-blur-scroll)) {
+        :where(&.fade-blur-frame:not(.fade-blur-mask) > :nth-child(1 of :where(:not(.fade-blur-surface))):not(.fade-blur-scroll)) {
             backdrop-filter: opacity(1);
         }
     }
     &:where(:not(.fade-blur-frame)),
-    &:where(.fade-blur-frame) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
+    &:where(.fade-blur-frame.fade-blur-mask),
+    &:where(.fade-blur-frame:not(.fade-blur-mask)) > :nth-child(1 of :where(:not(.fade-blur-surface))) {
         mask-image:
             var(--tw-fade-identity-mask),
             var(--tw-fade-identity-mask),
-            var(--tw-fade-guard-t),
-            var(--tw-fade-guard-b),
-            var(--tw-fade-guard-l),
-            var(--tw-fade-guard-r),
+            var(--tw-fade-layer-guard-t),
+            var(--tw-fade-layer-guard-b),
+            var(--tw-fade-layer-guard-l),
+            var(--tw-fade-layer-guard-r),
             var(--tw-fade-dither-a),
             var(--tw-fade-dither-b),
-            var(--tw-fade-gradient-t),
-            var(--tw-fade-gradient-b),
-            var(--tw-fade-gradient-l),
-            var(--tw-fade-gradient-r);
+            var(--tw-fade-layer-t),
+            var(--tw-fade-layer-b),
+            var(--tw-fade-layer-l),
+            var(--tw-fade-layer-r);
         mask-composite: add, add, intersect, intersect, intersect, intersect, add, add, intersect, intersect, intersect, intersect;
         mask-repeat: no-repeat;
 
@@ -143,151 +150,3 @@
         calc(100% - max(1px, var(--tw-fade-scroll-epsilon)));
 }
 
-@utility tw-fade-overlay {
-    @supports (anchor-name: --tw-fade-blur) and (position-anchor: --tw-fade-blur) and (anchor-scope: --tw-fade-blur) and (backdrop-filter: blur(1px)) and selector(:nth-child(1 of .fade-blur-layer)) {
-        anchor-scope: --tw-fade-blur;
-
-            --tw-fade-blur-size-t: var(--tw-fade-edge-size-t, 0px);
-            --tw-fade-blur-size-b: var(--tw-fade-edge-size-b, 0px);
-            --tw-fade-blur-size-l: var(--tw-fade-edge-size-l, 0px);
-            --tw-fade-blur-size-r: var(--tw-fade-edge-size-r, 0px);
-            --tw-fade-blur-clear-t: var(--tw-fade-edge-clear-t, 0px);
-            --tw-fade-blur-clear-b: var(--tw-fade-edge-clear-b, 0px);
-            --tw-fade-blur-clear-l: var(--tw-fade-edge-clear-l, 0px);
-            --tw-fade-blur-clear-r: var(--tw-fade-edge-clear-r, 0px);
-            --tw-fade-blur-onset: var(--tw-fade-onset, 8);
-            --tw-fade-blur-scrollbar: var(--tw-fade-scrollbar, 0px);
-            --tw-fade-blur-scrollbar-block: var(--tw-fade-scrollbar-block, 0px);
-            --tw-fade-blur-gutter-position: 0% 0%;
-            --tw-fade-blur-mask-size-l: var(--tw-fade-mask-size-l, 100% 100%);
-            --tw-fade-blur-mask-size-r: var(--tw-fade-mask-size-r, 100% 100%);
-            --tw-fade-blur-mask-pos-l: var(--tw-fade-mask-pos-l, 0% 0%);
-            --tw-fade-blur-mask-pos-r: var(--tw-fade-mask-pos-r, 0% 0%);
-            --tw-fade-blur-radius: var(--tw-fade-blur-strength, var(--fade-blur-md, 3px));
-            &:where(:dir(rtl)) {
-                --tw-fade-blur-gutter-position: 100% 0%;
-            }
-            &::after,
-            &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) > .fade-blur-layer {
-                --tw-fade-blur-radius-factor: 1;
-                --tw-fade-blur-solid: 0.5;
-                --tw-fade-blur-end: 1;
-                --tw-fade-blur-order: 0;
-                --tw-fade-blur-alpha-t: min(1, calc(var(--tw-fade-blur-t) * var(--tw-fade-blur-onset)));
-                --tw-fade-blur-alpha-b: min(1, calc(var(--tw-fade-blur-b) * var(--tw-fade-blur-onset)));
-                --tw-fade-blur-alpha-l: min(1, calc(var(--tw-fade-blur-l) * var(--tw-fade-blur-onset)));
-                --tw-fade-blur-alpha-r: min(1, calc(var(--tw-fade-blur-r) * var(--tw-fade-blur-onset)));
-                --tw-fade-blur-band-t: calc(var(--tw-fade-blur-size-t) * var(--tw-fade-blur-t));
-                --tw-fade-blur-band-b: calc(var(--tw-fade-blur-size-b) * var(--tw-fade-blur-b));
-                --tw-fade-blur-band-l: calc(var(--tw-fade-blur-size-l) * var(--tw-fade-blur-l));
-                --tw-fade-blur-band-r: calc(var(--tw-fade-blur-size-r) * var(--tw-fade-blur-r));
-                position: absolute;
-                position-anchor: --tw-fade-blur;
-
-                top: anchor(top, 0px);
-                left: anchor(left, 0px);
-                width: anchor-size(width, 0px);
-                height: anchor-size(height, 0px);
-                box-sizing: border-box;
-                margin: 0;
-                padding: 0;
-                border-style: solid;
-                border-width: 0;
-                border-color: transparent;
-                border-radius: var(--tw-fade-blur-corner-radius, 0px);
-                background: transparent;
-                pointer-events: none;
-                z-index: calc(1000 + var(--tw-fade-blur-order));
-                backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
-                -webkit-backdrop-filter: blur(calc(max(0px, var(--tw-fade-blur-radius)) * var(--tw-fade-blur-radius-factor)));
-                @media (forced-colors: active) {
-                    backdrop-filter: none;
-                    -webkit-backdrop-filter: none;
-                }
-                mask-image:
-                    linear-gradient(#000, #000),
-                    linear-gradient(#000, #000),
-                    linear-gradient(
-                        to bottom,
-                        transparent 0 var(--tw-fade-blur-clear-t),
-                        rgb(0 0 0 / var(--tw-fade-blur-alpha-t)) var(--tw-fade-blur-clear-t)
-                            calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-solid)),
-                        transparent calc(var(--tw-fade-blur-clear-t) + var(--tw-fade-blur-band-t) * var(--tw-fade-blur-end))
-                    ),
-                    linear-gradient(
-                        to top,
-                        transparent 0 var(--tw-fade-blur-clear-b),
-                        rgb(0 0 0 / var(--tw-fade-blur-alpha-b)) var(--tw-fade-blur-clear-b)
-                            calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-solid)),
-                        transparent calc(var(--tw-fade-blur-clear-b) + var(--tw-fade-blur-band-b) * var(--tw-fade-blur-end))
-                    ),
-                    linear-gradient(
-                        to right,
-                        transparent 0 var(--tw-fade-blur-clear-l),
-                        rgb(0 0 0 / var(--tw-fade-blur-alpha-l)) var(--tw-fade-blur-clear-l)
-                            calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-solid)),
-                        transparent calc(var(--tw-fade-blur-clear-l) + var(--tw-fade-blur-band-l) * var(--tw-fade-blur-end))
-                    ),
-                    linear-gradient(
-                        to left,
-                        transparent 0 var(--tw-fade-blur-clear-r),
-                        rgb(0 0 0 / var(--tw-fade-blur-alpha-r)) var(--tw-fade-blur-clear-r)
-                            calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-solid)),
-                        transparent calc(var(--tw-fade-blur-clear-r) + var(--tw-fade-blur-band-r) * var(--tw-fade-blur-end))
-                    );
-
-                mask-composite: intersect, intersect, add, add, add, add;
-                mask-mode: alpha;
-                mask-repeat: no-repeat;
-                mask-origin: padding-box, padding-box, border-box, border-box, border-box, border-box;
-                mask-size:
-                    calc(100% - var(--tw-fade-blur-scrollbar)) 100%,
-                    100% calc(100% - var(--tw-fade-blur-scrollbar-block)),
-                    100% 100%,
-                    100% calc(100% - var(--tw-fade-blur-scrollbar-block)),
-                    var(--tw-fade-blur-mask-size-l),
-                    var(--tw-fade-blur-mask-size-r);
-                mask-position:
-                    var(--tw-fade-blur-gutter-position),
-                    0% 0%,
-                    0% 0%,
-                    0% 0%,
-                    var(--tw-fade-blur-mask-pos-l),
-                    var(--tw-fade-blur-mask-pos-r);
-                content: "";
-            }
-            &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) {
-                &::after {
-                    --tw-fade-blur-radius-factor: 0.4;
-                    --tw-fade-blur-solid: 0.8;
-                }
-                & > .fade-blur-layer {
-                    display: block;
-                }
-            }
-            & > .fade-blur-layer:nth-child(1 of .fade-blur-layer) {
-                --tw-fade-blur-radius-factor: 0.69282032;
-                --tw-fade-blur-solid: 0.6;
-                --tw-fade-blur-end: 0.8;
-                --tw-fade-blur-order: 1;
-            }
-            & > .fade-blur-layer:nth-child(2 of .fade-blur-layer) {
-                --tw-fade-blur-radius-factor: 0.89442719;
-                --tw-fade-blur-solid: 0.4;
-                --tw-fade-blur-end: 0.6;
-                --tw-fade-blur-order: 2;
-            }
-            & > .fade-blur-layer:nth-child(3 of .fade-blur-layer) {
-                --tw-fade-blur-radius-factor: 1.05830052;
-                --tw-fade-blur-solid: 0.2;
-                --tw-fade-blur-end: 0.4;
-                --tw-fade-blur-order: 3;
-            }
-            & > .fade-blur-layer:nth-child(4 of .fade-blur-layer) {
-                --tw-fade-blur-radius-factor: 1.2;
-                --tw-fade-blur-solid: 0;
-                --tw-fade-blur-end: 0.2;
-                --tw-fade-blur-order: 4;
-            }
-    }
-}
