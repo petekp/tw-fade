@@ -384,8 +384,8 @@ try {
   assert.equal(vprogCheck.scrollerBefore, "none", "2-layer progressive emits no scroller ::before pseudo-element");
   assert.match(vprogCheck.beforeFilter, /^blur\(/, `frame ::before holds tier 1 blur (${vprogCheck.beforeFilter})`);
   assert.match(vprogCheck.afterFilter, /^blur\(/, `frame ::after holds tier 2 blur (${vprogCheck.afterFilter})`);
-  assert.ok(vprogCheck.beforeMask.split("linear-gradient(").length >= 5, "frame ::before has dual leading+trailing masks");
-  assert.ok(vprogCheck.afterMask.split("linear-gradient(").length >= 5, "frame ::after has dual leading+trailing masks");
+  assert.ok(vprogCheck.beforeMask.split("linear-gradient(").length >= 3, "frame ::before has dual leading+trailing masks");
+  assert.ok(vprogCheck.afterMask.split("linear-gradient(").length >= 3, "frame ::after has dual leading+trailing masks");
 
   await page.locator("#vprog").evaluate((el) => { el.scrollTop = 120; });
   await page.waitForTimeout(80);

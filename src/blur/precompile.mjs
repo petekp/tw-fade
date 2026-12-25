@@ -68,7 +68,7 @@ function frameTierRules(strength, horizontal) {
           `linear-gradient(to ${directions[side]},${formatMaskStops(tier.stops, `var(--tw-band-${edge}-reach)`, `var(--tw-band-${edge}-alpha)`)})`,
       )
       .join(",");
-    return `${band}{--tw-band-tier-sigma:${fmt(tier.sigma, 4)}px;--tw-band-order:${1000 + index};--tw-band-edge-masks:linear-gradient(#000,#000),linear-gradient(#000,#000),${edgeMasks};${scrollRange(ltrRange(delay))}}
+    return `${band}{--tw-band-tier-sigma:${fmt(tier.sigma, 4)}px;--tw-band-order:${1000 + index};--tw-band-edge-masks:${edgeMasks};${scrollRange(ltrRange(delay))}}
 ${horizontal ? `&:dir(rtl){${band}{${scrollRange(rtlRange(delay))}}}` : ""}`;
   });
   const radius = "var(--fade-blur-corner-radius,0px)";
@@ -78,10 +78,13 @@ ${horizontal ? `&:dir(rtl){${band}{${scrollRange(rtlRange(delay))}}}` : ""}`;
         `radial-gradient(circle at ${corner},transparent calc(${radius}*.83),#000 calc(${radius}*1.44))`,
     )
     .join(",");
-  return `&::before,&::after{${edgeVariables}inset:0;writing-mode:horizontal-tb;block-size:auto;width:auto;height:auto;border-radius:inherit;mask-image:var(--tw-band-edge-masks);mask-composite:intersect,intersect,add;mask-size:calc(100% - var(--tw-band-scrollbar)) 100%,100% calc(100% - var(--tw-band-bottom)),100% 100%,100% 100%;mask-position:var(--tw-band-gutter-position,100% 0%),0% 0%,0 0,0 0}
-${horizontal ? "&:dir(rtl){&::before,&::after{--tw-band-gutter-position:0% 0%}}" : ""}
+  const contentSize =
+    "calc(100% - var(--tw-band-scrollbar)) calc(100% - var(--tw-band-bottom))";
+  const contentPosition = "var(--tw-band-gutter-position,0% 0%)";
+  return `&::before,&::after{${edgeVariables}inset:0;writing-mode:horizontal-tb;block-size:auto;width:auto;height:auto;border-radius:inherit;mask-image:var(--tw-band-edge-masks);mask-composite:add;mask-size:${contentSize};mask-position:${contentPosition}}
+&:dir(rtl){&::before,&::after{--tw-band-gutter-position:100% 0%}}
 ${tiers.join("\n")}
-&:has(> .fade-blur-surface:first-child){&::before,&::after{mask-image:${cornerMasks},var(--tw-band-edge-masks);mask-composite:intersect,intersect,intersect,intersect,intersect,intersect,add}}`;
+&:has(> .fade-blur-surface:first-child){&::before,&::after{mask-image:${cornerMasks},var(--tw-band-edge-masks);mask-composite:intersect,intersect,intersect,intersect,add;mask-size:${"100% 100%,".repeat(4)}${contentSize},${contentSize};mask-position:${"0 0,".repeat(4)}${contentPosition},${contentPosition}}}`;
 }
 
 export function compileBlur({
@@ -112,8 +115,8 @@ export function compileBlur({
     ? `--tw-fade-deadzone-l:${dzPx};--tw-fade-deadzone-r:${dzPx}`
     : `--tw-fade-deadzone-t:${dzPx};--tw-fade-deadzone-b:${dzPx}`;
   const dzZeroProps = horizontal
-    ? "--tw-fade-deadzone-l:0px;--tw-fade-deadzone-r:0px"
-    : "--tw-fade-deadzone-t:0px;--tw-fade-deadzone-b:0px";
+    ? "--tw-fade-deadzone-l:0px!important;--tw-fade-deadzone-r:0px!important"
+    : "--tw-fade-deadzone-t:0px!important;--tw-fade-deadzone-b:0px!important";
 
   const deadzoneCss = `
 .fade-blur-frame:not(.fade-blur-mask) > ${child}:not(.fade-blur-none,.fade-blur-none-${axis}){${dzProps}}

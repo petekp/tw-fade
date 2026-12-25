@@ -45,6 +45,20 @@ function mergeClassNames(...values) {
   ].join(" ");
 }
 
+// The opacity classes sit on the frame here, so the frame computes the fade and
+// needs the transparent edge, not the scroller. An edge gets one while it is
+// selected for blur (0 or 1) and its mode is auto (-1) or always (1), not none (0).
+function deadzoneRules(frame, size) {
+  const edges = ["t", "b", "l", "r"];
+  const active = edges.map((edge) => {
+    const mode = `var(--tw-fade-blur-mode-${edge},0)`;
+    return `--tw-fade-deadzone-${edge}:calc(${size}*var(--tw-fade-blur-selected-${edge},0)*${mode}*${mode})`;
+  });
+  const cleared = edges.map((edge) => `--tw-fade-deadzone-${edge}:0px!important`);
+  return `${frame}:not(.fade-blur-mask){${active.join(";")}}
+  @media (forced-colors:active),(prefers-reduced-transparency:reduce){${frame}{${cleared.join(";")}}}`;
+}
+
 export function renderFadeBlur({
   scrollerHtml,
   key,
@@ -185,13 +199,8 @@ export function renderFadeBlur({
       : [];
   frame.childNodes = [scroller, ...layers];
   for (const child of frame.childNodes) child.parentNode = frame;
-  const hasY = classes.some((c) => /^fade-blur(?:-(?:y|top|bottom))?$/.test(c));
-  const hasX = classes.some((c) => /^fade-blur(?:-(?:x|start|end))?$/.test(c));
-  const dzPx = deadZone(strength);
-  const deadzoneDecls =
-    strength > 0 && !classes.includes("fade-blur-mask")
-      ? `${hasY ? `--tw-fade-deadzone-t:${dzPx};--tw-fade-deadzone-b:${dzPx};` : ""}${hasX ? `--tw-fade-deadzone-l:${dzPx};--tw-fade-deadzone-r:${dzPx};` : ""}`
-      : "";
+  const deadzoneCss =
+    strength > 0 ? deadzoneRules(`.${instance}`, deadZone(strength)) : "";
   const progressiveTierCss = layers.length
     ? `.${instance}:is(.fade-blur-y,.fade-blur-top,.fade-blur-bottom,.fade-blur-x,.fade-blur-start,.fade-blur-end){${layerTierRules(strength)}}`
     : "";
@@ -202,7 +211,7 @@ export function renderFadeBlur({
     --tw-band-content:${strength ? '""' : "none"};--tw-fade-blur-corner-radius:${cornerRadius}px;
     ${layers.length ? "--tw-band-layer-display:contents;" : ""}
   }
-  ${deadzoneDecls ? `.${instance}:not(.fade-blur-mask) > .tw-fade-scroll{${deadzoneDecls}}` : ""}
+  ${deadzoneCss}
   .${instance}:is(.fade-blur-x,.fade-blur-start,.fade-blur-end){${horizontalBands}}
   ${progressiveTierCss}
   ${strength === 0 ? `.${instance}::before,.${instance}::after,.${instance} > .fade-blur-layer{display:none!important;content:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}` : ""}`;
