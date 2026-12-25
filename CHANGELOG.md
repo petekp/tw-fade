@@ -20,7 +20,7 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 ## [0.14.0] - 2026-12-25
 
-**Migration:** Rename any blur profile called `mask`, then rebuild generated blur CSS. If your CI runs `tw-fade check`, run it with `--dist` and fix what it reports. Existing classes and markup otherwise keep working. Check your edges and glass corners. [Migrating to 0.14.0](./MIGRATING.md#migrating-to-0140) has the steps and the settings that bring back a look close to 0.13.0.
+**Migration:** Rebuild generated blur CSS. If you have a blur profile called `mask`, rename it first. If your CI runs `tw-fade check`, run it with `--dist` and fix what it reports. Existing classes and markup otherwise keep working. Check your edges and glass corners. [Migrating to 0.14.0](./MIGRATING.md#migrating-to-0140) has the steps and the settings that bring back a look close to 0.13.0.
 
 After updating, fades and blur start more gently as you scroll. Lists that can only scroll a few pixels now fade faintly. Five-layer progressive blur is weaker because its layers now combine to the strength you set. The gray band where a fade meets generated blur is almost gone. Blur no longer fades out near rounded `.fade-blur-surface` corners, so a page much brighter than the glass can now glow through.
 
@@ -36,7 +36,7 @@ After updating, fades and blur start more gently as you scroll. Lists that can o
 - Five-layer progressive blur is weaker because its layers now combine to the strength you set. They used to reach 1.31 times that strength in precompiled blur and in `renderFadeBlur` on one axis. They reached twice that strength in stylesheet-only blur and in `renderFadeBlur` on both axes. Standard and two-layer blur already matched.
 - Precompiled blur bands now cap at `4.5rem`, covering 20% of the container up to that limit. With a 16px root font size, containers longer than 360px along the blur axis get shorter bands than before.
 - Two-layer progressive blur builds up more gradually toward the edge. Without an opacity fade, content further from the edge stays clearer.
-- `.fade-blur-surface` frames no longer fade blur out near rounded corners. In 0.13.0, that fade could hide letters or leave them sharp in two-layer blur. A page much brighter than the glass can now glow through.
+- Frames with a `.fade-blur-surface` no longer fade blur out near their rounded corners. In 0.13.0, that fade could hide letters or leave them sharp in two-layer blur. A page much brighter than the glass can now glow through.
 - `tw-fade check` now reports misplaced scrollers, unknown or multiple blur profiles, duplicate blur stylesheet links, invalid manifests, and Vite builds without HTML. Each Vite entry must load the tagged stylesheet from the build. With inline Vite options, `classes` and `profiles` stay empty until you build and pass `--dist`.
 - [The agent guide](./AGENTS.md) separates opacity, precompiled blur, and server-generated HTML.
 
