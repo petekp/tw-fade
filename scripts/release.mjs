@@ -247,8 +247,14 @@ if (options.publish) {
 }
 
 console.log('')
-console.log('Recommended git follow-up:')
+console.log('Recommended git follow-up (main only accepts commits that passed CI):')
+console.log(`  git switch -c release-${targetVersion}`)
 console.log('  git add package.json package-lock.json README.md CHANGELOG.md dist/tw-fade.css demo/index.html demo/generated-blur.css demo/demo-animations.js demo/demo-controls.js demo/demo.css demo/styles.css')
 console.log(`  git commit -m "Release ${targetVersion}"`)
-console.log(`  git tag v${targetVersion}`)
-console.log('  git push && git push origin --tags')
+console.log(`  git push -u origin release-${targetVersion}`)
+console.log('  gh pr create --fill')
+console.log('')
+console.log('Right after that PR is merged:')
+console.log('  git fetch origin')
+console.log(`  git tag -a v${targetVersion} -m "tw-fade ${targetVersion}" origin/main`)
+console.log(`  git push origin v${targetVersion}`)
