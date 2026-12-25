@@ -55,11 +55,13 @@
       margin: 0;
       padding: 0;
       z-index: var(--tw-band-order, 1000);
-      backdrop-filter: blur(var(--tw-band-tier-sigma, calc(var(--tw-band-strength) * var(--tw-band-factor, 1))));
-      -webkit-backdrop-filter: blur(var(--tw-band-tier-sigma, calc(var(--tw-band-strength) * var(--tw-band-factor, 1))));
+      --tw-band-alpha: min(1, calc(var(--tw-band-amount) * var(--tw-fade-onset, 1)));
+      --tw-band-reach: calc(var(--tw-band-span) * (0.3 + 0.7 * var(--tw-band-amount)));
+      backdrop-filter: blur(var(--tw-band-tier-sigma, var(--tw-band-strength)));
+      -webkit-backdrop-filter: blur(var(--tw-band-tier-sigma, var(--tw-band-strength)));
       mask-image: var(--tw-band-tier-mask, linear-gradient(to var(--tw-band-direction),
-        rgb(0 0 0 / min(1, calc(var(--tw-band-amount) * var(--tw-fade-onset, 1)))) 0 calc(var(--tw-band-span) * (0.3 + 0.7 * var(--tw-band-amount)) * var(--tw-band-solid, .5)),
-        transparent calc(var(--tw-band-span) * (0.3 + 0.7 * var(--tw-band-amount)))))var(--tw-band-corner-masks,);
+        rgb(0 0 0 / var(--tw-band-alpha)) 0 calc(var(--tw-band-reach) * .5),
+        transparent var(--tw-band-reach)))var(--tw-band-corner-masks,);
       mask-composite: intersect;
       mask-repeat: no-repeat;
     }
@@ -97,11 +99,6 @@
         -webkit-backdrop-filter: none;
         mask: none;
       }
-      /* Default Astra DP-MTF S=3px ratios; precompile.mjs and renderFadeBlur emit exact strength-aware schedules. */
-      & > .fade-blur-layer:nth-child(1 of .fade-blur-layer) { --tw-band-factor: .1935; --tw-band-solid: .8707; --tw-band-extent: .8508; --tw-band-order: 1001; }
-      & > .fade-blur-layer:nth-child(2 of .fade-blur-layer) { --tw-band-factor: .3015; --tw-band-solid: .7827; --tw-band-extent: .7592; --tw-band-order: 1002; }
-      & > .fade-blur-layer:nth-child(3 of .fade-blur-layer) { --tw-band-factor: .4871; --tw-band-solid: .5649; --tw-band-extent: .6225; --tw-band-order: 1003; }
-      & > .fade-blur-layer:nth-child(4 of .fade-blur-layer) { --tw-band-factor: .7806; --tw-band-solid: 0; --tw-band-extent: .3983; --tw-band-order: 1004; }
     }
   }
 }

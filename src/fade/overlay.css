@@ -111,7 +111,7 @@
                     var(--tw-fade-blur-mask-pos-r);
                 content: "";
             }
-            /* Astra DP-MTF 5-layer progressive schedule normalized to exact 1.000x cumulative peak. */
+            /* solveProgressiveSchedule(3, 5) as ratios. test/precompile.test.mjs compares them. */
             &:where(:has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))) {
                 &::after {
                     --tw-fade-blur-radius-factor: 0.15833;

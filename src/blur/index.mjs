@@ -1,7 +1,7 @@
 import { parseFragment, serialize } from "parse5";
 import { createHash, randomUUID } from "node:crypto";
-import { horizontalBands } from "./precompile.mjs";
-import { solveProgressiveSchedule, formatMaskStops, fmt } from "./schedule.mjs";
+import { horizontalBands, layerTierRules } from "./precompile.mjs";
+import { bandPad, deadZone } from "./schedule.mjs";
 
 const nativeScrollElements = new Set([
   "div",
@@ -187,48 +187,18 @@ export function renderFadeBlur({
   for (const child of frame.childNodes) child.parentNode = frame;
   const hasY = classes.some((c) => /^fade-blur(?:-(?:y|top|bottom))?$/.test(c));
   const hasX = classes.some((c) => /^fade-blur(?:-(?:x|start|end))?$/.test(c));
-  const dzPx = strength > 0 ? `${fmt(1.2 * strength, 2)}px` : "0px";
+  const dzPx = deadZone(strength);
   const deadzoneDecls =
     strength > 0 && !classes.includes("fade-blur-mask")
       ? `${hasY ? `--tw-fade-deadzone-t:${dzPx};--tw-fade-deadzone-b:${dzPx};` : ""}${hasX ? `--tw-fade-deadzone-l:${dzPx};--tw-fade-deadzone-r:${dzPx};` : ""}`
       : "";
   const progressiveTierCss = layers.length
-    ? (() => {
-        const tiers = solveProgressiveSchedule(strength, 5);
-        const emitAxis = (isHoriz) => {
-          const leadDir = isHoriz ? "right" : "bottom";
-          const trailDir = isHoriz ? "left" : "top";
-          const alphaExpr = "min(1,calc(var(--tw-band-amount)*var(--tw-fade-onset,1)))";
-          return tiers
-            .map((tier) => {
-              const sel =
-                tier.k === 1
-                  ? "&::before,&::after"
-                  : `& > .fade-blur-layer:nth-child(${tier.k - 1} of .fade-blur-layer)::before,& > .fade-blur-layer:nth-child(${tier.k - 1} of .fade-blur-layer)::after`;
-              const leadSel =
-                tier.k === 1
-                  ? "&::before"
-                  : `& > .fade-blur-layer:nth-child(${tier.k - 1} of .fade-blur-layer)::before`;
-              const trailSel =
-                tier.k === 1
-                  ? "&::after"
-                  : `& > .fade-blur-layer:nth-child(${tier.k - 1} of .fade-blur-layer)::after`;
-              const bandExpr = "calc(var(--tw-band-span)*(0.3 + 0.7*var(--tw-band-amount)))";
-              const stops = formatMaskStops(tier.stops, bandExpr, alphaExpr, tier.extent > 0 ? 1 / tier.extent : 1);
-              return `${sel}{--tw-band-tier-sigma:${fmt(tier.sigma, 4)}px;--tw-band-pad:${fmt(2 * tier.sigma, 2)}px;--tw-band-extent:${fmt(tier.extent, 5)};--tw-band-order:${1000 + tier.k - 1}}
-${leadSel}{--tw-band-tier-mask:linear-gradient(to ${leadDir},${stops})}
-${trailSel}{--tw-band-tier-mask:linear-gradient(to ${trailDir},${stops})}`;
-            })
-            .join("\n");
-        };
-        return `.${instance}:is(.fade-blur-y,.fade-blur-top,.fade-blur-bottom){${emitAxis(false)}}
-.${instance}:is(.fade-blur-x,.fade-blur-start,.fade-blur-end){${emitAxis(true)}}`;
-      })()
+    ? `.${instance}:is(.fade-blur-y,.fade-blur-top,.fade-blur-bottom,.fade-blur-x,.fade-blur-start,.fade-blur-end){${layerTierRules(strength)}}`
     : "";
   const css = `.${instance}{
     --tw-fade-size:${size * 100}%;--tw-fade-blur-strength:${strength}px;
     --tw-band-size:${size * 100}%;--tw-band-strength:${strength}px;
-    --tw-band-pad:${strength > 0 ? `${fmt(2 * strength, 2)}px` : "0px"};
+    --tw-band-pad:${bandPad(strength)};
     --tw-band-content:${strength ? '""' : "none"};--tw-fade-blur-corner-radius:${cornerRadius}px;
     ${layers.length ? "--tw-band-layer-display:contents;" : ""}
   }

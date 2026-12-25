@@ -1910,12 +1910,6 @@ anchor-name: --tw-fade-blur;
 .fade-blur-layer {
 display: none;
 }
-.fade-blur-mask {
---tw-fade-deadzone-t: 0px;
---tw-fade-deadzone-b: 0px;
---tw-fade-deadzone-l: 0px;
---tw-fade-deadzone-r: 0px;
-}
 @media (prefers-reduced-transparency: reduce) {
 .fade-blur-frame::after, .fade-blur-frame > .fade-blur-layer {
 backdrop-filter: none !important;

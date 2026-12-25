@@ -3,6 +3,8 @@ import {
   formatMaskStops,
   STAGGER_DELAYS,
   SMOOTHSTEP_EASING,
+  bandPad,
+  deadZone,
   fmt,
 } from "./schedule.mjs";
 
@@ -15,48 +17,71 @@ export const horizontalBands = `
   --tw-band-leading-corner:calc(0px - var(--tw-band-left)) calc(100% + var(--tw-band-bottom));
   --tw-band-trailing-corner:calc(100% + var(--tw-band-right)) 0px;`;
 
-const staggerRangeLtr = (delay) => {
+const staggerRange = (delay, endInset) => {
   if (delay <= 0)
-    return ".1px max(.1px,var(--tw-band-travel)),min(calc(100% - var(--tw-band-travel)),calc(100% - .1px)) calc(100% - .1px)";
+    return `.1px max(.1px,var(--tw-band-travel)),min(calc(100% - var(--tw-band-travel)),calc(100% - ${endInset})) calc(100% - ${endInset})`;
   const d = `calc(var(--tw-band-travel)*${delay})`;
-  return `calc(.1px + ${d}) max(calc(.1px + ${d}),var(--tw-band-travel)),min(calc(100% - var(--tw-band-travel)),calc(100% - max(.1px,${d}))) calc(100% - max(.1px,${d}))`;
+  return `calc(.1px + ${d}) max(calc(.1px + ${d}),var(--tw-band-travel)),min(calc(100% - var(--tw-band-travel)),calc(100% - max(${endInset},${d}))) calc(100% - max(${endInset},${d}))`;
 };
-const staggerRangeRtl = (delay) => {
-  if (delay <= 0)
-    return ".1px max(.1px,var(--tw-band-travel)),min(calc(100% - var(--tw-band-travel)),calc(100% - 1px)) calc(100% - 1px)";
-  const d = `calc(var(--tw-band-travel)*${delay})`;
-  return `calc(.1px + ${d}) max(calc(.1px + ${d}),var(--tw-band-travel)),min(calc(100% - var(--tw-band-travel)),calc(100% - max(1px,${d}))) calc(100% - max(1px,${d}))`;
-};
+const ltrRange = (delay = 0) => staggerRange(delay, ".1px");
+const rtlRange = (delay = 0) => staggerRange(delay, "1px");
+const scrollRange = (range) =>
+  `@supports (animation-timeline:scroll()){animation-range:${range}}`;
 
-function emitStripTierRules(tier, delay, horizontal, alphaExpr) {
-  const leadDir = horizontal ? "right" : "bottom";
-  const trailDir = horizontal ? "left" : "top";
-  const sigma = fmt(tier.sigma, 4);
-  const pad = fmt(2 * tier.sigma, 2);
-  const extent = fmt(tier.extent, 5);
-  const bandExpr = "calc(var(--tw-band-span)*(0.3 + 0.7*var(--tw-band-amount)))";
-  const stopScale = tier.extent > 0 ? 1 / tier.extent : 1;
-  const leadStops = formatMaskStops(tier.stops, bandExpr, alphaExpr, stopScale);
-  const trailStops = formatMaskStops(tier.stops, bandExpr, alphaExpr, stopScale);
-  const rangeLtr = staggerRangeLtr(delay);
-  const rangeRtl = staggerRangeRtl(delay);
-  const order = 1000 + tier.k - 1;
-  const sel =
-    tier.k === 1
-      ? "&::before,&::after"
-      : `& > .fade-blur-layer:nth-child(${tier.k - 1} of .fade-blur-layer)::before,& > .fade-blur-layer:nth-child(${tier.k - 1} of .fade-blur-layer)::after`;
-  const leadSel =
-    tier.k === 1
-      ? "&::before"
-      : `& > .fade-blur-layer:nth-child(${tier.k - 1} of .fade-blur-layer)::before`;
-  const trailSel =
-    tier.k === 1
-      ? "&::after"
-      : `& > .fade-blur-layer:nth-child(${tier.k - 1} of .fade-blur-layer)::after`;
-  return `${sel}{--tw-band-tier-sigma:${sigma}px;--tw-band-pad:${pad}px;--tw-band-extent:${extent};--tw-band-order:${order};@supports (animation-timeline:scroll()){animation-range:${rangeLtr}}}
-${horizontal ? `&:dir(rtl){${sel}{@supports (animation-timeline:scroll()){animation-range:${rangeRtl}}}}` : ""}
-${leadSel}{--tw-band-tier-mask:linear-gradient(to ${leadDir},${leadStops})}
-${trailSel}{--tw-band-tier-mask:linear-gradient(to ${trailDir},${trailStops})}`;
+/** Rules for the five blur tiers: the frame's own bands, then its four layers. */
+export function layerTierRules(strength, extraRules = () => "") {
+  return solveProgressiveSchedule(strength, 5)
+    .map((tier, index) => {
+      const host =
+        index === 0
+          ? "&"
+          : `& > .fade-blur-layer:nth-child(${index} of .fade-blur-layer)`;
+      const bands = `${host}::before,${host}::after`;
+      const stops = formatMaskStops(
+        tier.stops,
+        "var(--tw-band-reach)",
+        "var(--tw-band-alpha)",
+        1 / tier.extent,
+      );
+      return `${bands}{--tw-band-tier-sigma:${fmt(tier.sigma, 4)}px;--tw-band-pad:${bandPad(tier.sigma)};--tw-band-extent:${fmt(tier.extent, 5)};--tw-band-order:${1000 + index};--tw-band-tier-mask:linear-gradient(to var(--tw-band-direction),${stops})}${extraRules(bands, index)}`;
+    })
+    .join("\n");
+}
+
+// Both tiers sit on the frame's two pseudo-elements, so each one covers the
+// whole frame and masks its leading and trailing edges together.
+function frameTierRules(strength, horizontal) {
+  const directions = horizontal ? ["right", "left"] : ["bottom", "top"];
+  const edges = ["leading", "trailing"];
+  const edgeVariables = edges
+    .map(
+      (edge) =>
+        `--tw-band-${edge}-alpha:min(1,calc(var(--tw-band-${edge})*var(--tw-fade-onset,1)));--tw-band-${edge}-reach:calc(var(--tw-band-size)*(0.3 + 0.7*var(--tw-band-${edge})));`,
+    )
+    .join("");
+  const tiers = solveProgressiveSchedule(strength, 2).map((tier, index) => {
+    const band = index === 0 ? "&::before" : "&::after";
+    const delay = STAGGER_DELAYS[2][index];
+    const edgeMasks = edges
+      .map(
+        (edge, side) =>
+          `linear-gradient(to ${directions[side]},${formatMaskStops(tier.stops, `var(--tw-band-${edge}-reach)`, `var(--tw-band-${edge}-alpha)`)})`,
+      )
+      .join(",");
+    return `${band}{--tw-band-tier-sigma:${fmt(tier.sigma, 4)}px;--tw-band-order:${1000 + index};--tw-band-edge-masks:linear-gradient(#000,#000),linear-gradient(#000,#000),${edgeMasks};${scrollRange(ltrRange(delay))}}
+${horizontal ? `&:dir(rtl){${band}{${scrollRange(rtlRange(delay))}}}` : ""}`;
+  });
+  const radius = "var(--fade-blur-corner-radius,0px)";
+  const cornerMasks = ["0px 0px", "100% 0px", "0px 100%", "100% 100%"]
+    .map(
+      (corner) =>
+        `radial-gradient(circle at ${corner},transparent calc(${radius}*.83),#000 calc(${radius}*1.44))`,
+    )
+    .join(",");
+  return `&::before,&::after{${edgeVariables}inset:0;writing-mode:horizontal-tb;block-size:auto;width:auto;height:auto;border-radius:inherit;mask-image:var(--tw-band-edge-masks);mask-composite:intersect,intersect,add;mask-size:calc(100% - var(--tw-band-scrollbar)) 100%,100% calc(100% - var(--tw-band-bottom)),100% 100%,100% 100%;mask-position:var(--tw-band-gutter-position,100% 0%),0% 0%,0 0,0 0}
+${horizontal ? "&:dir(rtl){&::before,&::after{--tw-band-gutter-position:0% 0%}}" : ""}
+${tiers.join("\n")}
+&:has(> .fade-blur-surface:first-child){&::before,&::after{mask-image:${cornerMasks},var(--tw-band-edge-masks);mask-composite:intersect,intersect,intersect,intersect,intersect,intersect,add}}`;
 }
 
 export function compileBlur({
@@ -73,9 +98,7 @@ export function compileBlur({
   const horizontal = axis === "x";
   const completeLayers =
     ":has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))";
-  const ltrRange = staggerRangeLtr(0);
-  const rtlRange = staggerRangeRtl(0);
-  const travel = `animation:tw-fade-travel-t auto ${SMOOTHSTEP_EASING} both,tw-fade-travel-b auto ${SMOOTHSTEP_EASING} both;animation-timeline:${timeline},${timeline};animation-range:${ltrRange}`;
+  const travel = `animation:tw-fade-travel-t auto ${SMOOTHSTEP_EASING} both,tw-fade-travel-b auto ${SMOOTHSTEP_EASING} both;animation-timeline:${timeline},${timeline};animation-range:${ltrRange()}`;
 
   if (strength === 0) {
     return {
@@ -84,7 +107,7 @@ export function compileBlur({
     };
   }
 
-  const dzPx = `${fmt(1.2 * strength, 2)}px`;
+  const dzPx = deadZone(strength);
   const dzProps = horizontal
     ? `--tw-fade-deadzone-l:${dzPx};--tw-fade-deadzone-r:${dzPx}`
     : `--tw-fade-deadzone-t:${dzPx};--tw-fade-deadzone-b:${dzPx}`;
@@ -96,58 +119,23 @@ export function compileBlur({
 .fade-blur-frame:not(.fade-blur-mask) > ${child}:not(.fade-blur-none,.fade-blur-none-${axis}){${dzProps}}
 @media (forced-colors:active),(prefers-reduced-transparency:reduce){.fade-blur-frame > ${child}{${dzZeroProps}}}`;
 
-  const alphaExpr = "min(1,calc(var(--tw-band-amount)*var(--tw-fade-onset,1)))";
-  const leadDir = horizontal ? "right" : "bottom";
-  const trailDir = horizontal ? "left" : "top";
-  const leadAmt = "min(1,calc(var(--tw-band-leading)*var(--tw-fade-onset,1)))";
-  const trailAmt = "min(1,calc(var(--tw-band-trailing)*var(--tw-fade-onset,1)))";
-
-  let progressiveCss = "";
-  let basePadCss = `--tw-band-pad:${fmt(2 * strength, 2)}px;`;
-
-  if (progressive) {
-    const t2 = solveProgressiveSchedule(strength, 2);
-    const t5 = solveProgressiveSchedule(strength, 5);
-    const d2 = STAGGER_DELAYS[2];
-    const d5 = STAGGER_DELAYS[5];
-
-    const a1Tiers = [
-      { pseudo: "&::before", tier: t2[0], delay: d2[0], order: 1000 },
-      { pseudo: "&::after", tier: t2[1], delay: d2[1], order: 1001 },
-    ];
-    const leadBand = "calc(var(--tw-band-size)*(0.3 + 0.7*var(--tw-band-leading)))";
-    const trailBand = "calc(var(--tw-band-size)*(0.3 + 0.7*var(--tw-band-trailing)))";
-    const a1Rules = a1Tiers
-      .map(({ pseudo, tier, delay, order }) => {
-        const sLead = formatMaskStops(tier.stops, leadBand, leadAmt);
-        const sTrail = formatMaskStops(tier.stops, trailBand, trailAmt);
-        const rLtr = staggerRangeLtr(delay);
-        const rRtl = staggerRangeRtl(delay);
-        return `${pseudo}{inset:0;writing-mode:horizontal-tb;block-size:auto;width:auto;height:auto;border-radius:inherit;--tw-band-tier-sigma:${fmt(tier.sigma, 4)}px;--tw-band-pad:0px;--tw-band-order:${order};--tw-band-corner-masks:;mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(to ${leadDir},${sLead}),linear-gradient(to ${trailDir},${sTrail});mask-composite:intersect,intersect,add;mask-size:calc(100% - var(--tw-band-scrollbar)) 100%,100% calc(100% - var(--tw-band-bottom)),100% 100%,100% 100%;mask-position:var(--tw-band-a1-gpos,100% 0%),0% 0%,0 0,0 0;@supports (animation-timeline:scroll()){animation-range:${rLtr}}}
-${horizontal ? `&:dir(rtl){${pseudo}{--tw-band-a1-gpos:0% 0%;@supports (animation-timeline:scroll()){animation-range:${rRtl}}}}` : ""}`;
-      })
-      .join("\n");
-
-    const a1Glass = `&:has(> .fade-blur-surface:first-child){&::before{mask-image:radial-gradient(circle at 0px 0px,transparent calc(var(--fade-blur-corner-radius,0px)*.83),#000 calc(var(--fade-blur-corner-radius,0px)*1.44)),radial-gradient(circle at 100% 0px,transparent calc(var(--fade-blur-corner-radius,0px)*.83),#000 calc(var(--fade-blur-corner-radius,0px)*1.44)),radial-gradient(circle at 0px 100%,transparent calc(var(--fade-blur-corner-radius,0px)*.83),#000 calc(var(--fade-blur-corner-radius,0px)*1.44)),radial-gradient(circle at 100% 100%,transparent calc(var(--fade-blur-corner-radius,0px)*.83),#000 calc(var(--fade-blur-corner-radius,0px)*1.44)),linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(to ${leadDir},${formatMaskStops(t2[0].stops, leadBand, leadAmt)}),linear-gradient(to ${trailDir},${formatMaskStops(t2[0].stops, trailBand, trailAmt)});mask-composite:intersect,intersect,intersect,intersect,intersect,intersect,add}}`;
-
-    const a1GlassT2 = `&:has(> .fade-blur-surface:first-child){&::after{mask-image:radial-gradient(circle at 0px 0px,transparent calc(var(--fade-blur-corner-radius,0px)*.83),#000 calc(var(--fade-blur-corner-radius,0px)*1.44)),radial-gradient(circle at 100% 0px,transparent calc(var(--fade-blur-corner-radius,0px)*.83),#000 calc(var(--fade-blur-corner-radius,0px)*1.44)),radial-gradient(circle at 0px 100%,transparent calc(var(--fade-blur-corner-radius,0px)*.83),#000 calc(var(--fade-blur-corner-radius,0px)*1.44)),radial-gradient(circle at 100% 100%,transparent calc(var(--fade-blur-corner-radius,0px)*.83),#000 calc(var(--fade-blur-corner-radius,0px)*1.44)),linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(to ${leadDir},${formatMaskStops(t2[1].stops, leadBand, leadAmt)}),linear-gradient(to ${trailDir},${formatMaskStops(t2[1].stops, trailBand, trailAmt)});mask-composite:intersect,intersect,intersect,intersect,intersect,intersect,add}}`;
-
-    const fiveLayerRules = t5
-      .map((tier, i) => emitStripTierRules(tier, d5[i], horizontal, alphaExpr))
-      .join("\n");
-
-    basePadCss = "";
-    progressiveCss = `
+  const progressiveCss = progressive
+    ? `
   &:not(${completeLayers}){
-    ${a1Rules}
-    ${a1Glass}
-    ${a1GlassT2}
+    ${frameTierRules(strength, horizontal)}
   }
   &${completeLayers}{
     --tw-band-layer-display:contents;
-    ${fiveLayerRules}
-  }`;
-  }
+    ${layerTierRules(
+      strength,
+      (tierBands, index) =>
+        `${tierBands}{${scrollRange(ltrRange(STAGGER_DELAYS[5][index]))}}` +
+        (horizontal
+          ? `&:dir(rtl){${tierBands}{${scrollRange(rtlRange(STAGGER_DELAYS[5][index]))}}}`
+          : ""),
+    )}
+  }`
+    : "";
 
   const css = `
 ${frame}{
@@ -155,38 +143,28 @@ ${frame}{
   --tw-band-strength:${strength}px;
   --tw-band-size:min(20%,4.5rem);
   --tw-band-travel:var(--tw-fade-travel,var(--fade-travel-sm,32px));
-  ${basePadCss}
+  ${progressive ? "" : `--tw-band-pad:${bandPad(strength)};`}
   ${horizontal ? horizontalBands : ""}
   ${bands}{
     --tw-band-leading:var(--tw-fade-t);
     --tw-band-trailing:var(--tw-fade-b);
     @supports (animation-timeline:scroll()){${travel}}
   }
-  ${horizontal ? `&:dir(rtl){${bands}{--tw-band-leading:var(--tw-fade-b);--tw-band-trailing:var(--tw-fade-t);animation-range:${rtlRange}}}` : ""}
+  ${horizontal ? `&:dir(rtl){${bands}{--tw-band-leading:var(--tw-fade-b);--tw-band-trailing:var(--tw-fade-t);animation-range:${rtlRange()}}}` : ""}
   ${progressiveCss}
   &:has(> :is(.fade-blur-always,.fade-blur-always-${axis})){${bands}{animation:none;--tw-band-leading:1;--tw-band-trailing:1}}
   &:has(> :is(.fade-blur-none,.fade-blur-none-${axis})){--tw-band-content:none;--tw-band-layer-display:none}
 }${deadzoneCss}`;
 
   return {
-    css:
-      css +
-      surfaceCorners({
-        child,
-        axis,
-        travel,
-        rtlRange,
-        frameSelector: ".fade-blur-frame",
-      }),
+    css: css + surfaceCorners({ child, axis, travel }),
     configuration: { strength, axis, selector, progressive },
   };
 }
 
 // Where the bands fade out near a see-through frame's corners, the scroller
 // hides its content there too while it is scrolled away from that edge.
-// Because Option A1 puts both 2-layer progressive tiers on the frame itself,
-// this now applies uniformly across standard, 2-layer, and 5-layer frames.
-function surfaceCorners({ child, axis, travel, rtlRange, frameSelector }) {
+function surfaceCorners({ child, axis, travel }) {
   const radius = "var(--fade-blur-corner-radius,0px)";
   const corner = (at, amount) =>
     `radial-gradient(circle at ${at},rgb(0 0 0/max(0,1 - var(${amount}))) calc(${radius}*1.39),#000 calc(${radius}*1.78))`;
@@ -194,7 +172,7 @@ function surfaceCorners({ child, axis, travel, rtlRange, frameSelector }) {
     axis === "x"
       ? ["left top", "left bottom", "right top", "right bottom"]
       : ["left top", "right top", "left bottom", "right bottom"];
-  const scroller = `${frameSelector} > .fade-blur-surface:first-child + ${child}:not(.fade-blur-none,.fade-blur-none-${axis})`;
+  const scroller = `.fade-blur-frame > .fade-blur-surface:first-child + ${child}:not(.fade-blur-none,.fade-blur-none-${axis})`;
   return `
 @layer base{
   @supports (animation-timeline:scroll()) and (timeline-scope:--tw-fade-y) and (backdrop-filter:blur(1px)) and selector(:nth-child(1 of .fade-blur-layer)){
@@ -209,7 +187,7 @@ function surfaceCorners({ child, axis, travel, rtlRange, frameSelector }) {
       mask-size:100% var(--tw-fade-scrollbar-block,0px),var(--tw-fade-scrollbar,0px) 100%,100% 100%,100% 100%,100% 100%,100% 100%;
       mask-position:0% 100%,100% 0%,0 0,0 0,0 0,0 0;
     }
-    :where(${scroller}:dir(rtl)){${axis === "x" ? `--tw-corner-near:var(--tw-fade-b);--tw-corner-far:var(--tw-fade-t);animation-range:${rtlRange};` : ""}mask-position:0% 100%,0% 0%,0 0,0 0,0 0,0 0}
+    :where(${scroller}:dir(rtl)){${axis === "x" ? `--tw-corner-near:var(--tw-fade-b);--tw-corner-far:var(--tw-fade-t);animation-range:${rtlRange()};` : ""}mask-position:0% 100%,0% 0%,0 0,0 0,0 0,0 0}
     :where(${scroller}:is(.fade-blur-always,.fade-blur-always-${axis})){animation:none;--tw-corner-near:1;--tw-corner-far:1}
     @media (forced-colors:active),(prefers-reduced-transparency:reduce){
       :where(${scroller}){mask-image:none;animation:none}

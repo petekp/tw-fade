@@ -5,6 +5,9 @@ export const fmt = (value, digits = 4) => {
   return text.replace(/\.?0+$/, "") || "0";
 };
 
+export const bandPad = (sigma) => `${fmt(2 * sigma, 2)}px`;
+export const deadZone = (strength) => `${fmt(1.2 * strength, 2)}px`;
+
 export const STAGGER_DELAYS = {
   2: [0, 0.25],
   5: [0, 0.08, 0.18, 0.3, 0.45],
@@ -25,21 +28,6 @@ const scheduleCache = new Map();
  */
 export function solveProgressiveSchedule(strength, count) {
   if (!Number.isFinite(strength) || strength <= 0 || count <= 0) return [];
-  if (count === 1) {
-    return [
-      {
-        k: 1,
-        sigma: strength,
-        cum: strength,
-        solid: 0.5,
-        extent: 1,
-        stops: [
-          { pos: 0.5, alpha: 1 },
-          { pos: 1, alpha: 0 },
-        ],
-      },
-    ];
-  }
 
   const cacheKey = `${strength}:${count}`;
   if (scheduleCache.has(cacheKey)) return scheduleCache.get(cacheKey);
@@ -53,9 +41,24 @@ export function solveProgressiveSchedule(strength, count) {
     (_, i) => fMin * (fMax / fMin) ** (i / (nF - 1)),
   );
   const sigmas = Array.from({ length: M + 1 }, (_, i) => (strength * i) / M);
-  const H = sigmas.map((r) =>
-    freqs.map((f) => Math.exp(-2 * Math.PI * Math.PI * r * r * f * f)),
-  );
+  const contrastAt = (sigma) =>
+    freqs.map((f) => Math.exp(-2 * Math.PI * Math.PI * sigma * sigma * f * f));
+  const H = sigmas.map(contrastAt);
+  const squaredDistance = (Ha, Hb) => {
+    let sum = 0;
+    for (let fi = 0; fi < nF; fi++) {
+      const d = Hb[fi] - Ha[fi];
+      sum += d * d;
+    }
+    return sum;
+  };
+  const mixToward = (Ha, Hb, Hs, denom) => {
+    let num = 0;
+    for (let fi = 0; fi < nF; fi++) {
+      num += (Hs[fi] - Ha[fi]) * (Hb[fi] - Ha[fi]);
+    }
+    return denom > 1e-18 ? clamp(num / denom, 0, 1) : 1;
+  };
 
   const segMax = Array.from({ length: M + 1 }, () => new Float64Array(M + 1));
   const segSSE = Array.from({ length: M + 1 }, () => new Float64Array(M + 1));
@@ -64,20 +67,12 @@ export function solveProgressiveSchedule(strength, count) {
     const Ha = H[a];
     for (let b = a + 1; b <= M; b++) {
       const Hb = H[b];
-      let denom = 0;
-      for (let fi = 0; fi < nF; fi++) {
-        const d = Hb[fi] - Ha[fi];
-        denom += d * d;
-      }
+      const denom = squaredDistance(Ha, Hb);
       let maxE = 0;
       let sse = 0;
       for (let s = a + 1; s <= b; s++) {
         const Hs = H[s];
-        let num = 0;
-        for (let fi = 0; fi < nF; fi++) {
-          num += (Hs[fi] - Ha[fi]) * (Hb[fi] - Ha[fi]);
-        }
-        const m = denom > 1e-18 ? clamp(num / denom, 0, 1) : 1;
+        const m = mixToward(Ha, Hb, Hs, denom);
         for (let fi = 0; fi < nF; fi++) {
           const pred = Ha[fi] + m * (Hb[fi] - Ha[fi]);
           const err = Math.abs(pred - Hs[fi]);
@@ -126,20 +121,8 @@ export function solveProgressiveSchedule(strength, count) {
     idxs[k - 1] = dpPrev[k][idxs[k]];
   }
 
-  const optimalMask = (a, b, sVal) => {
-    const Ha = H[a];
-    const Hb = H[b];
-    let num = 0;
-    let denom = 0;
-    for (let fi = 0; fi < nF; fi++) {
-      const f = freqs[fi];
-      const hs = Math.exp(-2 * Math.PI * Math.PI * sVal * sVal * f * f);
-      const d = Hb[fi] - Ha[fi];
-      num += (hs - Ha[fi]) * d;
-      denom += d * d;
-    }
-    return denom > 1e-18 ? clamp(num / denom, 0, 1) : 1;
-  };
+  const optimalMask = (a, b, sigma) =>
+    mixToward(H[a], H[b], contrastAt(sigma), squaredDistance(H[a], H[b]));
 
   const rawTiers = [];
   for (let k = 1; k <= count; k++) {

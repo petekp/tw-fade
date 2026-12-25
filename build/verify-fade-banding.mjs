@@ -106,7 +106,6 @@ export async function runAntiBandingChecks({ browser, css }) {
   const darkBandY = await measureFadeBand({ browser, css, axis: 'y', bg: 'rgb(32 32 32)', fg: 'rgb(54 54 54)' })
   const colorBandX = await measureFadeBand({ browser, css, axis: 'x', bg: 'rgb(20 30 50)', fg: 'rgb(40 60 90)' })
 
-  // Combined fade+blur edge-leakage check (standard stagger+deadzone vs opt-in .fade-blur-mask)
   const leakPage = await browser.newPage({ viewport: { width: 600, height: 300 }, deviceScaleFactor: 1 })
   await leakPage.setContent(`<!doctype html><html><head><style>
     *{margin:0;box-sizing:border-box}
@@ -116,28 +115,24 @@ export async function runAntiBandingChecks({ browser, css }) {
     .inner{height:600px;background:#fff}
     ${css}
   </style></head><body>
-    <div id="std" class="frame fade-blur-frame"><div class="scroll fade-y fade-blur-y fade-blur-lg fade-always fade-blur-always"><div class="inner"></div></div></div>
     <div id="msk" class="frame fade-blur-frame fade-blur-mask fade-y fade-always"><div class="scroll fade-blur-y fade-blur-lg fade-blur-always"><div class="inner"></div></div></div>
   </body></html>`)
   await leakPage.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
-  const measureRow0 = async (sel) => {
-    const shot = await leakPage.locator(sel).screenshot()
-    return leakPage.evaluate(async (url) => {
-      const img = new Image()
-      img.src = url
-      await img.decode()
-      const c = document.createElement('canvas')
-      c.width = img.width
-      c.height = img.height
-      const ctx = c.getContext('2d')
-      ctx.drawImage(img, 0, 0)
-      const row = ctx.getImageData(20, 0, img.width - 40, 1).data
-      let maxDiff = 0
-      for (let i = 0; i < row.length; i += 4) maxDiff = Math.max(maxDiff, Math.abs(row[i] - 16), Math.abs(row[i + 1] - 16), Math.abs(row[i + 2] - 16))
-      return maxDiff
-    }, 'data:image/png;base64,' + shot.toString('base64'))
-  }
-  const leakMasked = await measureRow0('#msk')
+  const maskedShot = await leakPage.locator('#msk').screenshot()
+  const leakMasked = await leakPage.evaluate(async (url) => {
+    const img = new Image()
+    img.src = url
+    await img.decode()
+    const c = document.createElement('canvas')
+    c.width = img.width
+    c.height = img.height
+    const ctx = c.getContext('2d')
+    ctx.drawImage(img, 0, 0)
+    const row = ctx.getImageData(20, 0, img.width - 40, 1).data
+    let maxDiff = 0
+    for (let i = 0; i < row.length; i += 4) maxDiff = Math.max(maxDiff, Math.abs(row[i] - 16), Math.abs(row[i + 1] - 16), Math.abs(row[i + 2] - 16))
+    return maxDiff
+  }, 'data:image/png;base64,' + maskedShot.toString('base64'))
   await leakPage.close()
 
   const overridePage = await browser.newPage({ viewport: { width: 800, height: 300 } })

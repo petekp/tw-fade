@@ -50,7 +50,7 @@ test("compileArtifacts emits unified compositor band rules, scopes animation to 
   assert.equal(blurCss.includes("anchor-name:"), false);
   const stylesheet = valid.files.get(valid.cssFileName);
   assert.equal(/\.svg|data:image\/png/i.test(stylesheet), false);
-  assert.match(stylesheet, /backdrop-filter:\s*blur\(var\(--tw-band-tier-sigma,\s*calc\(var\(--tw-band-strength\) \* var\(--tw-band-factor, 1\)\)\)\)/);
+  assert.match(stylesheet, /backdrop-filter:\s*blur\(var\(--tw-band-tier-sigma,\s*var\(--tw-band-strength\)\)\)/);
   assert.match(stylesheet, /var\(--tw-fade-onset, 1\)/);
   assert.match(stylesheet, /--tw-band-strength:4px/);
   assert.match(stylesheet, /min\(50%,/);
@@ -90,6 +90,18 @@ test("progressive schedule maintains exact 1.000x cumulative quadrature peak and
       assert.ok(Math.abs(prevCum - strength) < 1e-6);
     }
   }
+});
+
+test("stylesheet-only progressive blur uses the solved 3px schedule", async () => {
+  const overlay = await fs.readFile(new URL("../src/fade/overlay.css", import.meta.url), "utf8");
+  const progressive = overlay.slice(overlay.indexOf("solveProgressiveSchedule(3, 5)"));
+  const values = (name) =>
+    [...progressive.matchAll(new RegExp(`--tw-fade-blur-${name}: ([\\d.]+);`, "g"))].map((match) => Number(match[1]));
+  const tiers = solveProgressiveSchedule(3, 5);
+  const rounded = (value) => Number(value.toFixed(5));
+  assert.deepEqual(values("radius-factor"), tiers.map((tier) => rounded(tier.sigma / 3)));
+  assert.deepEqual(values("solid"), tiers.map((tier) => rounded(tier.solid)));
+  assert.deepEqual([1, ...values("end")], tiers.map((tier) => rounded(tier.extent)));
 });
 
 test("tw-fade generate writes owned assets, protects local edits, refuses symlinks, and prunes legacy assets", async (t) => {

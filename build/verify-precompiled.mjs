@@ -357,7 +357,7 @@ try {
   );
   assert.ok(matchedTopBandDelta.max <= 1, `matched solid top blur band has no uniform drift (${matchedTopBandDelta.max})`);
 
-  // Verify Option A1 zero-DOM 2-layer progressive with fade-y + fade-travel-lg + author animation on frame:
+  // Verify 2-layer progressive on the frame alone, with fade-y + fade-travel-lg + author animation on frame:
   // 1) author animation stays intact, 2) fade-travel-lg propagates to both blur and opacity,
   // 3) scroller has zero pseudos (no Backdrop Root trap), 4) frame ::before/::after hold 2-layer dual masks,
   // 5) real edge blur renders at t=0.5 while center stays sharp.
@@ -381,7 +381,7 @@ try {
   assert.ok(vprogCheck.frameAnim.includes("author-pulse"), `frame keeps author animation (${vprogCheck.frameAnim})`);
   assert.equal(vprogCheck.frameTravel, vprogCheck.childTravel, "frame fade-travel-* applies identically to blur and child opacity");
   assert.equal(vprogCheck.childBackdrop, "none", "2-div progressive scroller skips Chromium backdrop-filter");
-  assert.equal(vprogCheck.scrollerBefore, "none", "Option A1 emits no scroller ::before pseudo-element");
+  assert.equal(vprogCheck.scrollerBefore, "none", "2-layer progressive emits no scroller ::before pseudo-element");
   assert.match(vprogCheck.beforeFilter, /^blur\(/, `frame ::before holds tier 1 blur (${vprogCheck.beforeFilter})`);
   assert.match(vprogCheck.afterFilter, /^blur\(/, `frame ::after holds tier 2 blur (${vprogCheck.afterFilter})`);
   assert.ok(vprogCheck.beforeMask.split("linear-gradient(").length >= 5, "frame ::before has dual leading+trailing masks");
@@ -411,9 +411,9 @@ try {
     await decodePngRegion(page, vpOn, { x: Math.round(vpBox.x + 40), y: Math.round(vpBox.y + 70), w: 140, h: 60 }),
     await decodePngRegion(page, vpOff, { x: Math.round(vpBox.x + 40), y: Math.round(vpBox.y + 70), w: 140, h: 60 }),
   );
-  assert.ok(vpTopOuter.mean > 0.5 || vpTopMid.mean > 0.5, `Option A1 2-div progressive blurred top edge with fade-y (outer=${vpTopOuter.mean}, mid=${vpTopMid.mean})`);
-  assert.ok(vpBottom.mean > 0.5, `Option A1 2-div progressive blurred bottom edge with fade-y (${vpBottom.mean})`);
-  assert.ok(vpCenter.max <= 1, `Option A1 2-div progressive center stayed crisp after scroll (${vpCenter.max})`);
+  assert.ok(vpTopOuter.mean > 0.5 || vpTopMid.mean > 0.5, `2-layer progressive blurred top edge with fade-y (outer=${vpTopOuter.mean}, mid=${vpTopMid.mean})`);
+  assert.ok(vpBottom.mean > 0.5, `2-layer progressive blurred bottom edge with fade-y (${vpBottom.mean})`);
+  assert.ok(vpCenter.max <= 1, `2-layer progressive center stayed crisp after scroll (${vpCenter.max})`);
 
   // Verify opt-in .fade-blur-mask (Blur-then-Fade) seals outer edge row to page background (#123452)
   await page.locator("#masked-card").evaluate((el) => { el.scrollTop = 120; });
