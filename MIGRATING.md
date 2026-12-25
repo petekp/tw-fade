@@ -1,6 +1,19 @@
 # Migrating tw-fade
 
-Use the [0.13.0 migration](#migrating-to-0130) for the reserved `surface` profile. Use the [0.12.0 migration](#migrating-to-0120) for the stricter `tw-fade check`. Use the [0.9.0 migration](#migrating-to-090) for independent opacity and blur controls. The [0.6.x to 0.7+ procedure](#migrating-from-tw-fade-06x-to-07) covers the earlier direction and travel renames. Apply required migrations in release order.
+Use the [0.14.0 migration](#migrating-to-0140) for the new fade and blur look. Use the [0.13.0 migration](#migrating-to-0130) for the reserved `surface` profile. Use the [0.12.0 migration](#migrating-to-0120) for the stricter `tw-fade check`. Use the [0.9.0 migration](#migrating-to-090) for independent opacity and blur controls. The [0.6.x to 0.7+ procedure](#migrating-from-tw-fade-06x-to-07) covers the earlier direction and travel renames. Apply required migrations in release order.
+
+## Migrating to 0.14.0
+
+1. If you named a precompiled profile `mask`, rename it in the settings and update its class on each scroller. The build fails until you do. The name `fade-blur-mask` now belongs to the [frame mask](./BLUR-SETUP.md#add-the-wrapper).
+2. Rebuild any precompiled blur stylesheet and any `renderFadeBlur` output. Vite projects do this in their normal build. For standalone generation, run `tw-fade generate` again. Update the package and the generated CSS together.
+3. If your CI runs `tw-fade check`, run it on the built site with `--dist` and fix what it reports. It now finds more mistakes.
+4. Scroll each faded or blurred container and check its edges, especially lists that can only scroll a few pixels. Their fade and blur are now much fainter.
+
+If you preferred the previous look, these settings bring back something close to it:
+
+- For a quicker opacity fade, set `--tw-fade-onset: 8` on the element that has the `fade-*` class. In Tailwind, add `[--tw-fade-onset:8]`. The edge then becomes fully transparent after about 8px of scrolling with the default travel, instead of 32px. This setting does not change precompiled blur or single-axis `renderFadeBlur` blur.
+- For stronger five-layer blur in precompiled blur, or in `renderFadeBlur` on one axis, multiply `strength` by 1.3. The default of `3` becomes `3.9`. For `renderFadeBlur` on both axes, double it.
+- For stronger five-layer blur with the stylesheet-only setup, double the radius. `fade-blur-lg` is twice `fade-blur-md`.
 
 ## Migrating to 0.13.0
 

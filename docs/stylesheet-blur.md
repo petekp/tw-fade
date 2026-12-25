@@ -44,7 +44,7 @@ The default uses one blur layer. Add exactly four empty spans to the frame, afte
 
 `fade-blur-sm`, `fade-blur-md`, and `fade-blur-lg` set strength only. They do nothing without a blur selector. The single radii are `2px`, `3px`, and `6px`; a selector without a strength class uses `md` (`3px`). There is no arbitrary-radius utility in this API. Override `--fade-blur-sm`, `--fade-blur-md`, or `--fade-blur-lg` with a CSS length to tune a preset.
 
-Progressive mode uses a stronger sequence of radii in the same region. It approximates a gradual change in blur, without promising an exact radius at every pixel. Layer counts other than four use single blur. The scrolling element must remain the first child. Keep the structural `fade-blur-layer` marker unprefixed; apply variants to the parent blur utilities. Conditional switching between single and progressive structure is not a utility feature.
+Progressive mode stacks five smaller radii over strips that narrow toward the edge. Where all five overlap at the edge, they combine to the chosen strength. It approximates a gradual change in blur, without promising an exact radius at every pixel. Layer counts other than four use single blur. The scrolling element must remain the first child. Keep the structural `fade-blur-layer` marker unprefixed; apply variants to the parent blur utilities. Conditional switching between single and progressive structure is not a utility feature.
 
 Blur strength does not change opacity. `fade-size-*`, per-edge sizes, `fade-clear-*`, travel, and onset configure both effects. Activation is independent: `fade-none` disables opacity, and `fade-blur-none` disables blur. See [activation controls](./utilities.md#activation-controls).
 

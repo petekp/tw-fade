@@ -45,16 +45,16 @@ The source path accepts named values, lengths, and percentages, including `fade-
 
 ## Travel Distance
 
-`fade-travel-*` controls how far you scroll before either effect reaches its full band width. Travel and onset are shared by opacity and blur.
+`fade-travel-*` controls how far you scroll before either effect reaches its full band width. Travel is shared by opacity and blur. Onset is shared by opacity and [stylesheet-only blur](./stylesheet-blur.md).
 
 ```html
 <div class="fade-y fade-travel-sm overflow-y-auto">...</div>
 <div class="fade-y fade-travel-[80px] overflow-y-auto">...</div>
 ```
 
-Smaller values open the band sooner. The edge reaches full transparency after about `travel ÷ 8` while the band continues to widen.
+Smaller values open the band sooner. By default, the edge reaches its full fade or blur at the end of the travel, when the band reaches its full width.
 
-Set `--tw-fade-onset` to a number on the effect owner, either the plain fade scroller or the blur frame to change that ratio. The default is `8`; higher values make the edge transparent sooner. Onset stays local to each scroller. A nested scroller keeps its default unless you set a value on it.
+Set `--tw-fade-onset` to a number on the element that has the `fade-*` class to make its edge transparent sooner. With stylesheet-only blur, that is the blur frame, and the setting applies to the blur too. The default is `1`. With `8`, the edge is fully transparent after about a quarter of the travel, while the band continues to widen. Onset stays local to each scroller. A nested scroller keeps its default unless you set a value on it. Precompiled blur bands and single-axis `renderFadeBlur` bands ignore this setting.
 
 Travel uses the same named steps as size through its own `--fade-travel-*` tokens, and defaults to `sm`. The source path also accepts bracket values such as `fade-travel-[80px]`.
 
