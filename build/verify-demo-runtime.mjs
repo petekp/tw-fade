@@ -2,9 +2,10 @@ import fs from 'node:fs/promises'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
-import { chromium, devices, errors as playwrightErrors, webkit } from 'playwright'
+import { chromium, devices, webkit } from 'playwright'
 import { demoDir, exportDemoStatic } from './demo-static.mjs'
 import { checkTouchHoverInert } from './demo-runtime-motion.mjs'
+import { reachesState } from './wait-for-state.mjs'
 
 const failures = []
 
@@ -214,13 +215,11 @@ async function runInteractions(page, label) {
 
   await page.locator('.rail-card', { hasText: 'Dim' }).focus()
   await page.keyboard.press('Enter')
-  await page.waitForTimeout(180)
-  const railAfterKeyboard = await page.evaluate(() => {
-    return Array.from(document.querySelectorAll('.rail-card')).find(
-      (card) => card.getAttribute('aria-selected') === 'true',
-    )?.querySelector('.rail-card-label')?.textContent.trim()
+  const isDimSelected = await reachesState(page, () => {
+    const selected = document.querySelector('.rail-card[aria-selected="true"] .rail-card-label')
+    return selected?.textContent.trim() === 'Dim'
   })
-  assert(railAfterKeyboard === 'Dim', `${label}: rail card activates from keyboard`, railAfterKeyboard)
+  assert(isDimSelected, `${label}: rail card activates from keyboard`)
 
   const depthBefore = await page.locator('[data-fade-depth-value]').textContent()
   await page.evaluate(() => { window.demoPageMarker = true })
@@ -234,15 +233,31 @@ async function runInteractions(page, label) {
   const topEdge = page.locator('[data-fade-edge-toggle="top"]')
   await topEdge.focus()
   await page.keyboard.press('Space')
-  await page.waitForTimeout(160)
-  const edgeAfterKeyboard = await topEdge.getAttribute('aria-pressed')
-  assert(edgeAfterKeyboard === 'false', `${label}: edge toggle activates from keyboard`, edgeAfterKeyboard)
+  const isTopEdgeOff = await reachesState(page, () => {
+    return document.querySelector('[data-fade-edge-toggle="top"]').getAttribute('aria-pressed') === 'false'
+  })
+  assert(isTopEdgeOff, `${label}: edge toggle activates from keyboard`)
 
   await verifyKeyboardScroll(
     page,
     label,
     [['chat', 'ArrowDown', 'scrollTop'], ['type-specimen', 'ArrowDown', 'scrollTop'], ['anybg', 'ArrowRight', 'scrollLeft']],
   )
+}
+
+async function readKeyboardScrollState(scroller, axis) {
+  return scroller.evaluate(async (element, axis) => {
+    const askedAt = performance.now()
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const { activeElement } = document
+    return JSON.stringify({
+      position: element[axis],
+      scrollableDistance: axis === 'scrollLeft' ? element.scrollWidth - element.clientWidth : element.scrollHeight - element.clientHeight,
+      isFocused: activeElement === element,
+      activeElement: `${activeElement?.tagName} ${activeElement?.className}`,
+      twoFramesTookMs: Math.round(performance.now() - askedAt),
+    })
+  }, axis)
 }
 
 async function verifyKeyboardScroll(page, label, targets, modePrefix = '') {
@@ -266,18 +281,16 @@ async function verifyKeyboardScroll(page, label, targets, modePrefix = '') {
     let moved = false
     await page.keyboard.down(key)
     try {
-      moved = await page.waitForFunction(
+      moved = await reachesState(
+        page,
         ({ demo, axis }) => document.querySelector(`[data-demo="${demo}"]`)[axis] > 0,
         { demo, axis },
-        { timeout: 3000 },
-      ).then(() => true, (error) => {
-        if (error instanceof playwrightErrors.TimeoutError) return false
-        throw error
-      })
+      )
     } finally {
       await page.keyboard.up(key)
     }
-    assert(moved, `${label}: keyboard scrolls the ${modePrefix}${demo} example`)
+    const scrollState = moved ? undefined : await readKeyboardScrollState(scroller, axis)
+    assert(moved, `${label}: keyboard scrolls the ${modePrefix}${demo} example`, scrollState)
   }
 }
 
@@ -613,14 +626,11 @@ async function smokePage(browser, options) {
   await page.goto(url, { waitUntil: 'load' })
   await page.waitForTimeout(reducedMotion ? 500 : 1000)
 
-  const railAligned = !checkRailInset || await page.waitForFunction(() => {
+  const railAligned = !checkRailInset || await reachesState(page, () => {
     const rail = document.querySelector('[data-demo="rail"]')
     const recede = Array.from(rail?.querySelectorAll('.rail-card') ?? [])
       .find((card) => card.querySelector('.rail-card-label')?.textContent.trim() === 'Recede')
     return rail && recede && Math.abs(recede.getBoundingClientRect().left - rail.getBoundingClientRect().left - 140) <= 1
-  }, null, { timeout: 3000 }).then(() => true, (error) => {
-    if (error instanceof playwrightErrors.TimeoutError) return false
-    throw error
   })
 
   const state = await readPageState(page)

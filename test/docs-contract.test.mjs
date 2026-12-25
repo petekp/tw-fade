@@ -16,6 +16,7 @@ const LINK_CHECKED_DOCS = [
   "docs/utilities.md",
   "docs/stylesheet-blur.md",
   "demo/README.md",
+  "CONTRIBUTING.md",
 ];
 
 const CURRENT_DOCS = LINK_CHECKED_DOCS.filter((doc) => doc !== "MIGRATING.md");

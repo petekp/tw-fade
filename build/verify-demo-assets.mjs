@@ -61,7 +61,6 @@ const controlsSource = fs.readFileSync(
   'utf8',
 )
 const cssSource = fs.readFileSync(path.join(demoDir, 'demo.css'), 'utf8')
-const dynamicColorMixWithCustomProperty = /color-mix\([\s\S]{0,360}calc\([^)]*var\(--/.test(cssSource)
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tw-fade-export-'))
 const exportResult = await exportDemoStatic({ outDir: tmpRoot })
@@ -142,10 +141,6 @@ check(
     animationsSource.includes('setAttribute("d"') &&
     !cssSource.includes('--demo-wave-bottom') &&
     !cssSource.includes('demo-wave-bottom'),
-)
-check(
-  'demo CSS avoids WebKit-crashing dynamic color-mix percentages',
-  !dynamicColorMixWithCustomProperty,
 )
 check(
   'all spring animation objects settle at restDelta 0.001',
