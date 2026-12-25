@@ -40,7 +40,7 @@ export const variantClasses = [
   ...modeNames.map((name) => 'md:' + name),
 ]
 const sourceCompiler = await compile('@import "tailwindcss"; @import "./src/tw-fade.css";', { base: root, onDependency() {} })
-export const sourceCss = sourceCompiler.build([...PUBLIC_CLASSES, ...variantClasses, ...REJECTED_CLASSES, 'md:fade-blur-layer', 'md:fade-blur-frame', 'md:fade-blur-scroll'])
+export const sourceCss = sourceCompiler.build([...PUBLIC_CLASSES, ...variantClasses, ...REJECTED_CLASSES, 'md:fade-blur-layer', 'md:fade-blur-frame', 'md:fade-blur-scroll', 'md:fade-blur-surface'])
 
 export function block(selector, source = css) {
   const match = source.match(new RegExp('(?:^|\\n)[ \t]*' + selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{'))
