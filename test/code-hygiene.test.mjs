@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -79,18 +80,37 @@ test("src/ shares walkHtml, hash, and viteConfigFiles from src/init/fs-utils.mjs
   assert.deepEqual(violations, []);
 });
 
-test("source and script files have no dangling memory/ references or orphaned trailing CSS comments", () => {
+test("source, scripts, demo files and .gitattributes name only files that exist", () => {
+  const sources = execFileSync(
+    "git",
+    ["ls-files", "--", ".gitattributes", "src", "scripts", "build", "demo", "test"],
+    { cwd: root, encoding: "utf8" },
+  )
+    .split("\n")
+    .filter((rel) => /\.(?:mjs|js|css|html|md)$|^\.gitattributes$/.test(rel))
+    .filter((rel) => fs.existsSync(path.join(root, rel)));
+  const repoPath =
+    /(?<![\w./@-])(?:\.{1,2}\/)*(?:src|build|scripts|test|demo|docs|memory|animations|controls|styles|sections)\/[\w./-]*\.(?:mjs|js|css|html|md|json|mts)(?![\w-])/g;
   const violations = [];
-  for (const file of MJS_FILES) {
-    const rel = path.relative(root, file);
-    if (rel === "test/code-hygiene.test.mjs") continue;
-    const source = fs.readFileSync(file, "utf8");
-    const match = source.match(/\bmemory\/[\w.-]+\.md\b/);
-    if (match && !fs.existsSync(path.join(root, match[0]))) {
-      violations.push(`${rel}: dangling reference to missing ${match[0]}`);
+  for (const rel of sources) {
+    const bases = [".", path.dirname(rel), "demo"];
+    const namesConsumerFiles = /^(?:src\/init|test)\//.test(rel);
+    const lines = fs.readFileSync(path.join(root, rel), "utf8").split("\n");
+    for (const [index, line] of lines.entries()) {
+      const isComment = /^\s*(?:\/\/|\/?\*)/.test(line);
+      if (namesConsumerFiles && !isComment) continue;
+      for (const [reference] of line.matchAll(repoPath)) {
+        if (!bases.some((base) => fs.existsSync(path.join(root, base, reference)))) {
+          violations.push(`${rel}:${index + 1}: ${reference} does not exist; remove or update this reference`);
+        }
+      }
     }
   }
+  assert.deepEqual(violations, []);
+});
 
+test("src/fade stylesheets have no orphaned trailing comments", () => {
+  const violations = [];
   const fadeDir = path.join(root, "src/fade");
   for (const entry of fs.readdirSync(fadeDir).sort()) {
     if (!entry.endsWith(".css")) continue;

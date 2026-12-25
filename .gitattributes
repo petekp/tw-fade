@@ -5,7 +5,6 @@ demo/demo.css linguist-generated=true
 demo/demo-controls.js linguist-generated=true
 demo/demo-animations.js linguist-generated=true
 dist/tw-fade.css linguist-generated=true
-demo/sections/pattern-guilloche.html linguist-generated=true
 demo/sections/pattern-strapwork.html linguist-generated=true
 demo/sections/pattern-contours.html linguist-generated=true
 demo/torph.js linguist-generated=true
