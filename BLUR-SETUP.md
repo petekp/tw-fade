@@ -109,7 +109,7 @@ The bands also read everything the frame paints, so a `border`, `outline` or `bo
 
 On translucent frames, leave off `will-change: filter` and `backdrop-filter`. Either can leave content sharp under the blur. For frosted glass, put the glass on a `fade-blur-surface` first child, immediately before the scroller. A plain tint needs no surface.
 
-The surface fills the frame and inherits its radius. The blur bands fade near its corners to keep the page outside the curve from showing through, and the content fades there too as you scroll across standard, two-layer, and five-layer progressive blur. An opacity class such as `fade-y` replaces that content fade with its own mask.
+The surface fills the frame and inherits its radius. The blur bands still read the page outside the curve, so a page much brighter than the glass can glow through at the corners. A smaller corner radius, or less contrast between the page and the glass, reduces it.
 
 ```html
 <div class="fade-blur-frame glass-frame">

@@ -20,9 +20,9 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 ## [0.14.0] - 2026-12-25
 
-**Migration:** Rename any blur profile called `mask`, then rebuild generated blur CSS. Fades and blur now start more gently and five-layer progressive blur is weaker, so check how your edges look. [Migrating to 0.14.0](./MIGRATING.md#migrating-to-0140) has the steps and the settings that bring back a look close to 0.13.0.
+**Migration:** Rename any blur profile called `mask`, then rebuild generated blur CSS. Fades and blur now start more gently and five-layer progressive blur is weaker, so check your edges and glass corners. [Migrating to 0.14.0](./MIGRATING.md#migrating-to-0140) has the steps and the settings that bring back a look close to 0.13.0.
 
-This release changes how fades and blur are drawn. Both ease in as you scroll, progressive blur reaches the strength you set, and the gray band where a fade meets generated blur is almost gone. Your existing classes and markup keep working, apart from a profile called `mask`. The measurements below come from Chrome at 2x display density, in a 240px tall container.
+This release changes how fades and blur are drawn. Both ease in as you scroll, progressive blur reaches the strength you set, and the gray band where a fade meets generated blur is almost gone. Existing classes and markup keep working, apart from a profile called `mask`. Measurements come from Chrome at 2x display density, in a 240px tall container.
 
 ### Added
 
@@ -30,21 +30,21 @@ This release changes how fades and blur are drawn. Both ease in as you scroll, p
 
 ### Changed
 
-- `fade-*` and `fade-blur-*` ease in over the whole travel distance. A fade's edge used to be 97% transparent after 4px of scrolling, in a thin strip. It now starts wide and light, then deepens. With the default travel, it is 4% transparent after 4px, 50% after 16px and 100% after 32px. A fully open fade looks almost the same as before. A list that can only scroll a few pixels now fades and blurs faintly. With 8px to scroll, the edge reaches 16% instead of 99%. Progressive precompiled blur also brings in its stronger layers later in the scroll.
+- `fade-*` and `fade-blur-*` ease in over the whole travel distance. A fade's edge used to be 97% transparent after 4px of scrolling, in a thin strip. It now starts light and deepens. With the default travel, it is 4% transparent after 4px, 50% after 16px and 100% after 32px. A fully open fade looks almost the same. A list with only 8px to scroll now fades faintly: its edge reaches 16% instead of 99%. Progressive precompiled blur also brings in its stronger layers later in the scroll.
 - `--tw-fade-onset` defaults to `1` instead of `8`. Higher values make a faded edge transparent sooner.
 - `fade-*` gradients show less grain. Dither, a fine pattern that hides banding, now varies by up to 5 of 255 levels across a row of pixels instead of 10.
 - Five-layer progressive blur is weaker, because its layers now combine to the strength you set. They used to reach 1.31 times that strength in precompiled blur and in `renderFadeBlur` on one axis. They reached twice that strength in stylesheet-only blur and in `renderFadeBlur` on both axes. Standard and two-layer blur already matched.
 - Two-layer progressive blur builds up more gradually toward the edge. Without an opacity fade, content further from the edge stays clearer. With fine stripes and 6px blur, 27% of the contrast was left 24px from the edge, up from 2%.
 - Precompiled blur bands cover 20% of the container up to `4.5rem`. With a 16px root font size, containers longer than 360px along the blur axis get shorter bands than before.
-- The generated stylesheet for one progressive profile grows from 7.0 KB to 8.1 KB with Brotli.
-- `tw-fade check` reports more mistakes: misplaced scrollers, unknown or multiple blur profiles, duplicate blur stylesheet links, invalid manifests and Vite builds without HTML files. Each Vite entry must load the tagged stylesheet from the build. With inline Vite options, `classes` and `profiles` stay empty until you build and pass `--dist`.
+- The generated stylesheet for one progressive profile grows from 7.0 KB to 7.6 KB with Brotli.
+- Blur no longer fades out near the rounded corners of frames with a `.fade-blur-surface`. In 0.13.0 that could hide letters, or leave them sharp in two-layer blur. A page much brighter than the glass can now glow through.
+- `tw-fade check` also reports misplaced scrollers, unknown or multiple blur profiles, duplicate blur stylesheet links, invalid manifests and Vite builds without HTML. Each Vite entry must load the tagged stylesheet from the build. With inline Vite options, `classes` and `profiles` stay empty until you build and pass `--dist`.
 - [The agent guide](./AGENTS.md) separates opacity, precompiled blur and server-generated HTML.
 
 ### Fixed
 
 - Two-layer precompiled blur keeps blurring when you add an opacity class such as `fade-y` to a scroller with no background. Sharp text used to show through the blur. Measured without the fade's own effect, stripe contrast 16px from the edge drops from 32% to 14%.
 - Precompiled blur and `renderFadeBlur` leave almost no gray band at the edge when combined with a fade. Content now becomes fully transparent slightly before the edge, at up to 1.2 times the blur strength, or 3.6px by default. With white content on black and 6px blur, the outermost row drops from 26 to 4 of 255 levels in standard precompiled blur, and from 39 to 5 in five-layer blur, which is also weaker now.
-- Two-layer progressive blur now fades content near the rounded corners of frosted-glass frames, as standard and five-layer blur already did.
 - `tw-fade check --dist` reads emitted profiles, resolves standalone stylesheets relative to their manifests and distinguishes asset checks from HTML checks.
 - The setup hints that `tw-fade generate` prints put borders and shadows on an outer wrapper, and remind you to set `dir` on horizontal frames.
 

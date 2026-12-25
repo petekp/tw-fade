@@ -8,6 +8,7 @@ Use the [0.14.0 migration](#migrating-to-0140) for the new fade and blur look. U
 2. Rebuild any precompiled blur stylesheet and any `renderFadeBlur` output. Vite projects do this in their normal build. For standalone generation, run `tw-fade generate` again. Update the package and the generated CSS together.
 3. If your CI runs `tw-fade check`, run it on the built site with `--dist` and fix what it reports. It now finds more mistakes.
 4. Scroll each faded or blurred container and check its edges, especially lists that can only scroll a few pixels. Their fade and blur are now much fainter.
+5. If you use a `fade-blur-surface`, check its rounded corners over your brightest background. The blur no longer fades out there, so a bright page can glow through. No setting brings the old corner fade back. A smaller corner radius, or less contrast between the page and the glass, reduces the glow.
 
 If you preferred the previous look, these settings bring back something close to it:
 
