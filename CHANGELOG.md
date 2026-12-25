@@ -22,7 +22,7 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 **Migration:** Rename any blur profile called `mask`, then rebuild generated blur CSS. Fades and blur now start more gently and five-layer progressive blur is weaker, so check how your edges look. [Migrating to 0.14.0](./MIGRATING.md#migrating-to-0140) has the steps and the settings that bring back a look close to 0.13.0.
 
-This release changes how fades and blur are drawn. Both ease in as you scroll, progressive blur reaches the strength you set, and combining a fade with generated blur no longer leaves a gray band at the edge. Your existing classes and markup keep working, apart from a profile called `mask`. The measurements below come from Chrome at 2x display density, in a 240px tall container.
+This release changes how fades and blur are drawn. Both ease in as you scroll, progressive blur reaches the strength you set, and the gray band where a fade meets generated blur is almost gone. Your existing classes and markup keep working, apart from a profile called `mask`. The measurements below come from Chrome at 2x display density, in a 240px tall container.
 
 ### Added
 
@@ -34,16 +34,16 @@ This release changes how fades and blur are drawn. Both ease in as you scroll, p
 - `--tw-fade-onset` defaults to `1` instead of `8`. Higher values make a faded edge transparent sooner.
 - `fade-*` gradients show less grain. Dither, a fine pattern that hides banding, now varies by up to 5 of 255 levels across a row of pixels instead of 10.
 - Five-layer progressive blur is weaker, because its layers now combine to the strength you set. They used to reach 1.31 times that strength in precompiled blur and in `renderFadeBlur` on one axis. They reached twice that strength in stylesheet-only blur and in `renderFadeBlur` on both axes. Standard and two-layer blur already matched.
-- Two-layer progressive blur builds up more gradually toward the edge. Without an opacity fade, content further from the edge stays clearer. In a test with fine stripes and 6px blur, 27% of the contrast was left 24px from the edge, up from 2%.
+- Two-layer progressive blur builds up more gradually toward the edge. Without an opacity fade, content further from the edge stays clearer. With fine stripes and 6px blur, 27% of the contrast was left 24px from the edge, up from 2%.
 - Precompiled blur bands cover 20% of the container up to `4.5rem`. With a 16px root font size, containers longer than 360px along the blur axis get shorter bands than before.
-- With Brotli compression, the blur CSS for one progressive profile grows from 1.8 KB to 2.8 KB.
+- The generated stylesheet for one progressive profile grows from 7.0 KB to 8.1 KB with Brotli.
 - `tw-fade check` reports more mistakes: misplaced scrollers, unknown or multiple blur profiles, duplicate blur stylesheet links, invalid manifests and Vite builds without HTML files. Each Vite entry must load the tagged stylesheet from the build. With inline Vite options, `classes` and `profiles` stay empty until you build and pass `--dist`.
 - [The agent guide](./AGENTS.md) separates opacity, precompiled blur and server-generated HTML.
 
 ### Fixed
 
-- Two-layer precompiled blur keeps blurring when you add an opacity class such as `fade-y` to a scroller with no background. Sharp text used to show through the blur. In the same stripe test, contrast 16px from the edge drops from 20% to 6%.
-- Precompiled blur and `renderFadeBlur` no longer leave a gray band at the edge when combined with an opacity fade. Content now becomes fully transparent slightly before the edge, at up to 1.2 times the blur strength, or 3.6px by default. With white content on black and 6px blur, the outermost row drops from 26 to 4 of 255 levels in standard precompiled blur, and from 39 to 5 in five-layer precompiled blur.
+- Two-layer precompiled blur keeps blurring when you add an opacity class such as `fade-y` to a scroller with no background. Sharp text used to show through the blur. Measured without the fade's own effect, stripe contrast 16px from the edge drops from 32% to 14%.
+- Precompiled blur and `renderFadeBlur` leave almost no gray band at the edge when combined with a fade. Content now becomes fully transparent slightly before the edge, at up to 1.2 times the blur strength, or 3.6px by default. With white content on black and 6px blur, the outermost row drops from 26 to 4 of 255 levels in standard precompiled blur, and from 39 to 5 in five-layer blur, which is also weaker now.
 - Two-layer progressive blur now fades content near the rounded corners of frosted-glass frames, as standard and five-layer blur already did.
 - `tw-fade check --dist` reads emitted profiles, resolves standalone stylesheets relative to their manifests and distinguishes asset checks from HTML checks.
 - The setup hints that `tw-fade generate` prints put borders and shadows on an outer wrapper, and remind you to set `dir` on horizontal frames.
