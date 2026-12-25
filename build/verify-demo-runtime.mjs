@@ -744,7 +744,9 @@ const exportRoot = path.join(tmpRoot, 'public')
 const previewUrl = process.env.TW_FADE_DEMO_URL
 if (!previewUrl) await exportDemoStatic({ outDir: exportRoot })
 
-const browser = await chromium.launch()
+// Chromium on Linux animates keyboard scrolling. With software rendering, frames
+// can be too slow for the animation to move the scroller before a check times out.
+const browser = await chromium.launch({ args: ['--disable-smooth-scrolling'] })
 const webkitBrowser = await webkit.launch()
 try {
   if (previewUrl) {
