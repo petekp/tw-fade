@@ -263,6 +263,8 @@ Upgrading to `0.12.0` can make `tw-fade check` fail on horizontal blur frames wi
 
 ## Contributing
 
+Read the [contributor rules](https://github.com/petekp/tw-fade/blob/main/CONTRIBUTING.md) before changing tw-fade itself.
+
 The Tailwind entry is `src/tw-fade.css`. Edit the sources in `src/fade/` and rebuild `dist/tw-fade.css` with `npm run build`. The prebuilt file ships in the package and also feeds precompiled blur.
 
 For blur setup, start at `src/init/cli.mjs`. The Vite plugin and standalone generator share `src/init/artifacts.mjs`. Keep configuration changes aligned across `src/init/config.mjs`, the type declarations and the [schema](./tw-fade.config.schema.json). The separate HTML generator lives in `src/blur/index.mjs`.
