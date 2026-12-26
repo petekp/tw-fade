@@ -291,14 +291,8 @@
     white-space: nowrap;
 }
 
-.fade-option-note {
-    color: var(--demo-text-subtle);
-    white-space: nowrap;
-}
-
 .fade-option-label-scroller {
     display: flex;
-    gap: 0.75rem;
     flex: 1 1 0;
     align-self: stretch;
     align-items: flex-end;

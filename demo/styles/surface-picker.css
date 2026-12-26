@@ -265,9 +265,8 @@
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 0.75rem;
-    margin-left: auto;
-    padding-right: 4px;
+    gap: 0.25rem;
+    margin-inline: auto -0.625rem;
 }
 
 .footer-social {
@@ -303,8 +302,8 @@
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 0.75rem;
-    margin-left: auto;
+    gap: 0.25rem;
+    margin-inline: auto -0.625rem;
 }
 
 @media (max-width: 640px) {

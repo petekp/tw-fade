@@ -36,7 +36,6 @@ const progressiveSwitch = document.querySelector('[data-blur-progressive-switch]
 const effectState = { fade: true, blur: false, progressive: false };
 
 const fadeOptionLabel = document.querySelector("[data-fade-option-label]");
-const fadeOptionNote = document.querySelector("[data-fade-option-note]");
 const fadeDepthValue = document.querySelector("[data-fade-depth-value]");
 const fadeTravelValue = document.querySelector("[data-fade-travel-value]");
 const fadeSpecimen = document.querySelector('[data-demo="type-specimen"]');
@@ -109,5 +108,5 @@ const lexiconWordSpringControls = new WeakMap();
 const lexiconBarSpringControls = new WeakMap();
 const lexiconInteractionState = new WeakMap();
 let fadeOptionMorph = null;
-let latestCodeEntries = null;
+let latestClassEntries = null;
 
