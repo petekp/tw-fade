@@ -15,8 +15,12 @@ function paletteTooltipControl(target) {
 function anchorToPaletteControl(element, target) {
   const paletteBox = floatingSurfacePalette.getBoundingClientRect();
   const targetBox = target.getBoundingClientRect();
+  const center = targetBox.left + targetBox.width / 2;
+  const inset = element.offsetWidth / 2 + 8;
+  const x = Math.max(inset, Math.min(center, window.innerWidth - inset));
   element.style.setProperty("--palette-anchor-y", `${targetBox.top + targetBox.height / 2 - paletteBox.top}px`);
-  element.style.setProperty("--palette-anchor-x", `${targetBox.left + targetBox.width / 2 - paletteBox.left}px`);
+  element.style.setProperty("--palette-anchor-x", `${x - paletteBox.left}px`);
+  element.style.setProperty("--palette-arrow-offset", `${center - x}px`);
 }
 
 function showPaletteTooltip(target) {
@@ -52,6 +56,8 @@ if (paletteTooltip) {
   for (const target of floatingSurfacePalette.querySelectorAll(".color-slider, .palette-effect")) {
     target.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "touch" || paletteTooltipPressedTarget === target) return;
+      const showingCaption = paletteCaption?.dataset.state === "open" && target.contains(paletteCaptionTarget);
+      if (showingCaption && isPaletteDocked()) return;
       clearTimeout(paletteTooltipCloseTimer);
       clearTimeout(paletteTooltipOpenTimer);
       const isWarm = paletteTooltip.hasAttribute("data-open")

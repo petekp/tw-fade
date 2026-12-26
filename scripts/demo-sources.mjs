@@ -27,6 +27,7 @@ const controlSections = [
   "advanced",
   "pointer-events",
   "example-events",
+  "palette-drag",
   "configuration-events",
 ];
 const styleSections = [
@@ -37,6 +38,7 @@ const styleSections = [
   "chat-patterns",
   "any-background",
   "floating-palette",
+  "palette-dock",
   "advanced",
   "feature-graphics",
   "feature-motion",

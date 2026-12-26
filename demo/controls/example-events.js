@@ -53,7 +53,6 @@ function setEffects(next) {
     exampleProgressive.checked = effectState.progressive;
     exampleProgressive.disabled = !isProgressiveAvailable;
     exampleProgressiveGroup.toggleAttribute("data-collapsed", !isProgressiveAvailable);
-    exampleProgressiveGroup.inert = !isProgressiveAvailable;
   }
   for (const input of document.querySelectorAll('input[name="advanced-effect"]')) {
     input.checked = input.value === effect;

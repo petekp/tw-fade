@@ -4,22 +4,29 @@ const PALETTE_CAPTION_EXIT_MS = 320;
 let paletteCaptionTarget = null;
 let paletteCaptionTimer = 0;
 
+function schedulePaletteCaptionClose() {
+  clearTimeout(paletteCaptionTimer);
+  paletteCaptionTimer = setTimeout(hidePaletteCaption, PALETTE_CAPTION_HOLD_MS);
+}
+
 function showPaletteCaption(target, text) {
-  if (!paletteCaption) return;
+  if (!paletteCaption || floatingSurfacePalette.dataset.visible !== "true") return;
   hidePaletteTooltip();
   clearTimeout(paletteCaptionTimer);
+  const adjusting = target.closest("[data-adjusting]");
   const isContinuing =
-    paletteCaption.dataset.state === "open" && paletteCaptionTarget === target;
+    paletteCaption.dataset.state === "open" && (paletteCaptionTarget === target || adjusting);
   if (!isContinuing) {
     delete paletteCaption.dataset.state;
     // Commits the starting style, so a repeated selection animates again.
     paletteCaption.getBoundingClientRect();
   }
-  anchorToPaletteControl(paletteCaption, target);
   paletteCaption.textContent = text;
+  paletteCaption.toggleAttribute("data-color", target === colorSliderThumb);
+  anchorToPaletteControl(paletteCaption, target);
   paletteCaption.dataset.state = "open";
   paletteCaptionTarget = target;
-  paletteCaptionTimer = setTimeout(hidePaletteCaption, PALETTE_CAPTION_HOLD_MS);
+  if (!adjusting) schedulePaletteCaptionClose();
 }
 
 function hidePaletteCaption() {

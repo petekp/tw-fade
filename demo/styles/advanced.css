@@ -1,9 +1,3 @@
-@media (max-width: 640px) {
-    .floating-surface-palette {
-        right: 0.5rem;
-    }
-}
-
 .support-tooltip-root,
 .support-tooltip-trigger {
     position: relative;
