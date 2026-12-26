@@ -86,7 +86,7 @@ test("check reports the built Vite profiles and requires the injected stylesheet
   const entry = path.join(cwd, "dist/rail.html");
   const rail = '<div class="fade-blur-frame" dir="rtl"><div class="fade-blur-surface"></div><div class="fade-blur-scroll fade-blur-rail fade-blur-none-x"></div></div>';
   await fs.writeFile(path.join(cwd, "dist/index.html"), link + '<div id="root"></div>');
-  await fs.writeFile(entry, link + rail);
+  await fs.writeFile(entry, link + rail + rail.replace("fade-blur-frame", "fade-blur-frame fade-blur-mask fade-x"));
   const built = JSON.parse((await checkBuild()).stdout);
   assert.deepEqual(built.profiles, ["rail"]);
   assert.deepEqual(built.classes, ["fade-blur-rail"]);

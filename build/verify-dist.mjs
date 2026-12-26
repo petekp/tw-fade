@@ -5,9 +5,12 @@ import { fileURLToPath } from 'node:url'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { renderFadeBlur } from '../src/blur/index.mjs'
+import { compileBlur } from '../src/blur/precompile.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const css = fs.readFileSync(path.join(root, 'dist/tw-fade.css'), 'utf8')
+const blurCss = fs.readFileSync(path.join(root, 'src/blur.css'), 'utf8')
 const defaultClassInventory = [...new Set(
   [...css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)]
     .map((match) => match[1])
@@ -384,6 +387,78 @@ async function checkFrameIsolation(page, stylesheet, label) {
   check(track[0] === 0 && track[1] === 255 && track[2] === 0, `${label}: fade and blur leave the protected scrollbar track intact`, track)
 }
 
+async function readRow(page, y) {
+  const screenshot = await page.locator('.fade-blur-frame').screenshot()
+  return page.evaluate(async ([data, row]) => {
+    const image = new Image(); image.src = 'data:image/png;base64,' + data; await image.decode()
+    const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
+    const context = canvas.getContext('2d'); context.drawImage(image, 0, 0)
+    return [...context.getImageData(0, row, image.width, 1).data].filter((_, i) => i % 4 === 0)
+  }, [screenshot.toString('base64'), y])
+}
+
+async function checkTwoLayerScrollbar(page) {
+  const profile = compileBlur({ strength:6, progressive:true, selector:'.fade-blur-scroll.fade-blur-y' })
+  for (const dir of ['ltr', 'rtl']) for (const surface of ['', '<div class="fade-blur-surface"></div>']) {
+    await page.setContent(`<!doctype html><style>${css}${blurCss}${profile.css}
+      body{margin:0;background:black}.fade-blur-frame{width:240px;--tw-fade-scrollbar-width:30px}
+      .fade-blur-scroll{height:240px;overflow:auto}.fade-blur-scroll::-webkit-scrollbar-track{background:repeating-linear-gradient(90deg,white 0 3px,black 3px 6px)}
+      .stripes{height:800px;background:repeating-linear-gradient(90deg,white 0 3px,black 3px 6px)}
+    </style><div class="fade-blur-frame fade-scrollbar-safe-y" dir="${dir}">${surface}<div class="fade-blur-scroll fade-blur-y"><div class="stripes"></div></div></div>`)
+    await page.locator('.fade-blur-scroll').evaluate((element) => { element.scrollTop = 200 })
+    await settle(page)
+    const row = await readRow(page, 8)
+    const contrast = (from, to) => { const part = row.slice(from, to); return Math.max(...part) - Math.min(...part) }
+    const [content, bar] = dir === 'ltr' ? [[8, 28], [214, 236]] : [[212, 232], [4, 26]]
+    const label = `two-layer blur beside a ${dir} scrollbar${surface ? ' on a glass frame' : ''}`
+    check(contrast(...content) < 100, `${label} blurs content on the far side`, contrast(...content))
+    check(contrast(...bar) > 200, `${label} leaves the scrollbar sharp`, contrast(...bar))
+  }
+}
+
+async function checkTwoLayerScrollbarOnBlurredEdge(page) {
+  const profile = compileBlur({ strength:6, progressive:true, selector:'.fade-blur-scroll.fade-blur-y' })
+  const contrastAboveBar = []
+  for (const width of [0, 30]) {
+    await page.setContent(`<!doctype html><style>${css}${blurCss}${profile.css}
+      body{margin:0;background:black}.fade-blur-frame{width:240px}
+      .fade-blur-scroll{height:${240 + width}px;overflow:auto;scrollbar-width:${width ? 'auto' : 'none'}}
+      .stripes{width:800px;height:800px;background:repeating-linear-gradient(90deg,white 0 3px,black 3px 6px)}
+    </style><div class="fade-blur-frame ${width ? 'fade-scrollbar-safe-xy' : ''}" style="--tw-fade-scrollbar-width:${width}px"><div class="fade-blur-scroll fade-blur-y"><div class="stripes"></div></div></div>`)
+    await page.locator('.fade-blur-scroll').evaluate((element) => { element.scrollTop = 200 })
+    await settle(page)
+    const part = (await readRow(page, 231)).slice(60, 160)
+    contrastAboveBar.push(Math.max(...part) - Math.min(...part))
+  }
+  check(Math.abs(contrastAboveBar[0] - contrastAboveBar[1]) <= 12, 'two-layer blur is as strong above a horizontal scrollbar as without one', contrastAboveBar)
+}
+
+async function checkGeneratedFadeEdge(page) {
+  const edges = async (className, dir) => {
+    const generated = renderFadeBlur({ className, strength:6, attributes:{ dir }, scrollerHtml:'<div>x</div>' })
+    await page.setContent(`<!doctype html><style>${css}${blurCss}${generated.css}</style>${generated.html}`)
+    return page.locator('.fade-blur-frame').evaluate((element) => ['t', 'b', 'l', 'r'].filter((edge) => parseFloat(getComputedStyle(element).getPropertyValue(`--tw-fade-deadzone-${edge}`)) > 0).join(''))
+  }
+  for (const [className, dir, expected] of [
+    ['fade fade-blur', 'ltr', 'tblr'], ['fade fade-blur-top', 'ltr', 't'], ['fade fade-blur-start', 'ltr', 'l'], ['fade fade-blur-start', 'rtl', 'r'],
+    ['fade fade-blur fade-blur-none', 'ltr', ''], ['fade fade-blur fade-blur-none-top', 'ltr', 'blr'], ['fade fade-blur fade-blur-none fade-blur-always-y', 'ltr', 'tb'], ['fade fade-blur fade-blur-mask', 'ltr', ''],
+  ]) {
+    const actual = await edges(className, dir)
+    check(actual === expected, `generated ${className} in ${dir} clears only its blurred edges`, { actual, expected })
+  }
+  for (const progressive of [false, true]) for (const className of ['fade-y fade-blur-y', 'fade fade-blur']) {
+    const generated = renderFadeBlur({ className, strength:6, progressive, scrollerHtml:'<div id="scroller"><div class="fill"></div></div>' })
+    await page.setContent(`<!doctype html><style>${css}${blurCss}${generated.css}
+      body{margin:0;background:black}#scroller{width:240px;height:240px;scrollbar-width:none}.fill{width:800px;height:800px;background:white}
+    </style>${generated.html}`)
+    await page.locator('#scroller').evaluate((element) => { element.scrollTop = 200; element.scrollLeft = 200 })
+    await settle(page)
+    const middle = (await readRow(page, 0)).slice(100, 140)
+    const level = middle.reduce((sum, value) => sum + value, 0) / middle.length
+    check(level <= 6, `generated ${className}${progressive ? ' progressive' : ''} fades out at the outermost row`, level)
+  }
+}
+
 async function checkTransparentBlur(page, stylesheet, label) {
   for (const count of [0, 4]) for (const border of [0, 8]) {
     await render(page, 'fade-blur-top fade-blur-always fade-size-md fade-blur-lg', {
@@ -698,6 +773,9 @@ try {
   await checkStaticFallback(page)
   await checkFrameIsolation(page, css, 'standalone')
   await checkFrameIsolation(page, sourceCss, 'source')
+  await checkTwoLayerScrollbar(page)
+  await checkTwoLayerScrollbarOnBlurredEdge(page)
+  await checkGeneratedFadeEdge(page)
   await checkTransparentBlur(page, css, 'standalone')
   await checkTransparentBlur(page, sourceCss, 'source')
   await checkBlurWrappers(browser, css, 'standalone')

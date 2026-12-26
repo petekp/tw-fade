@@ -1,6 +1,6 @@
 {
   "name": "tw-fade",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Scroll-aware opacity fades and edge blur for Tailwind CSS v4 and plain CSS. Generate blur styles with Vite, the CLI or Node.js. No browser JavaScript required.",
   "keywords": [
     "tailwindcss",

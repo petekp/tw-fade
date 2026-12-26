@@ -121,7 +121,10 @@ function checkScroller(scroller, profiles, report) {
   }
 
   const misplaced = classTokens(frame).find(
-    (name) => isProfileClass(name) && name !== "fade-blur-frame",
+    (name) =>
+      isProfileClass(name) &&
+      name !== "fade-blur-frame" &&
+      name !== "fade-blur-mask",
   );
   if (misplaced)
     report(`Move .${misplaced} from the frame to .fade-blur-scroll.`);

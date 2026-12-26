@@ -13,9 +13,7 @@ export const horizontalBands = `
   --tw-band-leading-inset:0 auto var(--tw-band-bottom) var(--tw-band-left);
   --tw-band-trailing-inset:0 var(--tw-band-right) var(--tw-band-bottom) auto;
   --tw-band-leading-direction:right;
-  --tw-band-trailing-direction:left;
-  --tw-band-leading-corner:calc(0px - var(--tw-band-left)) calc(100% + var(--tw-band-bottom));
-  --tw-band-trailing-corner:calc(100% + var(--tw-band-right)) 0px;`;
+  --tw-band-trailing-direction:left;`;
 
 const staggerRange = (delay, endInset) => {
   if (delay <= 0)
@@ -68,20 +66,15 @@ function frameTierRules(strength, horizontal) {
           `linear-gradient(to ${directions[side]},${formatMaskStops(tier.stops, `var(--tw-band-${edge}-reach)`, `var(--tw-band-${edge}-alpha)`)})`,
       )
       .join(",");
-    return `${band}{--tw-band-tier-sigma:${fmt(tier.sigma, 4)}px;--tw-band-order:${1000 + index};--tw-band-edge-masks:linear-gradient(#000,#000),linear-gradient(#000,#000),${edgeMasks};${scrollRange(ltrRange(delay))}}
+    return `${band}{--tw-band-tier-sigma:${fmt(tier.sigma, 4)}px;--tw-band-order:${1000 + index};mask-image:${edgeMasks};${scrollRange(ltrRange(delay))}}
 ${horizontal ? `&:dir(rtl){${band}{${scrollRange(rtlRange(delay))}}}` : ""}`;
   });
-  const radius = "var(--fade-blur-corner-radius,0px)";
-  const cornerMasks = ["0px 0px", "100% 0px", "0px 100%", "100% 100%"]
-    .map(
-      (corner) =>
-        `radial-gradient(circle at ${corner},transparent calc(${radius}*.83),#000 calc(${radius}*1.44))`,
-    )
-    .join(",");
-  return `&::before,&::after{${edgeVariables}inset:0;writing-mode:horizontal-tb;block-size:auto;width:auto;height:auto;border-radius:inherit;mask-image:var(--tw-band-edge-masks);mask-composite:intersect,intersect,add;mask-size:calc(100% - var(--tw-band-scrollbar)) 100%,100% calc(100% - var(--tw-band-bottom)),100% 100%,100% 100%;mask-position:var(--tw-band-gutter-position,100% 0%),0% 0%,0 0,0 0}
-${horizontal ? "&:dir(rtl){&::before,&::after{--tw-band-gutter-position:0% 0%}}" : ""}
-${tiers.join("\n")}
-&:has(> .fade-blur-surface:first-child){&::before,&::after{mask-image:${cornerMasks},var(--tw-band-edge-masks);mask-composite:intersect,intersect,intersect,intersect,intersect,intersect,add}}`;
+  const contentSize =
+    "calc(100% - var(--tw-band-scrollbar)) calc(100% - var(--tw-band-bottom))";
+  const contentPosition = "var(--tw-band-gutter-position,0% 0%)";
+  return `&::before,&::after{${edgeVariables}inset:0;writing-mode:horizontal-tb;block-size:auto;width:auto;height:auto;border-radius:inherit;mask-size:${contentSize};mask-position:${contentPosition}}
+&:dir(rtl){&::before,&::after{--tw-band-gutter-position:100% 0%}}
+${tiers.join("\n")}`;
 }
 
 export function compileBlur({
@@ -112,8 +105,8 @@ export function compileBlur({
     ? `--tw-fade-deadzone-l:${dzPx};--tw-fade-deadzone-r:${dzPx}`
     : `--tw-fade-deadzone-t:${dzPx};--tw-fade-deadzone-b:${dzPx}`;
   const dzZeroProps = horizontal
-    ? "--tw-fade-deadzone-l:0px;--tw-fade-deadzone-r:0px"
-    : "--tw-fade-deadzone-t:0px;--tw-fade-deadzone-b:0px";
+    ? "--tw-fade-deadzone-l:0px!important;--tw-fade-deadzone-r:0px!important"
+    : "--tw-fade-deadzone-t:0px!important;--tw-fade-deadzone-b:0px!important";
 
   const deadzoneCss = `
 .fade-blur-frame:not(.fade-blur-mask) > ${child}:not(.fade-blur-none,.fade-blur-none-${axis}){${dzProps}}
@@ -157,41 +150,7 @@ ${frame}{
 }${deadzoneCss}`;
 
   return {
-    css: css + surfaceCorners({ child, axis, travel }),
+    css,
     configuration: { strength, axis, selector, progressive },
   };
-}
-
-// Where the bands fade out near a see-through frame's corners, the scroller
-// hides its content there too while it is scrolled away from that edge.
-function surfaceCorners({ child, axis, travel }) {
-  const radius = "var(--fade-blur-corner-radius,0px)";
-  const corner = (at, amount) =>
-    `radial-gradient(circle at ${at},rgb(0 0 0/max(0,1 - var(${amount}))) calc(${radius}*1.39),#000 calc(${radius}*1.78))`;
-  const [nearA, nearB, farA, farB] =
-    axis === "x"
-      ? ["left top", "left bottom", "right top", "right bottom"]
-      : ["left top", "right top", "left bottom", "right bottom"];
-  const scroller = `.fade-blur-frame > .fade-blur-surface:first-child + ${child}:not(.fade-blur-none,.fade-blur-none-${axis})`;
-  return `
-@layer base{
-  @supports (animation-timeline:scroll()) and (timeline-scope:--tw-fade-y) and (backdrop-filter:blur(1px)) and selector(:nth-child(1 of .fade-blur-layer)){
-    :where(${scroller}){
-      --tw-corner-near:var(--tw-fade-t);
-      --tw-corner-far:var(--tw-fade-b);
-      ${travel};
-      mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),${corner(nearA, "--tw-corner-near")},${corner(nearB, "--tw-corner-near")},${corner(farA, "--tw-corner-far")},${corner(farB, "--tw-corner-far")};
-      mask-composite:add,add,intersect,intersect,intersect,intersect;
-      mask-repeat:no-repeat;
-      mask-origin:padding-box,padding-box,border-box,border-box,border-box,border-box;
-      mask-size:100% var(--tw-fade-scrollbar-block,0px),var(--tw-fade-scrollbar,0px) 100%,100% 100%,100% 100%,100% 100%,100% 100%;
-      mask-position:0% 100%,100% 0%,0 0,0 0,0 0,0 0;
-    }
-    :where(${scroller}:dir(rtl)){${axis === "x" ? `--tw-corner-near:var(--tw-fade-b);--tw-corner-far:var(--tw-fade-t);animation-range:${rtlRange()};` : ""}mask-position:0% 100%,0% 0%,0 0,0 0,0 0,0 0}
-    :where(${scroller}:is(.fade-blur-always,.fade-blur-always-${axis})){animation:none;--tw-corner-near:1;--tw-corner-far:1}
-    @media (forced-colors:active),(prefers-reduced-transparency:reduce){
-      :where(${scroller}){mask-image:none;animation:none}
-    }
-  }
-}`;
 }
