@@ -550,7 +550,7 @@ async function checkAdvancedEffects(page, label) {
     await page.waitForFunction(pixels => document.querySelector('[data-blur-strength-value]').textContent === `${pixels}px`, pixels)
     const strengthState = await specimen.evaluate((element) => ({ kept: window.demoPageMarker === true, configuration: element.parentElement.dataset.blurConfig, strength: getComputedStyle(element.parentElement).getPropertyValue('--tw-band-strength').trim() }))
     assert(strengthState.kept && strengthState.strength === `${pixels}px` && strengthState.configuration.startsWith(`standard-${pixels}-`), `${label}: strength applies without reloading`, JSON.stringify(strengthState))
-    assert(await readout.getAttribute('aria-label') === `strength: ${pixels}`, `${label}: the readout shows the strength setting`)
+    assert(await readout.getAttribute('aria-label') === 'fade-blur', `${label}: the readout keeps showing classes when a blur setting changes`)
     assert(await controls.locator('input[value="blur"]').isChecked(), `${label}: changing strength preserves the selected effect`)
   }
   const progressiveSwitch = page.locator('[data-blur-progressive-switch]')

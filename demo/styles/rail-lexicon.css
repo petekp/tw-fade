@@ -1,59 +1,34 @@
 .social-icon-link {
-    --demo-inner-border-light-alpha: 0.2;
-    --demo-inner-border-dark-alpha: 0.2;
-    --social-icon-bg: color-mix(
-        in oklab,
-        color-mix(
-                in oklab,
-                var(--demo-page-bg) 92%,
-                var(--demo-text-primary) 8%
-            )
-            96%,
-        transparent
-    );
-    --social-icon-bg-hover: color-mix(
-        in oklab,
-        color-mix(
-                in oklab,
-                var(--demo-page-bg) 84%,
-                var(--demo-text-primary) 16%
-            )
-            96%,
-        transparent
-    );
-    position: relative;
     display: grid;
     width: 2.25rem;
     height: 2.25rem;
     flex: 0 0 2.25rem;
     place-items: center;
-    border: 0;
     border-radius: 9999px;
-    background-color: var(--social-icon-bg);
-    box-shadow: var(--demo-container-shadow);
-    color: color-mix(in oklab, var(--demo-text-strong) 68%, transparent);
-    backdrop-filter: blur(12px);
+    color: var(--demo-text-muted);
     cursor: pointer;
     text-decoration: none;
     touch-action: manipulation;
     transition:
-        color 180ms ease,
-        background-color 180ms ease,
-        box-shadow 180ms ease;
+        color 160ms ease,
+        background-color 160ms ease;
 }
 
 .social-icon-link:hover {
-    background-color: var(--social-icon-bg-hover);
+    background-color: color-mix(in oklab, var(--demo-text-primary) 9%, transparent);
     color: var(--demo-text-strong);
 }
 
 .social-icon-link svg {
-    position: relative;
-    z-index: 2;
-    width: 1rem;
-    height: 1rem;
+    width: 1.125rem;
+    height: 1.125rem;
     fill: currentColor;
     pointer-events: none;
+}
+
+.social-icon-link .social-icon-x {
+    width: 0.9375rem;
+    height: 0.9375rem;
 }
 
 .surface-panel {
@@ -82,7 +57,6 @@
 
 :is(
         .install-snippet,
-        .social-icon-link,
         .tuning-card,
         .feature-column,
         .support-tooltip,
@@ -104,7 +78,6 @@
    shadow taper off smoothly as they wrap the corner. */
 :is(
         .install-snippet,
-        .social-icon-link,
         .tuning-card,
         .feature-column,
         .support-tooltip,
@@ -112,7 +85,6 @@
     )::before,
 :is(
         .install-snippet,
-        .social-icon-link,
         .tuning-card,
         .feature-column,
         .support-tooltip,
@@ -133,7 +105,6 @@
 /* Light catch on the top edge, easing out as it rounds the top corners. */
 :is(
         .install-snippet,
-        .social-icon-link,
         .tuning-card,
         .feature-column,
         .support-tooltip,
@@ -150,7 +121,6 @@
 /* Shadow on the bottom edge, easing out as it rounds the bottom corners. */
 :is(
         .install-snippet,
-        .social-icon-link,
         .tuning-card,
         .feature-column,
         .support-tooltip,

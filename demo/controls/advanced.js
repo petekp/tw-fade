@@ -31,28 +31,18 @@ function syncEdgeGradientDepth(depthIndex) {
   }
 }
 
-function describeEdges(fadeClasses, blurClasses) {
-  if (fadeClasses.length + blurClasses.length === 0) return { code: "", note: "no edges selected" };
-  const hasBoth = fadeClasses.length > 0 && blurClasses.length > 0;
-  if (hasBoth && fadeClasses.length > 1)
-    return { code: fadeClasses.join(" "), note: "plus the matching fade-blur classes" };
-  return { code: [...fadeClasses, ...blurClasses].join(" "), note: "" };
-}
-
-// Shows the code for the control that changed last. One control can change
-// several entries, so they are listed with the most relevant first.
-function showLatestCode(entries) {
+// Shows the class for the control that changed last. One control can change
+// several entries, so they are listed with the most relevant first. A control
+// that changes no class shows the active effect classes.
+function showLatestClass(entries) {
   const changed = Object.keys(entries).find(
-    (key) => entries[key].code !== latestCodeEntries?.[key].code,
+    (key) => entries[key] !== latestClassEntries?.[key],
   );
-  const isFirstRun = !latestCodeEntries;
-  latestCodeEntries = entries;
-  const entry = isFirstRun ? entries.edges : entries[changed];
-  if (!entry) return;
+  latestClassEntries = entries;
+  const classNames = entries[changed ?? "effect"];
   fadeOptionMorph ??= createFadeEdgeMorph(fadeOptionLabel);
-  fadeOptionMorph.update(entry.code);
-  fadeOptionLabel.setAttribute("aria-label", entry.code);
-  fadeOptionNote.textContent = entry.note;
+  fadeOptionMorph.update(classNames);
+  fadeOptionLabel.setAttribute("aria-label", classNames);
 }
 
 function setFadeControls() {
@@ -106,15 +96,10 @@ function setFadeControls() {
   const blurProfile = effectState.progressive ? "progressive" : "standard";
   fadeFrame.dataset.blurConfig = `${blurProfile}-${strength.pixels}-${Math.round(nextSize.fraction * 100)}`;
   for (const frame of exampleFrames) frame.dataset.blurConfig = blurProfile;
-  showLatestCode({
-    direction: { code: `dir="${fadeFrame.dir || "ltr"}"`, note: "" },
-    edges: describeEdges(fadeClasses, blurClasses),
-    travel: { code: nextTravel.className, note: "" },
-    size: hasBlur
-      ? { code: `size: ${nextSize.fraction}`, note: "blur setting" }
-      : { code: `fade-size-[${nextSize.value}]`, note: "" },
-    strength: { code: `strength: ${strength.pixels}`, note: "blur setting" },
-    progressive: { code: `progressive: ${effectState.progressive}`, note: "blur setting" },
+  showLatestClass({
+    effect: [...fadeClasses, ...blurClasses].join(" "),
+    travel: nextTravel.className,
+    ...(!hasBlur && { size: `fade-size-[${nextSize.value}]` }),
   });
   if (blurStrengthSlider && blurStrengthValue) {
     blurStrengthSlider.disabled = !hasBlur;
