@@ -60,7 +60,7 @@ Keep the horizontal occurrence ledger described below until verification is comp
    ```
 
    The command must return exactly `X.Y.Z`. Use the package manager's registry-query equivalent if npm is unavailable. If the registry is unavailable, stop and ask. Do not guess and do not commit a floating `latest` target.
-6. Read each `**Migration:**` line in `CHANGELOG.md` from 0.7.0 through `X.Y.Z`. Follow every later required migration in release order. This guide is complete only for the 0.7.0 API break.
+6. Read each `**Migration:**` line from 0.7.0 through `X.Y.Z`. Start with `docs/changelog-0.7-to-0.10.md`, then continue in `CHANGELOG.md`. Follow every later required migration in release order. This guide is complete only for the 0.7.0 API break.
 
 **Expected result**
 
