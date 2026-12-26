@@ -22,6 +22,7 @@ export default function twFade(options) {
       throw new Error("tw-fade configuration is too large");
     return compileArtifacts(
       input !== null ? JSON.parse(input) : (options ?? defaultConfig()),
+      { base },
     );
   }
   return {

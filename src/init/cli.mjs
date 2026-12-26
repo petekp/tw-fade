@@ -67,7 +67,7 @@ Use --undo to restore scripts and remove the helper. The package and settings st
       check: `Usage: tw-fade check [--dist <dir>] [--json]
 
 Check precompiled blur settings. Inline Vite profiles require a build.
-Pass --dist the built site root to check emitted HTML and CSS.
+Pass --dist the built site root with the manifest and original generated CSS.
 For server-rendered pages, pass the generate output directory to check assets.
 When checkedHtml is 0, no pages were checked. Verify rendered frames in a browser.`,
     };

@@ -4,6 +4,7 @@ import { parse } from "parse5";
 import { normalizeConfig, profileClass } from "./config.mjs";
 import {
   root,
+  hash,
   configName,
   viteConfigFiles,
   walkHtml,
@@ -68,9 +69,16 @@ function profileList(config) {
 async function readManifest(file) {
   const data = JSON.parse(await fs.readFile(file, "utf8"));
   const vite = path.basename(file) === "manifest.json";
+  const digest = vite
+    ? /^blur-([a-f0-9]{16})\.css$/.exec(data?.stylesheet)?.[1]
+    : data?.files?.["blur.css"];
+  const validBase =
+    data?.base === undefined ||
+    (typeof data.base === "string" && /^\/(?!\/)/.test(data.base));
   const validStylesheet = vite
-    ? /^blur-[a-f0-9]{16}\.css$/.test(data?.stylesheet)
-    : data?.format === "tw-fade-precompiled-v1" && data.files?.["blur.css"];
+    ? typeof data?.stylesheet === "string" && Boolean(digest) && validBase
+    : data?.format === "tw-fade-precompiled-v1" &&
+      typeof digest === "string" && /^[a-f0-9]{64}$/.test(digest);
   const validProfiles =
     Array.isArray(data?.profiles) &&
     data.profiles.length > 0 &&
@@ -87,6 +95,8 @@ async function readManifest(file) {
   }
   return {
     vite,
+    digest,
+    base: vite ? data.base : undefined,
     css: path.join(path.dirname(file), vite ? data.stylesheet : "blur.css"),
     profiles: data.profiles,
   };
@@ -151,12 +161,8 @@ function checkScroller(scroller, profiles, report) {
   }
 }
 
-function resolveStylesheet(distRoot, file, href, vite) {
-  const url = href.trim().split(/[?#]/)[0];
+function resolveStylesheet(distRoot, file, url) {
   if (!url || /^(?:[a-z]+:|\/\/)/i.test(url)) return null;
-  if (vite && /^\/(?:[^/]+\/)*tw-fade\/blur-[a-f0-9]{16}\.css$/.test(url)) {
-    return path.join(distRoot, "tw-fade", path.basename(url));
-  }
   const target = url.startsWith("/")
     ? path.join(distRoot, url.slice(1))
     : path.resolve(path.dirname(file), url);
@@ -168,6 +174,7 @@ async function checkPage(file, distRoot, manifests, result) {
   const report = (message) => result.errors.push(`${page}: ${message}`);
   const nodes = walkHtml(parse(await fs.readFile(file, "utf8")));
   const vite = manifests.find((manifest) => manifest.vite);
+  const viteHref = vite && `${vite.base ?? "/"}tw-fade/${path.basename(vite.css)}`;
   const linked = new Set();
   let taggedLinks = 0;
   for (const node of nodes) {
@@ -182,20 +189,23 @@ async function checkPage(file, distRoot, manifests, result) {
       href,
     );
     if (!tagged && !isBlurLink) continue;
-    const target = resolveStylesheet(distRoot, file, href, vite);
-    const isGenerated = manifests.some((item) => item.css === target);
+    const url = href.trim().split(/[?#]/)[0];
+    const matchesVite = vite && (vite.base === undefined
+      ? /^\/(?!\/)/.test(url) && url.endsWith(viteHref)
+      : url === viteHref);
     if (tagged) taggedLinks++;
-    if (vite && tagged && target !== vite.css) {
-      report(
-        `Expected data-tw-fade-css to link to tw-fade/${path.basename(vite.css)}.`,
-      );
+    if (vite && tagged && !matchesVite) {
+      report(`Expected data-tw-fade-css to link to ${viteHref}.`);
+      continue;
     }
+    const target = matchesVite ? vite.css : resolveStylesheet(distRoot, file, url);
+    const isGenerated = manifests.some((item) => item.css === target);
     if (vite && !tagged && !isGenerated) continue;
     if (!target || !(await fs.stat(target).catch(() => null))?.isFile()) {
       result.missingAssets.push(`${page} -> ${href || "(empty href)"}`);
       continue;
     }
-    if (manifests.length && !isGenerated) continue;
+    if (!isGenerated) continue;
     if (linked.has(target)) report(`Duplicate blur stylesheet link: ${href}`);
     linked.add(target);
   }
@@ -231,7 +241,6 @@ async function checkPage(file, distRoot, manifests, result) {
   }
   if (needsCss && !linked.size)
     report("missing precompiled blur stylesheet <link>");
-  return linked.size > 0;
 }
 
 async function checkOutput(dist, result) {
@@ -243,33 +252,33 @@ async function checkOutput(dist, result) {
   const files = await collectOutput(distRoot);
   const manifests = await Promise.all(files.manifests.map(readManifest));
   const vite = manifests.find((item) => item.vite);
-  if (!manifests.length && result.mode !== "config") {
+  if (!manifests.length) {
     throw new Error(
       `No tw-fade manifest found in ${dist}. Rebuild and check the output directory.`,
     );
   }
-  if (manifests.length) {
-    result.mode ??= vite ? "vite-manifest" : "standalone-manifest";
-    result.profiles = manifests.flatMap((item) => item.profiles);
+  result.mode ??= vite ? "vite-manifest" : "standalone-manifest";
+  result.profiles = manifests.flatMap((item) => item.profiles);
+  if (vite && vite.base === undefined) {
+    result.warnings.push("This manifest omits the Vite base. Rebuild to verify the stylesheet URL prefix.");
   }
-  for (const { css } of manifests) {
+  for (const { css, digest } of manifests) {
+    const asset = path.relative(distRoot, css);
     if (!(await fs.stat(css).catch(() => null))?.isFile()) {
-      result.missingAssets.push(path.relative(distRoot, css));
+      result.missingAssets.push(asset);
+      continue;
     }
+    const bytes = await fs.readFile(css);
+    const matchesDigest = bytes.length > 0 && hash(bytes).startsWith(digest);
+    if (!matchesDigest)
+      result.errors.push(`${asset} does not match the generated CSS. Rebuild and check before any CSS post-processing.`);
   }
-  if (!files.html.length && (vite || !manifests.length)) {
+  if (!files.html.length && vite) {
     result.errors.push(`No HTML files found in ${dist}.`);
   }
-  let foundStylesheet = false;
   for (const file of files.html) {
-    const linked = await checkPage(file, distRoot, manifests, result);
-    if (linked) foundStylesheet = true;
+    await checkPage(file, distRoot, manifests, result);
     result.checkedHtml++;
-  }
-  if (!manifests.length && !foundStylesheet) {
-    result.errors.push(
-      `No tw-fade manifest or linked blur stylesheet found in ${dist}.`,
-    );
   }
 }
 
@@ -279,6 +288,7 @@ export async function runCheck(values) {
     profiles: [],
     checkedHtml: 0,
     missingAssets: [],
+    warnings: [],
     errors: [],
   };
   try {
@@ -302,6 +312,9 @@ export async function runCheck(values) {
   const { mode, profiles, checkedHtml, missingAssets, errors } = result;
   const ok = !errors.length && !missingAssets.length;
   const classes = profiles.map((p) => p.className);
+  if (!values.json) {
+    for (const warning of result.warnings) console.warn(warning);
+  }
   if (values.json) {
     console.log(
       JSON.stringify(
@@ -312,6 +325,7 @@ export async function runCheck(values) {
           classes,
           checkedHtml,
           missingAssets,
+          warnings: result.warnings,
           errors,
         },
         null,
