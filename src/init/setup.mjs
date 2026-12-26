@@ -158,6 +158,17 @@ export async function runUndo(values) {
     }
   }
 
+  const [currentPackage, currentWrapper] = await Promise.all([
+    read("package.json"),
+    read(wrapperName),
+  ]);
+  const setupChanged = currentPackage !== packageText || currentWrapper !== wrapper;
+  if (setupChanged) {
+    throw new Error(
+      `package.json or ${wrapperName} changed during undo. Review the changes and try again. No files changed.`,
+    );
+  }
+
   const nextPkg = structuredClone(pkg);
   nextPkg.scripts = { ...nextPkg.scripts, ...receipt.originalScripts };
   if (nextPkg.twFade) {
