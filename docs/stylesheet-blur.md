@@ -48,7 +48,7 @@ Progressive mode stacks five smaller radii over strips that narrow toward the ed
 
 Blur strength does not change opacity. `fade-size-*`, per-edge sizes, `fade-clear-*`, travel, and onset configure both effects. Activation is independent: `fade-none` disables opacity, and `fade-blur-none` disables blur. See [activation controls](./utilities.md#activation-controls).
 
-Both renderers preserve pointer input. A blur selector reserves the frame's `::after` and `anchor-scope`. The frame reserves its own `timeline-scope` and its child's `anchor-name` and `scroll-timeline`. Layers use z-index 1000–1004 inside the frame; keep content below that range. Use a frame that permits direct spans, such as a `div`. Its scrolling child may be a native list.
+Both renderers preserve pointer input. A blur selector reserves the frame's `::after` and `anchor-scope`. The frame reserves its own `timeline-scope` and its child's `anchor-name` and `scroll-timeline`. From Safari 27.3, it also sets `timeline-scope` on its parent; see [browser rendering limits](./blur.md#browser-rendering-limits). Layers use z-index 1000–1004 inside the frame; keep content below that range. Use a frame that permits direct spans, such as a `div`. Its scrolling child may be a native list.
 
 Blur needs backdrop filters, CSS anchor positioning and scope, filtered `:nth-child()`, scroll-driven animations, and `timeline-scope`. Blur selectors outside a `fade-blur-frame` do not render blur. See [fallbacks and support](../README.md#browser-support) for the effect-specific result.
 

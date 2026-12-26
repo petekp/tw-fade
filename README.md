@@ -45,7 +45,7 @@ npm install -D tw-fade
 Use the prebuilt file with plain HTML, a CDN, or a bundler that imports CSS.
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/tw-fade@0.14.1/dist/tw-fade.css" />
+<link rel="stylesheet" href="https://unpkg.com/tw-fade@0.14.2/dist/tw-fade.css" />
 ```
 
 ```js
