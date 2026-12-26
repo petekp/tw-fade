@@ -40,6 +40,7 @@ const fadeDepthValue = document.querySelector("[data-fade-depth-value]");
 const fadeTravelValue = document.querySelector("[data-fade-travel-value]");
 const fadeSpecimen = document.querySelector('[data-demo="type-specimen"]');
 const fadeFrame = fadeSpecimen?.parentElement;
+const advancedBlurLayers = fadeFrame?.querySelectorAll(":scope > .fade-blur-layer") ?? [];
 const fadeEdgeButtons = Array.from(
   document.querySelectorAll("[data-fade-edge-toggle]"),
 );

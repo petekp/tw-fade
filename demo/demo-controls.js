@@ -40,6 +40,7 @@ const fadeDepthValue = document.querySelector("[data-fade-depth-value]");
 const fadeTravelValue = document.querySelector("[data-fade-travel-value]");
 const fadeSpecimen = document.querySelector('[data-demo="type-specimen"]');
 const fadeFrame = fadeSpecimen?.parentElement;
+const advancedBlurLayers = fadeFrame?.querySelectorAll(":scope > .fade-blur-layer") ?? [];
 const fadeEdgeButtons = Array.from(
   document.querySelectorAll("[data-fade-edge-toggle]"),
 );
@@ -1451,6 +1452,11 @@ function setEffects(next) {
   if (progressiveSwitch) {
     progressiveSwitch.checked = effectState.progressive;
     progressiveSwitch.disabled = !isProgressiveAvailable;
+  }
+  const showLayers = isProgressiveAvailable && effectState.progressive;
+  for (const layer of advancedBlurLayers) {
+    if (showLayers) fadeFrame.append(layer);
+    else layer.remove();
   }
   applyExampleEffect(effect);
   setFadeControls();
