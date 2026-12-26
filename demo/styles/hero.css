@@ -219,7 +219,7 @@
     color: color-mix(in oklab, var(--demo-text-primary) 68%, transparent);
     text-decoration: none;
     transition:
-        color 160ms ease;
+        color var(--demo-color-duration, 160ms) ease;
 }
 
 .creator-note-link:hover {

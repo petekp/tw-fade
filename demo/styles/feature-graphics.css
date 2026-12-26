@@ -27,7 +27,7 @@
 
 .rail-letter-base,
 .rail-letter-accent {
-    transition: color 180ms ease;
+    transition: color var(--demo-color-duration, 180ms) ease;
     will-change: opacity;
 }
 
@@ -225,7 +225,7 @@
     background: color-mix(in oklab, var(--demo-border-strong) 80%, transparent);
     cursor: inherit;
     outline: none;
-    transition: background-color 160ms ease;
+    transition: background-color var(--demo-color-duration, 160ms) ease;
 }
 
 .option-switch::before {
@@ -480,8 +480,8 @@ label.option-control {
     text-align: center;
     cursor: pointer;
     transition:
-        color 160ms ease,
-        background-color 160ms ease;
+        color var(--demo-color-duration, 160ms) ease,
+        background-color var(--demo-color-duration, 160ms) ease;
     -webkit-tap-highlight-color: transparent;
 }
 

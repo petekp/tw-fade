@@ -10,8 +10,8 @@
     text-decoration: none;
     touch-action: manipulation;
     transition:
-        color 160ms ease,
-        background-color 160ms ease;
+        color var(--demo-color-duration, 160ms) ease,
+        background-color var(--demo-color-duration, 160ms) ease;
 }
 
 .social-icon-link:hover {
@@ -35,24 +35,24 @@
     border-color: var(--demo-border) !important;
     background-color: var(--demo-panel-bg) !important;
     transition:
-        background-color 180ms ease,
-        border-color 180ms ease;
+        background-color var(--demo-color-duration, 180ms) ease,
+        border-color var(--demo-color-duration, 180ms) ease;
 }
 
 .surface-panel-strong {
     border-color: var(--demo-border-strong) !important;
     background-color: var(--demo-panel-strong) !important;
     transition:
-        background-color 180ms ease,
-        border-color 180ms ease;
+        background-color var(--demo-color-duration, 180ms) ease,
+        border-color var(--demo-color-duration, 180ms) ease;
 }
 
 .surface-panel-soft {
     border-color: var(--demo-border) !important;
     background-color: var(--demo-panel-soft) !important;
     transition:
-        background-color 180ms ease,
-        border-color 180ms ease;
+        background-color var(--demo-color-duration, 180ms) ease,
+        border-color var(--demo-color-duration, 180ms) ease;
 }
 
 :is(
@@ -150,7 +150,7 @@
     );
     box-shadow: var(--demo-container-shadow);
     transition:
-        background-color 180ms ease,
+        background-color var(--demo-color-duration, 180ms) ease,
         box-shadow 180ms ease;
 }
 
@@ -281,7 +281,7 @@
     white-space: nowrap;
     transform: scale(var(--lex-word-scale));
     transform-origin: left center;
-    transition: color 200ms ease;
+    transition: color var(--demo-color-duration, 200ms) ease;
     will-change: transform;
 }
 
@@ -296,7 +296,7 @@
     opacity: 0.34;
     transition:
         opacity 200ms ease,
-        color 200ms ease;
+        color var(--demo-color-duration, 200ms) ease;
 }
 
 .lexicon-index {
@@ -309,7 +309,7 @@
     font-size: 0.8125rem;
     line-height: 1.35;
     letter-spacing: 0.06em;
-    transition: color 200ms ease;
+    transition: color var(--demo-color-duration, 200ms) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -356,6 +356,6 @@
 .advanced-card .option-demo-panel {
     background-color: var(--demo-card-surface);
     will-change: filter;
-    transition: background-color 180ms ease;
+    transition: background-color var(--demo-color-duration, 180ms) ease;
 }
 

@@ -1,3 +1,23 @@
+import { reachesState } from './wait-for-state.mjs'
+
+export async function checkDecorationActivity(page, label, assert) {
+  for (const [target, shimmer, dashes] of [
+    ['[data-demo="list"]', 'paused', 'paused'],
+    ['.eased-handle-line', 'paused', 'running'],
+    ['.creator-note-link', 'running', 'paused'],
+  ]) {
+    await page.locator(target).evaluate(element => element.scrollIntoView({ block: 'center' }))
+    const matched = await reachesState(page, ([linkState, lineState]) => {
+      const playingAs = (selector, expected) => document.querySelector(selector).getAnimations()
+        .some(animation => animation instanceof CSSAnimation && animation.playState === expected)
+      return playingAs('.creator-note-link', linkState) &&
+        playingAs('.creator-note-underline', linkState) &&
+        playingAs('.eased-handle-line', lineState)
+    }, [shimmer, dashes])
+    assert(matched, `${label}: at ${target}, shimmer is ${shimmer} and curve dashes are ${dashes}`)
+  }
+}
+
 // Touch must not drive the lexicon's hover/press springs. On Android the
 // browser fires pointerenter/pointerdown on the finger's target BEFORE it knows
 // the gesture is a scroll, so ungated hover/press feedback springs every word a

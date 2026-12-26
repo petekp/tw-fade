@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { chromium, devices, webkit } from 'playwright'
 import { demoDir, exportDemoStatic } from './demo-static.mjs'
-import { checkTouchHoverInert } from './demo-runtime-motion.mjs'
+import { checkDecorationActivity, checkTouchHoverInert } from './demo-runtime-motion.mjs'
 import { reachesState } from './wait-for-state.mjs'
 
 const failures = []
@@ -120,7 +120,11 @@ async function dragColorSlider(page, progress) {
   await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
   await page.mouse.down()
   await page.mouse.move(x, y, { steps: 6 })
+  const hasColorLag = await page.evaluate(() => [document.body, document.querySelector('.lexicon-word')]
+    .some(element => element.getAnimations().some(animation =>
+      animation instanceof CSSTransition && animation.transitionProperty.endsWith('color'))))
   await page.mouse.up()
+  return hasColorLag
 }
 
 async function checkMobileDock(page, label) {
@@ -159,7 +163,8 @@ async function checkPalette(page, label, mobile) {
     caption: document.querySelector('[data-palette-caption]').textContent,
     captionState: document.querySelector('[data-palette-caption]').dataset.state,
   }))
-  await dragColorSlider(page, 104 / 360)
+  const hasColorLag = await dragColorSlider(page, 104 / 360)
+  assert(!hasColorLag, `${label}: the page and list track the slider without trailing color transitions`)
   const preset = await read()
   assert(preset.value === '100' && preset.surface === 'cobalt', `${label}: dragging near a preset snaps to it`, JSON.stringify(preset))
   assert(preset.captionState === 'open' && preset.caption === 'Cobalt and amber', `${label}: the caption names the chosen colors`, JSON.stringify(preset))
@@ -771,6 +776,7 @@ async function smokePage(browser, options) {
   await page.waitForTimeout(120)
 
   await checkTouchHoverInert(page, label, assert)
+  if (mobile && !reducedMotion) await checkDecorationActivity(page, label, assert)
 
   if (checkKeyboard || mobile) await checkPalette(page, label, mobile)
   if (checkKeyboard) {

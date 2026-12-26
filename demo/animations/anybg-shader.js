@@ -27,8 +27,8 @@ function initAnybgShader() {
   const FIELD_CSS_PX = 4;
 
   const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-  const fluid = createAnybgFluidSolver(128, 64);
-  const readCssColor = createAnybgColorReader();
+  let fluid;
+  let readCssColor;
 
   let gl = null;
   let fieldProgram = null;
@@ -81,12 +81,20 @@ function initAnybgShader() {
   let railScrollArmed = false;
   let prevBodyScrollTop = document.body ? document.body.scrollTop : 0;
 
-  let accent = readCssColor("--demo-accent-text", "#ff7761");
-  let accentTarget = accent.slice();
-  let secondary = readCssColor("--demo-warning-text", "#fde68a");
-  let secondaryTarget = secondary.slice();
-  let highlight = readCssColor("--demo-accent-text-strong", "#ffd3ca");
-  let highlightTarget = highlight.slice();
+  let accent, secondary, highlight;
+  let accentTarget, secondaryTarget, highlightTarget;
+
+  const updateSurfaceColors = () => {
+    readCssColor ??= createAnybgColorReader();
+    accentTarget = readCssColor("--demo-accent-text", "#ff7761");
+    secondaryTarget = readCssColor("--demo-warning-text", "#fde68a");
+    highlightTarget = readCssColor("--demo-accent-text-strong", "#ffd3ca");
+    if (!warmedUp || prefersReducedMotion) {
+      accent = accentTarget.slice();
+      secondary = secondaryTarget.slice();
+      highlight = highlightTarget.slice();
+    }
+  };
 
   let canvasWidth = 0;
   let canvasHeight = 0;
@@ -204,7 +212,7 @@ function initAnybgShader() {
     runWhenIdle(bakeRemainingPatterns);
   };
 
-  const initContext = () => {
+  function* prepareShader() {
     if (failed) return false;
     try {
       const contextOptions = {
@@ -254,11 +262,19 @@ function initAnybgShader() {
 
       canvasWidth = 0;
       patterns = [];
+      yield;
+
       if (!ensurePattern(currentIndex)) {
         failed = true;
         return false;
       }
+      yield;
 
+      updateSurfaceColors();
+      fluid ??= createAnybgFluidSolver(128, 64);
+      for (let s = 0; s < 45; s++) {
+        fluid.step(1 / 60);
+      }
       fluidTexture = createAnybgFluidTexture(
         gl,
         fluid.simW,
@@ -270,18 +286,12 @@ function initAnybgShader() {
         return false;
       }
 
-      // Seed an expressive initial fluid field before the first frame
-      for (let s = 0; s < 45; s++) {
-        fluid.step(1 / 60);
-      }
-      uploadFluidTexture();
-
       return true;
     } catch {
       failed = true;
       return false;
     }
-  };
+  }
 
   const runWhenIdle = (callback) => {
     if (typeof requestIdleCallback === "function") {
@@ -454,9 +464,18 @@ function initAnybgShader() {
     rafId = requestAnimationFrame(tick);
   };
 
-  const warmUp = () => {
-    if (warmedUp || failed) return;
-    if (!initContext()) {
+  let preparation;
+  const warmUp = ({ background = false } = {}) => {
+    if (warmedUp || failed || gl?.isContextLost()) return;
+    preparation ??= prepareShader();
+    let step = preparation.next();
+    while (!background && !step.done) step = preparation.next();
+    if (!step.done) {
+      queueWarmUp();
+      return;
+    }
+    preparation = null;
+    if (!step.value) {
       delete stage.dataset.anybgShaderState;
       return;
     }
@@ -468,9 +487,16 @@ function initAnybgShader() {
     runWhenIdle(bakeRemainingPatterns);
   };
 
+  const queueWarmUp = () => {
+    const advance = () => warmUp({ background: true });
+    if (typeof requestIdleCallback === "function") runWhenIdle(advance);
+    else requestAnimationFrame(advance);
+  };
+
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     stopLoop();
+    preparation = null;
     warmedUp = false;
     delete stage.dataset.anybgShaderState;
   });
@@ -480,7 +506,6 @@ function initAnybgShader() {
     warmUp();
   });
 
-  // Seamless pre-warming: pre-viewport observer, idle callback, or immediate interaction.
   if (typeof IntersectionObserver === "function") {
     const scrollRoot =
       document.body && getComputedStyle(document.body).overflowY !== "visible"
@@ -490,15 +515,13 @@ function initAnybgShader() {
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           prewarmObserver.disconnect();
-          warmUp();
+          queueWarmUp();
         }
       },
       { root: scrollRoot, rootMargin: "900px 0px" },
     );
     prewarmObserver.observe(stage);
   }
-
-  runWhenIdle(warmUp);
 
   observeGraphicActivity(stage, (active) => {
     isActive = active;
@@ -597,15 +620,9 @@ function initAnybgShader() {
   };
 
   motionAnimations.syncAnybgSurface = () => {
-    accentTarget = readCssColor("--demo-accent-text", "#ff7761");
-    secondaryTarget = readCssColor("--demo-warning-text", "#fde68a");
-    highlightTarget = readCssColor("--demo-accent-text-strong", "#ffd3ca");
-    if (prefersReducedMotion && warmedUp) {
-      accent = accentTarget.slice();
-      secondary = secondaryTarget.slice();
-      highlight = highlightTarget.slice();
-      drawFrame();
-    }
+    if (!warmedUp) return;
+    updateSurfaceColors();
+    if (prefersReducedMotion) drawFrame();
   };
 }
 

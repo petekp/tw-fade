@@ -101,7 +101,7 @@
     background-color: var(--feature-card-bg);
     box-shadow: var(--demo-container-shadow);
     transition:
-        background-color 180ms ease,
+        background-color var(--demo-color-duration, 180ms) ease,
         box-shadow 180ms ease;
 }
 
@@ -114,7 +114,7 @@
     margin-bottom: 1rem;
     overflow: visible;
     color: var(--demo-text-primary);
-    transition: color 180ms ease;
+    transition: color var(--demo-color-duration, 180ms) ease;
 }
 
 .feature-graphic svg {
@@ -369,8 +369,8 @@ class drawers up from below when composed / drops away when removed. */
 
 .ui-row {
     transition:
-        background-color 160ms ease,
-        color 160ms ease;
+        background-color var(--demo-color-duration, 160ms) ease,
+        color var(--demo-color-duration, 160ms) ease;
 }
 @media (hover: hover) and (pointer: fine) {
     .ui-row:hover {
