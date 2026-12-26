@@ -58,7 +58,7 @@ After updating, fades and blur start more gently as you scroll. Lists that can o
 
 ## [0.13.0] - 2026-12-13
 
-**Migration:** None.
+**Migration:** If you named a precompiled profile `surface`, rename it as [migrating to 0.13.0](./MIGRATING.md#migrating-to-0130) describes.
 
 ### Added
 
