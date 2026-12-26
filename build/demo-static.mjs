@@ -28,6 +28,7 @@ export const demoStaticFiles = [
 export function normalizeBasePath(basePath = defaultDemoBasePath) {
   const trimmed = basePath.trim()
   if (!trimmed || trimmed === '/') return ''
+  if (trimmed.split(/[\\/]/).includes('..')) throw new Error('The demo base path cannot leave the output directory')
   return '/' + trimmed.replace(/^\/+|\/+$/g, '')
 }
 
@@ -40,34 +41,44 @@ export function rewriteHtmlAssetBase(html, basePath = defaultDemoBasePath) {
 export async function exportDemoStatic({
   outDir,
   basePath = defaultDemoBasePath,
+  replaceExisting = false,
 } = {}) {
   if (!outDir) throw new Error('exportDemoStatic requires outDir')
 
   const normalizedBasePath = normalizeBasePath(basePath)
-  const targetDir = normalizedBasePath
-    ? path.join(outDir, normalizedBasePath.slice(1))
-    : outDir
-
-  const files = demoStaticFiles
-
-  await fs.rm(targetDir, { recursive: true, force: true })
-  await fs.mkdir(targetDir, { recursive: true })
-
-  for (const fileName of files) {
-    const source = path.join(demoDir, fileName)
-    const target = path.join(targetDir, fileName)
-    if (fileName === 'index.html') {
-      const html = await fs.readFile(source, 'utf8')
-      await fs.writeFile(target, rewriteHtmlAssetBase(html, basePath))
-    } else {
-      await fs.copyFile(source, target)
+  let targetDir = outDir
+  for (const part of normalizedBasePath.split('/')) {
+    targetDir = path.join(targetDir, part)
+    await fs.mkdir(targetDir, { recursive: true })
+    if (!(await fs.lstat(targetDir)).isDirectory()) {
+      throw new Error(`Refusing to export through a symlink in ${targetDir}`)
     }
   }
+
+  const writes = []
+  for (const name of demoStaticFiles) {
+    const source = await fs.readFile(path.join(demoDir, name))
+    const contents = name === 'index.html'
+      ? Buffer.from(rewriteHtmlAssetBase(source.toString('utf8'), basePath))
+      : source
+    const file = path.join(targetDir, name)
+    const entry = await fs.lstat(file).catch((error) => {
+      if (error.code === 'ENOENT') return null
+      throw error
+    })
+    if (entry) {
+      if (!entry.isFile() || entry.nlink > 1) throw new Error(`Refusing to replace ${file}`)
+      if (contents.equals(await fs.readFile(file))) continue
+      if (!replaceExisting) throw new Error(`${file} already exists. Choose a fresh demo output directory.`)
+    }
+    writes.push({ file, contents, flag: entry ? 'w' : 'wx' })
+  }
+  for (const { file, contents, flag } of writes) await fs.writeFile(file, contents, { flag })
 
   return {
     basePath: normalizedBasePath,
     outDir,
     targetDir,
-    files: files.map((fileName) => path.join(targetDir, fileName)),
+    files: demoStaticFiles.map((fileName) => path.join(targetDir, fileName)),
   }
 }
