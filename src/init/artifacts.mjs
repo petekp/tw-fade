@@ -13,7 +13,8 @@ export async function compileArtifacts(input, { stylesheetName = null, base } = 
     await fs.readFile(new URL("../../package.json", import.meta.url)),
   ).version;
   const files = new Map();
-  const css = [baseCss, await fs.readFile(new URL("../blur.css", import.meta.url), "utf8")];
+  const defaults = `@layer {\n${baseCss}\n}`;
+  const css = [defaults, await fs.readFile(new URL("../blur.css", import.meta.url), "utf8")];
   const profiles = [];
   const configurations = [];
   const viewport = ".fade-blur-frame > .fade-blur-scroll";

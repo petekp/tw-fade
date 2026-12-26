@@ -91,6 +91,7 @@ test("tw-fade/vite serves dev stylesheet, injects link tag, reloads on config ed
   const injected = plugin.transformIndexHtml.handler("<!doctype html><html><head></head><body></body></html>");
   assert.equal(injected.length, 1);
   assert.equal(injected[0].tag, "link");
+  assert.equal(injected[0].injectTo, "head-prepend");
   assert.match(injected[0].attrs.href, /^\/app\/tw-fade\/blur-[a-f0-9]{16}\.css$/);
 
   assert.throws(

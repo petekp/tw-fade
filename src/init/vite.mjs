@@ -128,7 +128,7 @@ export default function twFade(options) {
               href: base + "tw-fade/" + artifacts.cssFileName,
               "data-tw-fade-css": "",
             },
-            injectTo: "head",
+            injectTo: "head-prepend",
           },
         ];
       },
