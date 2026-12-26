@@ -19,6 +19,14 @@ Notable changes since 0.11.0 are documented here. The format follows
 
 **Migration:** None.
 
+## [0.14.2] - 2026-12-25
+
+**Migration:** Rebuild generated blur CSS. No class or HTML changes are needed.
+
+### Fixed
+
+- `.fade-blur-frame` shows its fade and blur again in Safari 27.3 and in other iPhone browsers on iOS 27.3. Neither effect appeared there before. Two cases still show nothing in Safari 27.3: a ninth or later frame in the same parent, and a frame whose parent sets its own `timeline-scope`. Wrap those frames in an extra element. See [browser rendering limits](./docs/blur.md#browser-rendering-limits).
+
 ## [0.14.1] - 2026-12-25
 
 **Migration:** None.
@@ -115,7 +123,8 @@ After updating, fades and blur start more gently as you scroll. Lists that can o
 
 See [releases 0.7.0 through 0.10.0](./docs/changelog-0.7-to-0.10.md).
 
-[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.14.2...HEAD
+[0.14.2]: https://github.com/petekp/tw-fade/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/petekp/tw-fade/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/petekp/tw-fade/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/petekp/tw-fade/compare/v0.12.0...v0.13.0
