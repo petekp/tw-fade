@@ -17,7 +17,16 @@ Notable changes since 0.11.0 are documented here. The format follows
 
 ## [Unreleased]
 
-**Migration:** None.
+**Migration:** Rebuild generated blur CSS. Keep the manifest with the original CSS for [Vite](./docs/blur.md#share-settings--verify-builds) or [standalone verification](./docs/blur-without-vite.md#verify-the-output).
+
+### Fixed
+
+- `tw-fade init --undo` stops if the helper or package file changes during confirmation.
+- `tw-fade/vite` loads generated defaults before the app stylesheet so Tailwind breakpoint utilities can override them.
+- Nested blur frames keep their own edge direction and clear the blur when the inner profile is removed.
+- `tw-fade check --dist` rejects missing manifests, modified stylesheets and links with the wrong recorded Vite base. Older Vite manifests produce a warning about the unchecked prefix.
+- `renderFadeBlur` limits the number of progressive blur schedules it retains across server requests.
+- The Advanced demo switches between standard and progressive blur when both axes are selected.
 
 ## [0.14.2] - 2026-12-25
 
