@@ -16,6 +16,7 @@ export const STAGGER_DELAYS = {
 export const SMOOTHSTEP_EASING =
   "linear(0, 0.028, 0.104, 0.216, 0.352, 0.5, 0.648, 0.784, 0.896, 0.972, 1)";
 
+const maxCachedSchedules = 32;
 const scheduleCache = new Map();
 
 /**
@@ -186,6 +187,9 @@ export function solveProgressiveSchedule(strength, count) {
     };
   });
 
+  if (scheduleCache.size >= maxCachedSchedules) {
+    scheduleCache.delete(scheduleCache.keys().next().value);
+  }
   scheduleCache.set(cacheKey, tiers);
   return tiers;
 }
