@@ -4107,6 +4107,18 @@
     }
   }
 }
+:where(.fade-blur-frame) {
+  --tw-band-content: none;
+  --tw-band-layer-display: none;
+  --tw-band-writing-mode: initial;
+  --tw-band-leading-inset: initial;
+  --tw-band-trailing-inset: initial;
+  --tw-band-leading-direction: initial;
+  --tw-band-trailing-direction: initial;
+  --tw-band-strength: initial;
+  --tw-band-size: initial;
+  --tw-band-pad: initial;
+}
 .tw-fade-generated {
   contain: layout;
   overflow: clip;
