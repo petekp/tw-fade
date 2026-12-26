@@ -87,7 +87,8 @@ export function compileBlur({
   const frame = `.fade-blur-frame:has(> ${child})`;
   const bands =
     "&::before,&::after,& > .fade-blur-layer::before,& > .fade-blur-layer::after";
-  const timeline = axis === "y" ? "--tw-fade-y" : "--tw-fade-inline";
+  const timeline =
+    axis === "y" ? "var(--tw-fade-frame-y)" : "var(--tw-fade-frame-inline)";
   const horizontal = axis === "x";
   const completeLayers =
     ":has(> .fade-blur-layer:nth-child(4 of .fade-blur-layer):nth-last-child(1 of .fade-blur-layer))";

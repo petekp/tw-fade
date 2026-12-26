@@ -4035,8 +4035,10 @@
     contain: paint;
     overflow: hidden;
     timeline-scope: --tw-fade-y, --tw-fade-inline;
-    --tw-fade-scroll-y: --tw-fade-y;
-    --tw-fade-scroll-inline: --tw-fade-inline;
+    --tw-fade-frame-y: --tw-fade-y;
+    --tw-fade-frame-inline: --tw-fade-inline;
+    --tw-fade-scroll-y: var(--tw-fade-frame-y);
+    --tw-fade-scroll-inline: var(--tw-fade-frame-inline);
     & > :nth-child(1 of :where(:not(.fade-blur-surface))) {
       scroll-timeline: --tw-fade-y y, --tw-fade-inline inline;
       anchor-name: --tw-fade-blur;
@@ -4046,6 +4048,48 @@
       --tw-fade-b: 1;
       --tw-fade-l: 1;
       --tw-fade-r: 1;
+    }
+  }
+  @supports (margin-trim: block) and (white-space-trim: discard-before) {
+    :where(:has(> .fade-blur-frame):not(.fade-blur-frame > *)) {
+      timeline-scope: --tw-fade-y-1, --tw-fade-y-2, --tw-fade-y-3, --tw-fade-y-4, --tw-fade-y-5, --tw-fade-y-6, --tw-fade-y-7, --tw-fade-y-8, --tw-fade-inline-1, --tw-fade-inline-2, --tw-fade-inline-3, --tw-fade-inline-4, --tw-fade-inline-5, --tw-fade-inline-6, --tw-fade-inline-7, --tw-fade-inline-8;
+    }
+    .fade-blur-frame > :nth-child(1 of :where(:not(.fade-blur-surface))) {
+      scroll-timeline: --tw-fade-y y, --tw-fade-inline inline, var(--tw-fade-frame-y) y, var(--tw-fade-frame-inline) inline;
+    }
+    .fade-blur-frame:not(.fade-blur-frame > * > *) {
+      &:nth-child(1 of .fade-blur-frame) {
+        --tw-fade-frame-y: --tw-fade-y-1;
+        --tw-fade-frame-inline: --tw-fade-inline-1;
+      }
+      &:nth-child(2 of .fade-blur-frame) {
+        --tw-fade-frame-y: --tw-fade-y-2;
+        --tw-fade-frame-inline: --tw-fade-inline-2;
+      }
+      &:nth-child(3 of .fade-blur-frame) {
+        --tw-fade-frame-y: --tw-fade-y-3;
+        --tw-fade-frame-inline: --tw-fade-inline-3;
+      }
+      &:nth-child(4 of .fade-blur-frame) {
+        --tw-fade-frame-y: --tw-fade-y-4;
+        --tw-fade-frame-inline: --tw-fade-inline-4;
+      }
+      &:nth-child(5 of .fade-blur-frame) {
+        --tw-fade-frame-y: --tw-fade-y-5;
+        --tw-fade-frame-inline: --tw-fade-inline-5;
+      }
+      &:nth-child(6 of .fade-blur-frame) {
+        --tw-fade-frame-y: --tw-fade-y-6;
+        --tw-fade-frame-inline: --tw-fade-inline-6;
+      }
+      &:nth-child(7 of .fade-blur-frame) {
+        --tw-fade-frame-y: --tw-fade-y-7;
+        --tw-fade-frame-inline: --tw-fade-inline-7;
+      }
+      &:nth-child(8 of .fade-blur-frame) {
+        --tw-fade-frame-y: --tw-fade-y-8;
+        --tw-fade-frame-inline: --tw-fade-inline-8;
+      }
     }
   }
   :where(.fade-blur-frame > :nth-child(1 of :where(:not(.fade-blur-surface)))) {
