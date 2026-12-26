@@ -1,7 +1,28 @@
 const colorSlider = document.querySelector("[data-color-slider]");
 const colorSliderInput = colorSlider?.querySelector("input");
 const colorSliderThumb = colorSlider?.querySelector("[data-color-slider-thumb]");
-const COLOR_STOPS = ["graphite", "cobalt", "berry", "pine"];
+const COLOR_STOPS = [
+  { surface: "graphite", accent: "coral" },
+  { surface: "cobalt", accent: "amber" },
+  { surface: "berry", accent: "cyan" },
+  { surface: "pine", accent: "rose" },
+];
+const PALETTE_NAMES = [
+  [0, "Lava Field"],
+  [25, "Campfire"],
+  [50, "Meteor Shower"],
+  [75, "Harvest Moon"],
+  [115, "Foxfire"],
+  [140, "Aurora"],
+  [165, "Sea Glass"],
+  [190, "Moon Jelly"],
+  [210, "Kingfisher"],
+  [250, "Wild Iris"],
+  [270, "Foxglove"],
+  [290, "Camellia"],
+  [315, "Salmon Run"],
+  [345, "Sunbreak"],
+];
 const COLOR_STOP_GAP = 100;
 const COLOR_SNAP_DISTANCE = 10;
 const COLOR_TRACK_LIGHTNESS = 68;
@@ -52,8 +73,8 @@ function readColorPresets() {
   const probe = document.createElement("div");
   probe.hidden = true;
   document.body.append(probe);
-  const presets = COLOR_STOPS.map((name) => {
-    probe.dataset.surface = name;
+  const presets = COLOR_STOPS.map(({ surface }) => {
+    probe.dataset.surface = surface;
     const styles = getComputedStyle(probe);
     return Object.fromEntries(
       COLOR_TOKENS.map((token) => [token, parseOklch(styles.getPropertyValue(token).trim())]),
@@ -120,7 +141,12 @@ function colorAt(position, token) {
 
 function nearestColorStop(position) {
   const index = Math.min(COLOR_STOPS.length - 1, Math.round(position / COLOR_STOP_GAP));
-  return { name: COLOR_STOPS[index], position: index * COLOR_STOP_GAP };
+  return { ...COLOR_STOPS[index], position: index * COLOR_STOP_GAP };
+}
+
+function paletteName(position) {
+  const [, name] = PALETTE_NAMES.findLast(([start]) => start <= position);
+  return name;
 }
 
 function nameHue(hue, names) {
@@ -129,24 +155,34 @@ function nameHue(hue, names) {
 }
 
 function colorPairName(position) {
+  if (!colorPresets) {
+    const { surface, accent } = nearestColorStop(position);
+    return `${surface} and ${accent}`;
+  }
   const page = colorAt(position, "--demo-page-bg");
   const accent = colorAt(position, "--demo-accent-text");
   const surfaceName = page.chroma < 0.012 ? "Graphite" : nameHue(page.hue, SURFACE_NAMES);
   return `${surfaceName} and ${nameHue(accent.hue, ACCENT_NAMES)}`;
 }
 
+function updatePaletteLabel(position) {
+  const name = paletteName(position);
+  const colors = colorPairName(position).toLowerCase();
+  colorSliderInput.setAttribute("aria-valuetext", `${name}, ${colors}`);
+  return name;
+}
+
 function setColorPosition(position) {
   const root = document.documentElement;
   const stop = nearestColorStop(position);
   const isPreset = !colorPresets || stop.position === position;
-  root.dataset.surface = stop.name;
+  root.dataset.surface = stop.surface;
   for (const token of COLOR_TOKENS) {
     if (isPreset) root.style.removeProperty(token);
     else root.style.setProperty(token, formatOklch(colorAt(position, token)));
   }
-  const name = colorPresets ? colorPairName(position) : stop.name;
+  const name = updatePaletteLabel(position);
   colorSlider.style.setProperty("--color-progress", String(position / Number(colorSliderInput.max)));
-  colorSliderInput.setAttribute("aria-valuetext", name);
   window.demoAnimations?.syncAnybgSurface?.();
   clearTimeout(colorFaviconTimer);
   colorFaviconTimer = setTimeout(updateThemeFavicon, 120);
@@ -178,6 +214,7 @@ if (colorSlider) {
   colorSlider.style.setProperty("--color-stop-spacing", `${spacing}%`);
   if (colorPresets) paintColorTrack();
   else colorSliderInput.step = String(COLOR_STOP_GAP);
+  updatePaletteLabel(colorSliderInput.valueAsNumber);
 
   colorSliderInput.addEventListener("pointerdown", () => {
     isDraggingColor = true;

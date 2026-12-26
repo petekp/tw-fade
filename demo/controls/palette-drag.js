@@ -28,7 +28,7 @@ function startPaletteDrag(event) {
     paletteDrag.trackStart = bounds.left + radius + (Math.abs(offset) < 12 ? offset : 0);
     paletteDrag.travel = bounds.width - 2 * radius;
     paletteDrag.startValue = input.valueAsNumber;
-    showPaletteCaption(colorSliderThumb, input.getAttribute("aria-valuetext"));
+    showPaletteCaption(colorSliderThumb, paletteName(input.valueAsNumber));
   } else {
     paletteDrag.startEffect = paletteEffects.find((effect) => effect.checked);
     showPaletteCaption(input.parentElement, input.getAttribute("aria-label"));

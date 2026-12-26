@@ -158,6 +158,7 @@ async function checkPalette(page, label, mobile) {
   if (mobile) await checkMobileDock(page, label)
   const read = () => page.evaluate(() => ({
     value: document.querySelector('[data-color-slider] input').value,
+    description: document.querySelector('[data-color-slider] input').getAttribute('aria-valuetext'),
     surface: document.documentElement.dataset.surface,
     background: getComputedStyle(document.documentElement).getPropertyValue('--demo-page-bg').trim(),
     caption: document.querySelector('[data-palette-caption]').textContent,
@@ -167,7 +168,8 @@ async function checkPalette(page, label, mobile) {
   assert(!hasColorLag, `${label}: the page and list track the slider without trailing color transitions`)
   const preset = await read()
   assert(preset.value === '100' && preset.surface === 'cobalt', `${label}: dragging near a preset snaps to it`, JSON.stringify(preset))
-  assert(preset.captionState === 'open' && preset.caption === 'Cobalt and amber', `${label}: the caption names the chosen colors`, JSON.stringify(preset))
+  assert(preset.captionState === 'open' && preset.caption === 'Harvest Moon', `${label}: the caption shows the palette name`, JSON.stringify(preset))
+  assert(preset.description === 'Harvest Moon, cobalt and amber', `${label}: the slider describes both colors with the palette name`, JSON.stringify(preset))
   await dragColorSlider(page, 150 / 360)
   const blend = await read()
   assert(blend.background !== preset.background && blend.caption !== preset.caption, `${label}: positions between presets get their own colors`, JSON.stringify(blend))
@@ -243,7 +245,7 @@ async function runInteractions(page, label) {
     const slider = document.querySelector('[data-color-slider] input')
     return { value: slider.value, name: slider.getAttribute('aria-valuetext') }
   })
-  assert(keyboardColor.value === '5' && keyboardColor.name.startsWith('Graphite and'), `${label}: arrow keys move the color slider without snapping back`, JSON.stringify(keyboardColor))
+  assert(keyboardColor.value === '5' && keyboardColor.name === 'Lava Field, graphite and coral', `${label}: arrow keys move the color slider without snapping back`, JSON.stringify(keyboardColor))
   const focusOutline = await page.evaluate(() => getComputedStyle(document.querySelector('[data-color-slider-thumb]')).outlineStyle)
   assert(focusOutline !== 'none', `${label}: keyboard focus is visible on the color slider`, focusOutline)
 
