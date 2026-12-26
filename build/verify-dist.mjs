@@ -7,6 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { renderFadeBlur } from '../src/blur/index.mjs'
 import { compileBlur } from '../src/blur/precompile.mjs'
+import { compileArtifacts } from '../src/init/artifacts.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const css = fs.readFileSync(path.join(root, 'dist/tw-fade.css'), 'utf8')
@@ -397,6 +398,35 @@ async function readRow(page, y) {
   }, [screenshot.toString('base64'), y])
 }
 
+async function checkPrecompiledFrames(page, sourceCss) {
+  const { stylesheet } = await compileArtifacts({ version:1, profiles:{ default:{}, rail:{ axis:'x' } } })
+  await page.setContent(`<!doctype html><style>${stylesheet}</style><style>
+    @layer reset, theme, base, components, utilities;
+    @layer reset { .fade-blur-scroll { height:80px } }
+    @layer utilities { .fade-blur-scroll { height:120px } }
+    .fade-blur-frame{width:240px}
+  </style><div class="fade-blur-frame" dir="ltr"><div class="fade-blur-scroll fade-blur-rail">
+    <div id="list" class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-y fade-y fade-always md:fade-none">
+      <div style="height:480px"></div>
+    </div></div>
+  </div></div>`)
+  await page.addStyleTag({ content:sourceCss })
+  const list = page.locator('#list > .fade-blur-scroll')
+  check(await list.evaluate((el) => el.clientHeight) === 120, 'generated defaults preserve the app layer order')
+  const opacity = await list.evaluate((el) => getComputedStyle(el).getPropertyValue('--tw-fade-opacity-b'))
+  check(opacity === '0', 'responsive opacity overrides the precompiled base mode at desktop width', opacity)
+  const result = await page.locator('#list').evaluate((frame) => {
+    const trailing = getComputedStyle(frame, '::after')
+    const bottomStrip = trailing.content !== 'none' && trailing.bottom === '0px' &&
+      parseFloat(trailing.width) === frame.clientWidth && parseFloat(trailing.height) < frame.clientHeight
+    frame.firstElementChild.classList.remove('fade-blur-y')
+    const removed = ['::before', '::after'].every((pseudo) => getComputedStyle(frame, pseudo).content === 'none')
+    return { bottomStrip, removed }
+  })
+  check(result.bottomStrip, 'a vertical list inside a horizontal rail keeps its bottom blur band')
+  check(result.removed, 'removing the list profile clears both nested bands')
+}
+
 async function checkTwoLayerScrollbar(page) {
   const profile = compileBlur({ strength:6, progressive:true, selector:'.fade-blur-scroll.fade-blur-y' })
   for (const dir of ['ltr', 'rtl']) for (const surface of ['', '<div class="fade-blur-surface"></div>']) {
@@ -773,6 +803,7 @@ try {
   await checkStaticFallback(page)
   await checkFrameIsolation(page, css, 'standalone')
   await checkFrameIsolation(page, sourceCss, 'source')
+  await checkPrecompiledFrames(page, sourceCss)
   await checkTwoLayerScrollbar(page)
   await checkTwoLayerScrollbarOnBlurredEdge(page)
   await checkGeneratedFadeEdge(page)

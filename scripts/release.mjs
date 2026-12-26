@@ -25,7 +25,9 @@ Options:
   --publish          Publish to npm after the dry run passes.
   --yes              Required with --publish.
   --dist-tag <tag>   npm dist-tag to publish under. Default: latest.
-  --otp <code>       Pass an npm one-time password.
+  --otp <code>       Pass a one-time password to the final publish only.
+                     Use node scripts/release.mjs directly with this option.
+                     npm run can print arguments before the script starts.
   --no-bump          Keep the current package version.
   -h, --help         Show this help text.
 `
@@ -71,16 +73,21 @@ function nextVersion(currentVersion, bump) {
   fail(`unknown bump "${bump}"`)
 }
 
-function run(command, args, { capture = false } = {}) {
-  const result = spawnSync(command, args, {
+function run(command, args, { capture = false, otp } = {}) {
+  const stdio = capture ? ['ignore', 'pipe', 'pipe'] : 'inherit'
+  const result = spawnSync(command, otp ? [...args, `--otp=${otp}`] : args, {
     cwd: root,
     encoding: 'utf8',
-    stdio: capture ? ['ignore', 'pipe', 'pipe'] : 'inherit',
+    stdio: otp ? ['inherit', 'pipe', 'pipe'] : stdio,
   })
 
+  if (otp) {
+    for (const stream of ['stdout', 'stderr']) {
+      if (result[stream]) process[stream].write(result[stream].replaceAll(otp, '[redacted]'))
+    }
+  }
   if (result.status !== 0) {
-    const stderr = result.stderr?.trim()
-    if (stderr) console.error(stderr)
+    if (capture && !otp && result.stderr) console.error(result.stderr.trim())
     throw new Error(`${command} ${args.join(' ')} failed`)
   }
 
@@ -127,6 +134,7 @@ function parseArgs(argv) {
       continue
     }
 
+    if (arg.startsWith('--otp=')) fail('Pass the code as a separate value after --otp')
     if (arg === '--otp') {
       options.otp = argv[index + 1]
       index += 1
@@ -166,13 +174,6 @@ function updateReleaseFiles(version) {
   writeJson(lockfilePath, prepared.lockfile)
   fs.writeFileSync(readmePath, prepared.readme)
   fs.writeFileSync(changelogPath, prepared.changelog)
-}
-
-function npmPublishArgs({ distTag, dryRun, otp }) {
-  const args = ['publish', '--tag', distTag]
-  if (dryRun) args.push('--dry-run')
-  if (otp) args.push(`--otp=${otp}`)
-  return args
 }
 
 function assertCanPublish(packageName) {
@@ -235,11 +236,12 @@ run(npmBin, ['run', 'build:demo'])
 run(npmBin, ['run', 'verify'])
 
 console.log(`Running npm publish dry run for ${pkg.name}@${targetVersion}`)
-run(npmBin, npmPublishArgs({ distTag: options.distTag, dryRun: true, otp: options.otp }))
+const publishArgs = ['publish', '--tag', options.distTag]
+run(npmBin, [...publishArgs, '--dry-run'])
 
 if (options.publish) {
   console.log(`Publishing ${pkg.name}@${targetVersion} to npm with dist-tag "${options.distTag}"`)
-  run(npmBin, npmPublishArgs({ distTag: options.distTag, dryRun: false, otp: options.otp }))
+  run(npmBin, publishArgs, { otp: options.otp })
 } else {
   console.log('')
   console.log('Dry run complete. To publish for real:')

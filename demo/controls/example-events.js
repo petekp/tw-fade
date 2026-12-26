@@ -62,6 +62,11 @@ function setEffects(next) {
     progressiveSwitch.checked = effectState.progressive;
     progressiveSwitch.disabled = !isProgressiveAvailable;
   }
+  const showLayers = isProgressiveAvailable && effectState.progressive;
+  for (const layer of advancedBlurLayers) {
+    if (showLayers) fadeFrame.append(layer);
+    else layer.remove();
+  }
   applyExampleEffect(effect);
   setFadeControls();
   if (exampleControls) setFloatingPaletteVisible(floatingSurfacePalette.dataset.visible === "true");

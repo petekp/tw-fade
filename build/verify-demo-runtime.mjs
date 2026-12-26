@@ -554,9 +554,25 @@ async function checkAdvancedEffects(page, label) {
     assert(await controls.locator('input[value="blur"]').isChecked(), `${label}: changing strength preserves the selected effect`)
   }
   const progressiveSwitch = page.locator('[data-blur-progressive-switch]')
+  const activeFilters = () => specimen.evaluate((element) => {
+    const frame = element.parentElement
+    const layers = frame.querySelectorAll(':scope > .fade-blur-layer')
+    const filters = [getComputedStyle(frame, '::after').backdropFilter]
+    for (const layer of layers) {
+      const style = getComputedStyle(layer)
+      if (style.display !== 'none') filters.push(style.backdropFilter)
+    }
+    return filters.filter((filter) => filter !== 'none')
+  })
+  const standard = await activeFilters()
+  assert(standard.length === 1, `${label}: four-edge standard blur has one filter`, standard)
   await progressiveSwitch.check()
-  assert((await specimen.evaluate((element) => element.parentElement.dataset.blurConfig)).startsWith('progressive-') && await page.locator('[data-example-effects] input[value="progressive"]').isChecked(), `${label}: the progressive switch applies progressive blur and updates the palette`)
+  const progressive = await activeFilters()
+  assert(progressive.length === 5, `${label}: four-edge progressive blur has five filters`, progressive)
+  assert(await page.locator('[data-example-effects] input[value="progressive"]').isChecked(), `${label}: the progressive switch updates the palette`)
   await progressiveSwitch.uncheck()
+  const restored = await activeFilters()
+  assert(restored.length === 1 && restored[0] === standard[0], `${label}: turning off progressive restores standard blur`, restored)
   assert(await page.locator('[data-example-effects] input[value="blur"]').isChecked(), `${label}: the palette effect follows the advanced effect`)
   await controls.getByText('Fade', { exact: true }).click()
 }

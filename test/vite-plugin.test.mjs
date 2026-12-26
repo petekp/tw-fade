@@ -91,6 +91,7 @@ test("tw-fade/vite serves dev stylesheet, injects link tag, reloads on config ed
   const injected = plugin.transformIndexHtml.handler("<!doctype html><html><head></head><body></body></html>");
   assert.equal(injected.length, 1);
   assert.equal(injected[0].tag, "link");
+  assert.equal(injected[0].injectTo, "head-prepend");
   assert.match(injected[0].attrs.href, /^\/app\/tw-fade\/blur-[a-f0-9]{16}\.css$/);
 
   assert.throws(
@@ -149,7 +150,9 @@ test("tw-fade/vite serves dev stylesheet, injects link tag, reloads on config ed
   const emitted = [];
   plugin.generateBundle.call({ emitFile: (entry) => emitted.push(entry) });
   assert.ok(emitted.some((entry) => /^tw-fade\/blur-[a-f0-9]{16}\.css$/.test(entry.fileName)));
-  assert.ok(emitted.some((entry) => entry.fileName === "tw-fade/manifest.json"));
+  const manifest = emitted.find((entry) => entry.fileName === "tw-fade/manifest.json");
+  assert.ok(manifest);
+  assert.equal(JSON.parse(manifest.source).base, config.base);
   assert.equal(emitted.some((entry) => /\.(png|svg)$/.test(entry.fileName)), false);
 
   httpServer.emit("close");

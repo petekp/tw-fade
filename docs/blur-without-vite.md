@@ -60,7 +60,7 @@ For Nuxt, append `{ rel: 'stylesheet', href: '/tw-fade/blur.css' }` to `app.head
 <link rel="stylesheet" href="%sveltekit.assets%/tw-fade/blur.css">
 ```
 
-The output includes the base fade utilities. Do not import `tw-fade/blur.css` separately. Serve the files over same-origin HTTP(S).
+The output includes the base fade utilities. Load it before your app's Tailwind stylesheet so responsive utilities can override the defaults. Do not import `tw-fade/blur.css` separately. Serve the files over same-origin HTTP(S).
 
 ## Wrap the scroller
 
@@ -84,4 +84,4 @@ Add `fade-y` on the scroller to combine opacity and blur. For horizontal profile
 - For static output, pass the directory that contains the HTML and maps to the site root. For example, run `npx tw-fade check --dist public --json` for `public/index.html` with `public/tw-fade/blur.css`.
 - For server-rendered pages, run `npx tw-fade check --dist public/tw-fade --json` with the actual generation directory. Use `static/tw-fade` for a default SvelteKit app. Use this asset check and test the deployed URL in a browser when a server adds a path prefix absent from the build directory.
 
-Check that `ok` is true and `classes` matches the generated profiles. A report with `checkedHtml: 0` covers assets only. Verify the actual link, frames and scroll behavior [in the running app](../AGENTS.md#verify-the-app).
+Keep the manifest beside the stylesheet. The checker compares the CSS bytes with the hash in the manifest. Run it before any step that rewrites the CSS. Check that `ok` is true and `classes` matches the generated profiles. A report with `checkedHtml: 0` covers assets only. Verify the actual link, frames and scroll behavior [in the running app](../AGENTS.md#verify-the-app).

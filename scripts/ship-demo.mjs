@@ -27,7 +27,8 @@ function readOption(name, fallback) {
 const siteDir = path.resolve(
   readOption('site', process.env.TW_FADE_SITE_DIR ?? path.join(rootDir, '..', 'pete-2025')),
 )
-const publicTarget = path.join(siteDir, 'public', 'tw-fade')
+const demoPath = 'public/tw-fade'
+const publicTarget = path.join(siteDir, demoPath)
 const skipBuild = hasFlag('no-build')
 const skipPush = hasFlag('no-push')
 
@@ -61,20 +62,24 @@ if (skipBuild) {
   execFileSync('npm', ['run', 'build:demo'], { cwd: rootDir, stdio: 'inherit' })
 }
 
-log('Exporting static demo…')
-const outDir = path.join(rootDir, '.tmp', 'demo-static')
-const { targetDir, files } = await exportDemoStatic({ outDir, basePath: defaultDemoBasePath })
-
-log(`Syncing ${files.length} files → ${path.relative(rootDir, publicTarget) || publicTarget}`)
-await fs.rm(publicTarget, { recursive: true, force: true })
-for (const source of files) {
-  const destination = path.join(publicTarget, path.relative(targetDir, source))
-  await fs.mkdir(path.dirname(destination), { recursive: true })
-  await fs.copyFile(source, destination)
+const dirty = git(siteDir, ['status', '--porcelain', '--untracked-files=all', '--ignored', '--', demoPath])
+if (dirty) {
+  throw new Error(`Local changes in ${publicTarget}. Preserve them before syncing.\n${dirty}`)
 }
-
-git(siteDir, ['add', 'public/tw-fade'])
-const pending = git(siteDir, ['status', '--porcelain', 'public/tw-fade'])
+log(`Syncing the demo to ${publicTarget}`)
+const { files } = await exportDemoStatic({
+  outDir: path.join(siteDir, 'public'),
+  basePath: defaultDemoBasePath,
+  replaceExisting: true,
+})
+const tracked = git(siteDir, ['ls-files', '-z', '--', demoPath]).split('\0').filter(Boolean)
+const exported = new Set(files.map((file) => path.basename(file)))
+for (const file of tracked) {
+  const name = path.relative(demoPath, file)
+  if (!exported.has(name)) await fs.unlink(path.join(siteDir, file))
+}
+git(siteDir, ['add', '--', demoPath])
+const pending = git(siteDir, ['status', '--porcelain', '--', demoPath])
 if (!pending) {
   log('Demo already up to date in the site repo — nothing to deploy. ✓')
   process.exit(0)
@@ -82,7 +87,7 @@ if (!pending) {
 
 const sourceRev = git(rootDir, ['rev-parse', '--short', 'HEAD'])
 const branch = git(siteDir, ['rev-parse', '--abbrev-ref', 'HEAD'])
-git(siteDir, ['commit', '-m', `Sync tw-fade demo (${sourceRev})`])
+git(siteDir, ['commit', '--only', '-m', `Sync tw-fade demo (${sourceRev})`, '--', demoPath])
 log(`Committed demo sync to ${branch} in the site repo.`)
 
 if (skipPush) {

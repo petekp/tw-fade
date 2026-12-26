@@ -22,6 +22,7 @@ export default function twFade(options) {
       throw new Error("tw-fade configuration is too large");
     return compileArtifacts(
       input !== null ? JSON.parse(input) : (options ?? defaultConfig()),
+      { base },
     );
   }
   return {
@@ -127,7 +128,7 @@ export default function twFade(options) {
               href: base + "tw-fade/" + artifacts.cssFileName,
               "data-tw-fade-css": "",
             },
-            injectTo: "head",
+            injectTo: "head-prepend",
           },
         ];
       },

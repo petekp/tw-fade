@@ -73,7 +73,10 @@ test("check reports the built Vite profiles and requires the injected stylesheet
   const assets = path.join(cwd, "dist/tw-fade");
   await fs.mkdir(assets, { recursive: true });
   await fs.writeFile(path.join(cwd, "vite.config.mjs"), "import twFade from 'tw-fade/vite'; export default { plugins: [twFade({version:1,profiles:{rail:{axis:'x'}}})] };");
-  const { files, cssFileName } = await compileArtifacts({ version: 1, profiles: { rail: { axis: "x" } } });
+  const { files, cssFileName } = await compileArtifacts(
+    { version: 1, profiles: { rail: { axis: "x" } } },
+    { base: "/app/" },
+  );
   for (const [name, data] of files) await fs.writeFile(path.join(assets, name), data);
   const check = (...args) => execute(process.execPath, [cli, "check", "--json", ...args], { cwd });
   const beforeBuild = JSON.parse((await check()).stdout);
@@ -94,6 +97,8 @@ test("check reports the built Vite profiles and requires the injected stylesheet
 
   for (const html of [
     link + link,
+    link.replace("/app/", "/wrong/"),
+    link.replace("/app/", "/"),
     link.replace("data-tw-fade-css", ""),
     link.replace(/href="[^"]+"/, 'href=""'),
     link.replace(cssFileName, "manifest.json"),
@@ -110,6 +115,38 @@ test("check reports the built Vite profiles and requires the injected stylesheet
       return true;
     });
   }
+  await fs.writeFile(entry, link + rail);
+  const legacy = JSON.parse(files.get("manifest.json"));
+  delete legacy.base;
+  await fs.writeFile(path.join(assets, "manifest.json"), JSON.stringify(legacy));
+  const legacyBuild = JSON.parse((await checkBuild()).stdout);
+  assert.equal(legacyBuild.ok, true);
+  assert.match(legacyBuild.warnings.join(" "), /base/i);
+  await fs.appendFile(path.join(assets, cssFileName), "body {}");
+  await assert.rejects(checkBuild, (error) =>
+    JSON.parse(error.stdout).errors.some((message) => message.includes(cssFileName)),
+  );
+});
+
+test("check rejects changed standalone CSS and cannot verify a page from local settings alone", async (t) => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-integrity-"));
+  t.after(() => fs.rm(cwd, { recursive: true, force: true }));
+  const run = (...args) => execute(process.execPath, [cli, ...args], { cwd });
+  await fs.writeFile(path.join(cwd, "tw-fade.config.json"), JSON.stringify({ version: 1, profiles: { default: {} } }));
+  await run("generate");
+  const assets = path.join(cwd, "public/tw-fade");
+  await fs.writeFile(path.join(cwd, "public/index.html"), '<link rel="stylesheet" href="/tw-fade/blur.css">');
+  const rejects = (dir, pattern) => assert.rejects(
+    run("check", "--dist", dir, "--json"),
+    (error) => JSON.parse(error.stdout).errors.some((message) => pattern.test(message)),
+  );
+  await fs.writeFile(path.join(assets, "blur.css"), "");
+  await rejects("public", /blur\.css/);
+  await rejects("public/tw-fade", /blur\.css/);
+  await fs.writeFile(path.join(assets, "blur.css"), "h1{color:red}");
+  await rejects("public", /blur\.css/);
+  await fs.unlink(path.join(assets, "tw-fade-manifest.json"));
+  await rejects("public", /manifest/i);
 });
 
 test("check resolves standalone profiles relative to the stylesheets each page loads", async (t) => {

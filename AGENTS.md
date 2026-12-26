@@ -41,7 +41,7 @@ Use precompiled blur for React, Vue, Svelte and other live children, including s
 | Other Vite client HTML apps, including custom scripts and workspaces | [Add `twFade()` to the existing plugins](./docs/blur.md#use-your-existing-vite-config-directly). Skip `init`. |
 | Next.js, Astro, SvelteKit, Nuxt, plain HTML or other builds | [Run `tw-fade generate` before dev and build](./docs/blur-without-vite.md). Link the generated stylesheet once. |
 
-The generated CSS includes the named opacity utilities. Keep the Tailwind source import for variants or arbitrary values. Do not import `tw-fade/blur.css` on this path.
+The generated CSS includes the named opacity utilities. Keep the Tailwind source import for variants or arbitrary values. When using both, load the generated stylesheet first and include all utility names in the Tailwind scan, even the base classes. Do not import `tw-fade/blur.css` on this path.
 
 [Configure profiles](./docs/blur.md#configure-strength-and-progressive-blur) for horizontal, progressive or custom-strength blur. The default is vertical standard blur at 3px. Use either `tw-fade.config.json` or inline plugin options. Use one profile per scroller. Only `default` maps to `fade-blur-y` or `fade-blur-x`. A profile named `rail` maps to `fade-blur-rail`. Check names against the [schema](./tw-fade.config.schema.json).
 
@@ -63,7 +63,7 @@ Wrap the existing scroller. This Tailwind example uses the default profile and a
 
 Use [renderFadeBlur](./docs/blur-html-strings.md) in a Node build or server template for individual edges, multiple blur axes or custom band sizes. Pass one trusted native scroll element as `scrollerHtml`. Never stringify live component children or interpolate untrusted HTML.
 
-Put effects in `className` on the generated frame. Load the base CSS, `tw-fade/blur.css` and the returned CSS. Render the matching returned HTML. If the requested blur geometry needs this API but the app has live children, explain the limitation before changing the effect.
+Put effects in `className` on the generated frame. Load `tw-fade/css`, `tw-fade/blur.css` and the returned CSS. If using the Tailwind source import instead of `tw-fade/css`, include every effect class in scanned source, even the default `fade-blur-y`. Render the matching returned HTML. If the requested blur geometry needs this API but the app has live children, explain the limitation before changing the effect.
 
 ## Verify the app
 
@@ -76,7 +76,7 @@ Run the app's normal build where applicable. Check the output for the path you u
 | Standalone precompiled | [Check the site root or asset directory](./docs/blur-without-vite.md#verify-the-output). An asset-only check cannot inspect a page. |
 | `renderFadeBlur` | Check the server output for the generated frame and its matching CSS rule. Verify both base stylesheets load. |
 
-Only precompiled blur uses `tw-fade check`. Require a successful exit, `ok: true`, empty `errors` and `missingAssets`, and the intended profile classes. Compare `checkedHtml` with the expected output. Check the emitted manifest for the requested axis, strength and progressive settings. The CLI cannot inspect client-rendered frames.
+Only precompiled blur uses `tw-fade check`. Require a successful exit, `ok: true`, empty `errors` and `missingAssets`, and the intended profile classes. Check `warnings` for older manifests that omit the Vite base. Compare `checkedHtml` with the expected output. Check the emitted manifest for the requested axis, strength and progressive settings. The CLI cannot inspect client-rendered frames.
 
 Serve the app over HTTP(S). In a browser, check each requested container after rendering.
 

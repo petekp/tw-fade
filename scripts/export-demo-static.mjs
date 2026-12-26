@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import path from 'node:path'
-import { exportDemoStatic, defaultDemoBasePath } from '../build/demo-static.mjs'
+import { exportDemoStatic, defaultDemoBasePath, rootDir } from '../build/demo-static.mjs'
 
 function readOption(name, fallback) {
   const flag = `--${name}`
@@ -15,7 +15,8 @@ function readOption(name, fallback) {
 
 const outDir = path.resolve(readOption('out', '.tmp/demo-static'))
 const basePath = readOption('base-path', defaultDemoBasePath)
-const result = await exportDemoStatic({ outDir, basePath })
+const replaceExisting = outDir === path.join(rootDir, '.tmp', 'demo-static') && basePath === defaultDemoBasePath
+const result = await exportDemoStatic({ outDir, basePath, replaceExisting })
 
 console.log(`Exported demo static assets to ${result.targetDir}`)
 console.log(`Base path: ${result.basePath || '/'}`)

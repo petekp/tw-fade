@@ -31,7 +31,9 @@ Give the scroller a height and the rounded frame an opaque surface.
 
 Insert `html` into your page. Add `css` to a stylesheet loaded by that page. The generator returns `{ html, css }`; it does not write files or start a server.
 
-Load `tw-fade/css` and `tw-fade/blur.css`, then the returned CSS. Tailwind users can load `tw-fade` and `tw-fade/blur.css` instead. Keep the generator import in your build or server code. It requires Node.js 20.19 or later.
+Load `tw-fade/css` and `tw-fade/blur.css`, then the returned CSS. Keep the generator import in your build or server code. It requires Node.js 20.19 or later.
+
+If you replace `tw-fade/css` with the Tailwind source import `tw-fade`, make sure Tailwind scans every effect class. The generator adds the default `fade-blur-y` at runtime, so scanning the template alone can miss it. Pass `className: 'fade-blur-y'` explicitly in a scanned file, or include the class with `@source inline("fade-blur-y");` in Tailwind versions that support it.
 
 Put effect classes in `className`. The generator rejects fade classes on the input scroller. Use `attributes: { dir: 'rtl' }` or `attributes: { dir: 'ltr' }` for horizontal frames. Keep `fade-blur-scroll` for the precompiled integration.
 
@@ -59,7 +61,7 @@ When combining opacity fading with blur on an opaque frame, you can add `fade-bl
 
 Change strength, size, corners, or progression by generating new output. Existing size, clear-zone, corner, and blur-strength utility classes are rejected on generated frames. Responsive and state variants of effect classes are also rejected. Use your own layout CSS for responsive container dimensions.
 
-Effect selectors and activation modes remain independent: `fade-y`, `fade-blur-y`, individual edge classes, and their `always`, `auto`, and `none` modes. `fade-travel-*` scales onset distance from its default of about `32px` (`fade-travel-sm` = `2rem`) or ~`4px` on four-edge frames without changing band width. Browsers without scroll-driven animations or `backdrop-filter` (plus anchor positioning on multi-axis frames) degrade cleanly to opacity fades or unblurred scrolling. Fade-only containers can still use the original CSS classes directly without generation.
+Effect selectors and activation modes remain independent: `fade-y`, `fade-blur-y`, individual edge classes, and their `always`, `auto`, and `none` modes. `fade-travel-*` changes how far you scroll before the band fully opens. The default is `fade-travel-sm` on both single-axis and four-edge frames, normally `2rem`. Browsers without scroll-driven animations or `backdrop-filter` (plus anchor positioning on multi-axis frames) degrade cleanly to opacity fades or unblurred scrolling. Fade-only containers can still use the original CSS classes directly without generation.
 
 Decorate the frame using `className`. The caller owns its background. Put borders and shadows on a wrapper around the frame, not on the frame; see [Browser rendering limits](./blur.md#browser-rendering-limits). Keep frame `padding` off `.tw-fade-generated` on single-axis frames so padding-box edge bands align to the scrollport. The generator sets zero-specificity `min-inline-size: 0` on `.tw-fade-generated` so `1fr` CSS Grid and Flex parents can shrink horizontal scrollers cleanly, and adds no background, padding or visible rim; inside CSS Grid, still use explicit `minmax(0, 1fr)` columns or widths rather than implicit `auto` tracks. Keep frame decorations outside the scrolling element's clip.
 
@@ -73,7 +75,7 @@ Call the generator separately for each instance on a page. Pass a unique `key` p
 
 ## Verify the result
 
-Build or render the page. Check that the returned frame surrounds the original scroll element and that its generated class matches the returned CSS. Check the [scroll behavior in the browser](../AGENTS.md#verify-the-app). This generator returns no precompiled manifest for `tw-fade check`.
+Build or render the page. Check that the returned frame surrounds the original scroll element and that its generated class matches the returned CSS. Check the [scroll behavior in the browser](../AGENTS.md#verify-the-app). A blur filter can have a fully transparent mask. With overflowing content and automatic blur, verify the mask reveals the blur at the edge with more content and clears it at the end. This generator returns no precompiled manifest for `tw-fade check`.
 
 ## Content Security Policy
 
