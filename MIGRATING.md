@@ -4,7 +4,7 @@ Use the [0.14.0 migration](#migrating-to-0140) for the new fade and blur look. U
 
 ## Migrating to 0.14.0
 
-1. If you named a precompiled profile `mask`, rename it in the settings and update its class on each scroller. The build fails until you do. The name `fade-blur-mask` now belongs to the [frame mask](./BLUR-SETUP.md#add-the-wrapper).
+1. If you named a precompiled profile `mask`, rename it in the settings and update its class on each scroller. The build fails until you do. The name `fade-blur-mask` now belongs to the [frame mask](./docs/blur.md#add-the-wrapper).
 2. Rebuild any precompiled blur stylesheet and any `renderFadeBlur` output. Vite projects do this in their normal build. For standalone generation, run `tw-fade generate` again. Update the package and the generated CSS together.
 3. If your CI runs `tw-fade check`, run it on the built site with `--dist` and fix what it reports. It now finds more mistakes.
 4. Scroll each faded or blurred container and check its edges, especially lists that can only scroll a few pixels. Their fade and blur are now much fainter.
@@ -18,7 +18,7 @@ If you preferred the previous look, these settings bring back something close to
 
 ## Migrating to 0.13.0
 
-If you named a precompiled profile `surface`, rename it in the settings and update its class on each scroller. For example, `panel` generates `fade-blur-panel`. Rebuild the CSS. The name `fade-blur-surface` now belongs to the [glass surface](./BLUR-SETUP.md#rounded-frames-and-glass).
+If you named a precompiled profile `surface`, rename it in the settings and update its class on each scroller. For example, `panel` generates `fade-blur-panel`. Rebuild the CSS. The name `fade-blur-surface` now belongs to the [glass surface](./docs/blur.md#rounded-frames-and-glass).
 
 ## Migrating to 0.12.0
 
@@ -26,17 +26,17 @@ If you named a precompiled profile `surface`, rename it in the settings and upda
 
 `check` also finds named profile classes such as `fade-blur-rail`. A page that uses only a named profile now fails `check` when it does not load the precompiled blur stylesheet.
 
-No other change needs action. To stop the blur bands from darkening rounded corners, follow the rounded-frame guidance in the [blur setup](./BLUR-SETUP.md#add-the-wrapper): an opaque frame background, `will-change: filter` on the frame, and borders and shadows on a wrapper.
+No other change needs action. To stop the blur bands from darkening rounded corners, follow the rounded-frame guidance in the [blur setup](./docs/blur.md#add-the-wrapper): an opaque frame background, `will-change: filter` on the frame, and borders and shadows on a wrapper.
 
 ## Adopting generated blur
 
 Generated blur is an opt-in replacement for the stylesheet-only blur renderer. Updating the package alone does not change existing blur containers. Opacity-only containers need no migration.
 
-1. Choose the [precompiled plain-HTML setup](./BLUR-SETUP.md) for shared settings, or the [build/server generator](./BLUR.md) for per-instance settings, individual edges, or custom band sizes.
-2. For precompiled blur, choose the [Vite integration](./BLUR-SETUP.md) or [standalone generation](./docs/blur-manual.md). Serve the output over same-origin HTTP(S).
-3. Keep `fade-blur-frame` on the outer div. Set `dir="ltr"` or `dir="rtl"` on that frame for horizontal blur. Put `fade-blur-scroll`, one profile class and any opacity selector on the inner scroller. Keep `transform`, `will-change`, `filter`, and `backdrop-filter` off the scroller. Replace old strength classes with [profile settings](./BLUR-SETUP.md#configure-strength-and-progressive-blur). For progressive profiles, remove the layer spans for two layers or keep four sibling spans after the scroller for five layers.
+1. Choose the [precompiled plain-HTML setup](./docs/blur.md) for shared settings, or the [build/server generator](./docs/blur-html-strings.md) for per-instance settings, individual edges, or custom band sizes.
+2. For precompiled blur, choose the [Vite integration](./docs/blur.md) or [standalone generation](./docs/blur-without-vite.md). Serve the output over same-origin HTTP(S).
+3. Keep `fade-blur-frame` on the outer div. Set `dir="ltr"` or `dir="rtl"` on that frame for horizontal blur. Put `fade-blur-scroll`, one profile class and any opacity selector on the inner scroller. Keep `transform`, `will-change`, `filter`, and `backdrop-filter` off the scroller. Replace old strength classes with [profile settings](./docs/blur.md#configure-strength-and-progressive-blur). For progressive profiles, remove the layer spans for two layers or keep four sibling spans after the scroller for five layers.
 4. Put backgrounds, `fade-travel-*`, and `--fade-blur-corner-radius` on the outer frame without frame padding, and put borders and shadows on a wrapper around it. Keep scrolling dimensions and ordinary interactive children on the inner scroller. The build/server generator configures rounding through `cornerRadius` instead.
-5. Verify your scroll endpoints, direction, native controls and supported display densities. Review the [browser rendering limits](./BLUR.md#browser-rendering-limits) for transparent-background softening and high-contrast rounded corner rims.
+5. Verify your scroll endpoints, direction, native controls and supported display densities. Review the [browser rendering limits](./docs/blur.md#browser-rendering-limits) for transparent-background softening and high-contrast rounded corner rims.
 
 The precompiled setup supports one axis per scroller. Both the Vite integration and the standalone command (`tw-fade generate --config`) support 1 to 4 named profiles in one stylesheet (single-profile CLI flags also remain available). Use the per-instance generator for single-edge selectors or mixed edges. Generated blur does not adopt the stylesheet-only strength presets, clear zones or responsive effect variants.
 

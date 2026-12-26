@@ -9,10 +9,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LINK_CHECKED_DOCS = [
   "README.md",
   "AGENTS.md",
-  "BLUR.md",
-  "BLUR-SETUP.md",
   "MIGRATING.md",
-  "docs/blur-manual.md",
+  "docs/blur.md",
+  "docs/blur-without-vite.md",
+  "docs/blur-html-strings.md",
   "docs/utilities.md",
   "docs/stylesheet-blur.md",
   "demo/README.md",

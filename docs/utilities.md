@@ -1,6 +1,6 @@
 # Fade utility reference
 
-Use this reference for opacity and [stylesheet-only blur](./stylesheet-blur.md). For [precompiled blur](../BLUR-SETUP.md#configure-strength-and-progressive-blur), configure blur strength and progression in the profile. Size and clear utilities on the scrolling child affect only opacity. See [wrapper placement and modes](../BLUR-SETUP.md#add-the-wrapper) for travel and activation. For [`renderFadeBlur`](../BLUR.md#settings), use the generator options for geometry.
+Use this reference for opacity and [stylesheet-only blur](./stylesheet-blur.md). For [precompiled blur](./blur.md#configure-strength-and-progressive-blur), configure blur strength and progression in the profile. Size and clear utilities on the scrolling child affect only opacity. See [wrapper placement and modes](./blur.md#add-the-wrapper) for travel and activation. For [`renderFadeBlur`](./blur-html-strings.md#settings), use the generator options for geometry.
 
 ## Size
 

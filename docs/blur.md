@@ -1,11 +1,16 @@
-# Blur setup
+# Blur
 
-Precompiled blur keeps your existing HTML or framework children. The browser draws the blur with CSS. Choose one integration.
+Start here to add edge blur to an app. The browser draws the blur with CSS, and your existing HTML or framework children stay as they are. How you generate the stylesheet depends on your app.
 
-- For a Vite client HTML app, use [automatic setup](#automatic-setup-for-vite) or [add the plugin directly](#use-your-existing-vite-config-directly). Both require Node.js 20.19 or newer, Vite 5 through 8, `spa` or `mpa`, and a same-origin absolute base such as `/` or `/app/`.
-- For static sites and server frameworks, [generate and link the CSS](./docs/blur-manual.md).
+| Your app | Guide |
+| --- | --- |
+| Vite client HTML app | This page: [automatic setup](#automatic-setup-for-vite) or [the plugin](#use-your-existing-vite-config-directly) |
+| Next.js, Astro, SvelteKit, Nuxt, plain HTML or another build | [Blur without Vite](./blur-without-vite.md) to generate the stylesheet, then this page for the wrapper and settings |
+| Builds trusted HTML strings in Node.js, with optional individual edges and custom band sizes | [Blur for HTML strings](./blur-html-strings.md) |
 
-Both integrations include the prebuilt opacity utilities. Keep `@import "tw-fade";` for Tailwind variants or arbitrary values. Only the [per-instance HTML generator](./BLUR.md) needs a separate `tw-fade/blur.css` import.
+The Vite paths require Node.js 20.19 or newer, Vite 5 through 8, `spa` or `mpa`, and a same-origin absolute base such as `/` or `/app/`.
+
+With or without Vite, the generated stylesheet includes the prebuilt opacity utilities. Keep `@import "tw-fade";` for Tailwind variants or arbitrary values. Only [blur for HTML strings](./blur-html-strings.md) needs a separate `tw-fade/blur.css` import.
 
 ## Automatic setup for Vite
 
@@ -28,7 +33,7 @@ To undo, preview with `npx tw-fade init --undo --dry-run`, then apply with `npx 
 
 ## Use your existing Vite config directly
 
-[Install tw-fade](./AGENTS.md#find-the-scroll-container) and add `twFade()` to the existing plugin list. Keep the app's other options and plugins. Skip `init` on this path.
+[Install tw-fade](../AGENTS.md#find-the-scroll-container) and add `twFade()` to the existing plugin list. Keep the app's other options and plugins. Skip `init` on this path.
 
 ```js
 import { defineConfig } from 'vite';
@@ -87,7 +92,7 @@ The frame owns the background, `--fade-blur-corner-radius` and `fade-travel-*`. 
 
 The scroller must be the frame's first element child, after any glass surface. Keep the frame and scroller free of padding and borders. Put spacing on the content and decoration on an outer wrapper. Keep `transform`, `will-change`, `filter` and `backdrop-filter` off the scroller. Reserve both elements' `::before` and `::after` for the blur bands.
 
-Add `fade-y` beside `fade-blur-y` for both effects (combined fade + blur staggers the blur band `1.5×` deeper than opacity and adds a `1.2σ` outer opacity dead zone). For opaque frames where you want zero outer-edge blur leakage, add `fade-blur-mask` to `.fade-blur-frame` and put `fade-y` on the frame itself (Blur-then-Fade). Toggle blur with literal `fade-blur-always` or `fade-blur-none` on the scroller, optionally scoped to the matching axis with `-x` or `-y`. Remove the mode to resume automatic blur. Precompiled blur does not read per-edge or responsive mode classes. See [scrollbars](./docs/utilities.md#scrollbars) for `fade-scrollbar-safe-*`.
+Add `fade-y` beside `fade-blur-y` for both effects (combined fade + blur staggers the blur band `1.5×` deeper than opacity and adds a `1.2σ` outer opacity dead zone). For opaque frames where you want zero outer-edge blur leakage, add `fade-blur-mask` to `.fade-blur-frame` and put `fade-y` on the frame itself (Blur-then-Fade). Toggle blur with literal `fade-blur-always` or `fade-blur-none` on the scroller, optionally scoped to the matching axis with `-x` or `-y`. Remove the mode to resume automatic blur. Precompiled blur does not read per-edge or responsive mode classes. See [scrollbars](./utilities.md#scrollbars) for `fade-scrollbar-safe-*`.
 
 ### Horizontal lists
 
@@ -157,9 +162,9 @@ Use one profile class on the scrolling child alongside `fade-blur-scroll`:
 | `"default"` | `"x"` | `fade-blur-x` |
 | Any other valid name (`<name>`) | `"x"` or `"y"` | `fade-blur-<name>` (e.g. `fade-blur-reading`, `fade-blur-rail`) |
 
-The [schema](./tw-fade.config.schema.json) lists name restrictions and reserved words. The default profile exists only when you omit configuration or include `"default"` in `profiles`.
+The [schema](../tw-fade.config.schema.json) lists name restrictions and reserved words. The default profile exists only when you omit configuration or include `"default"` in `profiles`.
 
-Each profile uses one axis and covers both ends. `axis` defaults to `"y"`. `strength` accepts finite nonnegative numbers in nominal CSS pixels. Zero disables blur. Each band covers up to `min(20%, 4.5rem)` along that axis, clamped to `min(50%, band + 2σ)`. Adjust onset with `fade-travel-*` on the frame; scroll onset follows a staggered smoothstep curve with `--tw-fade-onset` defaulting to `1`. For individual edges or different band sizes in trusted HTML strings, see [renderFadeBlur](./BLUR.md).
+Each profile uses one axis and covers both ends. `axis` defaults to `"y"`. `strength` accepts finite nonnegative numbers in nominal CSS pixels. Zero disables blur. Each band covers up to `min(20%, 4.5rem)` along that axis, clamped to `min(50%, band + 2σ)`. Adjust onset with `fade-travel-*` on the frame; scroll onset follows a staggered smoothstep curve with `--tw-fade-onset` defaulting to `1`. For individual edges or different band sizes in trusted HTML strings, see [renderFadeBlur](./blur-html-strings.md).
 
 Standard blur needs only the frame and scroller. Set `progressive: true` for a minimax MTF-optimal progressive Gaussian cascade normalized to an exact `1.00×` cumulative peak: two zero-DOM dual-masked layers on the frame with the same markup (including `fade-y` on transparent scrollers and rounded glass frames). For five layers, add exactly four empty `<span class="fade-blur-layer" aria-hidden="true"></span>` siblings after the scroller inside the frame.
 
@@ -171,12 +176,22 @@ Run `npx tw-fade preset` to export the settings file or verified installer defau
 
 After a Vite build, run `npx tw-fade check --dist dist --json`. Substitute your output directory for `dist`. Require `ok: true`, the expected `classes`, and a `checkedHtml` count that covers every entry. Check that each entry loads one tagged stylesheet matching `tw-fade/manifest.json`.
 
-Without `--dist`, the CLI can detect a plugin import but cannot read inline options. Neither check runs client code. [Verify the rendered app](./AGENTS.md#verify-the-app) for interactive components and browser fallbacks.
+Without `--dist`, the CLI can detect a plugin import but cannot read inline options. Neither check runs client code. [Verify the rendered app](../AGENTS.md#verify-the-app) for interactive components and browser fallbacks.
 
 ## Other build systems and hosting
 
-Use the [standalone generator](./docs/blur-manual.md) to prepare files for any static build or server template. A generated ownership manifest protects local edits on subsequent runs.
+Use the [standalone generator](./blur-without-vite.md) to prepare files for any static build or server template. A generated ownership manifest protects local edits on subsequent runs.
 
 Serve the generated CSS over HTTP(S) allowed by your policy. A strict `default-src 'none'; style-src 'self'` policy can load the generated resources. The plugin adds no browser script and never changes your policy. Your app's own styles and scripts must also comply. Direct `file://` access is unsupported.
 
-See [browser rendering limits](./BLUR.md#browser-rendering-limits) for engine behavior and caveats across Chromium, Firefox, and Safari.
+## Browser rendering limits
+
+Chromium, Firefox, and Safari 26+ all render blur through GPU-composited `backdrop-filter` overlays aligned to each scrolling edge (band-sized padding-box strips on single-axis frames; anchor-positioned overlays on multi-axis frames), eliminating inline SVG filter banks and PNG mask assets while keeping composited children (`will-change: transform`, `translateZ(0)`, video, canvas) blurred smoothly.
+
+Because `backdrop-filter` samples the rendered surface behind the frame:
+- Transparent frame backgrounds soften inside blurred edge bands alongside the scrolling content.
+- Bright-on-dark opaque rounded cards can show a subtle `0.10` corner rim where `backdrop-filter` samples across the outer border radius. Progressive blur stacks several overlays, so the rim is stronger there. A page much brighter than the frame shows a stronger glow. Frosted-glass frames cannot avoid it, because they cannot use `will-change: filter`.
+- Ancestors with `opacity < 1`, filters, masks, or `transform` animations can isolate `backdrop-filter` sampling. A filter on the frame itself has the same effect. On a transparent or translucent frame, that leaves content sharp under a blurred halo. Give the frame an opaque `background-color` as well, then add `will-change: filter`: the bands blur only the frame and its content, and the page outside the rounded corner no longer reaches them. This keeps the corners clean in Chromium, Firefox and Safari, in standard and 5-layer progressive blur. 2-layer progressive blur was checked in Chromium only. Firefox ignores a filter that changes nothing, such as `filter: brightness(1)`, so use `will-change` instead. The bands also read everything the frame paints, so a `border`, `outline` or `box-shadow` on the frame can tint the corners: put borders and shadows on a wrapper whose border radius is the corner radius plus the border width. The frame looks the same, but the browser gives it its own compositing layer, and a `backdrop-filter` inside the frame can no longer read past it. A `backdrop-filter` on the frame itself, such as frosted glass, isolates sampling the same way. Precompiled frames can carry the glass on a `.fade-blur-surface` first child instead; see the [wrapper examples](#add-the-wrapper). Frames from `renderFadeBlur` already use `contain: layout`, which creates a stacking context and contains positioned descendants, so `will-change: filter` adds neither.
+- Overlay scrollbars sit under the blur bands, so they blur at the edges, just as the opacity fade fades them. To keep a scrollbar clear, use `fade-scrollbar-safe-*`. It pins a classic scrollbar and insets the bands beside it. Setting `scrollbar-width` or `scrollbar-color` on the scroller cancels the pin.
+
+Browsers without the required scroll-driven animations or `backdrop-filter` support (plus CSS anchor positioning on multi-axis frames, and Safari < 26 or older Firefox releases) fall back cleanly to opacity fading or unmodified scrolling. Blur remains active where supported, and the library adds no canvas background of its own.

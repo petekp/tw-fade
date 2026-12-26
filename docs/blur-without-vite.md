@@ -1,6 +1,6 @@
-# Precompiled blur for static sites and server frameworks
+# Blur without Vite
 
-Use `tw-fade generate` when your app serves HTML or renders components outside a Vite client HTML build. For a Vite client app, use [the plugin](../BLUR-SETUP.md) instead. Both paths produce the CSS for the same wrapper.
+Use `tw-fade generate` when your app serves HTML or renders components outside a Vite client HTML build. For a Vite client app, use [the plugin](./blur.md) instead. Both paths produce the CSS for the same wrapper.
 
 ## Generate the files
 
@@ -22,7 +22,7 @@ npx tw-fade generate --out public/tw-fade
 
 For custom settings, use one of these approaches.
 
-- Create [`tw-fade.config.json`](../BLUR-SETUP.md#configure-strength-and-progressive-blur) in the working directory. The same command picks it up. Use `--config ./path/to/settings.json` for a different file.
+- Create [`tw-fade.config.json`](./blur.md#configure-strength-and-progressive-blur) in the working directory. The same command picks it up. Use `--config ./path/to/settings.json` for a different file.
 - Without a settings file, use single-profile flags. For example, `npx tw-fade generate --axis x --strength 6 --progressive --out public/tw-fade` creates `fade-blur-x`. The CLI rejects single-profile flags alongside a config file.
 
 Run generation before the app's dev and build commands so a clean install includes the CSS. Keep existing script steps. For example, in an npm Next.js app with the default scripts, use the local binary in `package.json`.
@@ -77,7 +77,7 @@ The output includes the base fade utilities. Do not import `tw-fade/blur.css` se
 .content { padding: 1rem; }
 ```
 
-Add `fade-y` on the scroller to combine opacity and blur. For horizontal profiles, put `dir="ltr"` or `dir="rtl"` on the frame. See the [horizontal, rounded and glass examples](../BLUR-SETUP.md#add-the-wrapper) for layout constraints. Keep `fade-blur-scroll` when temporarily removing the profile class to disable blur.
+Add `fade-y` on the scroller to combine opacity and blur. For horizontal profiles, put `dir="ltr"` or `dir="rtl"` on the frame. See the [horizontal, rounded and glass examples](./blur.md#add-the-wrapper) for layout constraints. Keep `fade-blur-scroll` when temporarily removing the profile class to disable blur.
 
 ## Verify the output
 

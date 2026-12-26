@@ -54,7 +54,7 @@ Use --config or single-profile flags. With neither, generate reads tw-fade.confi
 Load blur.css once per document. Use fade-blur-frame on the outer div and
 fade-blur-scroll plus one profile class on its scrolling child.
 Set dir="ltr" or dir="rtl" on horizontal frames.
-Docs: docs/blur-manual.md`);
+Docs: docs/blur-without-vite.md`);
     return;
   }
 

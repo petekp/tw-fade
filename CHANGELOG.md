@@ -18,6 +18,10 @@ Notable changes since 0.7.0 are documented here. The format follows
 
 **Migration:** None.
 
+### Changed
+
+- The blur docs have clearer names. Start with [docs/blur.md](./docs/blur.md), which links to the guides for apps without Vite and for HTML strings.
+
 ## [0.14.0] - 2026-12-25
 
 **Migration:** Rebuild generated blur CSS. If you have a blur profile called `mask`, rename it first. If your CI runs `tw-fade check`, run it with `--dist` and fix what it reports. Existing classes and markup otherwise keep working. Check your edges and glass corners. [Migrating to 0.14.0](./MIGRATING.md#migrating-to-0140) has the steps and the settings that bring back a look close to 0.13.0.
@@ -26,7 +30,7 @@ After updating, fades and blur start more gently as you scroll. Lists that can o
 
 ### Added
 
-- `.fade-blur-mask` fades a `.fade-blur-frame` with an opaque background after the blur is drawn, so no blurred color is left at the outer edge. This optional class fades the frame's own background too. Put it on the frame with the `fade-*` class. In precompiled blur, keep the blur class on the scroller. The profile name `mask` is now reserved for it. See the [blur setup](./BLUR-SETUP.md#add-the-wrapper).
+- `.fade-blur-mask` fades a `.fade-blur-frame` with an opaque background after the blur is drawn, so no blurred color is left at the outer edge. This optional class fades the frame's own background too. Put it on the frame with the `fade-*` class. In precompiled blur, keep the blur class on the scroller. The profile name `mask` is now reserved for it. See the [blur setup](./docs/blur.md#add-the-wrapper).
 
 ### Changed
 
@@ -53,7 +57,7 @@ After updating, fades and blur start more gently as you scroll. Lists that can o
 
 ### Added
 
-- `.fade-blur-surface` is an optional first child of `.fade-blur-frame` that paints the frame's surface, such as frosted glass, under the scroller and the blur bands. A `backdrop-filter` on the frame itself stopped the bands from blurring; on the surface, glass cards keep their edge blur. On such frames the bands fade out near the rounded corners, so the page outside them does not show through as a haze. See the [blur setup](./BLUR-SETUP.md#add-the-wrapper).
+- `.fade-blur-surface` is an optional first child of `.fade-blur-frame` that paints the frame's surface, such as frosted glass, under the scroller and the blur bands. A `backdrop-filter` on the frame itself stopped the bands from blurring; on the surface, glass cards keep their edge blur. On such frames the bands fade out near the rounded corners, so the page outside them does not show through as a haze. See the [blur setup](./docs/blur.md#add-the-wrapper).
 
 ### Changed
 
@@ -66,7 +70,7 @@ After updating, fades and blur start more gently as you scroll. Lists that can o
 ### Changed
 
 - `tw-fade check` fails a horizontal blur frame (`fade-blur-x` or a named profile with `axis: "x"`) whose `.fade-blur-frame` has no explicit `dir="ltr"` or `dir="rtl"`. It also finds blur classes by class name, including named profile classes, so a page that uses only a named profile now needs the precompiled stylesheet link too.
-- Blur setup docs and agent templates give rounded frames an opaque background with `will-change: filter` and move borders and shadows to a wrapper around the frame. This stops the blur bands from darkening the corners in Chromium, Firefox and Safari. See [rendering limits](./BLUR.md#browser-rendering-limits).
+- Blur setup docs and agent templates give rounded frames an opaque background with `will-change: filter` and move borders and shadows to a wrapper around the frame. This stops the blur bands from darkening the corners in Chromium, Firefox and Safari. See [rendering limits](./docs/blur.md#browser-rendering-limits).
 
 ### Fixed
 
@@ -88,7 +92,7 @@ After updating, fades and blur start more gently as you scroll. Lists that can o
 
 ### Changed
 
-- Unified Chromium, Firefox, and Safari 26+ generated blur onto hardware-composited `backdrop-filter` overlays (band-sized edge strips on single-axis frames, automatic zero-DOM 2-layer progressive upgrade on 2-div precompiled frames or 5-layer progressive blur when 4 `.fade-blur-layer` spans are present), eliminating inline SVG filter banks, PNG mask assets, discrete precompiled onset steps, and Safari/Firefox composited-descendant and CPU SVG bottlenecks. Sets zero-specificity `min-inline-size: 0` on blur frames so Grid and Flex layouts constrain horizontal scrollers cleanly. Transparent frame backgrounds soften in blurred edge bands and bright-on-dark rounded cards can show a subtle `0.10` corner rim; see [rendering limits](./BLUR.md#browser-rendering-limits).
+- Unified Chromium, Firefox, and Safari 26+ generated blur onto hardware-composited `backdrop-filter` overlays (band-sized edge strips on single-axis frames, automatic zero-DOM 2-layer progressive upgrade on 2-div precompiled frames or 5-layer progressive blur when 4 `.fade-blur-layer` spans are present), eliminating inline SVG filter banks, PNG mask assets, discrete precompiled onset steps, and Safari/Firefox composited-descendant and CPU SVG bottlenecks. Sets zero-specificity `min-inline-size: 0` on blur frames so Grid and Flex layouts constrain horizontal scrollers cleanly. Transparent frame backgrounds soften in blurred edge bands and bright-on-dark rounded cards can show a subtle `0.10` corner rim; see [rendering limits](./docs/blur.md#browser-rendering-limits).
 - Precompiled scrollers match literal unprefixed `fade-blur-always` and `fade-blur-none` mode classes on the scrolling child, animate onset smoothly via band-scoped scroll timelines, and inherit `fade-travel-*` from `.fade-blur-frame`.
 - The demo site uses deterministic generated blur keys and shared Fade, Blur, and Both controls.
 

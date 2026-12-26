@@ -21,8 +21,8 @@ Opacity fades use a single class. Current (`0.11.0+`) blur uses a plain div wrap
 | If you want | Path | Setup |
 | :--- | :--- | :--- |
 | **Opacity fade only** | CSS utility on scroller | `@import "tw-fade";` or `tw-fade/css` |
-| **Blur (or fade + blur) with real DOM/framework children** | Precompiled blur (`0.11.0+`) | [BLUR-SETUP.md](./BLUR-SETUP.md) (`tw-fade init` / `tw-fade/vite`) or [blur-manual.md](./docs/blur-manual.md) (`tw-fade generate`) |
-| **Per-instance dynamic SSR HTML blur** | `renderFadeBlur` (`0.11.0+`) | [BLUR.md](./BLUR.md) (`tw-fade/blur`, HTML strings only) |
+| **Blur (or fade + blur) with real DOM/framework children** | Precompiled blur (`0.11.0+`) | [Blur guide](./docs/blur.md) (`tw-fade init` / `tw-fade/vite`) or [Blur without Vite](./docs/blur-without-vite.md) (`tw-fade generate`) |
+| **Per-instance dynamic SSR HTML blur** | `renderFadeBlur` (`0.11.0+`) | [Blur for HTML strings](./docs/blur-html-strings.md) (`tw-fade/blur`) |
 | **Legacy `0.10.0` CSS-only blur** | Stylesheet-only renderer | [stylesheet-blur.md](./docs/stylesheet-blur.md) |
 
 ## Install
@@ -77,7 +77,7 @@ The following examples use opacity only. Put these classes on the element that a
 
 ## Direction Utilities
 
-The blur column applies to [`renderFadeBlur`](./BLUR.md) and [stylesheet-only blur](./docs/stylesheet-blur.md). Precompiled blur uses [one profile class](./BLUR-SETUP.md#configure-strength-and-progressive-blur) on the scroller instead. Individual edges and combined blur axes require a different renderer.
+The blur column applies to [`renderFadeBlur`](./docs/blur-html-strings.md) and [stylesheet-only blur](./docs/stylesheet-blur.md). Precompiled blur uses [one profile class](./docs/blur.md#configure-strength-and-progressive-blur) on the scroller instead. Individual edges and combined blur axes require a different renderer.
 
 | Opacity selector | Frame blur selector | Edges |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ Opacity can inherit `dir` from an ancestor. For horizontal precompiled blur, set
 
 ### Blur setup
 
-For live children use [precompiled blur with Vite](./BLUR-SETUP.md) or [standalone generation](./docs/blur-manual.md). Both include the base opacity CSS (a C² polynomial ramp with symmetric DPR-exact ordered dithering, per-edge mask activation, and smoothstep scroll onset). With the default vertical profile, put `fade-blur-scroll fade-blur-y` on the scrolling child. Include `fade-y` to add opacity, or add `fade-blur-mask` on an opaque frame with `fade-y` on the frame for Blur-then-Fade. Progressive blur uses a minimax MTF-optimal Gaussian cascade at an exact `1.00×` cumulative peak across both two-layer zero-DOM dual masks and five-layer spans.
+For live children use [precompiled blur with Vite](./docs/blur.md) or [standalone generation](./docs/blur-without-vite.md). Both include the base opacity CSS (a C² polynomial ramp with symmetric DPR-exact ordered dithering, per-edge mask activation, and smoothstep scroll onset). With the default vertical profile, put `fade-blur-scroll fade-blur-y` on the scrolling child. Include `fade-y` to add opacity, or add `fade-blur-mask` on an opaque frame with `fade-y` on the frame for Blur-then-Fade. Progressive blur uses a minimax MTF-optimal Gaussian cascade at an exact `1.00×` cumulative peak across both two-layer zero-DOM dual masks and five-layer spans.
 
 ```html
 <div class="fade-blur-frame">
@@ -113,11 +113,11 @@ For live children use [precompiled blur with Vite](./BLUR-SETUP.md) or [standalo
 </div>
 ```
 
-Horizontal profiles require an explicit `dir="ltr"` or `dir="rtl"` on the frame. A named profile such as `rail` uses `fade-blur-rail`. [Configure blur strength and progression](./BLUR-SETUP.md#configure-strength-and-progressive-blur) at build time.
+Horizontal profiles require an explicit `dir="ltr"` or `dir="rtl"` on the frame. A named profile such as `rail` uses `fade-blur-rail`. [Configure blur strength and progression](./docs/blur.md#configure-strength-and-progressive-blur) at build time.
 
-Give a rounded blur frame an opaque `background-color` and `will-change: filter`, and put any border or shadow on a wrapper around it. Without these, the blur bands can darken the corners. For a frosted-glass card, put the glass on a `.fade-blur-surface` child instead of the frame. See the [rendering limits](./BLUR.md#browser-rendering-limits) and the [blur setup](./BLUR-SETUP.md#add-the-wrapper).
+Give a rounded blur frame an opaque `background-color` and `will-change: filter`, and put any border or shadow on a wrapper around it. Without these, the blur bands can darken the corners. For a frosted-glass card, put the glass on a `.fade-blur-surface` child instead of the frame. See the [rendering limits](./docs/blur.md#browser-rendering-limits) and the [blur setup](./docs/blur.md#add-the-wrapper).
 
-Use the [per-instance SSR generator](./BLUR.md) when building trusted HTML strings on the server with custom per-frame `size`, individual edges, or `cornerRadius`.
+Use the [per-instance SSR generator](./docs/blur-html-strings.md) when building trusted HTML strings on the server with custom per-frame `size`, individual edges, or `cornerRadius`.
 
 For existing stylesheet-only blur, see the [legacy frame API](./docs/stylesheet-blur.md).
 
@@ -185,7 +185,7 @@ The package build generates the prebuilt file from an explicit safelist. It excl
 
 ## How It Works
 
-The following describes the base opacity and stylesheet-only blur utilities. See [precompiled blur](./BLUR-SETUP.md) for the profile and wrapper rules.
+The following describes the base opacity and stylesheet-only blur utilities. See [precompiled blur](./docs/blur.md) for the profile and wrapper rules.
 
 Each effect host uses one shared four-slot animation list for raw scroll progress. Unselected edges have empty slots. Its opacity and blur amounts resolve independently from that progress, their selections, and their activation settings. For a selected edge, `auto` uses scroll progress, `always` uses the full amount, and `none` uses zero. Plain fades use `scroll(self y)` and `scroll(self inline)`. Frames use named timelines from their first child other than a glass surface, isolated by `timeline-scope`. The `:dir()` selector routes horizontal start and end.
 
@@ -239,7 +239,7 @@ The three author properties are `--tw-fade-onset`, `--tw-fade-scrollbar-width`, 
 
 ## Browser Support
 
-This section describes the stylesheet-only effects. Generated blur uses the requirements and [rendering limits](./BLUR.md#browser-rendering-limits) in its setup guide.
+This section describes the stylesheet-only effects. Generated blur uses the requirements and [rendering limits](./docs/blur.md#browser-rendering-limits) in its setup guide.
 
 Opacity requires CSS masking. Its animated path also uses scroll-driven animations, registered numeric custom properties, and `:dir()` routing. Without scroll timelines, static opacity fallback remains available, including when property registration is unavailable. Activation still applies: selected automatic or forced edges show a static fade, and disabled edges stay clear.
 

@@ -1,6 +1,6 @@
 # Stylesheet-only blur (`0.10.0` API)
 
-The following setup is the CSS-only `backdrop-filter` overlay API introduced in `0.10.0`. For new `0.11.0+` projects, start with [AGENTS.md](../AGENTS.md) or the [precompiled setup](../BLUR-SETUP.md), which renders hardware-composited band-sized `backdrop-filter` overlays without manual progressive span boilerplate across Chromium, Firefox, and Safari 26+.
+The following setup is the CSS-only `backdrop-filter` overlay API introduced in `0.10.0`. For new `0.11.0+` projects, start with [AGENTS.md](../AGENTS.md) or the [precompiled setup](./blur.md), which renders hardware-composited band-sized `backdrop-filter` overlays without manual progressive span boilerplate across Chromium, Firefox, and Safari 26+.
 
 Put `fade-blur-frame`, effect selectors, and configuration on the outer frame. Its first child must be the scrolling element. Size that child for your layout and give it `overflow: auto`.
 
