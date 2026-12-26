@@ -142,9 +142,11 @@ function initEasedCurveGraphic() {
     });
   };
 
+  const handleLine = document.querySelector(".eased-handle-line");
   curve.style.strokeDashoffset = "0px";
   observeGraphicActivity(curve.closest("svg") ?? curve, (active) => {
     isActive = active;
+    if (handleLine) handleLine.style.animationPlayState = active ? "" : "paused";
     lastDriftFrame = 0;
     if (active) {
       lastCurveFrame = 0;
@@ -162,7 +164,6 @@ function initEasedCurveGraphic() {
 
   mountEasedCurveTuner(curve, config, markCurveGeometryDirty);
 
-  const handleLine = document.querySelector(".eased-handle-line");
   const curves = Array.from(
     document.querySelectorAll(".eased-curve-base, .eased-curve-active"),
   );

@@ -197,6 +197,10 @@ wide-gamut OKLCH, which the color slider also mixes between. */
     }
 }
 
+:root:has(.color-slider[data-adjusting], .color-slider input:active) {
+    --demo-color-duration: 0s;
+}
+
 html[data-surface] {
     --demo-wave-fallback: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22128%22%20height%3D%221629%22%20viewBox%3D%220%200%20128%201629%22%3E%3Cpath%20d%3D%22M64%200C75.781%2022.625%2087.489%2045.25%2095.82%2067.875C104.15%2090.5%20109%20113.125%20109%20135.75C109%20158.375%20104.15%20181%2095.82%20203.625C87.489%20226.25%2075.781%20248.875%2064%20271.5C52.219%20294.125%2040.511%20316.75%2032.18%20339.375C23.85%20362%2019%20384.625%2019%20407.25C19%20429.875%2023.85%20452.5%2032.18%20475.125C40.511%20497.75%2052.219%20520.375%2064%20543C75.781%20565.625%2087.489%20588.25%2095.82%20610.875C104.15%20633.5%20109%20656.125%20109%20678.75C109%20701.375%20104.15%20724%2095.82%20746.625C87.489%20769.25%2075.781%20791.875%2064%20814.5C52.219%20837.125%2040.511%20859.75%2032.18%20882.375C23.85%20905%2019%20927.625%2019%20950.25C19%20972.875%2023.85%20995.5%2032.18%201018.125C40.511%201040.75%2052.219%201063.375%2064%201086C75.781%201108.625%2087.489%201131.25%2095.82%201153.875C104.15%201176.5%20109%201199.125%20109%201221.75C109%201244.375%20104.15%201267%2095.82%201289.625C87.489%201312.25%2075.781%201334.875%2064%201357.5C52.219%201380.125%2040.511%201402.75%2032.18%201425.375C23.85%201448%2019%201470.625%2019%201493.25C19%201515.875%2023.85%201538.5%2032.18%201561.125C40.511%201583.75%2052.219%201606.375%2064%201629%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%220.075%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20shape-rendering%3D%22geometricPrecision%22%2F%3E%3C%2Fsvg%3E");
     --demo-container-shadow:
@@ -218,7 +222,7 @@ html[data-surface] {
     --demo-wave-fill: rgb(255 255 255);
 
     background-color: var(--demo-page-bg);
-    transition: background-color 180ms ease;
+    transition: background-color var(--demo-color-duration, 180ms) ease;
 }
 
 html[data-surface] body {
@@ -227,8 +231,8 @@ html[data-surface] body {
     background-color: var(--demo-page-bg);
     color: var(--demo-text-primary);
     transition:
-        background-color 180ms ease,
-        color 180ms ease;
+        background-color var(--demo-color-duration, 180ms) ease,
+        color var(--demo-color-duration, 180ms) ease;
 }
 
 html[data-surface] body::before {
@@ -618,7 +622,7 @@ h3 {
     color: color-mix(in oklab, var(--demo-text-primary) 68%, transparent);
     text-decoration: none;
     transition:
-        color 160ms ease;
+        color var(--demo-color-duration, 160ms) ease;
 }
 
 .creator-note-link:hover {
@@ -755,7 +759,7 @@ h3 {
     box-shadow: var(--demo-container-shadow);
     isolation: isolate;
     transition:
-        background-color 180ms ease,
+        background-color var(--demo-color-duration, 180ms) ease,
         box-shadow 180ms ease;
 }
 
@@ -794,7 +798,7 @@ h3 {
           Linear, not ease-out: ease-out front-loads the change so the visible
           warm tint vanishes early and the rest is an imperceptible near-white
           tail (reads as "too fast"). Linear dims evenly across the duration. */
-    transition: color 1500ms linear;
+    transition: color var(--demo-color-duration, 1500ms) linear;
 }
 
 .install-label.is-flashing {
@@ -804,7 +808,7 @@ h3 {
     color: var(--demo-accent-text);
     /* Snap the illumination on quickly; the slow fade-back lives on the
           base rule above (CSS uses each state's own transition timing). */
-    transition: color 120ms ease-out;
+    transition: color var(--demo-color-duration, 120ms) ease-out;
 }
 
 .install-label {
@@ -828,8 +832,8 @@ h3 {
     cursor: default;
     transition:
         transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
-        color 160ms ease,
-        background-color 160ms ease;
+        color var(--demo-color-duration, 160ms) ease,
+        background-color var(--demo-color-duration, 160ms) ease;
 }
 
 .install-copy-icon-stack {
@@ -1041,8 +1045,8 @@ h3 {
     text-decoration: none;
     touch-action: manipulation;
     transition:
-        color 160ms ease,
-        background-color 160ms ease;
+        color var(--demo-color-duration, 160ms) ease,
+        background-color var(--demo-color-duration, 160ms) ease;
 }
 
 .social-icon-link:hover {
@@ -1066,24 +1070,24 @@ h3 {
     border-color: var(--demo-border) !important;
     background-color: var(--demo-panel-bg) !important;
     transition:
-        background-color 180ms ease,
-        border-color 180ms ease;
+        background-color var(--demo-color-duration, 180ms) ease,
+        border-color var(--demo-color-duration, 180ms) ease;
 }
 
 .surface-panel-strong {
     border-color: var(--demo-border-strong) !important;
     background-color: var(--demo-panel-strong) !important;
     transition:
-        background-color 180ms ease,
-        border-color 180ms ease;
+        background-color var(--demo-color-duration, 180ms) ease,
+        border-color var(--demo-color-duration, 180ms) ease;
 }
 
 .surface-panel-soft {
     border-color: var(--demo-border) !important;
     background-color: var(--demo-panel-soft) !important;
     transition:
-        background-color 180ms ease,
-        border-color 180ms ease;
+        background-color var(--demo-color-duration, 180ms) ease,
+        border-color var(--demo-color-duration, 180ms) ease;
 }
 
 :is(
@@ -1181,7 +1185,7 @@ h3 {
     );
     box-shadow: var(--demo-container-shadow);
     transition:
-        background-color 180ms ease,
+        background-color var(--demo-color-duration, 180ms) ease,
         box-shadow 180ms ease;
 }
 
@@ -1312,7 +1316,7 @@ h3 {
     white-space: nowrap;
     transform: scale(var(--lex-word-scale));
     transform-origin: left center;
-    transition: color 200ms ease;
+    transition: color var(--demo-color-duration, 200ms) ease;
     will-change: transform;
 }
 
@@ -1327,7 +1331,7 @@ h3 {
     opacity: 0.34;
     transition:
         opacity 200ms ease,
-        color 200ms ease;
+        color var(--demo-color-duration, 200ms) ease;
 }
 
 .lexicon-index {
@@ -1340,7 +1344,7 @@ h3 {
     font-size: 0.8125rem;
     line-height: 1.35;
     letter-spacing: 0.06em;
-    transition: color 200ms ease;
+    transition: color var(--demo-color-duration, 200ms) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1387,7 +1391,7 @@ h3 {
 .advanced-card .option-demo-panel {
     background-color: var(--demo-card-surface);
     will-change: filter;
-    transition: background-color 180ms ease;
+    transition: background-color var(--demo-color-duration, 180ms) ease;
 }
 
 /* Messages thread — the fade-y companion to the lexicon. It starts pinned to
@@ -1613,7 +1617,7 @@ h3 {
     border-radius: 0.375rem;
     color: var(--demo-text-subtle);
     cursor: pointer;
-    transition: color 160ms ease;
+    transition: color var(--demo-color-duration, 160ms) ease;
 }
 
 .technique-switch label:has(:checked) {
@@ -1708,7 +1712,7 @@ h3 {
     transform: translateZ(0) scale(var(--swatch-scale));
     transition:
         opacity 160ms ease,
-        border-color 160ms ease,
+        border-color var(--demo-color-duration, 160ms) ease,
         box-shadow 160ms ease;
 }
 
@@ -2533,7 +2537,7 @@ h3 {
 
 .api-label {
     color: var(--demo-accent-text);
-    transition: color 180ms ease;
+    transition: color var(--demo-color-duration, 180ms) ease;
 }
 
 .thin-scroll {
@@ -2576,9 +2580,9 @@ h3 {
     outline: none;
     transition:
         transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
-        border-color 160ms ease,
-        background-color 160ms ease,
-        color 160ms ease;
+        border-color var(--demo-color-duration, 160ms) ease,
+        background-color var(--demo-color-duration, 160ms) ease,
+        color var(--demo-color-duration, 160ms) ease;
 }
 .ui-button:active {
     transform: scale(0.98);
@@ -2622,9 +2626,9 @@ h3 {
     transform: translateZ(0) scale(var(--rail-card-scale));
     transition:
         box-shadow 160ms ease,
-        border-color 160ms ease,
-        background-color 180ms ease,
-        color 180ms ease;
+        border-color var(--demo-color-duration, 160ms) ease,
+        background-color var(--demo-color-duration, 180ms) ease,
+        color var(--demo-color-duration, 180ms) ease;
     will-change: transform;
 }
 
@@ -2673,7 +2677,7 @@ h3 {
 
 .rail-letter-base,
 .rail-letter-accent {
-    transition: color 180ms ease;
+    transition: color var(--demo-color-duration, 180ms) ease;
     will-change: opacity;
 }
 
@@ -2871,7 +2875,7 @@ h3 {
     background: color-mix(in oklab, var(--demo-border-strong) 80%, transparent);
     cursor: inherit;
     outline: none;
-    transition: background-color 160ms ease;
+    transition: background-color var(--demo-color-duration, 160ms) ease;
 }
 
 .option-switch::before {
@@ -3126,8 +3130,8 @@ label.option-control {
     text-align: center;
     cursor: pointer;
     transition:
-        color 160ms ease,
-        background-color 160ms ease;
+        color var(--demo-color-duration, 160ms) ease,
+        background-color var(--demo-color-duration, 160ms) ease;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -3246,7 +3250,7 @@ label.option-control {
     background-color: var(--feature-card-bg);
     box-shadow: var(--demo-container-shadow);
     transition:
-        background-color 180ms ease,
+        background-color var(--demo-color-duration, 180ms) ease,
         box-shadow 180ms ease;
 }
 
@@ -3259,7 +3263,7 @@ label.option-control {
     margin-bottom: 1rem;
     overflow: visible;
     color: var(--demo-text-primary);
-    transition: color 180ms ease;
+    transition: color var(--demo-color-duration, 180ms) ease;
 }
 
 .feature-graphic svg {
@@ -3514,8 +3518,8 @@ class drawers up from below when composed / drops away when removed. */
 
 .ui-row {
     transition:
-        background-color 160ms ease,
-        color 160ms ease;
+        background-color var(--demo-color-duration, 160ms) ease,
+        color var(--demo-color-duration, 160ms) ease;
 }
 @media (hover: hover) and (pointer: fine) {
     .ui-row:hover {

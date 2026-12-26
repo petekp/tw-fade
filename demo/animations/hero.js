@@ -1,3 +1,13 @@
+const creatorNote = document.querySelector(".creator-note-tooltip-root");
+if (creatorNote) {
+  const shimmers = creatorNote.querySelectorAll(".shimmer");
+  observeGraphicActivity(creatorNote, (active) => {
+    for (const shimmer of shimmers) {
+      shimmer.style.animationPlayState = active ? "" : "paused";
+    }
+  });
+}
+
 function initHeroEntrance() {
   const hero = document.querySelector(".hero-title-stack[data-hero-entrance]");
   if (!hero) return;

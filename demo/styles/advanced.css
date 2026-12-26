@@ -94,7 +94,7 @@
 
 .api-label {
     color: var(--demo-accent-text);
-    transition: color 180ms ease;
+    transition: color var(--demo-color-duration, 180ms) ease;
 }
 
 .thin-scroll {
@@ -137,9 +137,9 @@
     outline: none;
     transition:
         transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
-        border-color 160ms ease,
-        background-color 160ms ease,
-        color 160ms ease;
+        border-color var(--demo-color-duration, 160ms) ease,
+        background-color var(--demo-color-duration, 160ms) ease,
+        color var(--demo-color-duration, 160ms) ease;
 }
 .ui-button:active {
     transform: scale(0.98);
@@ -183,9 +183,9 @@
     transform: translateZ(0) scale(var(--rail-card-scale));
     transition:
         box-shadow 160ms ease,
-        border-color 160ms ease,
-        background-color 180ms ease,
-        color 180ms ease;
+        border-color var(--demo-color-duration, 160ms) ease,
+        background-color var(--demo-color-duration, 180ms) ease,
+        color var(--demo-color-duration, 180ms) ease;
     will-change: transform;
 }
 

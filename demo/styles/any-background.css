@@ -95,7 +95,7 @@
     border-radius: 0.375rem;
     color: var(--demo-text-subtle);
     cursor: pointer;
-    transition: color 160ms ease;
+    transition: color var(--demo-color-duration, 160ms) ease;
 }
 
 .technique-switch label:has(:checked) {
@@ -190,7 +190,7 @@
     transform: translateZ(0) scale(var(--swatch-scale));
     transition:
         opacity 160ms ease,
-        border-color 160ms ease,
+        border-color var(--demo-color-duration, 160ms) ease,
         box-shadow 160ms ease;
 }
 

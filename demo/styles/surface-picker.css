@@ -49,7 +49,7 @@
     box-shadow: var(--demo-container-shadow);
     isolation: isolate;
     transition:
-        background-color 180ms ease,
+        background-color var(--demo-color-duration, 180ms) ease,
         box-shadow 180ms ease;
 }
 
@@ -88,7 +88,7 @@
           Linear, not ease-out: ease-out front-loads the change so the visible
           warm tint vanishes early and the rest is an imperceptible near-white
           tail (reads as "too fast"). Linear dims evenly across the duration. */
-    transition: color 1500ms linear;
+    transition: color var(--demo-color-duration, 1500ms) linear;
 }
 
 .install-label.is-flashing {
@@ -98,7 +98,7 @@
     color: var(--demo-accent-text);
     /* Snap the illumination on quickly; the slow fade-back lives on the
           base rule above (CSS uses each state's own transition timing). */
-    transition: color 120ms ease-out;
+    transition: color var(--demo-color-duration, 120ms) ease-out;
 }
 
 .install-label {
@@ -122,8 +122,8 @@
     cursor: default;
     transition:
         transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
-        color 160ms ease,
-        background-color 160ms ease;
+        color var(--demo-color-duration, 160ms) ease,
+        background-color var(--demo-color-duration, 160ms) ease;
 }
 
 .install-copy-icon-stack {
