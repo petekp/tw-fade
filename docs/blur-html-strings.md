@@ -1,12 +1,12 @@
-# Build/server blur
+# Blur for HTML strings
 
 Generate blur markup and CSS in Node.js during a build or server render. The browser applies the effect through CSS GPU-composited `backdrop-filter` overlays with no SVG `<filter>` graphs, PNG mask assets, or browser JavaScript required.
 
-For native children with a shared stylesheet, see the [precompiled plain-HTML setup](./BLUR-SETUP.md). The API below generates markup and per-instance CSS for each instance.
+Most apps should start with the [blur guide](./blur.md), which keeps your existing children and shares one stylesheet. The API below generates markup and per-instance CSS for each instance.
 
 This generator requires `tw-fade` version `0.11.0` or newer. Both ESM (`import { renderFadeBlur } from 'tw-fade/blur'`) and Node 20.19+ CommonJS (`require('tw-fade/blur')`) are supported. The existing opacity-only CSS interface is unchanged.
 
-> **HTML strings only:** `renderFadeBlur` wraps a trusted static HTML string (`scrollerHtml`). It cannot wrap live React, Vue, or Svelte component trees; for real component children, use the [precompiled setup](./BLUR-SETUP.md) or [standalone generator](./docs/blur-manual.md).
+> **HTML strings only:** `renderFadeBlur` wraps a trusted static HTML string (`scrollerHtml`). It cannot wrap live React, Vue, or Svelte component trees; for real component children, use the [precompiled setup](./blur.md) or [standalone generator](./blur-without-vite.md).
 
 ```js
 import { renderFadeBlur } from 'tw-fade/blur';
@@ -61,9 +61,9 @@ Change strength, size, corners, or progression by generating new output. Existin
 
 Effect selectors and activation modes remain independent: `fade-y`, `fade-blur-y`, individual edge classes, and their `always`, `auto`, and `none` modes. `fade-travel-*` scales onset distance from its default of about `32px` (`fade-travel-sm` = `2rem`) or ~`4px` on four-edge frames without changing band width. Browsers without scroll-driven animations or `backdrop-filter` (plus anchor positioning on multi-axis frames) degrade cleanly to opacity fades or unblurred scrolling. Fade-only containers can still use the original CSS classes directly without generation.
 
-Decorate the frame using `className`. The caller owns its background. Put borders and shadows on a wrapper around the frame, not on the frame; see [Browser rendering limits](#browser-rendering-limits). Keep frame `padding` off `.tw-fade-generated` on single-axis frames so padding-box edge bands align to the scrollport. The generator sets zero-specificity `min-inline-size: 0` on `.tw-fade-generated` so `1fr` CSS Grid and Flex parents can shrink horizontal scrollers cleanly, and adds no background, padding or visible rim; inside CSS Grid, still use explicit `minmax(0, 1fr)` columns or widths rather than implicit `auto` tracks. Keep frame decorations outside the scrolling element's clip.
+Decorate the frame using `className`. The caller owns its background. Put borders and shadows on a wrapper around the frame, not on the frame; see [Browser rendering limits](./blur.md#browser-rendering-limits). Keep frame `padding` off `.tw-fade-generated` on single-axis frames so padding-box edge bands align to the scrollport. The generator sets zero-specificity `min-inline-size: 0` on `.tw-fade-generated` so `1fr` CSS Grid and Flex parents can shrink horizontal scrollers cleanly, and adds no background, padding or visible rim; inside CSS Grid, still use explicit `minmax(0, 1fr)` columns or widths rather than implicit `auto` tracks. Keep frame decorations outside the scrolling element's clip.
 
-Across Chromium, Firefox, and Safari 26+, `renderFadeBlur` renders blur through hardware-composited `backdrop-filter` overlays (band-sized padding-box `::before`/`::after` strips for single-axis frames; anchor-positioned `.tw-fade-generated::after` plus four `.fade-blur-layer` spans for multi-axis / 5-layer progressive frames). Composited descendants (`will-change: transform`, `translateZ(0)`, animations, video, and canvas) stay blurred at frame rate. `fade-scrollbar-safe-*` shields classic scrollbars from opacity masks and backdrop blur gutters. Because `backdrop-filter` reads what sits behind the overlay, transparent frame backgrounds also soften within blurred edge bands, and bright-on-dark rounded cards can show a subtle `0.10` corner rim. An opaque frame background with `will-change: filter` removes the rim; see [Browser rendering limits](#browser-rendering-limits). For a focusable scroller, style the frame with a selector such as `.frame:has(> :focus-visible)` so its focus outline remains outside the clip.
+Across Chromium, Firefox, and Safari 26+, `renderFadeBlur` renders blur through hardware-composited `backdrop-filter` overlays (band-sized padding-box `::before`/`::after` strips for single-axis frames; anchor-positioned `.tw-fade-generated::after` plus four `.fade-blur-layer` spans for multi-axis / 5-layer progressive frames). Composited descendants (`will-change: transform`, `translateZ(0)`, animations, video, and canvas) stay blurred at frame rate. `fade-scrollbar-safe-*` shields classic scrollbars from opacity masks and backdrop blur gutters. Because `backdrop-filter` reads what sits behind the overlay, transparent frame backgrounds also soften within blurred edge bands, and bright-on-dark rounded cards can show a subtle `0.10` corner rim. An opaque frame background with `will-change: filter` removes the rim; see [Browser rendering limits](./blur.md#browser-rendering-limits). For a focusable scroller, style the frame with a selector such as `.frame:has(> :focus-visible)` so its focus outline remains outside the clip.
 
 For automatic text direction, including an ancestor with `dir="auto"`, pass `attributes: { dir: 'ltr' }` or `{ dir: 'rtl' }`. Safari can lay out nested automatic content right-to-left while selecting the left-to-right CSS rules. An explicit override applies to both the frame and scroller.
 
@@ -73,19 +73,7 @@ Call the generator separately for each instance on a page. Pass a unique `key` p
 
 ## Verify the result
 
-Build or render the page. Check that the returned frame surrounds the original scroll element and that its generated class matches the returned CSS. Check the [scroll behavior in the browser](./AGENTS.md#verify-the-app). This generator returns no precompiled manifest for `tw-fade check`.
-
-## Browser rendering limits
-
-Chromium, Firefox, and Safari 26+ all render blur through GPU-composited `backdrop-filter` overlays aligned to each scrolling edge (band-sized padding-box strips on single-axis frames; anchor-positioned overlays on multi-axis frames), eliminating inline SVG filter banks and PNG mask assets while keeping composited children (`will-change: transform`, `translateZ(0)`, video, canvas) blurred smoothly.
-
-Because `backdrop-filter` samples the rendered surface behind the frame:
-- Transparent frame backgrounds soften inside blurred edge bands alongside the scrolling content.
-- Bright-on-dark opaque rounded cards can show a subtle `0.10` corner rim where `backdrop-filter` samples across the outer border radius. Progressive blur stacks several overlays, so the rim is stronger there. A page much brighter than the frame shows a stronger glow. Frosted-glass frames cannot avoid it, because they cannot use `will-change: filter`.
-- Ancestors with `opacity < 1`, filters, masks, or `transform` animations can isolate `backdrop-filter` sampling. A filter on the frame itself has the same effect. On a transparent or translucent frame, that leaves content sharp under a blurred halo. Give the frame an opaque `background-color` as well, then add `will-change: filter`: the bands blur only the frame and its content, and the page outside the rounded corner no longer reaches them. This keeps the corners clean in Chromium, Firefox and Safari, in standard and 5-layer progressive blur. 2-layer progressive blur was checked in Chromium only. Firefox ignores a filter that changes nothing, such as `filter: brightness(1)`, so use `will-change` instead. The bands also read everything the frame paints, so a `border`, `outline` or `box-shadow` on the frame can tint the corners: put borders and shadows on a wrapper whose border radius is the corner radius plus the border width. The frame looks the same, but the browser gives it its own compositing layer, and a `backdrop-filter` inside the frame can no longer read past it. A `backdrop-filter` on the frame itself, such as frosted glass, isolates sampling the same way. Precompiled frames can carry the glass on a `.fade-blur-surface` first child instead; see the [blur setup](./BLUR-SETUP.md#add-the-wrapper). Generated frames already use `contain: layout`, which creates a stacking context and contains positioned descendants, so `will-change: filter` adds neither.
-- Overlay scrollbars sit under the blur bands, so they blur at the edges, just as the opacity fade fades them. To keep a scrollbar clear, use `fade-scrollbar-safe-*`. It pins a classic scrollbar and insets the bands beside it. Setting `scrollbar-width` or `scrollbar-color` on the scroller cancels the pin.
-
-Browsers without the required scroll-driven animations or `backdrop-filter` support (plus CSS anchor positioning on multi-axis frames, and Safari < 26 or older Firefox releases) fall back cleanly to opacity fading or unmodified scrolling. Blur remains active where supported, and the library adds no canvas background of its own.
+Build or render the page. Check that the returned frame surrounds the original scroll element and that its generated class matches the returned CSS. Check the [scroll behavior in the browser](../AGENTS.md#verify-the-app). This generator returns no precompiled manifest for `tw-fade check`.
 
 ## Content Security Policy
 

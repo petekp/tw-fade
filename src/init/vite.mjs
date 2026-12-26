@@ -29,7 +29,7 @@ export default function twFade(options) {
     async configResolved(config) {
       if (config.build.ssr || !["spa", "mpa"].includes(config.appType))
         throw new Error(
-          "tw-fade supports Vite client-side HTML apps only. For SSR frameworks (Next, Astro, SvelteKit, Nuxt), run `npx tw-fade generate --help` (docs/blur-manual.md) or use renderFadeBlur from `tw-fade/blur` (BLUR.md).",
+          "tw-fade supports Vite client-side HTML apps only. For SSR frameworks (Next, Astro, SvelteKit, Nuxt), run `npx tw-fade generate --help` (docs/blur-without-vite.md) or use renderFadeBlur from `tw-fade/blur` (docs/blur-html-strings.md).",
         );
       if (
         config.plugins.filter((plugin) => plugin.name === "tw-fade").length !==

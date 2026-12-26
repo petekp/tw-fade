@@ -15,9 +15,9 @@ export const viteConfigFiles = [
   "vite.config.cts",
 ];
 export const directPluginFallback =
-  "Add `twFade()` from 'tw-fade/vite' directly in your Vite config (see BLUR-SETUP.md#use-your-existing-vite-config-directly).";
+  "Add `twFade()` from 'tw-fade/vite' directly in your Vite config (see docs/blur.md#use-your-existing-vite-config-directly).";
 export const nonViteFallback =
-  "For SSR frameworks (Next, Astro, SvelteKit, Nuxt), run `npx tw-fade generate --help` (docs/blur-manual.md) or use `renderFadeBlur` from 'tw-fade/blur' (BLUR.md).";
+  "For SSR frameworks (Next, Astro, SvelteKit, Nuxt), run `npx tw-fade generate --help` (docs/blur-without-vite.md) or use `renderFadeBlur` from 'tw-fade/blur' (docs/blur-html-strings.md).";
 
 export const hash = (value) => createHash("sha256").update(value).digest("hex");
 export const json = (value) => JSON.stringify(value, null, 2) + "\n";
