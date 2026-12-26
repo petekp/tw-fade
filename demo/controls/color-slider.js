@@ -162,7 +162,20 @@ function paintColorTrack() {
   colorSlider.style.setProperty("--color-track-hues", hues.join(", "));
 }
 
+function updateColorSlider(position, snap) {
+  const stop = nearestColorStop(position);
+  const nearPreset = Math.abs(stop.position - position) <= COLOR_SNAP_DISTANCE;
+  const previous = colorSliderInput.valueAsNumber;
+  colorSliderInput.valueAsNumber = snap && nearPreset ? stop.position : position;
+  const value = colorSliderInput.valueAsNumber;
+  colorSlider.toggleAttribute("data-preset", value === stop.position);
+  if (value === previous && colorSlider.hasAttribute("data-adjusting")) return;
+  showPaletteCaption(colorSliderThumb, setColorPosition(value));
+}
+
 if (colorSlider) {
+  const spacing = (100 * COLOR_STOP_GAP) / Number(colorSliderInput.max);
+  colorSlider.style.setProperty("--color-stop-spacing", `${spacing}%`);
   if (colorPresets) paintColorTrack();
   else colorSliderInput.step = String(COLOR_STOP_GAP);
 
@@ -175,13 +188,6 @@ if (colorSlider) {
     });
   }
   colorSliderInput.addEventListener("input", () => {
-    let position = Number(colorSliderInput.value);
-    const stop = nearestColorStop(position);
-    // Only while dragging: snapping arrow keys would trap them at a preset.
-    if (isDraggingColor && Math.abs(stop.position - position) <= COLOR_SNAP_DISTANCE) {
-      position = stop.position;
-      colorSliderInput.value = String(position);
-    }
-    showPaletteCaption(colorSliderThumb, setColorPosition(position));
+    updateColorSlider(colorSliderInput.valueAsNumber, isDraggingColor);
   });
 }

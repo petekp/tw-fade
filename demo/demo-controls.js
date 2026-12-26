@@ -128,8 +128,12 @@ function paletteTooltipControl(target) {
 function anchorToPaletteControl(element, target) {
   const paletteBox = floatingSurfacePalette.getBoundingClientRect();
   const targetBox = target.getBoundingClientRect();
+  const center = targetBox.left + targetBox.width / 2;
+  const inset = element.offsetWidth / 2 + 8;
+  const x = Math.max(inset, Math.min(center, window.innerWidth - inset));
   element.style.setProperty("--palette-anchor-y", `${targetBox.top + targetBox.height / 2 - paletteBox.top}px`);
-  element.style.setProperty("--palette-anchor-x", `${targetBox.left + targetBox.width / 2 - paletteBox.left}px`);
+  element.style.setProperty("--palette-anchor-x", `${x - paletteBox.left}px`);
+  element.style.setProperty("--palette-arrow-offset", `${center - x}px`);
 }
 
 function showPaletteTooltip(target) {
@@ -165,6 +169,8 @@ if (paletteTooltip) {
   for (const target of floatingSurfacePalette.querySelectorAll(".color-slider, .palette-effect")) {
     target.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "touch" || paletteTooltipPressedTarget === target) return;
+      const showingCaption = paletteCaption?.dataset.state === "open" && target.contains(paletteCaptionTarget);
+      if (showingCaption && isPaletteDocked()) return;
       clearTimeout(paletteTooltipCloseTimer);
       clearTimeout(paletteTooltipOpenTimer);
       const isWarm = paletteTooltip.hasAttribute("data-open")
@@ -201,22 +207,29 @@ const PALETTE_CAPTION_EXIT_MS = 320;
 let paletteCaptionTarget = null;
 let paletteCaptionTimer = 0;
 
+function schedulePaletteCaptionClose() {
+  clearTimeout(paletteCaptionTimer);
+  paletteCaptionTimer = setTimeout(hidePaletteCaption, PALETTE_CAPTION_HOLD_MS);
+}
+
 function showPaletteCaption(target, text) {
-  if (!paletteCaption) return;
+  if (!paletteCaption || floatingSurfacePalette.dataset.visible !== "true") return;
   hidePaletteTooltip();
   clearTimeout(paletteCaptionTimer);
+  const adjusting = target.closest("[data-adjusting]");
   const isContinuing =
-    paletteCaption.dataset.state === "open" && paletteCaptionTarget === target;
+    paletteCaption.dataset.state === "open" && (paletteCaptionTarget === target || adjusting);
   if (!isContinuing) {
     delete paletteCaption.dataset.state;
     // Commits the starting style, so a repeated selection animates again.
     paletteCaption.getBoundingClientRect();
   }
-  anchorToPaletteControl(paletteCaption, target);
   paletteCaption.textContent = text;
+  paletteCaption.toggleAttribute("data-color", target === colorSliderThumb);
+  anchorToPaletteControl(paletteCaption, target);
   paletteCaption.dataset.state = "open";
   paletteCaptionTarget = target;
-  paletteCaptionTimer = setTimeout(hidePaletteCaption, PALETTE_CAPTION_HOLD_MS);
+  if (!adjusting) schedulePaletteCaptionClose();
 }
 
 function hidePaletteCaption() {
@@ -554,7 +567,20 @@ function paintColorTrack() {
   colorSlider.style.setProperty("--color-track-hues", hues.join(", "));
 }
 
+function updateColorSlider(position, snap) {
+  const stop = nearestColorStop(position);
+  const nearPreset = Math.abs(stop.position - position) <= COLOR_SNAP_DISTANCE;
+  const previous = colorSliderInput.valueAsNumber;
+  colorSliderInput.valueAsNumber = snap && nearPreset ? stop.position : position;
+  const value = colorSliderInput.valueAsNumber;
+  colorSlider.toggleAttribute("data-preset", value === stop.position);
+  if (value === previous && colorSlider.hasAttribute("data-adjusting")) return;
+  showPaletteCaption(colorSliderThumb, setColorPosition(value));
+}
+
 if (colorSlider) {
+  const spacing = (100 * COLOR_STOP_GAP) / Number(colorSliderInput.max);
+  colorSlider.style.setProperty("--color-stop-spacing", `${spacing}%`);
   if (colorPresets) paintColorTrack();
   else colorSliderInput.step = String(COLOR_STOP_GAP);
 
@@ -567,14 +593,7 @@ if (colorSlider) {
     });
   }
   colorSliderInput.addEventListener("input", () => {
-    let position = Number(colorSliderInput.value);
-    const stop = nearestColorStop(position);
-    // Only while dragging: snapping arrow keys would trap them at a preset.
-    if (isDraggingColor && Math.abs(stop.position - position) <= COLOR_SNAP_DISTANCE) {
-      position = stop.position;
-      colorSliderInput.value = String(position);
-    }
-    showPaletteCaption(colorSliderThumb, setColorPosition(position));
+    updateColorSlider(colorSliderInput.valueAsNumber, isDraggingColor);
   });
 }
 // Native scroll-behavior:smooth is unreliable (and untestable in headless), so
@@ -1444,7 +1463,6 @@ function setEffects(next) {
     exampleProgressive.checked = effectState.progressive;
     exampleProgressive.disabled = !isProgressiveAvailable;
     exampleProgressiveGroup.toggleAttribute("data-collapsed", !isProgressiveAvailable);
-    exampleProgressiveGroup.inert = !isProgressiveAvailable;
   }
   for (const input of document.querySelectorAll('input[name="advanced-effect"]')) {
     input.checked = input.value === effect;
@@ -1744,6 +1762,131 @@ if (advancedEffects) {
 progressiveSwitch?.addEventListener("change", () => {
   setEffects({ ...effectState, progressive: progressiveSwitch.checked });
 });
+const paletteEffectGroup = exampleControls?.querySelector(".palette-effect-group");
+const paletteEffects = Array.from(paletteEffectGroup?.querySelectorAll("input") ?? []);
+let paletteDrag = null;
+
+function isPaletteDocked() {
+  return getComputedStyle(floatingSurfacePalette.parentElement).position === "sticky";
+}
+
+function startPaletteDrag(event) {
+  const canStart = event.isPrimary && event.button === 0 && !paletteDrag && isPaletteDocked();
+  if (!canStart) return;
+  const control = event.currentTarget;
+  const isColor = control === colorSlider;
+  const input = isColor ? colorSliderInput : event.target.closest("label")?.querySelector("input");
+  if (!input || input.disabled) return;
+
+  const bounds = control.getBoundingClientRect();
+  paletteDrag = {
+    control, bounds, pointerId: event.pointerId, x: event.clientX, y: event.clientY,
+    sliding: false,
+  };
+  control.setPointerCapture(event.pointerId);
+  control.setAttribute("data-adjusting", "");
+  if (isColor) {
+    const radius = colorSliderThumb.offsetWidth / 2;
+    const thumb = colorSliderThumb.getBoundingClientRect();
+    const offset = event.clientX - (thumb.left + thumb.width / 2);
+    paletteDrag.trackStart = bounds.left + radius + (Math.abs(offset) < 12 ? offset : 0);
+    paletteDrag.travel = bounds.width - 2 * radius;
+    paletteDrag.startValue = input.valueAsNumber;
+    showPaletteCaption(colorSliderThumb, input.getAttribute("aria-valuetext"));
+  } else {
+    paletteDrag.startEffect = paletteEffects.find((effect) => effect.checked);
+    showPaletteCaption(input.parentElement, input.getAttribute("aria-label"));
+  }
+}
+
+function adjustPalette(x) {
+  const { control, bounds, trackStart, travel } = paletteDrag;
+  if (control === colorSlider) {
+    const progress = Math.min(1, Math.max(0, (x - trackStart) / travel));
+    updateColorSlider(progress * Number(colorSliderInput.max), true);
+    return;
+  }
+
+  const last = paletteEffects.length - 1;
+  const position = (x - bounds.left) * paletteEffects.length / bounds.width - 0.5;
+  const center = Math.min(last, Math.max(0, position));
+  const input = paletteEffects[Math.round(center)];
+  if (input.disabled) return;
+  if (paletteDrag.sliding) {
+    const resistance = Math.tanh(position - center) * 0.12;
+    control.style.setProperty("--effect-position", String(center + resistance));
+  }
+  if (!input.checked) input.click();
+  else if (paletteCaptionTarget !== input.parentElement) {
+    showPaletteCaption(input.parentElement, input.getAttribute("aria-label"));
+  }
+}
+
+function releasePaletteDrag() {
+  const { control, pointerId } = paletteDrag;
+  paletteDrag = null;
+  control.removeAttribute("data-adjusting");
+  control.removeAttribute("data-sliding");
+  control.style.removeProperty("--effect-position");
+  if (control.hasPointerCapture(pointerId)) control.releasePointerCapture(pointerId);
+}
+
+function cancelPaletteDrag() {
+  if (!paletteDrag) return;
+  const { control, startEffect, startValue } = paletteDrag;
+  releasePaletteDrag();
+  if (control === colorSlider) {
+    if (colorSliderInput.valueAsNumber !== startValue) updateColorSlider(startValue, false);
+  } else if (!startEffect.checked) startEffect.click();
+  hidePaletteCaption();
+}
+
+function movePaletteDrag(event) {
+  if (event.pointerId !== paletteDrag?.pointerId) return;
+  const dx = Math.abs(event.clientX - paletteDrag.x);
+  const dy = Math.abs(event.clientY - paletteDrag.y);
+  if (!paletteDrag.sliding) {
+    if (dy > dx && dy > 6) return cancelPaletteDrag();
+    if (dx <= 4) return;
+    paletteDrag.sliding = true;
+    paletteDrag.control.setAttribute("data-sliding", "");
+  }
+  adjustPalette(event.clientX);
+}
+
+function finishPaletteDrag(event) {
+  if (event.pointerId !== paletteDrag?.pointerId) return;
+  if (event.type !== "pointerup") return cancelPaletteDrag();
+  adjustPalette(event.clientX);
+  if (paletteEffectGroup.contains(document.activeElement)) {
+    paletteEffectGroup.querySelector(":checked").focus({ preventScroll: true });
+  }
+  releasePaletteDrag();
+  schedulePaletteCaptionClose();
+}
+
+if (paletteEffectGroup && colorSlider) {
+  for (const control of [paletteEffectGroup, colorSlider]) {
+    control.addEventListener("pointerdown", startPaletteDrag);
+    control.addEventListener("pointermove", movePaletteDrag);
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      control.addEventListener(type, finishPaletteDrag);
+    }
+  }
+  paletteEffectGroup.addEventListener("click", (event) => {
+    if (event.detail > 0 && isPaletteDocked()) event.preventDefault();
+  });
+  exampleProgressiveGroup.addEventListener("pointerdown", () => {
+    if (blurSupported && exampleProgressive.disabled && isPaletteDocked()) {
+      showPaletteCaption(exampleProgressive.parentElement, "Progressive blur needs Blur or Both");
+    }
+  });
+  window.addEventListener("blur", cancelPaletteDrag);
+  window.addEventListener("resize", cancelPaletteDrag);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") cancelPaletteDrag();
+  });
+}
 blurStrengthSlider?.addEventListener('input', setFadeControls);
 fadeDepthSlider?.addEventListener('input', setFadeControls);
 
@@ -1844,7 +1987,13 @@ if (fadeSpecimen) {
 }
 
 function syncFloatingPalette() {
-  setFloatingPaletteVisible(document.body.scrollTop > 24);
+  const visible = document.body.scrollTop > 24;
+  if (visible === (floatingSurfacePalette.dataset.visible === "true")) return;
+  if (!visible) {
+    cancelPaletteDrag();
+    hidePaletteCaption();
+  }
+  setFloatingPaletteVisible(visible);
 }
 
 document.body.addEventListener("scroll", syncFloatingPalette, {

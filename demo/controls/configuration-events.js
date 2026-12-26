@@ -98,7 +98,13 @@ if (fadeSpecimen) {
 }
 
 function syncFloatingPalette() {
-  setFloatingPaletteVisible(document.body.scrollTop > 24);
+  const visible = document.body.scrollTop > 24;
+  if (visible === (floatingSurfacePalette.dataset.visible === "true")) return;
+  if (!visible) {
+    cancelPaletteDrag();
+    hidePaletteCaption();
+  }
+  setFloatingPaletteVisible(visible);
 }
 
 document.body.addEventListener("scroll", syncFloatingPalette, {

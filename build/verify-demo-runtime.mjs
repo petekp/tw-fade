@@ -111,18 +111,47 @@ async function checkPaletteTabOrder(page, label) {
 
 async function dragColorSlider(page, progress) {
   const box = await page.locator('[data-color-slider]').boundingBox()
-  const thumb = box.width
-  const x = box.x + box.width / 2
-  const start = await page.locator('[data-color-slider-thumb]').boundingBox()
-  await page.mouse.move(x, start.y + start.height / 2)
+  const thumb = page.locator('[data-color-slider-thumb]')
+  const size = await thumb.evaluate(element => element.offsetWidth)
+  const start = await thumb.boundingBox()
+  const horizontal = box.width > box.height
+  const x = horizontal ? box.x + size / 2 + progress * (box.width - size) : box.x + box.width / 2
+  const y = horizontal ? box.y + box.height / 2 : box.y + size / 2 + progress * (box.height - size)
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
   await page.mouse.down()
-  await page.mouse.move(x, box.y + thumb / 2 + progress * (box.height - thumb), { steps: 6 })
+  await page.mouse.move(x, y, { steps: 6 })
   await page.mouse.up()
 }
 
-async function checkColorSlider(page, label) {
+async function checkMobileDock(page, label) {
+  const palette = page.locator('[data-floating-surface-palette]')
+  const box = await palette.boundingBox()
+  const viewport = page.viewportSize()
+  const atBottom = box.y > viewport.height * 0.8 && box.y + box.height <= viewport.height
+  assert(atBottom && box.x >= 0 && box.x + box.width <= viewport.width,
+    `${label}: the dock fits along the bottom of the viewport`, JSON.stringify(box))
+  const effects = palette.locator('input[name="example-effect"]')
+  if (await palette.locator('input[value="blur"]').isDisabled()) return
+  const [fade, blur, both] = await effects.evaluateAll(inputs => inputs.map(input => {
+    const rect = input.getBoundingClientRect()
+    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
+  }))
+  await page.mouse.move(fade.x, fade.y)
+  await page.mouse.down()
+  await page.mouse.move(blur.x, blur.y)
+  assert(await page.locator('[data-advanced-effects] input[value="blur"]').isChecked(),
+    `${label}: dragging across Blur previews it before release`)
+  await page.mouse.move(both.x, both.y)
+  await page.mouse.up()
+  assert(await palette.locator('input[value="both"]').isChecked(),
+    `${label}: the dock keeps the effect under the pointer at release`)
+  await palette.locator('input[value="fade"]').check()
+}
+
+async function checkPalette(page, label, mobile) {
   await exposePalette(page)
   await page.evaluate(() => Promise.all(document.querySelector('[data-floating-surface-palette]').getAnimations().map((animation) => animation.finished)))
+  if (mobile) await checkMobileDock(page, label)
   const read = () => page.evaluate(() => ({
     value: document.querySelector('[data-color-slider] input').value,
     surface: document.documentElement.dataset.surface,
@@ -626,10 +655,11 @@ async function smokePage(browser, options) {
     checkRailInset = true,
     checkKeyboard = true,
   } = options
+  const mobile = viewport.width < 600
   const context = await browser.newContext({
     ...contextOptions,
     viewport,
-    deviceScaleFactor: contextOptions.deviceScaleFactor ?? (viewport.width < 600 ? 2 : 1),
+    deviceScaleFactor: contextOptions.deviceScaleFactor ?? (mobile ? 2 : 1),
     reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
   })
   const page = await context.newPage()
@@ -742,8 +772,8 @@ async function smokePage(browser, options) {
 
   await checkTouchHoverInert(page, label, assert)
 
+  if (checkKeyboard || mobile) await checkPalette(page, label, mobile)
   if (checkKeyboard) {
-    await checkColorSlider(page, label)
     await runInteractions(page, label)
     await checkInstallCopy(page, label)
   }
