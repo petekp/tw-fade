@@ -17,6 +17,10 @@ Notable changes since 0.11.0 are documented here. The format follows
 
 ## [Unreleased]
 
+**Migration:** None.
+
+## [0.14.3] - 2026-12-26
+
 **Migration:** Rebuild generated blur CSS. Keep the manifest with the original CSS for [Vite](./docs/blur.md#share-settings--verify-builds) or [standalone verification](./docs/blur-without-vite.md#verify-the-output).
 
 ### Fixed
@@ -132,7 +136,8 @@ After updating, fades and blur start more gently as you scroll. Lists that can o
 
 See [releases 0.7.0 through 0.10.0](./docs/changelog-0.7-to-0.10.md).
 
-[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.14.2...HEAD
+[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.14.3...HEAD
+[0.14.3]: https://github.com/petekp/tw-fade/compare/v0.14.2...v0.14.3
 [0.14.2]: https://github.com/petekp/tw-fade/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/petekp/tw-fade/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/petekp/tw-fade/compare/v0.13.0...v0.14.0
