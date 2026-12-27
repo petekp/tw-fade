@@ -57,7 +57,7 @@ Wrap the existing scroller. This Tailwind example uses the default profile and a
 
 - Keep the scroller as the first element child, after any glass surface. Put `fade-travel-*` on the frame. Move padding to the content and borders, rings and shadows to an outer wrapper. Keep transforms, filters, `will-change` and custom pseudo-elements off the scroller.
 - For horizontal blur, set `dir="ltr"` or `dir="rtl"` on the frame itself. Let the scroller inherit it. Constrain the width and prevent the items from shrinking.
-- For rounded or glass frames, follow the [wrapper examples](./docs/blur.md#add-the-wrapper). Use `--fade-blur-corner-radius` on the frame. Opaque rounded frames need `will-change: filter`. Translucent frames must omit it. Put frosted glass on a `fade-blur-surface` first child.
+- For rounded or glass frames, follow the [wrapper examples](./docs/blur.md#add-the-wrapper). Use `--fade-blur-corner-radius` on the frame. Keep all four corners equal. To round only some, [clip a wrapper](./docs/blur.md#rounded-frames-and-glass) instead. Opaque rounded frames need `will-change: filter`. Translucent frames must omit it. Put frosted glass on a `fade-blur-surface` first child.
 
 ### Blur for trusted HTML strings
 
