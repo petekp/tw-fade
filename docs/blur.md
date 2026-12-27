@@ -114,6 +114,16 @@ The blur bands can darken rounded corners when they sample the page outside the 
 
 The bands also read everything the frame paints, so a `border`, `outline` or `box-shadow` on the frame can tint the corners. Put borders and shadows on a wrapper around the frame instead, with a border radius equal to the frame's `--fade-blur-corner-radius` plus the border width.
 
+Use one radius for all four corners of a frame. In Chrome, a frame with unequal or elliptical corners loses the soft inner edge of its blur, so content changes from sharp to blurred along a hard line. With progressive blur, the whole frame blurs. To round only some corners, such as the bottom of a card with a header, leave `--fade-blur-corner-radius` unset and round a wrapper that clips the frame:
+
+```html
+<div class="overflow-hidden rounded-b-xl border border-zinc-800">
+  <div class="fade-blur-frame bg-zinc-900 [will-change:filter]">
+    <div class="fade-blur-scroll fade-y fade-blur-y h-96" tabindex="0" aria-label="Messages">…</div>
+  </div>
+</div>
+```
+
 On translucent frames, leave off `will-change: filter` and `backdrop-filter`. Either can leave content sharp under the blur. For frosted glass, put the glass on a `fade-blur-surface` first child, immediately before the scroller. A plain tint needs no surface.
 
 The surface fills the frame and inherits its radius. The blur bands still read the page outside the curve, so a page much brighter than the glass can glow through at the corners. A smaller corner radius, or less contrast between the page and the glass, reduces it.
