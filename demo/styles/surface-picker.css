@@ -269,7 +269,11 @@
     margin-inline: auto -0.625rem;
 }
 
+/* Overlaps the pattern above so it finishes fading just behind the row. */
 .footer-social {
+    position: relative;
+    z-index: 2;
+    margin-top: -1.5rem;
     border-color: var(--demo-border) !important;
 }
 
