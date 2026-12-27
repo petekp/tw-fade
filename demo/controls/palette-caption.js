@@ -3,6 +3,7 @@ const PALETTE_CAPTION_HOLD_MS = 1100;
 const PALETTE_CAPTION_EXIT_MS = 320;
 let paletteCaptionTarget = null;
 let paletteCaptionTimer = 0;
+let paletteNameMorph = null;
 
 function schedulePaletteCaptionClose() {
   clearTimeout(paletteCaptionTimer);
@@ -21,8 +22,22 @@ function showPaletteCaption(target, text) {
     // Commits the starting style, so a repeated selection animates again.
     paletteCaption.getBoundingClientRect();
   }
-  paletteCaption.textContent = text;
-  paletteCaption.toggleAttribute("data-color", target === colorSliderThumb);
+  const isColor = target === colorSliderThumb;
+  paletteCaption.toggleAttribute("data-color", isColor);
+  if (!isContinuing || !isColor) {
+    paletteNameMorph?.destroy();
+    paletteNameMorph = null;
+  }
+  if (isColor) {
+    if (!paletteNameMorph) {
+      const label = document.createElement("span");
+      paletteCaption.replaceChildren(label);
+      paletteNameMorph = createFadeEdgeMorph(label, { quick: true });
+    }
+    paletteNameMorph.update(text);
+  } else {
+    paletteCaption.textContent = text;
+  }
   anchorToPaletteControl(paletteCaption, target);
   paletteCaption.dataset.state = "open";
   paletteCaptionTarget = target;
