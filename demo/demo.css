@@ -1753,6 +1753,7 @@ h3 {
     --palette-glass-blur: 3px;
     --palette-glass-brightness: 1.12;
     --palette-glass-saturation: 1.65;
+    --palette-active: color-mix(in oklab, var(--demo-accent-text) 25%, var(--demo-page-bg));
     position: fixed;
     top: 50%;
     right: 0.75rem;
@@ -1780,6 +1781,10 @@ h3 {
     transition:
         opacity 180ms ease,
         transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@supports (color: oklch(from red l c h)) {
+    .floating-surface-palette { --palette-active: oklch(from var(--demo-accent-text) 0.39 calc(c * 0.64) h); }
 }
 
 .floating-surface-palette[data-visible="true"] {
@@ -1994,7 +1999,9 @@ h3 {
 .palette-effect:hover input:checked + .palette-effect-icon {
     --effect-button-scale: 1.05;
     color: var(--demo-accent-text);
-    background: color-mix(in oklab, var(--demo-accent-text) 22%, transparent);
+    background:
+        linear-gradient(rgb(255 255 255 / 0.14), transparent 60%),
+        var(--palette-active);
 }
 .palette-effect input:focus-visible + .palette-effect-icon {
     outline: 2px solid var(--demo-focus);
@@ -2303,7 +2310,7 @@ h3 {
             border-radius: inherit;
             background:
                 linear-gradient(rgb(255 255 255 / 0.13), transparent 55%),
-                color-mix(in oklab, var(--demo-accent-text) 25%, var(--demo-page-bg));
+                var(--palette-active);
             box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.21), 0 2px 4px rgb(0 0 0 / 0.38);
             transition: translate 330ms var(--dock-settle), scale 280ms var(--dock-settle);
             pointer-events: none;
@@ -2340,6 +2347,24 @@ h3 {
             color: var(--demo-text-primary);
             background: transparent;
             box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+        }
+        .palette-progressive input:enabled + .palette-effect-icon {
+            --progressive-light: var(--demo-text-strong);
+            color: var(--progressive-light);
+        }
+        .palette-progressive .palette-effect input:enabled:checked + .palette-effect-icon {
+            --progressive-light: color-mix(in oklab, var(--demo-accent-text), var(--demo-accent-text-strong));
+            color: var(--progressive-light);
+            box-shadow:
+                inset 0 1px 0.5px rgb(255 255 255 / 0.28),
+                0 2px 4px rgb(0 0 0 / 0.38),
+                0 0 12px color-mix(in oklab, var(--demo-accent-text) 22%, transparent);
+        }
+        .palette-progressive input:enabled + .palette-effect-icon svg {
+            overflow: visible;
+            filter:
+                drop-shadow(0 0 1px color-mix(in oklab, var(--progressive-light) 55%, transparent))
+                drop-shadow(0 0 5px color-mix(in oklab, var(--progressive-light) 60%, transparent));
         }
         .palette-progressive input:enabled:checked + .palette-effect-icon { transform: scale(0.95); }
         .palette-progressive input:enabled:active + .palette-effect-icon { transform: scale(0.78); }

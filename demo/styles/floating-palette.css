@@ -8,6 +8,7 @@
     --palette-glass-blur: 3px;
     --palette-glass-brightness: 1.12;
     --palette-glass-saturation: 1.65;
+    --palette-active: color-mix(in oklab, var(--demo-accent-text) 25%, var(--demo-page-bg));
     position: fixed;
     top: 50%;
     right: 0.75rem;
@@ -35,6 +36,10 @@
     transition:
         opacity 180ms ease,
         transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@supports (color: oklch(from red l c h)) {
+    .floating-surface-palette { --palette-active: oklch(from var(--demo-accent-text) 0.39 calc(c * 0.64) h); }
 }
 
 .floating-surface-palette[data-visible="true"] {
@@ -249,7 +254,9 @@
 .palette-effect:hover input:checked + .palette-effect-icon {
     --effect-button-scale: 1.05;
     color: var(--demo-accent-text);
-    background: color-mix(in oklab, var(--demo-accent-text) 22%, transparent);
+    background:
+        linear-gradient(rgb(255 255 255 / 0.14), transparent 60%),
+        var(--palette-active);
 }
 .palette-effect input:focus-visible + .palette-effect-icon {
     outline: 2px solid var(--demo-focus);
