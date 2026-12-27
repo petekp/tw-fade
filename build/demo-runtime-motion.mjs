@@ -1,17 +1,20 @@
 import { reachesState } from './wait-for-state.mjs'
 
 export async function checkDecorationActivity(page, label, assert) {
-  const graphics = ['.eased-handle-line', '.feature-graphic-blur']
-  for (const [target, shimmer, motion] of [
-    ['[data-demo="list"]', 'paused', 'paused'],
-    ...graphics.map(selector => [selector, 'paused', 'running']),
-    ['.creator-note-link', 'running', 'paused'],
+  const cssGraphics = ['.eased-handle-line', '.feature-graphic-blur']
+  const graphics = [...cssGraphics, '.feature-graphic-scroll', '.feature-graphic-compose']
+  for (const [target, shimmer, motion, checkedGraphics] of [
+    ['[data-demo="list"]', 'paused', 'paused', cssGraphics],
+    ...graphics.map(selector => [selector, 'paused', 'running', [selector]]),
+    ['.creator-note-link', 'running', 'paused', graphics],
   ]) {
     await page.locator(target).evaluate(element => element.scrollIntoView({ block: 'center' }))
-    const checkedGraphics = graphics.includes(target) ? [target] : graphics
     const matched = await reachesState(page, ([linkState, graphicState, selectors]) => {
-      const playingAs = (selector, expected) => document.querySelector(selector).getAnimations()
-        .some(animation => animation instanceof CSSAnimation && animation.playState === expected)
+      const playingAs = (selector, expected) => {
+        const loops = document.querySelector(selector).getAnimations({ subtree: true })
+          .filter(animation => animation.effect.getTiming().iterations === Infinity)
+        return loops.length > 0 && loops.every(animation => animation.playState === expected)
+      }
       return playingAs('.creator-note-link', linkState) &&
         playingAs('.creator-note-underline', linkState) &&
         selectors.every(selector => playingAs(selector, graphicState))

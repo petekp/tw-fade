@@ -407,12 +407,6 @@ h3 {
     initial-value: 0;
 }
 
-@property --kin-blur {
-    syntax: "<number>";
-    inherits: false;
-    initial-value: 6;
-}
-
 @property --install-icon-stack-scale {
     syntax: "<number>";
     inherits: false;
@@ -3213,10 +3207,6 @@ label.option-control {
             95%,
         transparent
     );
-    /* Opaque twin of --feature-card-bg (same color resolved over the page).
-  The scroll-aware edge fades paint with this so they dissolve content
-  into the card surface without the double-exposure that a translucent
-  fill produces when layered over the already-translucent card. */
     --feature-fade-bg: color-mix(
         in oklab,
         color-mix(
@@ -3446,36 +3436,10 @@ label.option-control {
     opacity: 0.52;
 }
 
-.scroll-aware-scrollbar-track {
-    fill: none;
-    stroke: var(--feature-ink-3);
-    stroke-width: 4;
-    stroke-linecap: round;
-    opacity: 0.52;
-}
-
-.scroll-aware-block,
-.scroll-aware-block-head {
+.scroll-aware-scrollbar-track,
+.scroll-aware-block {
     fill: var(--feature-ink-3);
     opacity: 0.52;
-}
-
-.scroll-aware-rows {
-    transform: translate3d(0, 0, 0);
-}
-
-.scroll-aware-top-fade {
-    opacity: 0;
-    will-change: opacity;
-}
-
-.scroll-aware-bottom-fade {
-    opacity: 1;
-    will-change: opacity;
-}
-
-.scroll-aware-thumb {
-    transform: translate3d(0, 0, 0);
 }
 
 .eased-curve-base,
@@ -3492,9 +3456,11 @@ label.option-control {
 
 .eased-curve-active {
     stroke-width: 4;
-    stroke-dasharray: 76 430;
-    stroke-dashoffset: 0;
 }
+
+#eased-curve-illumination stop { stop-color: var(--feature-accent); }
+.eased-anchor-lights circle { opacity: 0; }
+.eased-anchor-lights { will-change: transform; }
 
 .eased-handle-line {
     fill: none;
@@ -3533,36 +3499,26 @@ label.option-control {
     }
 }
 
-/* Composable graphic — a class string that recomposes itself.
-Each "fade-" is a static anchor; the amber suffix odometer-rolls
-(old rolls up & out, new rolls up from below), and the second
-class drawers up from below when composed / drops away when removed. */
 .kin-line {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 24px;
     font-weight: 500;
     letter-spacing: -0.01em;
+    transform: translateY(78px);
 }
+.kin-line + .kin-line { transform: translateY(112px); }
 
 .kin-mut {
     fill: var(--feature-ink-2);
 }
 
-.kin-amb {
-    fill: var(--feature-accent);
-}
-
 .kin-tok {
-    --kin-blur: 6;
-
-    filter: blur(calc(var(--kin-blur) * 1px));
+    fill: var(--feature-accent);
     opacity: 0;
-    transform: translate3d(0, 11px, 0);
-    transform-box: fill-box;
-    transform-origin: center;
-    backface-visibility: hidden;
-    will-change: transform, opacity, filter;
+    will-change: transform, opacity;
 }
+
+.kin-still { opacity: 1; }
 
 @media (max-width: 640px) {
     .option-card-body {
@@ -3590,40 +3546,7 @@ class drawers up from below when composed / drops away when removed. */
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .scroll-aware-rows {
-        transform: translate3d(0, -40px, 0);
-    }
-
-    .scroll-aware-top-fade {
-        opacity: 0.7;
-    }
-
-    .scroll-aware-bottom-fade {
-        opacity: 0.5;
-    }
-
-    .scroll-aware-thumb {
-        transform: translate3d(0, 50px, 0);
-    }
-
-    .eased-curve-active {
-        opacity: 1;
-        stroke-dasharray: none;
-    }
-
-    .kin-tok {
-        --kin-blur: 0;
-
-        filter: none;
-        opacity: 0;
-        transform: none;
-    }
-
-    .kin-s-t,
-    .kin-l2p,
-    .kin-s-range {
-        opacity: 1;
-    }
+    .eased-curve-active { opacity: 1; }
 }
 
 .ui-row {

@@ -6,6 +6,7 @@ This demo is static output served over HTTP(S). Generated blur assets require sa
 - `styles.css` is generated Tailwind utility output from `demo/input.css`. Its scan includes the main demo and blur lab; the safelist supplies complete class names selected dynamically by controls.
 - `styles/` contains authored theme, component, and graphic styling. `demo.css` concatenates those sections during `build:demo`.
 - `demo.css` also owns the static fallback for the background wave field.
+- `animations/scroll-and-composable.js` runs the list and class names on browser animation timelines. `animations/eased-curve.js` moves the ribbon and lights each anchor as it passes. Add `?tune` to adjust its speed along the curve.
 - `sections/blur-feature.html` shows progressive blur on three rings. The top and bottom blur bands widen as the rings separate. The graphic uses no opacity fade, pauses offscreen and respects reduced motion.
 - `torph.js` is the vendored [torph](https://github.com/lochie/torph) text-morph library wrapped for a classic script (`window.Torph`). It must load before `demo-controls.js`, which morphs the Advanced class names and palette names. The bundle includes the core and the `tokens` plugin. `controls/fade-edge-morph.js` adds the shared sweep and a quicker version for the color slider.
 - `demo-animations.js` owns the local spring runtime, decorative SVG animations, and the scroll-modulated SVG wave path. It must run before `demo-controls.js`.

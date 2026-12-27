@@ -61,13 +61,6 @@ const spring = {
     mass: 0.75,
     restDelta: 0.001,
   },
-  token: {
-    type: "spring",
-    stiffness: 420,
-    damping: 44,
-    mass: 0.75,
-    restDelta: 0.001,
-  },
   lexBar: {
     // Notch grow-in (zeta ~0.63): the bar springs from 0 to full height with
     // one gentle, elegant overshoot — present but never bouncy or erratic.
@@ -115,11 +108,6 @@ const observeGraphicActivity = (element, onChange) => {
   );
   observer.observe(element);
   document.addEventListener("visibilitychange", sync);
-};
-const finish = (control) =>
-  control?.finished?.catch(() => {}) ?? Promise.resolve();
-const setNumber = (element, property, value) => {
-  element?.style.setProperty(property, String(value));
 };
 const readTranslate = (element, axis) => {
   const transform = getComputedStyle(element).transform;
