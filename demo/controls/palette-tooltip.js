@@ -16,9 +16,14 @@ function anchorToPaletteControl(element, target) {
   const paletteBox = floatingSurfacePalette.getBoundingClientRect();
   const targetBox = target.getBoundingClientRect();
   const center = targetBox.left + targetBox.width / 2;
+  element.style.setProperty("--palette-anchor-y", `${targetBox.top + targetBox.height / 2 - paletteBox.top}px`);
+  if (target === colorSliderThumb) {
+    element.style.setProperty("--palette-anchor-x", `${center - paletteBox.left}px`);
+    element.style.setProperty("--palette-space-right", `${window.innerWidth - center}px`);
+    return;
+  }
   const inset = element.offsetWidth / 2 + 8;
   const x = Math.max(inset, Math.min(center, window.innerWidth - inset));
-  element.style.setProperty("--palette-anchor-y", `${targetBox.top + targetBox.height / 2 - paletteBox.top}px`);
   element.style.setProperty("--palette-anchor-x", `${x - paletteBox.left}px`);
   element.style.setProperty("--palette-arrow-offset", `${center - x}px`);
 }

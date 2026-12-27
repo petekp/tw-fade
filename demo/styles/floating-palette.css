@@ -408,6 +408,17 @@
         translate 300ms ease-in;
 }
 
+.palette-caption:where([data-color]) {
+    mask: none;
+    filter: blur(0);
+    opacity: 0;
+}
+.palette-caption[data-color] > span { min-width: max-content; }
+.palette-caption:where([data-color])[data-state="open"] {
+    opacity: 1;
+    transition: opacity 90ms, translate 140ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .palette-caption {
         --caption-shift: 0;

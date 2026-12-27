@@ -129,9 +129,14 @@ function anchorToPaletteControl(element, target) {
   const paletteBox = floatingSurfacePalette.getBoundingClientRect();
   const targetBox = target.getBoundingClientRect();
   const center = targetBox.left + targetBox.width / 2;
+  element.style.setProperty("--palette-anchor-y", `${targetBox.top + targetBox.height / 2 - paletteBox.top}px`);
+  if (target === colorSliderThumb) {
+    element.style.setProperty("--palette-anchor-x", `${center - paletteBox.left}px`);
+    element.style.setProperty("--palette-space-right", `${window.innerWidth - center}px`);
+    return;
+  }
   const inset = element.offsetWidth / 2 + 8;
   const x = Math.max(inset, Math.min(center, window.innerWidth - inset));
-  element.style.setProperty("--palette-anchor-y", `${targetBox.top + targetBox.height / 2 - paletteBox.top}px`);
   element.style.setProperty("--palette-anchor-x", `${x - paletteBox.left}px`);
   element.style.setProperty("--palette-arrow-offset", `${center - x}px`);
 }
@@ -206,6 +211,7 @@ const PALETTE_CAPTION_HOLD_MS = 1100;
 const PALETTE_CAPTION_EXIT_MS = 320;
 let paletteCaptionTarget = null;
 let paletteCaptionTimer = 0;
+let paletteNameMorph = null;
 
 function schedulePaletteCaptionClose() {
   clearTimeout(paletteCaptionTimer);
@@ -224,8 +230,22 @@ function showPaletteCaption(target, text) {
     // Commits the starting style, so a repeated selection animates again.
     paletteCaption.getBoundingClientRect();
   }
-  paletteCaption.textContent = text;
-  paletteCaption.toggleAttribute("data-color", target === colorSliderThumb);
+  const isColor = target === colorSliderThumb;
+  paletteCaption.toggleAttribute("data-color", isColor);
+  if (!isContinuing || !isColor) {
+    paletteNameMorph?.destroy();
+    paletteNameMorph = null;
+  }
+  if (isColor) {
+    if (!paletteNameMorph) {
+      const label = document.createElement("span");
+      paletteCaption.replaceChildren(label);
+      paletteNameMorph = createFadeEdgeMorph(label, { quick: true });
+    }
+    paletteNameMorph.update(text);
+  } else {
+    paletteCaption.textContent = text;
+  }
   anchorToPaletteControl(paletteCaption, target);
   paletteCaption.dataset.state = "open";
   paletteCaptionTarget = target;
@@ -1116,45 +1136,41 @@ const FADE_EDGE_MIN_RAMP_PX = 56;
 
 // Moves one gradient mask across the whole changed run of text, the way fade-x
 // crosses a scroller.
-function sweepFadeEdge(boxes, { rects, duration, animate }, isEntering) {
+function sweepFadeEdge(boxes, { rects, duration, animate }, { entering, quick }) {
   const left = Math.min(...rects.map((rect) => rect.left));
   const right = Math.max(...rects.map((rect) => rect.right));
   const width = right - left + 8;
   const ramp = Math.max(FADE_EDGE_MIN_RAMP_PX, width * 0.9);
-  const [behind, ahead] = isEntering ? ["#000", "transparent"] : ["transparent", "#000"];
+  const faded = quick ? "#0009" : "transparent";
+  const [behind, ahead] = entering ? ["#000", faded] : [faded, "#000"];
   const mask = {
     maskImage: `linear-gradient(to right, ${behind} ${width}px, ${ahead} ${width + ramp}px)`,
     maskSize: `${width * 2 + ramp}px 100%`,
     maskRepeat: "no-repeat",
   };
-  const timing = isEntering
-    ? { duration, delay: duration * 0.12, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "backwards" }
+  const timing = entering
+    ? { duration, delay: quick ? 0 : duration * 0.12, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "backwards" }
     : { duration: duration * 0.45, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "both" };
   return boxes.map((box, index) => {
     const offset = rects[index].left - left;
-    return animate(box, [
-      {
-        ...mask,
-        maskPosition: `${-(width + ramp) - offset}px 0`,
-        filter: isEntering ? FADE_EDGE_BLUR : "blur(0px)",
-      },
-      {
-        ...mask,
-        maskPosition: `${-offset}px 0`,
-        filter: isEntering ? "blur(0px)" : FADE_EDGE_BLUR,
-      },
-    ], timing);
+    const start = { ...mask, maskPosition: `${-(width + ramp) - offset}px 0` };
+    const end = { ...mask, maskPosition: `${-offset}px 0` };
+    if (!quick) {
+      start.filter = entering ? FADE_EDGE_BLUR : "blur(0px)";
+      end.filter = entering ? "blur(0px)" : FADE_EDGE_BLUR;
+    }
+    return animate(box, [start, end], timing);
   });
 }
 
-function fadeEdgePlugin() {
+function fadeEdgePlugin(quick) {
   return {
     ...window.Torph.classic(),
     name: "fade-edge",
     runs: {
       claim: () => true,
-      enter: (boxes, context) => sweepFadeEdge(boxes, context, true),
-      exit: (boxes, context) => sweepFadeEdge(boxes, context, false),
+      enter: (boxes, context) => sweepFadeEdge(boxes, context, { entering: true, quick }),
+      exit: quick ? () => [] : (boxes, context) => sweepFadeEdge(boxes, context, { entering: false }),
     },
   };
 }
@@ -1172,11 +1188,13 @@ function accentGlowPlugin() {
   return { name: "accent-glow", decorate: { "*": { enter } } };
 }
 
-function createFadeEdgeMorph(element) {
+function createFadeEdgeMorph(element, { quick = false } = {}) {
+  const plugins = [window.Torph.tokens(), fadeEdgePlugin(quick)];
+  if (!quick) plugins.push(accentGlowPlugin());
   return new window.Torph.TextMorph({
     element,
-    duration: 800,
-    plugins: [window.Torph.tokens(), fadeEdgePlugin(), accentGlowPlugin()],
+    duration: quick ? 140 : 800,
+    plugins,
   });
 }
 function edgeUtilities(activeEdges, prefix = "fade") {

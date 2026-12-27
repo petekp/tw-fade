@@ -246,7 +246,11 @@
             opacity: 0;
             translate: -50% 6px;
         }
-        .palette-caption[data-color] { padding-left: 0.625rem; }
+        .palette-caption[data-color] {
+            padding-left: 0.625rem;
+            overflow: clip;
+            transform: translateX(min(0px, var(--palette-space-right) - 50% - 8px));
+        }
         .palette-caption[data-state="open"] {
             opacity: 1;
             translate: -50% 0;

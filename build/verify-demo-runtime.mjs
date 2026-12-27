@@ -156,14 +156,20 @@ async function checkPalette(page, label, mobile) {
   await exposePalette(page)
   await page.evaluate(() => Promise.all(document.querySelector('[data-floating-surface-palette]').getAnimations().map((animation) => animation.finished)))
   if (mobile) await checkMobileDock(page, label)
-  const read = () => page.evaluate(() => ({
-    value: document.querySelector('[data-color-slider] input').value,
-    description: document.querySelector('[data-color-slider] input').getAttribute('aria-valuetext'),
-    surface: document.documentElement.dataset.surface,
-    background: getComputedStyle(document.documentElement).getPropertyValue('--demo-page-bg').trim(),
-    caption: document.querySelector('[data-palette-caption]').textContent,
-    captionState: document.querySelector('[data-palette-caption]').dataset.state,
-  }))
+  const read = () => page.evaluate(() => {
+    const slider = document.querySelector('[data-color-slider] input')
+    const caption = document.querySelector('[data-palette-caption]')
+    const visibleParts = caption.querySelectorAll('[aria-hidden="true"]')
+    const name = Array.from(visibleParts, part => part.textContent).join('') || caption.textContent
+    return {
+      value: slider.value,
+      description: slider.getAttribute('aria-valuetext'),
+      surface: document.documentElement.dataset.surface,
+      background: getComputedStyle(document.documentElement).getPropertyValue('--demo-page-bg').trim(),
+      caption: name.replaceAll('\u00a0', ' '),
+      captionState: caption.dataset.state,
+    }
+  })
   const hasColorLag = await dragColorSlider(page, 104 / 360)
   assert(!hasColorLag, `${label}: the page and list track the slider without trailing color transitions`)
   const preset = await read()
@@ -173,6 +179,7 @@ async function checkPalette(page, label, mobile) {
   await dragColorSlider(page, 150 / 360)
   const blend = await read()
   assert(blend.background !== preset.background && blend.caption !== preset.caption, `${label}: positions between presets get their own colors`, JSON.stringify(blend))
+  assert(blend.description.startsWith(`${blend.caption}, `), `${label}: only the current palette name appears after dragging`, JSON.stringify(blend))
   await page.waitForFunction(() => !document.querySelector('[data-palette-caption]').dataset.state, null, { timeout: 4000 })
   await dragColorSlider(page, 0)
   await hidePalette(page)
