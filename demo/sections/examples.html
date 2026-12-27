@@ -1,56 +1,32 @@
-<section class="space-y-6" aria-label="Scroll effect examples" id="examples">
-
-
-                <div class="min-w-0 space-y-[4.5rem]">
+<section aria-label="Scroll effect examples" id="examples">
+                <div class="grid grid-cols-1 gap-4 sm:gap-5">
                     <section
-                        class="space-y-4"
                         aria-label="Horizontal item list demo"
                         data-hero-reveal="2"
                     >
-                        <div class="flex items-baseline justify-between gap-4">
-                            <div>
-                                <h2
-                                    class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
-                                >
-                                    Horizontal
-                                    <code
-                                        class="mono-copy font-mono text-[1rem] font-normal leading-6 text-neutral-500"
-                                        data-example-class="x"
-                                        >fade-x</code
-                                    >
-                                </h2>
-                            </div>
-                        </div>
                         <div class="tuning-card example-card overflow-hidden rounded-lg">
+                            <header class="card-header">
+                                <h2>Horizontal</h2>
+                                <code class="mono-copy" data-example-class="x">fade-x</code>
+                            </header>
                             {{> sections/horizontal-example.html}}
                         </div>
                     </section>
 
                     <section
-                        class="min-w-0 space-y-4"
+                        class="min-w-0"
                         aria-labelledby="vertical-title"
                     >
-                        <div>
-                            <h2
-                                id="vertical-title"
-                                class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
-                            >
-                                Vertical
-                                <code
-                                    class="mono-copy font-mono text-[1rem] font-normal leading-6 text-neutral-500"
-                                    data-example-class="y"
-                                    >fade-y</code
-                                >
-                            </h2>
-                        </div>
-
-                        <div class="grid gap-5 lg:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
                             {{> sections/chat-example.html}}
 
                             <div class="min-w-0 space-y-3" id="chat-demo">
                                 <div
                                     class="tuning-card example-card chat-card overflow-hidden rounded-lg"
                                 >
+                                    <header class="card-header">
+                                        <h3>Messages</h3>
+                                    </header>
                                     <div class="example-frame fade-blur-frame fade-y" data-example-axis="y">
                                     <div
                                         class="demo-scrollport chat-thread thin-scroll overflow-y-auto"

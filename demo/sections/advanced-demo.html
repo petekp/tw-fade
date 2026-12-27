@@ -1,28 +1,26 @@
 <section
-                class="mt-[7.5rem] space-y-6"
+                class="mt-4 sm:mt-5"
                 aria-labelledby="tuning-title"
                 id="advanced-demo"
             >
                 <div class="min-w-0 space-y-4">
-                    <h2
-                        id="tuning-title"
-                        class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
-                    >
-                        Advanced
-                        <span class="fade-option-label-scroller fade-x">
-                            <code
-                                class="fade-option-label mono-copy font-mono text-[1rem] font-normal leading-6"
-                                data-fade-option-label
-                                aria-label="fade"
-                                >fade</code
-                            >
-                        </span>
-                    </h2>
-
                     <div class="grid gap-4">
                         <div class="tuning-card advanced-card overflow-hidden rounded-lg">
                             <div class="option-card-body">
-                                {{> sections/advanced-specimen.html}}
+                                <div class="option-demo-column">
+                                    <header class="card-header">
+                                        <h2 id="tuning-title">Advanced</h2>
+                                        <span class="fade-option-label-scroller fade-x">
+                                            <code
+                                                class="fade-option-label mono-copy"
+                                                data-fade-option-label
+                                                aria-label="fade"
+                                                >fade</code
+                                            >
+                                        </span>
+                                    </header>
+                                    {{> sections/advanced-specimen.html}}
+                                </div>
                                 <div class="option-controls-panel">
                                     <div class="option-control" data-advanced-effects hidden>
                                         <span class="option-control-label">Effect</span>

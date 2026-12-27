@@ -1255,7 +1255,6 @@ h3 {
 @media (min-width: 640px) {
     .lexicon-row {
         min-height: 6.25rem;
-        padding-inline: 1.75rem;
     }
 }
 
@@ -1391,15 +1390,56 @@ h3 {
 
 .example-card,
 .advanced-card {
+    background-color: var(--demo-card-surface);
     corner-shape: round;
     isolation: auto;
+}
+
+.card-header {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 0.875rem;
+    padding: 1rem 1.25rem 0.75rem;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Blur alone leaves the scrolled content opaque, so it would end in a hard line
+   below the header. */
+.card-header:has(+ :is(.fade-blur, .fade-blur-y, .fade-blur-top)) {
+    position: relative;
+    z-index: 1;
+}
+
+.card-header:has(+ :is(.fade-blur, .fade-blur-y, .fade-blur-top))::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 2rem;
+    background: linear-gradient(in oklab, var(--demo-card-surface), transparent);
+    mask-image: linear-gradient(#000, rgb(0 0 0 / 0.74) 50%, transparent);
+    pointer-events: none;
+}
+
+.card-header :is(h2, h3) {
+    color: var(--demo-text-strong);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.75rem;
+}
+
+.card-header code {
+    color: var(--demo-text-muted);
+    font-size: 0.875rem;
 }
 
 /* will-change: filter makes the frame its blur bands' Backdrop Root, so the
    blur cannot pull the page in past the rounded corner and darken it. Firefox
    skips a no-op filter such as brightness(1), so it would not do this. The
    frame needs an opaque background: on a transparent frame the bands would
-   leave the scrolled content sharp. */
+   leave the scrolled content sharp. Chrome drops the fade and blur masks when
+   such a frame's corner radii differ, so all four stay equal under a header. */
 .example-card > .example-frame,
 .advanced-card .option-demo-panel {
     background-color: var(--demo-card-surface);
@@ -1832,7 +1872,7 @@ h3 {
 }
 
 @supports (color: oklch(from red l c h)) {
-    .floating-surface-palette { --palette-active: oklch(from var(--demo-accent-text) 0.39 calc(c * 0.64) h); }
+    .floating-surface-palette { --palette-active: oklch(from var(--demo-accent-text) 0.38 calc(c * 0.42) h); }
 }
 
 .floating-surface-palette[data-visible="true"] {
@@ -2891,8 +2931,15 @@ h3 {
     min-height: 18rem;
 }
 
+.option-demo-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
 .option-demo-panel {
     position: relative;
+    flex: 1;
     min-width: 0;
     min-height: 29.375rem;
 }
@@ -2925,16 +2972,17 @@ h3 {
 }
 
 .option-controls-panel {
+    --option-panel-bg: color-mix(
+        in oklab,
+        var(--demo-page-bg) 74%,
+        var(--demo-text-primary) 26%
+    );
     display: grid;
     align-content: start;
     gap: 0;
     border-left: 1px solid
         color-mix(in oklab, var(--demo-border-strong) 42%, transparent);
-    background: color-mix(
-        in oklab,
-        var(--demo-page-bg) 74%,
-        var(--demo-text-primary) 26%
-    );
+    background: var(--option-panel-bg);
     padding: 1.125rem 1rem;
 }
 
@@ -2979,7 +3027,9 @@ h3 {
     height: 1rem;
     border-radius: 999px;
     background: var(--demo-text-primary);
-    transition: translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+        background-color var(--demo-color-duration, 160ms) ease,
+        translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .option-switch:checked {
@@ -2987,6 +3037,7 @@ h3 {
 }
 
 .option-switch:checked::before {
+    background: var(--option-panel-bg);
     translate: 1rem 0;
 }
 

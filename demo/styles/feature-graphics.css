@@ -149,8 +149,15 @@
     min-height: 18rem;
 }
 
+.option-demo-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
 .option-demo-panel {
     position: relative;
+    flex: 1;
     min-width: 0;
     min-height: 29.375rem;
 }
@@ -183,16 +190,17 @@
 }
 
 .option-controls-panel {
+    --option-panel-bg: color-mix(
+        in oklab,
+        var(--demo-page-bg) 74%,
+        var(--demo-text-primary) 26%
+    );
     display: grid;
     align-content: start;
     gap: 0;
     border-left: 1px solid
         color-mix(in oklab, var(--demo-border-strong) 42%, transparent);
-    background: color-mix(
-        in oklab,
-        var(--demo-page-bg) 74%,
-        var(--demo-text-primary) 26%
-    );
+    background: var(--option-panel-bg);
     padding: 1.125rem 1rem;
 }
 
@@ -237,7 +245,9 @@
     height: 1rem;
     border-radius: 999px;
     background: var(--demo-text-primary);
-    transition: translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+        background-color var(--demo-color-duration, 160ms) ease,
+        translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .option-switch:checked {
@@ -245,6 +255,7 @@
 }
 
 .option-switch:checked::before {
+    background: var(--option-panel-bg);
     translate: 1rem 0;
 }
 

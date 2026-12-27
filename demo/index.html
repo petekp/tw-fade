@@ -604,30 +604,17 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                 ></p>
             </header>
 
-            <section class="space-y-6" aria-label="Scroll effect examples" id="examples">
-
-
-                <div class="min-w-0 space-y-[4.5rem]">
+            <section aria-label="Scroll effect examples" id="examples">
+                <div class="grid grid-cols-1 gap-4 sm:gap-5">
                     <section
-                        class="space-y-4"
                         aria-label="Horizontal item list demo"
                         data-hero-reveal="2"
                     >
-                        <div class="flex items-baseline justify-between gap-4">
-                            <div>
-                                <h2
-                                    class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
-                                >
-                                    Horizontal
-                                    <code
-                                        class="mono-copy font-mono text-[1rem] font-normal leading-6 text-neutral-500"
-                                        data-example-class="x"
-                                        >fade-x</code
-                                    >
-                                </h2>
-                            </div>
-                        </div>
                         <div class="tuning-card example-card overflow-hidden rounded-lg">
+                            <header class="card-header">
+                                <h2>Horizontal</h2>
+                                <code class="mono-copy" data-example-class="x">fade-x</code>
+                            </header>
                             <div class="tw-fade-generated fade-blur-frame blur-667c4592797b2d07 example-frame fade-x" data-example-axis="x" data-blur-config="standard"><div class="thin-scroll flex h-72 select-none gap-4 overflow-x-auto p-4 tw-fade-scroll" data-demo="rail" role="listbox" aria-label="Horizontal fade examples">
                                 <button class="rail-card ui-button flex h-full aspect-[3/4] shrink-0 items-end justify-start rounded-md border p-4 text-left text-[0.9375rem] font-medium leading-5" type="button" role="option" aria-selected="false">
                                     <span class="rail-card-initial" style="width: 1.067em" aria-hidden="true">
@@ -847,28 +834,18 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                     </section>
 
                     <section
-                        class="min-w-0 space-y-4"
+                        class="min-w-0"
                         aria-labelledby="vertical-title"
                     >
-                        <div>
-                            <h2
-                                id="vertical-title"
-                                class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
-                            >
-                                Vertical
-                                <code
-                                    class="mono-copy font-mono text-[1rem] font-normal leading-6 text-neutral-500"
-                                    data-example-class="y"
-                                    >fade-y</code
-                                >
-                            </h2>
-                        </div>
-
-                        <div class="grid gap-5 lg:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
                             <div class="min-w-0 space-y-3">
                                 <div
                                     class="tuning-card example-card overflow-hidden rounded-lg"
                                 >
+                                    <header class="card-header">
+                                        <h2 id="vertical-title">Vertical</h2>
+                                        <code class="mono-copy" data-example-class="y">fade-y</code>
+                                    </header>
                                     <div class="tw-fade-generated fade-blur-frame blur-d688d5550f00b02d example-frame fade-y" data-example-axis="y" data-blur-config="standard"><div class="lexicon-list thin-scroll overflow-y-auto tw-fade-scroll" data-demo="list" role="listbox" aria-label="Fade vocabulary">
                                 <button class="lexicon-row" type="button" role="option" aria-selected="false">
                                     <span class="lexicon-word">Dissolve</span>
@@ -958,6 +935,9 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                                 <div
                                     class="tuning-card example-card chat-card overflow-hidden rounded-lg"
                                 >
+                                    <header class="card-header">
+                                        <h3>Messages</h3>
+                                    </header>
                                     <div class="tw-fade-generated fade-blur-frame blur-5ef5bbe6acb5b29f example-frame fade-y" data-example-axis="y" data-blur-config="standard"><div class="demo-scrollport chat-thread thin-scroll overflow-y-auto tw-fade-scroll" data-demo="chat" role="log" aria-label="Scrollable messages" tabindex="0">
                                         <div class="chat-msg chat-msg-in">
                                             <p class="chat-bubble">
@@ -1073,30 +1053,27 @@ Ask me which scroll containers to apply it to, and which effect each should use:
             </section>
 
             <section
-                class="mt-[7.5rem] space-y-6"
+                class="mt-4 sm:mt-5"
                 aria-labelledby="tuning-title"
                 id="advanced-demo"
             >
                 <div class="min-w-0 space-y-4">
-                    <h2
-                        id="tuning-title"
-                        class="ml-4 flex select-none flex-wrap items-baseline gap-5 text-[1.875rem] font-medium leading-9 text-neutral-50"
-                    >
-                        Advanced
-                        <span class="fade-option-label-scroller fade-x">
-                            <code
-                                class="fade-option-label mono-copy font-mono text-[1rem] font-normal leading-6"
-                                data-fade-option-label
-                                aria-label="fade"
-                                >fade</code
-                            >
-                        </span>
-                    </h2>
-
                     <div class="grid gap-4">
                         <div class="tuning-card advanced-card overflow-hidden rounded-lg">
                             <div class="option-card-body">
-                                <div class="tw-fade-generated fade-blur-frame blur-bd565d1af0e98691 option-demo-panel fade fade-travel-lg" data-blur-config="standard-6-20"><div class="demo-scrollport thin-scroll type-scale-sample overflow-auto tw-fade-scroll" data-demo="type-specimen" role="region" aria-label="Scrollable type scale specimen" tabindex="0">
+                                <div class="option-demo-column">
+                                    <header class="card-header">
+                                        <h2 id="tuning-title">Advanced</h2>
+                                        <span class="fade-option-label-scroller fade-x">
+                                            <code
+                                                class="fade-option-label mono-copy"
+                                                data-fade-option-label
+                                                aria-label="fade"
+                                                >fade</code
+                                            >
+                                        </span>
+                                    </header>
+                                    <div class="tw-fade-generated fade-blur-frame blur-bd565d1af0e98691 option-demo-panel fade fade-travel-lg" data-blur-config="standard-6-20"><div class="demo-scrollport thin-scroll type-scale-sample overflow-auto tw-fade-scroll" data-demo="type-specimen" role="region" aria-label="Scrollable type scale specimen" tabindex="0">
                                         <article class="type-scale-content space-y-6">
                                             <section class="space-y-7">
                                                 <div class="type-scale-row">
@@ -1201,6 +1178,7 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                                             </section>
                                         </article>
                                     </div><span class="fade-blur-layer" aria-hidden="true"></span><span class="fade-blur-layer" aria-hidden="true"></span><span class="fade-blur-layer" aria-hidden="true"></span><span class="fade-blur-layer" aria-hidden="true"></span></div>
+                                </div>
                                 <div class="option-controls-panel">
                                     <div class="option-control" data-advanced-effects hidden>
                                         <span class="option-control-label">Effect</span>
@@ -1523,8 +1501,8 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                     </div>                </div>
             </section>
 
-            <section class="mt-[9rem]">
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <section class="mt-4 sm:mt-5">
+                <div class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
                     <article class="feature-column" id="scroll-aware">
     <div class="feature-graphic feature-graphic-scroll" aria-hidden="true">
         <svg viewBox="21 33 250 172" preserveAspectRatio="xMidYMid meet" focusable="false">
