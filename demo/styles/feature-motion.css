@@ -64,8 +64,6 @@
         var(--demo-page-bg)
     );
 
-    /* Shared feature-graphic palette — one neutral ramp + one accent, theme-aware.
-  Every graphic (scroll-aware, eased, composable) draws only from these. */
     --feature-ink-1: color-mix(
         in oklab,
         var(--demo-text-primary) 68%,
@@ -150,6 +148,90 @@
 
 .feature-graphic-compose {
     --feature-graphic-width: 100%;
+}
+
+.blur-feature {
+    background-color: var(--feature-fade-bg);
+}
+
+.feature-graphic-blur,
+.blur-ring-frame {
+    background-color: inherit;
+}
+
+.blur-ring-frame {
+    width: 100%;
+    height: calc(100% + 1rem);
+    will-change: filter;
+}
+
+.blur-ring-frame > .blur-ring-field {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    overflow: hidden;
+}
+.blur-ring-field svg { overflow: visible; }
+.blur-ring-top { --ring-side: -1; }
+.blur-ring-bottom { --ring-side: 1; }
+.blur-ring-center { color: var(--feature-accent); }
+.blur-ring-top,
+.blur-ring-bottom {
+    color: var(--feature-ink-2);
+    transform-origin: center;
+    transform: translateY(calc(var(--ring-side) * 22%));
+}
+
+@property --ring-blur-depth {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 44%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .feature-graphic-blur {
+        --ring-duration: 8s;
+        --ring-cycle: var(--ring-duration) ease-in-out infinite var(--ring-play-state, paused);
+        --focus-shift: 0.5rem;
+        animation: shift-ring-focus var(--ring-cycle), deepen-ring-blur var(--ring-cycle);
+    }
+    .blur-feature .blur-ring-frame { --tw-band-size: var(--ring-blur-depth); }
+    .blur-ring-field svg {
+        --focus-shift: -0.5rem;
+        animation: shift-ring-focus var(--ring-cycle);
+    }
+    .blur-ring-top,
+    .blur-ring-bottom {
+        animation: separate-rings var(--ring-cycle), light-outer-ring var(--ring-cycle);
+    }
+    .blur-ring-bottom { animation-delay: 0s, calc(var(--ring-duration) / -2); }
+    .blur-ring-center { animation: light-center-ring var(--ring-cycle); }
+}
+
+@keyframes shift-ring-focus {
+    0%, 100% { transform: translateY(calc(-1 * var(--focus-shift))); }
+    50% { transform: translateY(var(--focus-shift)); }
+}
+
+@keyframes deepen-ring-blur {
+    0%, 7%, 43%, 57%, 93%, 100% { --ring-blur-depth: 44%; }
+    25%, 75% { --ring-blur-depth: 28%; }
+}
+
+@keyframes separate-rings {
+    0%, 50%, 100% { transform: translateY(calc(var(--ring-side) * 22%)) scaleX(1.06); }
+    25%, 75% { transform: translateY(calc(var(--ring-side) * 4%)) scaleX(1); }
+}
+
+@keyframes light-outer-ring {
+    0%, 100% { color: var(--feature-accent); }
+    25%, 75% { color: var(--feature-ink-2); }
+    50% { color: var(--feature-ink-3); }
+}
+
+@keyframes light-center-ring {
+    0%, 50%, 100% { color: var(--feature-ink-2); }
+    25%, 75% { color: var(--feature-accent); }
 }
 
 .feature-muted-fill {
