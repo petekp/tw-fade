@@ -39,7 +39,7 @@
 }
 
 @supports (color: oklch(from red l c h)) {
-    .floating-surface-palette { --palette-active: oklch(from var(--demo-accent-text) 0.39 calc(c * 0.64) h); }
+    .floating-surface-palette { --palette-active: oklch(from var(--demo-accent-text) 0.38 calc(c * 0.42) h); }
 }
 
 .floating-surface-palette[data-visible="true"] {
