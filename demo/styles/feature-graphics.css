@@ -33,7 +33,7 @@
 
 .rail-letter-base {
     color: var(--demo-text-primary);
-    opacity: calc(0.12 - var(--rail-letter-active) * 0.12);
+    opacity: calc((1 - var(--rail-letter-active)) * 0.1);
 }
 
 .rail-letter-accent {
