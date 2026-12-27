@@ -1,269 +1,132 @@
 function initEasedCurveGraphic() {
-  const curve = document.querySelector(".eased-curve-active");
-  if (!curve) return;
-
-  // Samples used to discretise the path. 220 is plenty for a smooth
-  // velocity profile while keeping each rebuild cheap during drift.
-  const sampleCount = 220;
+  const svg = document.querySelector(".feature-graphic-eased svg");
+  if (!svg) return;
+  const base = svg.querySelector(".eased-curve-base");
+  const curve = svg.querySelector(".eased-curve-active");
+  const guide = svg.querySelector(".eased-handle-line");
+  const gradient = svg.querySelector("#eased-curve-illumination");
+  const handles = [...svg.querySelectorAll(".eased-handle-point")];
+  const lights = [...svg.querySelectorAll(".eased-anchor-lights circle")];
+  const anchors = lights.map((dot) => [dot.cx.baseVal.value, dot.cy.baseVal.value]);
   const config = {
-    lapDuration: 3200,
+    lapDuration: 3800,
     downhillBoost: 0.9,
     uphillDrag: 0.6,
     minSpeed: 0.35,
   };
 
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-  const springStep = (value) => {
-    const t = clamp(value, 0, 1);
-    const tension = 7;
-    const response = 1 - Math.exp(-tension * t) * (1 + tension * t);
-    const responseMax = 1 - Math.exp(-tension) * (1 + tension);
-    return response / responseMax;
-  };
-  const smoothValues = (values, passes = 3) => {
-    let next = values;
-    for (let pass = 0; pass < passes; pass += 1) {
-      next = next.map((value, index) => {
-        const previous = next[index - 1] ?? value;
-        const following = next[index + 1] ?? value;
-        return (previous + value * 2 + following) / 4;
-      });
-    }
-    return next;
-  };
+  const steps = 75;
+  const samples = steps * 2;
+  const positions = new Float64Array(samples + 1);
+  const times = new Float64Array(samples + 1);
 
-  // Discretise the path into a phase->distance lookup so the dash advances
-  // linearly in normalised phase and couples velocity to local slope without
-  // per-frame velocity accumulation drift.
-  const measureCurveGeometry = () => {
-    const length = curve.getTotalLength();
-    if (!length) return null;
-    const dashLength = Math.min(76, length * 0.2);
-
-    const points = new Array(sampleCount + 1);
-    for (let index = 0; index <= sampleCount; index += 1) {
-      points[index] = curve.getPointAtLength((length * index) / sampleCount);
-    }
-
-    // Signed-slope model: SVG y grows downward, so slope = dy / chordLength > 0
-    // is downhill and < 0 is uphill. Keying on slope rather than absolute y
-    // makes every climb slow down and every descent speed up.
-    const slopes = points.map((_, index) => {
-      const previous = points[Math.max(0, index - 1)];
-      const following = points[Math.min(sampleCount, index + 1)];
-      const dx = following.x - previous.x;
-      const dy = following.y - previous.y;
-      const chord = Math.hypot(dx, dy) || 1;
-      return dy / chord;
-    });
-
-    const speeds = smoothValues(
-      slopes.map((slope) => {
-        const gain = slope >= 0 ? config.downhillBoost : config.uphillDrag;
-        return Math.max(config.minSpeed, 1 + gain * slope);
-      }),
-    );
-
-    const sliceLength = length / sampleCount;
-    const cumulativeTime = new Array(sampleCount + 1);
-    cumulativeTime[0] = 0;
-    for (let index = 1; index <= sampleCount; index += 1) {
-      const averageSpeed = (speeds[index - 1] + speeds[index]) / 2;
-      cumulativeTime[index] =
-        cumulativeTime[index - 1] + sliceLength / averageSpeed;
-    }
-
-    const gapLength = Math.max(0, length - dashLength);
-    curve.style.strokeDasharray = `${dashLength.toFixed(3)} ${gapLength.toFixed(3)}`;
-
-    return {
-      length,
-      cumulativeTime,
-      totalTime: cumulativeTime[sampleCount] || 1,
-    };
-  };
-
-  const distanceAtPhase = (geometry, phase) => {
-    const table = geometry.cumulativeTime;
-    const targetTime = phase * geometry.totalTime;
-    let low = 0;
-    let high = sampleCount;
-    while (low < high) {
-      const mid = (low + high) >> 1;
-      if (table[mid] < targetTime) low = mid + 1;
-      else high = mid;
-    }
-    const index = Math.max(1, low);
-    const previousTime = table[index - 1];
-    const span = table[index] - previousTime || 1;
-    const fraction = clamp((targetTime - previousTime) / span, 0, 1);
-    return (index - 1 + fraction) * (geometry.length / sampleCount);
-  };
-
-  let curveGeometry = measureCurveGeometry();
-  let curveGeometryDirty = false;
-  let lastCurveMeasure = 0;
-  let lastCurveFrame = 0;
-  let lastDriftFrame = 0;
-  let dashFrame = 0;
-  let isActive = false;
-  let resumeDrift = null;
-  let phase = 0;
-
-  const markCurveGeometryDirty = () => {
-    curveGeometryDirty = true;
-  };
-  const animateCurveDash = (now) => {
-    dashFrame = 0;
-    if (!isActive) return;
-    if (!lastCurveFrame) lastCurveFrame = now;
-    const dt = Math.min(40, Math.max(0, now - lastCurveFrame));
-    lastCurveFrame = now;
-
-    if (curveGeometryDirty && now - lastCurveMeasure > 90) {
-      const fresh = measureCurveGeometry();
-      if (fresh) curveGeometry = fresh;
-      curveGeometryDirty = false;
-      lastCurveMeasure = now;
-    }
-
-    if (curveGeometry) {
-      phase = (phase + dt / config.lapDuration) % 1;
-      const distance = distanceAtPhase(curveGeometry, phase);
-      curve.style.strokeDashoffset = `${(-distance).toFixed(3)}px`;
-    }
-
-    dashFrame = requestAnimationFrame(animateCurveDash);
-  };
-  const waitUntilActive = () => {
-    if (isActive) return Promise.resolve();
-    return new Promise((resolve) => {
-      resumeDrift = resolve;
-    });
-  };
-
-  const handleLine = document.querySelector(".eased-handle-line");
-  curve.style.strokeDashoffset = "0px";
-  observeGraphicActivity(curve.closest("svg") ?? curve, (active) => {
-    isActive = active;
-    if (handleLine) handleLine.style.animationPlayState = active ? "" : "paused";
-    lastDriftFrame = 0;
-    if (active) {
-      lastCurveFrame = 0;
-      if (!dashFrame) dashFrame = requestAnimationFrame(animateCurveDash);
-      if (resumeDrift) {
-        const resolve = resumeDrift;
-        resumeDrift = null;
-        resolve();
+  function traceCurve(controls) {
+    let previousY = anchors[0][1];
+    positions[0] = anchors[0][0];
+    for (let segment = 0; segment < 2; segment++) {
+      const start = anchors[segment];
+      const first = controls[2 * segment];
+      const second = controls[2 * segment + 1];
+      const end = anchors[segment + 1];
+      for (let step = 1; step <= steps; step++) {
+        const index = segment * steps + step;
+        const t = step / steps;
+        const u = 1 - t;
+        const a = u * u * u;
+        const b = 3 * u * u * t;
+        const c = 3 * u * t * t;
+        const d = t * t * t;
+        const x = a * start[0] + b * first[0] + c * second[0] + d * end[0];
+        const y = a * start[1] + b * first[1] + c * second[1] + d * end[1];
+        const distance = Math.hypot(x - positions[index - 1], y - previousY);
+        const slope = (y - previousY) / distance;
+        const gain = slope > 0 ? config.downhillBoost : config.uphillDrag;
+        const speed = Math.max(config.minSpeed, 1 + slope * gain);
+        times[index] = times[index - 1] + distance / speed;
+        positions[index] = x;
+        previousY = y;
       }
-    } else if (dashFrame) {
-      cancelAnimationFrame(dashFrame);
-      dashFrame = 0;
+    }
+  }
+
+  function xAtPhase(phase) {
+    const time = phase * times[samples];
+    let left = 0;
+    let right = samples;
+    while (right - left > 1) {
+      const mid = (left + right) >> 1;
+      if (times[mid] < time) left = mid;
+      else right = mid;
+    }
+    const fraction = (time - times[left]) / (times[right] - times[left]);
+    return positions[left] + (positions[right] - positions[left]) * fraction;
+  }
+
+  function moveHandles(turn) {
+    const dx = 41 + Math.sin(turn) * 7;
+    const dy = 70 + Math.sin(turn - 0.84) * 4;
+    const [cx, cy] = anchors[1];
+    const controls = [
+      [72 + Math.sin(turn + 1.2) * 7, 46 + Math.sin(turn + 0.6) * 4],
+      [cx - dx, cy - dy],
+      [cx + dx, cy + dy],
+      [244 + Math.cos(turn - 0.6) * 7, 186 + Math.sin(turn + 0.2) * 4],
+    ];
+    traceCurve(controls);
+    const point = ([x, y]) => `${x.toFixed(3)} ${y.toFixed(3)}`;
+    const [a, b, c, d] = controls.map(point);
+    const path = `M${anchors[0]}C${a} ${b} ${anchors[1]}C${c} ${d} ${anchors[2]}`;
+    base.setAttribute("d", path);
+    curve.setAttribute("d", path);
+    guide.setAttribute("d", `M${anchors[0]}L${a}M${anchors[1]}L${b}M${anchors[1]}L${c}M${anchors[2]}L${d}`);
+    handles.forEach((handle, i) => {
+      handle.setAttribute("cx", controls[i][0]);
+      handle.setAttribute("cy", controls[i][1]);
+    });
+  }
+
+  function paintRibbon(phase) {
+    const halfSpan = 0.143;
+    const left = xAtPhase(phase - halfSpan);
+    const right = xAtPhase(phase + halfSpan);
+    gradient.setAttribute("x1", left);
+    gradient.setAttribute("x2", right);
+    const brightness = featureEase(Math.min(phase / 0.07, (1 - phase) / 0.085));
+    curve.style.opacity = String(brightness);
+    lights.forEach((light, i) => {
+      const u = (anchors[i][0] - left) / (right - left);
+      const coverage = featureEase(Math.min(u, 1 - u) / 0.38);
+      light.style.opacity = String(featureEase(1.6 * coverage * brightness));
+    });
+  }
+
+  let phase = 0;
+  let turn = 0;
+  let lastTime;
+  let frame;
+  function tick(now) {
+    const elapsed = Math.min(40, now - (lastTime ?? now));
+    lastTime = now;
+    phase = (phase + elapsed / config.lapDuration) % 1;
+    turn = (turn + elapsed / 15200) % 1;
+    moveHandles(turn * 2 * Math.PI);
+    paintRibbon(phase);
+    frame = requestAnimationFrame(tick);
+  }
+
+  observeFeatureMotion(svg, (active, reduced) => {
+    cancelAnimationFrame(frame);
+    guide.style.animationPlayState = active ? "running" : "paused";
+    lastTime = undefined;
+    if (active) frame = requestAnimationFrame(tick);
+    if (reduced) {
+      gradient.setAttribute("x1", anchors[0][0]);
+      gradient.setAttribute("x2", anchors[2][0]);
+      curve.style.removeProperty("opacity");
+      for (const light of lights) light.style.removeProperty("opacity");
     }
   });
-
-  mountEasedCurveTuner(curve, config, markCurveGeometryDirty);
-
-  const curves = Array.from(
-    document.querySelectorAll(".eased-curve-base, .eased-curve-active"),
-  );
-  const handlePoints = Array.from(
-    document.querySelectorAll(".eased-handle-point"),
-  ).sort(
-    (a, b) => Number(a.dataset.easedHandle) - Number(b.dataset.easedHandle),
-  );
-  if (!handleLine || curves.length < 2 || handlePoints.length !== 4) return;
-
-  const anchors = [
-    { x: 34, y: 174 },
-    { x: 156, y: 116 },
-    { x: 288, y: 70 },
-  ];
-  const variants = [
-    [
-      { x: 72, y: 44 },
-      { x: 118, y: 44 },
-      { x: 200, y: 188 },
-      { x: 244, y: 188 },
-    ],
-    [
-      { x: 68, y: 50 },
-      { x: 125, y: 41 },
-      { x: 196, y: 184 },
-      { x: 251, y: 181 },
-    ],
-    [
-      { x: 76, y: 42 },
-      { x: 112, y: 50 },
-      { x: 206, y: 193 },
-      { x: 238, y: 190 },
-    ],
-    [
-      { x: 70, y: 47 },
-      { x: 122, y: 46 },
-      { x: 202, y: 186 },
-      { x: 247, y: 185 },
-    ],
-  ];
-  const point = ({ x, y }) => `${x.toFixed(3)} ${y.toFixed(3)}`;
-  const setHandles = (handles) => {
-    handleLine.setAttribute(
-      "d",
-      `M${point(anchors[0])}L${point(handles[0])}M${point(anchors[1])}L${point(handles[1])}M${point(anchors[1])}L${point(handles[2])}M${point(anchors[2])}L${point(handles[3])}`,
-    );
-    const curveD = `M${point(anchors[0])}C${point(handles[0])} ${point(handles[1])} ${point(anchors[1])}C${point(handles[2])} ${point(handles[3])} ${point(anchors[2])}`;
-    for (const curvePath of curves) {
-      curvePath.setAttribute("d", curveD);
-    }
-    markCurveGeometryDirty();
-    handles.forEach((handle, index) => {
-      handlePoints[index].setAttribute("cx", handle.x.toFixed(3));
-      handlePoints[index].setAttribute("cy", handle.y.toFixed(3));
-    });
-  };
-  const mixHandles = (from, to, amount) =>
-    from.map((handle, index) => ({
-      x: handle.x + (to[index].x - handle.x) * amount,
-      y: handle.y + (to[index].y - handle.y) * amount,
-    }));
-  const driftHandles = (from, to, duration) =>
-    new Promise((resolve) => {
-      let elapsed = 0;
-      lastDriftFrame = 0;
-      const step = async (now) => {
-        if (!isActive) {
-          await waitUntilActive();
-          lastDriftFrame = 0;
-          requestAnimationFrame(step);
-          return;
-        }
-        if (lastDriftFrame) elapsed += Math.max(0, now - lastDriftFrame);
-        lastDriftFrame = now;
-        const progress = Math.min(1, elapsed / duration);
-        setHandles(mixHandles(from, to, springStep(progress)));
-        if (progress < 1) {
-          requestAnimationFrame(step);
-          return;
-        }
-        resolve();
-      };
-      requestAnimationFrame(step);
-    });
-
-  setHandles(variants[0]);
-  void (async () => {
-    let index = 0;
-    await sleep(1800);
-    while (true) {
-      await waitUntilActive();
-      const next = (index + 1) % variants.length;
-      await driftHandles(variants[index], variants[next], 4200);
-      index = next;
-      await sleep(index === 0 ? 5200 : 3600);
-    }
-  })();
+  mountEasedCurveTuner(curve, config);
 }
 
-if (!prefersReducedMotion) {
-  initEasedCurveGraphic();
-}
+initEasedCurveGraphic();

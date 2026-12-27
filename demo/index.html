@@ -1524,199 +1524,59 @@ Ask me which scroll containers to apply it to, and which effect each should use:
 
             <section class="mt-[9rem]">
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <article class="feature-column">
-                        <div
-                            class="feature-graphic feature-graphic-scroll"
-                            aria-hidden="true"
-                        >
-                            <svg
-                                viewBox="21 33 250 172"
-                                preserveAspectRatio="xMidYMid meet"
-                                focusable="false"
-                            >
-                                <defs>
-                                    <clipPath id="scroll-aware-clip">
-                                        <rect
-                                            x="25"
-                                            y="37"
-                                            width="242"
-                                            height="164"
-                                            rx="9"
-                                        />
-                                    </clipPath>
-                                    <linearGradient
-                                        id="scroll-aware-top-gradient"
-                                        x1="0"
-                                        y1="37"
-                                        x2="0"
-                                        y2="89"
-                                        gradientUnits="userSpaceOnUse"
-                                    >
-                                        <stop
-                                            offset="0"
-                                            style="
-                                                stop-color: var(
-                                                    --feature-fade-bg
-                                                );
-                                            "
-                                        />
-                                        <stop
-                                            offset="0.26"
-                                            style="
-                                                stop-color: var(
-                                                    --feature-fade-bg
-                                                );
-                                            "
-                                        />
-                                        <stop
-                                            offset="1"
-                                            style="
-                                                stop-color: var(
-                                                    --feature-fade-bg
-                                                );
-                                                stop-opacity: 0;
-                                            "
-                                        />
-                                    </linearGradient>
-                                    <linearGradient
-                                        id="scroll-aware-bottom-gradient"
-                                        x1="0"
-                                        y1="149"
-                                        x2="0"
-                                        y2="201"
-                                        gradientUnits="userSpaceOnUse"
-                                    >
-                                        <stop
-                                            offset="0"
-                                            style="
-                                                stop-color: var(
-                                                    --feature-fade-bg
-                                                );
-                                                stop-opacity: 0;
-                                            "
-                                        />
-                                        <stop
-                                            offset="0.74"
-                                            style="
-                                                stop-color: var(
-                                                    --feature-fade-bg
-                                                );
-                                            "
-                                        />
-                                        <stop
-                                            offset="1"
-                                            style="
-                                                stop-color: var(
-                                                    --feature-fade-bg
-                                                );
-                                            "
-                                        />
-                                    </linearGradient>
-                                </defs>
-                                <g clip-path="url(#scroll-aware-clip)">
-                                    <g class="scroll-aware-rows">
-                                        <rect
-                                            class="scroll-aware-block-head"
-                                            x="48"
-                                            y="50"
-                                            width="120"
-                                            height="26"
-                                            rx="4"
-                                        />
-                                        <rect
-                                            class="scroll-aware-block"
-                                            x="48"
-                                            y="90"
-                                            width="190"
-                                            height="26"
-                                            rx="4"
-                                        />
-                                        <rect
-                                            class="scroll-aware-block"
-                                            x="48"
-                                            y="130"
-                                            width="190"
-                                            height="26"
-                                            rx="4"
-                                        />
-                                        <rect
-                                            class="scroll-aware-block"
-                                            x="48"
-                                            y="170"
-                                            width="172"
-                                            height="26"
-                                            rx="4"
-                                        />
-                                        <rect
-                                            class="scroll-aware-block"
-                                            x="48"
-                                            y="210"
-                                            width="190"
-                                            height="26"
-                                            rx="4"
-                                        />
-                                        <rect
-                                            class="scroll-aware-block"
-                                            x="48"
-                                            y="250"
-                                            width="140"
-                                            height="26"
-                                            rx="4"
-                                        />
-                                    </g>
-                                    <rect
-                                        class="scroll-aware-top-fade"
-                                        x="25"
-                                        y="37"
-                                        width="242"
-                                        height="52"
-                                        fill="url(#scroll-aware-top-gradient)"
-                                    />
-                                    <rect
-                                        class="scroll-aware-bottom-fade"
-                                        x="25"
-                                        y="149"
-                                        width="242"
-                                        height="52"
-                                        fill="url(#scroll-aware-bottom-gradient)"
-                                    />
-                                </g>
-                                <rect
-                                    class="scroll-aware-frame"
-                                    x="24"
-                                    y="36"
-                                    width="244"
-                                    height="166"
-                                    rx="10"
-                                />
-                                <line
-                                    class="scroll-aware-scrollbar-track"
-                                    x1="255"
-                                    y1="58"
-                                    x2="255"
-                                    y2="180"
-                                />
-                                <rect
-                                    class="scroll-aware-thumb feature-accent-fill"
-                                    x="253"
-                                    y="58"
-                                    width="4"
-                                    height="40"
-                                    rx="2"
-                                />
-                            </svg>
-                        </div>
-                        <h3
-                            class="select-none text-lg font-medium leading-7 text-neutral-100"
-                        >
-                            Scroll aware
-                        </h3>
-                        <p class="mt-2 text-base leading-7 text-neutral-400">
-                            Fades appear only when there is more content to
-                            scroll, then ease away again at either edge.
-                        </p>
-                    </article>
-                    <article class="feature-column">
+                    <article class="feature-column" id="scroll-aware">
+    <div class="feature-graphic feature-graphic-scroll" aria-hidden="true">
+        <svg viewBox="21 33 250 172" preserveAspectRatio="xMidYMid meet" focusable="false">
+          <defs>
+            <linearGradient id="scroll-aware-opacity" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="white" stop-opacity="0"/>
+              <stop offset=".055" stop-color="white" stop-opacity=".03"/>
+              <stop offset=".125" stop-color="white" stop-opacity=".27"/>
+              <stop offset=".20" stop-color="white" stop-opacity=".70"/>
+              <stop offset=".27" stop-color="white" stop-opacity=".96"/>
+              <stop offset=".32" stop-color="white"/>
+              <stop offset=".68" stop-color="white"/>
+              <stop offset=".73" stop-color="white" stop-opacity=".96"/>
+              <stop offset=".80" stop-color="white" stop-opacity=".70"/>
+              <stop offset=".875" stop-color="white" stop-opacity=".27"/>
+              <stop offset=".945" stop-color="white" stop-opacity=".03"/>
+              <stop offset="1" stop-color="white" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="scroll-aware-edges" x="25" y="37" width="242" height="164" maskUnits="userSpaceOnUse">
+              <rect x="25" y="37" width="242" height="164" fill="url(#scroll-aware-opacity)"/>
+              <rect class="scroll-aware-reveal-top" x="25" y="37" width="242" height="54" fill="white"/>
+              <rect class="scroll-aware-reveal-bottom" x="25" y="147" width="242" height="54" fill="white" opacity="0"/>
+            </mask>
+          </defs>
+          <g mask="url(#scroll-aware-edges)">
+            <g class="scroll-aware-rows">
+              <rect class="scroll-aware-block" x="44" y="49" width="124" height="24" rx="5"/>
+              <rect class="scroll-aware-block" x="44" y="89" width="192" height="24" rx="5"/>
+              <rect class="scroll-aware-block" x="44" y="129" width="174" height="24" rx="5"/>
+              <rect class="scroll-aware-block" x="44" y="169" width="146" height="24" rx="5"/>
+              <rect class="scroll-aware-block" x="44" y="209" width="192" height="24" rx="5"/>
+              <rect class="scroll-aware-block" x="44" y="249" width="132" height="24" rx="5"/>
+              <rect class="scroll-aware-block" x="44" y="289" width="178" height="24" rx="5"/>
+              <rect class="scroll-aware-block" x="44" y="329" width="108" height="24" rx="5"/>
+            </g>
+          </g>
+          <rect class="scroll-aware-frame" x="24" y="36" width="244" height="166" rx="10"/>
+          <rect class="scroll-aware-scrollbar-track" x="253" y="58" width="4" height="122" rx="2"/>
+          <rect class="scroll-aware-thumb feature-accent-fill" x="253" y="58" width="4" height="61" rx="2"/>
+        </svg>
+    </div>
+    <h3
+        class="select-none text-lg font-medium leading-7 text-neutral-100"
+    >
+        Scroll aware
+    </h3>
+    <p class="mt-2 text-base leading-7 text-neutral-400">
+        Fades appear only when there is more content to
+        scroll, then ease away again at either edge.
+    </p>
+</article>
+
+                    <article class="feature-column" id="eased-gradients">
                         <div
                             class="feature-graphic feature-graphic-eased"
                             aria-hidden="true"
@@ -1727,110 +1587,66 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                                 focusable="false"
                             >
                                 <defs>
-                                    <linearGradient
-                                        id="eased-curve-illumination"
-                                        x1="34"
-                                        y1="116"
-                                        x2="288"
-                                        y2="116"
-                                        gradientUnits="userSpaceOnUse"
-                                    >
-                                        <stop
-                                            offset="0"
-                                            style="
-                                                stop-color: var(
-                                                    --demo-accent-text
-                                                );
-                                                stop-opacity: 0;
-                                            "
-                                        />
-                                        <stop
-                                            offset="0.14"
-                                            style="
-                                                stop-color: var(
-                                                    --demo-accent-text
-                                                );
-                                                stop-opacity: 1;
-                                            "
-                                        />
-                                        <stop
-                                            offset="0.86"
-                                            style="
-                                                stop-color: var(
-                                                    --demo-accent-text
-                                                );
-                                                stop-opacity: 1;
-                                            "
-                                        />
-                                        <stop
-                                            offset="1"
-                                            style="
-                                                stop-color: var(
-                                                    --demo-accent-text
-                                                );
-                                                stop-opacity: 0;
-                                            "
-                                        />
+                                    <linearGradient id="eased-curve-illumination" x1="34" y1="116" x2="288" y2="116" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0" stop-opacity="0" />
+                                        <stop offset="0.15" stop-opacity="0.17" />
+                                        <stop offset="0.35" stop-opacity="0.76" />
+                                        <stop offset="0.5" />
+                                        <stop offset="0.65" stop-opacity="0.76" />
+                                        <stop offset="0.85" stop-opacity="0.17" />
+                                        <stop offset="1" stop-opacity="0" />
                                     </linearGradient>
                                 </defs>
                                 <path
                                     class="eased-handle-line feature-line-accent-soft"
-                                    d="M34 174L72 44M156 116L118 44M156 116L200 188M288 70L244 188"
+                                    d="M34 174L72 46M156 116L115 46M156 116L197 186M288 70L244 186"
                                     stroke-width="1.5"
                                 />
                                 <path
                                     class="eased-curve-base feature-line-muted"
-                                    d="M34 174C72 44 118 44 156 116C200 188 244 188 288 70"
+                                    d="M34 174C72 46 115 46 156 116C197 186 244 186 288 70"
                                 />
                                 <path
                                     class="eased-curve-active"
                                     stroke="url(#eased-curve-illumination)"
-                                    d="M34 174C72 44 118 44 156 116C200 188 244 188 288 70"
+                                    d="M34 174C72 46 115 46 156 116C197 186 244 186 288 70"
                                 />
-                                <circle
-                                    class="feature-muted-fill"
-                                    cx="34"
-                                    cy="174"
-                                    r="4"
-                                />
-                                <circle
-                                    class="feature-muted-fill"
-                                    cx="156"
-                                    cy="116"
-                                    r="4"
-                                />
-                                <circle
-                                    class="feature-muted-fill"
-                                    cx="288"
-                                    cy="70"
-                                    r="4"
-                                />
+                                <g class="feature-muted-fill">
+                                    <circle cx="34" cy="174" r="4" />
+                                    <circle cx="156" cy="116" r="4" />
+                                    <circle cx="288" cy="70" r="4" />
+                                </g>
+                                <g class="feature-accent-fill eased-anchor-lights">
+                                    <circle cx="34" cy="174" r="4" />
+                                    <circle cx="156" cy="116" r="4" />
+                                    <circle cx="288" cy="70" r="4" />
+                                </g>
                                 <circle
                                     class="feature-accent-fill eased-handle-point"
                                     data-eased-handle="0"
                                     cx="72"
-                                    cy="44"
+                                    cy="46"
                                     r="5"
                                 />
                                 <circle
                                     class="feature-accent-fill eased-handle-point"
                                     data-eased-handle="1"
-                                    cx="118"
-                                    cy="44"
+                                    cx="115"
+                                    cy="46"
                                     r="5"
                                 />
                                 <circle
                                     class="feature-accent-fill eased-handle-point"
                                     data-eased-handle="2"
-                                    cx="200"
-                                    cy="188"
+                                    cx="197"
+                                    cy="186"
                                     r="5"
                                 />
                                 <circle
                                     class="feature-accent-fill eased-handle-point"
                                     data-eased-handle="3"
                                     cx="244"
-                                    cy="188"
+                                    cy="186"
                                     r="5"
                                 />
                             </svg>
@@ -1841,8 +1657,8 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                             Eased gradients
                         </h3>
                         <p class="mt-2 text-base leading-7 text-neutral-400">
-                            Eased alpha ramps dissolve content into the surface
-                            instead of ending on a clipped line.
+                            A seventh-degree curve shapes the fade.
+                            Fine dithering breaks up the bands between shades.
                         </p>
                     </article>
                     <article class="feature-column blur-feature" id="progressive-blur">
@@ -1867,12 +1683,12 @@ Ask me which scroll containers to apply it to, and which effect each should use:
         Progressive blur
     </h3>
     <p class="mt-2 text-base leading-7 text-neutral-400">
-        We model contrast at build time to tune each blur layer and its mask.
-        CSS handles the effect as you scroll.
+        Fine lines soften first. We model that shift across 41 spatial
+        frequencies to tune each layer of Gaussian blur.
     </p>
 </article>
 
-                    <article class="feature-column">
+                    <article class="feature-column" id="composable">
                         <div
                             class="feature-graphic feature-graphic-compose"
                             aria-hidden="true"
@@ -1882,71 +1698,19 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                                 preserveAspectRatio="xMidYMid meet"
                                 focusable="false"
                             >
-                                <!-- line 1: persistent "fade-" anchor + rolling suffix -->
-                                <text
-                                    class="kin-line select-none kin-mut"
-                                    x="20"
-                                    y="84"
-                                >
-                                    fade-
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-y"
-                                    x="91"
-                                    y="84"
-                                >
-                                    y
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-xy"
-                                    x="91"
-                                    y="84"
-                                >
-                                    top
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-t"
-                                    x="91"
-                                    y="84"
-                                >
-                                    end
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-x"
-                                    x="91"
-                                    y="84"
-                                >
-                                    x
-                                </text>
-                                <!-- line 2: drawers in/out as a unit when the 2nd class joins/leaves -->
-                                <text
-                                    class="kin-line select-none kin-mut kin-tok kin-l2p"
-                                    x="20"
-                                    y="118"
-                                >
-                                    fade-
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-r"
-                                    x="91"
-                                    y="118"
-                                >
-                                    start
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-range"
-                                    x="91"
-                                    y="118"
-                                >
-                                    travel-2xl
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-size"
-                                    x="91"
-                                    y="118"
-                                >
-                                    size-lg
-                                </text>
+                                <g class="kin-line">
+                                    <text class="kin-mut" x="20">fade-</text>
+                                    <g class="kin-tok"><text x="91">y</text></g>
+                                    <g class="kin-tok"><text x="91">top</text></g>
+                                    <g class="kin-tok kin-still"><text x="91">end</text></g>
+                                    <g class="kin-tok"><text x="91">x</text></g>
+                                </g>
+                                <g class="kin-line">
+                                    <text class="kin-mut" x="20">fade-</text>
+                                    <g class="kin-tok"><text x="91">start</text></g>
+                                    <g class="kin-tok kin-still"><text x="91">travel-2xl</text></g>
+                                    <g class="kin-tok"><text x="91">size-lg</text></g>
+                                </g>
                             </svg>
                         </div>
                         <h3

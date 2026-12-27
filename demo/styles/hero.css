@@ -4,12 +4,6 @@
     initial-value: 0;
 }
 
-@property --kin-blur {
-    syntax: "<number>";
-    inherits: false;
-    initial-value: 6;
-}
-
 @property --install-icon-stack-scale {
     syntax: "<number>";
     inherits: false;

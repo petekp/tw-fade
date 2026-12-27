@@ -1,7 +1,7 @@
 <section class="mt-[9rem]">
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {{> sections/scroll-feature.html}}
-                    <article class="feature-column">
+                    <article class="feature-column" id="eased-gradients">
                         <div
                             class="feature-graphic feature-graphic-eased"
                             aria-hidden="true"
@@ -12,110 +12,66 @@
                                 focusable="false"
                             >
                                 <defs>
-                                    <linearGradient
-                                        id="eased-curve-illumination"
-                                        x1="34"
-                                        y1="116"
-                                        x2="288"
-                                        y2="116"
-                                        gradientUnits="userSpaceOnUse"
-                                    >
-                                        <stop
-                                            offset="0"
-                                            style="
-                                                stop-color: var(
-                                                    --demo-accent-text
-                                                );
-                                                stop-opacity: 0;
-                                            "
-                                        />
-                                        <stop
-                                            offset="0.14"
-                                            style="
-                                                stop-color: var(
-                                                    --demo-accent-text
-                                                );
-                                                stop-opacity: 1;
-                                            "
-                                        />
-                                        <stop
-                                            offset="0.86"
-                                            style="
-                                                stop-color: var(
-                                                    --demo-accent-text
-                                                );
-                                                stop-opacity: 1;
-                                            "
-                                        />
-                                        <stop
-                                            offset="1"
-                                            style="
-                                                stop-color: var(
-                                                    --demo-accent-text
-                                                );
-                                                stop-opacity: 0;
-                                            "
-                                        />
+                                    <linearGradient id="eased-curve-illumination" x1="34" y1="116" x2="288" y2="116" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0" stop-opacity="0" />
+                                        <stop offset="0.15" stop-opacity="0.17" />
+                                        <stop offset="0.35" stop-opacity="0.76" />
+                                        <stop offset="0.5" />
+                                        <stop offset="0.65" stop-opacity="0.76" />
+                                        <stop offset="0.85" stop-opacity="0.17" />
+                                        <stop offset="1" stop-opacity="0" />
                                     </linearGradient>
                                 </defs>
                                 <path
                                     class="eased-handle-line feature-line-accent-soft"
-                                    d="M34 174L72 44M156 116L118 44M156 116L200 188M288 70L244 188"
+                                    d="M34 174L72 46M156 116L115 46M156 116L197 186M288 70L244 186"
                                     stroke-width="1.5"
                                 />
                                 <path
                                     class="eased-curve-base feature-line-muted"
-                                    d="M34 174C72 44 118 44 156 116C200 188 244 188 288 70"
+                                    d="M34 174C72 46 115 46 156 116C197 186 244 186 288 70"
                                 />
                                 <path
                                     class="eased-curve-active"
                                     stroke="url(#eased-curve-illumination)"
-                                    d="M34 174C72 44 118 44 156 116C200 188 244 188 288 70"
+                                    d="M34 174C72 46 115 46 156 116C197 186 244 186 288 70"
                                 />
-                                <circle
-                                    class="feature-muted-fill"
-                                    cx="34"
-                                    cy="174"
-                                    r="4"
-                                />
-                                <circle
-                                    class="feature-muted-fill"
-                                    cx="156"
-                                    cy="116"
-                                    r="4"
-                                />
-                                <circle
-                                    class="feature-muted-fill"
-                                    cx="288"
-                                    cy="70"
-                                    r="4"
-                                />
+                                <g class="feature-muted-fill">
+                                    <circle cx="34" cy="174" r="4" />
+                                    <circle cx="156" cy="116" r="4" />
+                                    <circle cx="288" cy="70" r="4" />
+                                </g>
+                                <g class="feature-accent-fill eased-anchor-lights">
+                                    <circle cx="34" cy="174" r="4" />
+                                    <circle cx="156" cy="116" r="4" />
+                                    <circle cx="288" cy="70" r="4" />
+                                </g>
                                 <circle
                                     class="feature-accent-fill eased-handle-point"
                                     data-eased-handle="0"
                                     cx="72"
-                                    cy="44"
+                                    cy="46"
                                     r="5"
                                 />
                                 <circle
                                     class="feature-accent-fill eased-handle-point"
                                     data-eased-handle="1"
-                                    cx="118"
-                                    cy="44"
+                                    cx="115"
+                                    cy="46"
                                     r="5"
                                 />
                                 <circle
                                     class="feature-accent-fill eased-handle-point"
                                     data-eased-handle="2"
-                                    cx="200"
-                                    cy="188"
+                                    cx="197"
+                                    cy="186"
                                     r="5"
                                 />
                                 <circle
                                     class="feature-accent-fill eased-handle-point"
                                     data-eased-handle="3"
                                     cx="244"
-                                    cy="188"
+                                    cy="186"
                                     r="5"
                                 />
                             </svg>
@@ -126,12 +82,12 @@
                             Eased gradients
                         </h3>
                         <p class="mt-2 text-base leading-7 text-neutral-400">
-                            Eased alpha ramps dissolve content into the surface
-                            instead of ending on a clipped line.
+                            A seventh-degree curve shapes the fade.
+                            Fine dithering breaks up the bands between shades.
                         </p>
                     </article>
                     {{> sections/blur-feature.html}}
-                    <article class="feature-column">
+                    <article class="feature-column" id="composable">
                         <div
                             class="feature-graphic feature-graphic-compose"
                             aria-hidden="true"
@@ -141,71 +97,19 @@
                                 preserveAspectRatio="xMidYMid meet"
                                 focusable="false"
                             >
-                                <!-- line 1: persistent "fade-" anchor + rolling suffix -->
-                                <text
-                                    class="kin-line select-none kin-mut"
-                                    x="20"
-                                    y="84"
-                                >
-                                    fade-
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-y"
-                                    x="91"
-                                    y="84"
-                                >
-                                    y
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-xy"
-                                    x="91"
-                                    y="84"
-                                >
-                                    top
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-t"
-                                    x="91"
-                                    y="84"
-                                >
-                                    end
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-x"
-                                    x="91"
-                                    y="84"
-                                >
-                                    x
-                                </text>
-                                <!-- line 2: drawers in/out as a unit when the 2nd class joins/leaves -->
-                                <text
-                                    class="kin-line select-none kin-mut kin-tok kin-l2p"
-                                    x="20"
-                                    y="118"
-                                >
-                                    fade-
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-r"
-                                    x="91"
-                                    y="118"
-                                >
-                                    start
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-range"
-                                    x="91"
-                                    y="118"
-                                >
-                                    travel-2xl
-                                </text>
-                                <text
-                                    class="kin-line select-none kin-amb kin-tok kin-s-size"
-                                    x="91"
-                                    y="118"
-                                >
-                                    size-lg
-                                </text>
+                                <g class="kin-line">
+                                    <text class="kin-mut" x="20">fade-</text>
+                                    <g class="kin-tok"><text x="91">y</text></g>
+                                    <g class="kin-tok"><text x="91">top</text></g>
+                                    <g class="kin-tok kin-still"><text x="91">end</text></g>
+                                    <g class="kin-tok"><text x="91">x</text></g>
+                                </g>
+                                <g class="kin-line">
+                                    <text class="kin-mut" x="20">fade-</text>
+                                    <g class="kin-tok"><text x="91">start</text></g>
+                                    <g class="kin-tok kin-still"><text x="91">travel-2xl</text></g>
+                                    <g class="kin-tok"><text x="91">size-lg</text></g>
+                                </g>
                             </svg>
                         </div>
                         <h3

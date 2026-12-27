@@ -1,6 +1,6 @@
 // Live sliders for the eased-curve feel knobs (?tune only; never rendered in
 // the published demo without that query parameter).
-function mountEasedCurveTuner(curve, config, markCurveGeometryDirty) {
+function mountEasedCurveTuner(curve, config) {
   if (
     !new URLSearchParams(window.location.search).has("tune") ||
     document.querySelector(".eased-tuner")
@@ -16,7 +16,6 @@ function mountEasedCurveTuner(curve, config, markCurveGeometryDirty) {
       min: 1000,
       max: 8000,
       step: 50,
-      rebuild: false,
       format: (value) => `${Math.round(value)} ms`,
     },
     {
@@ -25,7 +24,6 @@ function mountEasedCurveTuner(curve, config, markCurveGeometryDirty) {
       min: 0,
       max: 4,
       step: 0.1,
-      rebuild: true,
       format: (value) => value.toFixed(1),
     },
     {
@@ -34,7 +32,6 @@ function mountEasedCurveTuner(curve, config, markCurveGeometryDirty) {
       min: 0,
       max: 4,
       step: 0.1,
-      rebuild: true,
       format: (value) => value.toFixed(1),
     },
     {
@@ -43,7 +40,6 @@ function mountEasedCurveTuner(curve, config, markCurveGeometryDirty) {
       min: 0.1,
       max: 1.5,
       step: 0.05,
-      rebuild: true,
       format: (value) => value.toFixed(2),
     },
   ];
@@ -134,7 +130,6 @@ function mountEasedCurveTuner(curve, config, markCurveGeometryDirty) {
       const next = Number(input.value);
       config[field.key] = next;
       value.textContent = field.format(next);
-      if (field.rebuild) markCurveGeometryDirty();
     });
 
     inputEls[field.key] = input;
@@ -187,7 +182,6 @@ function mountEasedCurveTuner(curve, config, markCurveGeometryDirty) {
   resetBtn.addEventListener("click", () => {
     Object.assign(config, defaults);
     syncControls();
-    markCurveGeometryDirty();
   });
 
   actions.append(copyBtn, resetBtn);
