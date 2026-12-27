@@ -1416,7 +1416,7 @@ h3 {
     content: "";
     position: absolute;
     inset: 100% 0 auto;
-    height: 2rem;
+    height: 1rem;
     background: linear-gradient(in oklab, var(--demo-card-surface), transparent);
     mask-image: linear-gradient(#000, rgb(0 0 0 / 0.74) 50%, transparent);
     pointer-events: none;
