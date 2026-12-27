@@ -1,23 +1,5 @@
-const reserved = new Set([
-  "x",
-  "y",
-  "top",
-  "bottom",
-  "start",
-  "end",
-  "frame",
-  "scroll",
-  "layer",
-  "surface",
-  "mask",
-  "none",
-  "always",
-  "auto",
-  "sm",
-  "md",
-  "lg",
-  "constructor",
-]);
+import { isReservedProfileName } from "./blur-classes.mjs";
+
 const object = (value) =>
   value !== null &&
   typeof value === "object" &&
@@ -48,8 +30,7 @@ export function normalizeConfig(input) {
     entries.map(([name, profile]) => {
       if (
         !/^[a-z][a-z0-9-]{0,31}$/.test(name) ||
-        reserved.has(name) ||
-        /^(auto|always|none)-(x|y|top|bottom|start|end)$/.test(name)
+        isReservedProfileName(name)
       )
         throw new Error(
           `Invalid or reserved profile name: ${name}. Choose a name like "rail" or "reading". See tw-fade.config.schema.json.`,

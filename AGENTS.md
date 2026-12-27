@@ -76,7 +76,7 @@ Run the app's normal build where applicable. Check the output for the path you u
 | Standalone precompiled | [Check the site root or asset directory](./docs/blur-without-vite.md#verify-the-output). An asset-only check cannot inspect a page. |
 | `renderFadeBlur` | Check the server output for the generated frame and its matching CSS rule. Verify both base stylesheets load. |
 
-Only precompiled blur uses `tw-fade check`. Require a successful exit, `ok: true`, empty `errors` and `missingAssets`, and the intended profile classes. Check `warnings` for older manifests that omit the Vite base. Compare `checkedHtml` with the expected output. Check the emitted manifest for the requested axis, strength and progressive settings. The CLI cannot inspect client-rendered frames.
+Only precompiled blur uses `tw-fade check`. Require a successful exit, `ok: true`, empty `errors` and `missingAssets`, and the intended profile classes. Check `warnings` for older manifests that omit the Vite base and for progressive layers that have no effect. Compare `checkedHtml` with the expected output. Check the emitted manifest for the requested axis, strength and progressive settings. The CLI cannot inspect client-rendered frames.
 
 Serve the app over HTTP(S). In a browser, check each requested container after rendering.
 

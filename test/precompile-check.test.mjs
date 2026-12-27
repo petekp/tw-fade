@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { compileArtifacts } from "../src/init/artifacts.mjs";
+import { renderFadeBlur } from "../src/blur/index.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const cli = path.join(root, "src/init/cli.mjs");
@@ -178,4 +179,65 @@ test("check resolves standalone profiles relative to the stylesheets each page l
   );
   await fs.writeFile(entry, link + rail.replace("fade-blur-x", ""));
   assert.equal(JSON.parse((await check("public")).stdout).ok, true);
+});
+
+test("check reports blur markup that would render without its effect", async (t) => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-structure-"));
+  t.after(() => fs.rm(cwd, { recursive: true, force: true }));
+  const run = (...args) => execute(process.execPath, [cli, ...args], { cwd });
+  await fs.writeFile(
+    path.join(cwd, "tw-fade.config.json"),
+    JSON.stringify({ version: 1, profiles: { default: {}, reading: { progressive: true } } }),
+  );
+  await run("generate");
+  const link = '<link rel="stylesheet" href="/tw-fade/blur.css">';
+  const surface = '<div class="fade-blur-surface backdrop-blur-md"></div>';
+  const scroller = '<div class="fade-blur-scroll fade-blur-reading"></div>';
+  const layers = (count) => '<span class="fade-blur-layer"></span>'.repeat(count);
+  const frame = (content, attributes = 'class="fade-blur-frame"') => `<div ${attributes}>${content}</div>`;
+  const check = async (html) => {
+    await fs.writeFile(path.join(cwd, "public/index.html"), link + html);
+    const { stdout } = await run("check", "--dist", "public", "--json").catch((error) => error);
+    return JSON.parse(stdout);
+  };
+
+  const generated = renderFadeBlur({
+    className: "fade-blur-y",
+    progressive: true,
+    scrollerHtml: '<div style="overflow:auto;height:10rem">Text</div>',
+  });
+  for (const html of [
+    frame(scroller, 'class="fade-blur-frame [will-change:filter]"'),
+    frame(surface + scroller),
+    frame(surface + scroller + layers(4), 'class="fade-blur-frame fade-blur-mask backdrop-blur-none"'),
+    frame("<div></div>" + layers(4), 'class="fade-blur-frame fade-blur-y fade-blur-md"'),
+    generated.html,
+  ]) {
+    const result = await check(html);
+    assert.deepEqual([...result.errors, ...result.warnings], [], html);
+  }
+
+  const surfacePlacement = /Put \.fade-blur-surface on its own element/;
+  const filterOnFrame = /Remove will-change: filter and backdrop-filter/;
+  for (const [html, message] of [
+    [frame(scroller + surface), surfacePlacement],
+    [surface + frame(scroller), surfacePlacement],
+    [frame(surface + scroller + surface), surfacePlacement],
+    [frame(scroller, 'class="fade-blur-frame fade-blur-surface"'), surfacePlacement],
+    [frame(surface + scroller, 'class="fade-blur-frame md:backdrop-blur-md"'), filterOnFrame],
+    [frame(surface + scroller, 'class="fade-blur-frame will-change-[filter]"'), filterOnFrame],
+    [frame(surface + scroller, 'class="fade-blur-frame" style="backdrop-filter: blur(12px)"'), filterOnFrame],
+    [frame(surface + scroller, 'class="fade-blur-frame" style="color: red; will-change: filter"'), filterOnFrame],
+    [frame(scroller.replace("fade-blur-reading", "fade-blur-reading fade-blur-md")), /Remove \.fade-blur-md/],
+    [frame("<div></div>", 'class="fade-blur-frame fade-blur-reading"'), /Put the blur profile on \.fade-blur-scroll/],
+  ]) {
+    const { ok, errors } = await check(html);
+    assert.equal(ok, false, html);
+    assert.equal(errors.length, 1, `${html}: ${JSON.stringify(errors)}`);
+    assert.match(errors[0], message);
+  }
+
+  const incomplete = await check(frame(scroller + layers(3)));
+  assert.equal(incomplete.ok, true);
+  assert.match(incomplete.warnings.join(), /exactly four \.fade-blur-layer.*Found 3/);
 });
