@@ -3355,21 +3355,26 @@ label.option-control {
 @media (prefers-reduced-motion: no-preference) {
     .feature-graphic-blur {
         --ring-duration: 8s;
-        --ring-cycle: var(--ring-duration) ease-in-out infinite var(--ring-play-state, paused);
+        --ring-cycle: var(--ring-duration) infinite var(--ring-play-state, paused);
+        --ring-close: cubic-bezier(0.56, 0, 0.24, 1);
+        --ring-light: cubic-bezier(0.45, 0, 0.32, 1);
+        --ring-focus: shift-ring-focus var(--ring-cycle) cubic-bezier(0.5, 0, 0.66, 1);
         --focus-shift: 0.5rem;
-        animation: shift-ring-focus var(--ring-cycle), deepen-ring-blur var(--ring-cycle);
+        animation: var(--ring-focus), deepen-ring-blur var(--ring-cycle) var(--ring-close);
     }
     .blur-feature .blur-ring-frame { --tw-band-size: var(--ring-blur-depth); }
     .blur-ring-field svg {
         --focus-shift: -0.5rem;
-        animation: shift-ring-focus var(--ring-cycle);
+        animation: var(--ring-focus);
     }
     .blur-ring-top,
     .blur-ring-bottom {
-        animation: separate-rings var(--ring-cycle), light-outer-ring var(--ring-cycle);
+        animation:
+            separate-rings var(--ring-cycle) var(--ring-close),
+            light-outer-ring var(--ring-cycle) var(--ring-light);
     }
     .blur-ring-bottom { animation-delay: 0s, calc(var(--ring-duration) / -2); }
-    .blur-ring-center { animation: light-center-ring var(--ring-cycle); }
+    .blur-ring-center { animation: light-center-ring var(--ring-cycle) var(--ring-light); }
 }
 
 @keyframes shift-ring-focus {
@@ -3377,25 +3382,33 @@ label.option-control {
     50% { transform: translateY(var(--focus-shift)); }
 }
 
+/* Keep both opening curves literal until Chromium resolves var() in keyframe
+   animation-timing-function. Otherwise it reuses the closing curve. */
 @keyframes deepen-ring-blur {
-    0%, 7%, 43%, 57%, 93%, 100% { --ring-blur-depth: 44%; }
-    25%, 75% { --ring-blur-depth: 28%; }
+    0%, 7%, 44%, 57%, 94%, 100% { --ring-blur-depth: 44%; }
+    28%, 78% {
+        --ring-blur-depth: 28%;
+        animation-timing-function: cubic-bezier(0.25, 0, 0.12, 1);
+    }
 }
 
 @keyframes separate-rings {
     0%, 50%, 100% { transform: translateY(calc(var(--ring-side) * 22%)) scaleX(1.06); }
-    25%, 75% { transform: translateY(calc(var(--ring-side) * 4%)) scaleX(1); }
+    28%, 78% {
+        transform: translateY(calc(var(--ring-side) * 4%)) scaleX(1);
+        animation-timing-function: cubic-bezier(0.25, 0, 0.12, 1);
+    }
 }
 
 @keyframes light-outer-ring {
     0%, 100% { color: var(--feature-accent); }
-    25%, 75% { color: var(--feature-ink-2); }
+    28%, 78% { color: var(--feature-ink-2); }
     50% { color: var(--feature-ink-3); }
 }
 
 @keyframes light-center-ring {
     0%, 50%, 100% { color: var(--feature-ink-2); }
-    25%, 75% { color: var(--feature-accent); }
+    28%, 78% { color: var(--feature-accent); }
 }
 
 .feature-muted-fill {
