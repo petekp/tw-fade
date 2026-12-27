@@ -128,6 +128,10 @@
         outline-offset: 3px;
     }
 
+    .anybg-stage:has(.demo-scrollport:focus-visible) {
+        outline-offset: -2rem;
+    }
+
     .demo-scrollport:focus-visible {
         outline: none;
     }

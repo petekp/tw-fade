@@ -211,7 +211,7 @@ if (anybgRail) {
 }
 
 // Pattern selector: point the stage's background rect at the chosen <pattern>
-// def (all defs live once in the stage SVG; swatches preview them by id).
+// def. All defs live once in the stage SVG.
 const anybgPicker = document.querySelector("[data-anybg-picker]");
 const anybgRect = document.querySelector("[data-anybg-rect]");
 if (anybgPicker && anybgRect) {
