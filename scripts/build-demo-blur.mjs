@@ -97,7 +97,7 @@ export async function compileDemoBlur() {
     const markup = render({
       progressive: true,
       strength: exampleStrength,
-      size: isRingGraphic ? 0.3 : exampleSize,
+      size: isRingGraphic ? 0.44 : exampleSize,
     });
     replacements.push({ ...frame.sourceCodeLocation, html: markup.html });
     if (isRingGraphic) {

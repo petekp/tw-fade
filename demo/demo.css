@@ -3346,15 +3346,22 @@ label.option-control {
     transform: translateY(calc(var(--ring-side) * 22%));
 }
 
+@property --ring-blur-depth {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 44%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .feature-graphic-blur {
         --ring-duration: 8s;
         --ring-cycle: var(--ring-duration) ease-in-out infinite var(--ring-play-state, paused);
         --focus-shift: 0.5rem;
+        animation: shift-ring-focus var(--ring-cycle), deepen-ring-blur var(--ring-cycle);
     }
-    .blur-ring-field svg { --focus-shift: -0.5rem; }
-    .feature-graphic-blur,
+    .blur-feature .blur-ring-frame { --tw-band-size: var(--ring-blur-depth); }
     .blur-ring-field svg {
+        --focus-shift: -0.5rem;
         animation: shift-ring-focus var(--ring-cycle);
     }
     .blur-ring-top,
@@ -3368,6 +3375,11 @@ label.option-control {
 @keyframes shift-ring-focus {
     0%, 100% { transform: translateY(calc(-1 * var(--focus-shift))); }
     50% { transform: translateY(var(--focus-shift)); }
+}
+
+@keyframes deepen-ring-blur {
+    0%, 7%, 43%, 57%, 93%, 100% { --ring-blur-depth: 44%; }
+    25%, 75% { --ring-blur-depth: 28%; }
 }
 
 @keyframes separate-rings {
