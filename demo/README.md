@@ -5,17 +5,17 @@ This demo is static output served over HTTP(S). Generated blur assets require sa
 - `index.template.html` and `sections/` contain authored markup. `scripts/demo-sources.mjs` expands their includes before blur generation. `index.html` is generated.
 - `styles.css` is generated Tailwind utility output from `demo/input.css`. Its scan includes the main demo and blur lab; the safelist supplies complete class names selected dynamically by controls.
 - `styles/` contains authored theme, component, and graphic styling. `demo.css` concatenates those sections during `build:demo`.
-- `demo.css` also owns the static fallback for the background wave field.
+- `animations/swell.js` draws the glass folds at the end of their travel. The background responds to layout and palette changes and stays fixed during scrolling. Browsers without WebGL use the SVG waves or the static CSS fallback with reduced motion.
 - `animations/scroll-and-composable.js` runs the list and class names on browser animation timelines. `animations/eased-curve.js` moves the ribbon and lights each anchor as it passes. Add `?tune` to adjust its speed along the curve.
 - `sections/blur-feature.html` shows progressive blur on three rings. The top and bottom blur bands widen as the rings separate. The graphic uses no opacity fade, pauses offscreen and respects reduced motion.
 - `torph.js` is the vendored [torph](https://github.com/lochie/torph) text-morph library wrapped for a classic script (`window.Torph`). It must load before `demo-controls.js`, which morphs the Advanced class names and palette names. The bundle includes the core and the `tokens` plugin. `controls/fade-edge-morph.js` adds the shared sweep and a quicker version for the color slider.
-- `demo-animations.js` owns the local spring runtime, decorative SVG animations, and the scroll-modulated SVG wave path. It must run before `demo-controls.js`.
+- `demo-animations.js` owns the local spring runtime, decorative SVG animations and the page background. It must run before `demo-controls.js`.
 - `controls/` contains authored control sections. `demo-controls.js` concatenates them in their existing execution order during `build:demo`. They own: the color slider and palette captions, rail card selection, clipboard feedback, advanced fade controls, and edge toggles.
 - The hero entrance and pointer tilt use the pinned Motion browser script loaded by `index.html`. The pointer tilt keeps the root blur layer anchored and is inactive for touch or reduced motion. The other controls use the local spring runtime.
 - `hero-lab.html`, `wave-lab.html`, and `blur-lab.html` are noindex design scratchpads. They are excluded from the production `/tw-fade` static export.
 - `blur-lab.html` consumes the independent public opacity and blur selectors from `styles.css`. Its existing variants cover opacity only, single blur with opacity, progressive blur with opacity, and blur only. `blur-lab.css` and `blur-lab.js` provide presentation, separate effect selection maps, shared scrolling, and controls. Strength classes configure blur; they do not activate it.
 - `../build/demo-static.mjs` owns the production static export contract for `/tw-fade`.
-- `../build/verify-demo-assets.mjs` checks local asset links, script order, static export rewriting, spring rest thresholds, and the SVG wave morph contract.
+- `../build/verify-demo-assets.mjs` checks local asset links, script order, static export rewriting, spring rest thresholds and background markup.
 - `../build/verify-demo-runtime.mjs` runs browser smoke checks for the source HTTP server and exported `/tw-fade` route across desktop, mobile, WebKit iPhone, keyboard, and reduced-motion contexts.
 - `../build/verify-dist.mjs` checks the public effect API and blur pixels through both the prebuilt and Tailwind source paths. `../build/verify-blur-lab.mjs` checks the existing lab and its controls. Follow the [root README](../README.md) for API semantics and [migration guide](../MIGRATING.md#migrating-to-090) for old draft classes.
 
