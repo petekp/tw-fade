@@ -17,7 +17,16 @@ Notable changes since 0.11.0 are documented here. The format follows
 
 ## [Unreleased]
 
-**Migration:** None.
+**Migration:** If your CI runs `tw-fade check --dist`, run it on the built site and fix what it reports. It now finds more markup mistakes.
+
+### Changed
+
+- `tw-fade check --dist` now fails when markup stops an effect from showing. It reports a `.fade-blur-surface` that isn't the first child of its frame, and a frame that has a surface along with `backdrop-filter` or `will-change: filter`. It also reports strength classes such as `fade-blur-md` on precompiled blur, and a named profile on a frame that has no `.fade-blur-scroll`.
+- `tw-fade check --dist` warns when a frame has some `.fade-blur-layer` elements but not exactly four. Those layers have no effect.
+
+### Fixed
+
+- `tw-fade check` no longer tells you to move `.fade-blur-surface` from the frame to the scroller. It now says to put it on its own element, first inside the frame.
 
 ### Security
 
@@ -83,7 +92,7 @@ After updating, fades and blur start more gently as you scroll. Lists that can o
 
 ## [0.13.0] - 2026-12-13
 
-**Migration:** None.
+**Migration:** If you named a precompiled profile `surface`, rename it as [migrating to 0.13.0](./MIGRATING.md#migrating-to-0130) describes.
 
 ### Added
 

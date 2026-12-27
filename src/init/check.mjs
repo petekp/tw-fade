@@ -3,6 +3,11 @@ import path from "node:path";
 import { parse } from "parse5";
 import { normalizeConfig, profileClass } from "./config.mjs";
 import {
+  isNamedProfileClass,
+  isProfileClass,
+  isStrengthClass,
+} from "./blur-classes.mjs";
+import {
   root,
   hash,
   configName,
@@ -107,19 +112,61 @@ const getAttr = (node, name) =>
 const classTokens = (node) =>
   (getAttr(node, "class") ?? "").split(/\s+/).filter(Boolean);
 
-function isProfileClass(name) {
-  const isMode =
-    /^fade-blur-(?:always|none|auto)(?:-(?:x|y|top|bottom|start|end))?$/.test(
-      name,
-    );
+const elementChildren = (node) =>
+  (node.childNodes ?? []).filter((child) => child.tagName);
+
+const backdropFilterClass =
+  /(?:^|:)(?:backdrop-(?:blur|brightness|contrast|filter|grayscale|hue-rotate|invert|opacity|saturate|sepia)(?!-none$)(?:-\S+)?|\[(?:-webkit-)?backdrop-filter:(?!none\])[^\]]+\])$/;
+const willChangeFilterClass =
+  /(?:^|:)(?:will-change-\[[^\]]*filter[^\]]*\]|\[will-change:[^\]]*filter[^\]]*\])$/;
+const backdropFilterStyle =
+  /(?:^|;)\s*(?:-webkit-)?backdrop-filter\s*:\s*(?!none\b)[^;\s]/i;
+const willChangeFilterStyle = /(?:^|;)\s*will-change\s*:[^;]*filter/i;
+
+function hasFilterThatDisablesBlur(frame) {
+  const style = getAttr(frame, "style") ?? "";
   return (
-    name.startsWith("fade-blur-") && name !== "fade-blur-scroll" && !isMode
+    classTokens(frame).some(
+      (name) =>
+        backdropFilterClass.test(name) || willChangeFilterClass.test(name),
+    ) ||
+    backdropFilterStyle.test(style) ||
+    willChangeFilterStyle.test(style)
   );
+}
+
+function checkSurface(surface, report) {
+  const frame = surface.parentNode;
+  const isFirstInFrame =
+    classTokens(frame).includes("fade-blur-frame") &&
+    elementChildren(frame)[0] === surface;
+  if (!isFirstInFrame) {
+    report(
+      "Put .fade-blur-surface on its own element, first inside .fade-blur-frame.",
+    );
+    return;
+  }
+  if (hasFilterThatDisablesBlur(frame)) {
+    report(
+      "Remove will-change: filter and backdrop-filter from the .fade-blur-frame around .fade-blur-surface. They can leave the scrolled content sharp. Put glass styles on the surface.",
+    );
+  }
+}
+
+function checkLayers(frame, warn) {
+  const count = elementChildren(frame).filter((child) =>
+    classTokens(child).includes("fade-blur-layer"),
+  ).length;
+  if (count !== 0 && count !== 4) {
+    warn(
+      `Five-layer progressive blur needs exactly four .fade-blur-layer elements inside .fade-blur-frame. Found ${count}, so they have no effect.`,
+    );
+  }
 }
 
 function checkScroller(scroller, profiles, report) {
   const frame = scroller.parentNode;
-  const children = frame.childNodes.filter((node) => node.tagName);
+  const children = elementChildren(frame);
   const hasSurface = classTokens(children[0]).includes("fade-blur-surface");
   const isScrollChild =
     classTokens(frame).includes("fade-blur-frame") &&
@@ -130,14 +177,18 @@ function checkScroller(scroller, profiles, report) {
     );
   }
 
-  const misplaced = classTokens(frame).find(
-    (name) =>
-      isProfileClass(name) &&
-      name !== "fade-blur-frame" &&
-      name !== "fade-blur-mask",
-  );
+  const misplaced = classTokens(frame).find(isProfileClass);
   if (misplaced)
     report(`Move .${misplaced} from the frame to .fade-blur-scroll.`);
+
+  const strength = [...classTokens(frame), ...classTokens(scroller)].find(
+    isStrengthClass,
+  );
+  if (strength) {
+    report(
+      `Remove .${strength}. It has no effect on precompiled blur. Set strength in the blur profile.`,
+    );
+  }
 
   const selected = [...new Set(classTokens(scroller).filter(isProfileClass))];
   if (selected.length > 1) {
@@ -172,6 +223,7 @@ function resolveStylesheet(distRoot, file, url) {
 async function checkPage(file, distRoot, manifests, result) {
   const page = path.relative(distRoot, file);
   const report = (message) => result.errors.push(`${page}: ${message}`);
+  const warn = (message) => result.warnings.push(`${page}: ${message}`);
   const nodes = walkHtml(parse(await fs.readFile(file, "utf8")));
   const vite = manifests.find((manifest) => manifest.vite);
   const viteHref = vite && `${vite.base ?? "/"}tw-fade/${path.basename(vite.css)}`;
@@ -224,14 +276,24 @@ async function checkPage(file, distRoot, manifests, result) {
   for (const node of nodes) {
     if (!node.tagName) continue;
     const classes = classTokens(node);
+    if (classes.includes("fade-blur-frame")) checkLayers(node, warn);
+    if (classes.includes("fade-blur-surface")) checkSurface(node, report);
     if (classes.includes("fade-blur-scroll")) {
       needsCss = true;
       checkScroller(node, profiles, report);
       continue;
     }
-    const misplaced =
-      !classes.includes("fade-blur-frame") &&
-      classes.some((name) => profileClasses.has(name));
+    const isFrameWithoutScroller =
+      classes.includes("fade-blur-frame") &&
+      !elementChildren(node).some((child) =>
+        classTokens(child).includes("fade-blur-scroll"),
+      );
+    const misplaced = classes.some(
+      (name) =>
+        profileClasses.has(name) &&
+        (!classes.includes("fade-blur-frame") ||
+          (isFrameWithoutScroller && isNamedProfileClass(name))),
+    );
     if (misplaced) {
       needsCss = true;
       report(

@@ -6,20 +6,16 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+
 const LINK_CHECKED_DOCS = [
-  "README.md",
-  "AGENTS.md",
-  "MIGRATING.md",
-  "docs/blur.md",
-  "docs/blur-without-vite.md",
-  "docs/blur-html-strings.md",
-  "docs/utilities.md",
-  "docs/stylesheet-blur.md",
+  ...pkg.files.filter((file) => file.endsWith(".md")),
   "demo/README.md",
   "CONTRIBUTING.md",
 ];
 
-const CURRENT_DOCS = LINK_CHECKED_DOCS.filter((doc) => doc !== "MIGRATING.md");
+const isHistorical = (doc) => /^(?:CHANGELOG|MIGRATING|docs\/(?:changelog|migrate)-.+)\.md$/.test(doc);
+const CURRENT_DOCS = LINK_CHECKED_DOCS.filter((doc) => !isHistorical(doc));
 
 function stripFencedCode(markdown) {
   return markdown.replace(/^```[\s\S]*?^```/gm, "");
@@ -32,7 +28,7 @@ function githubHeadingSlug(headingText) {
     .trim()
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s-]/gu, "")
-    .replace(/\s+/g, "-");
+    .replace(/\s/g, "-");
 }
 
 function collectAnchors(markdown) {
@@ -81,6 +77,21 @@ test("shipped and contributor markdown docs have no broken relative links or anc
           `${relDoc}: broken heading anchor "${target}" (not found in ${path.relative(root, resolvedPath)})`,
         );
       }
+    }
+  }
+});
+
+test("links to files on GitHub's main branch point to files in this repo", () => {
+  const repository = pkg.repository.url.match(/github\.com\/([^/]+\/[^/.]+)/)[1];
+  const blobLink = /https:\/\/github\.com\/([^/\s]+\/[^/\s]+)\/blob\/main\/([\w./-]*\w)/g;
+  const linksIn = (file) => [...fs.readFileSync(path.join(root, file), "utf8").matchAll(blobLink)];
+
+  const promptPage = "demo/index.template.html";
+  assert.ok(linksIn(promptPage).length > 0, `${promptPage}: the agent prompt must link to a guide`);
+  for (const file of [...LINK_CHECKED_DOCS, promptPage]) {
+    for (const [url, linkedRepository, target] of linksIn(file)) {
+      assert.equal(linkedRepository, repository, `${file}: ${url} is not in ${repository}`);
+      assert.ok(fs.existsSync(path.join(root, target)), `${file}: ${url} does not exist`);
     }
   }
 });
