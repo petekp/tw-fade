@@ -19,6 +19,10 @@ Notable changes since 0.11.0 are documented here. The format follows
 
 **Migration:** None.
 
+### Security
+
+- `renderFadeBlur`, `tw-fade/vite` and `tw-fade check` now use parse5 8.1.1 or later in the 8.x series to address [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84).
+
 ## [0.14.3] - 2026-12-26
 
 **Migration:** Rebuild generated blur CSS. Keep the manifest with the original CSS for [Vite](./docs/blur.md#share-settings--verify-builds) or [standalone verification](./docs/blur-without-vite.md#verify-the-output).

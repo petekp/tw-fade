@@ -108,7 +108,7 @@
     "tw-shimmer": "^0.4.11"
   },
   "dependencies": {
-    "parse5": "^8.0.1"
+    "parse5": "^8.1.1"
   },
   "engines": {
     "node": ">=20.19"
