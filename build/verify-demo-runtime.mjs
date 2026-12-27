@@ -186,36 +186,40 @@ async function checkPalette(page, label, mobile) {
 }
 
 async function checkStillBackground(page, label) {
-  const hideContent = await page.addStyleTag({
-    content: 'main, .floating-surface-palette { opacity: 0 !important; transition: none !important }',
-  })
   const { width, height } = page.viewportSize()
-  const capture = () => page.screenshot({
-    clip: { x: 12, y: 12, width: width - 24, height: height - 24 },
-    scale: 'css',
-  })
-  try {
-    const start = await capture()
-    await page.evaluate(() => {
-      document.body.scrollTop = 900
-      document.body.dispatchEvent(new Event('scroll'))
+  const capture = async (hideBackground = false) => {
+    const style = await page.addStyleTag({
+      content: `main, .palette-dock, .floating-surface-palette { opacity: 0 !important; transition: none !important }
+        ${hideBackground ? '.demo-wave-field, body::before { display: none !important }' : ''}`,
     })
-    const scrolled = await reachesState(page, () => document.body.scrollTop > 0)
-    const after = await capture()
-    assert(scrolled && start.equals(after), `${label}: background stays fixed as content scrolls`)
-    const hideBackground = await page.addStyleTag({
-      content: '.demo-wave-field, body::before { visibility: hidden !important }',
-    })
-    const plain = await capture()
-    assert(!after.equals(plain), `${label}: the background paints visible detail`)
-    await hideBackground.evaluate(style => style.remove())
-  } finally {
-    await hideContent.evaluate(style => {
-      style.remove()
-      document.body.scrollTop = 0
-      document.body.dispatchEvent(new Event('scroll'))
-    })
+    try {
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      return await page.screenshot({
+        clip: { x: 12, y: 12, width: width - 24, height: height - 24 },
+        scale: 'css',
+      })
+    } finally {
+      await style.evaluate(element => element.remove())
+    }
   }
+
+  const start = await capture()
+  for (const percent of [50, 100]) {
+    const position = await page.evaluate(async percent => {
+      const body = document.body
+      const end = body.scrollHeight - body.clientHeight
+      body.scrollTop = Math.round(percent * end / 100)
+      body.dispatchEvent(new Event('scroll'))
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return Math.round(100 * body.scrollTop / (body.scrollHeight - body.clientHeight))
+    }, percent)
+    assert(position === percent, `${label}: page reaches ${percent}% scroll`, `at ${position}%`)
+    const after = await capture()
+    assert(start.equals(after), `${label}: background stays fixed at ${percent}% scroll`)
+  }
+  const plain = await capture(true)
+  assert(!start.equals(plain), `${label}: the background paints visible detail`)
+  await hidePalette(page)
 }
 
 async function readPageState(page) {
