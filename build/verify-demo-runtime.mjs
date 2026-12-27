@@ -185,6 +185,43 @@ async function checkPalette(page, label, mobile) {
   await hidePalette(page)
 }
 
+async function checkStillBackground(page, label) {
+  const { width, height } = page.viewportSize()
+  const capture = async (hideBackground = false) => {
+    const style = await page.addStyleTag({
+      content: `main, .palette-dock, .floating-surface-palette { opacity: 0 !important; transition: none !important }
+        ${hideBackground ? '.demo-wave-field, body::before { display: none !important }' : ''}`,
+    })
+    try {
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      return await page.screenshot({
+        clip: { x: 12, y: 12, width: width - 24, height: height - 24 },
+        scale: 'css',
+      })
+    } finally {
+      await style.evaluate(element => element.remove())
+    }
+  }
+
+  const start = await capture()
+  for (const percent of [50, 100]) {
+    const position = await page.evaluate(async percent => {
+      const body = document.body
+      const end = body.scrollHeight - body.clientHeight
+      body.scrollTop = Math.round(percent * end / 100)
+      body.dispatchEvent(new Event('scroll'))
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return Math.round(100 * body.scrollTop / (body.scrollHeight - body.clientHeight))
+    }, percent)
+    assert(position === percent, `${label}: page reaches ${percent}% scroll`, `at ${position}%`)
+    const after = await capture()
+    assert(start.equals(after), `${label}: background stays fixed at ${percent}% scroll`)
+  }
+  const plain = await capture(true)
+  assert(!start.equals(plain), `${label}: the background paints visible detail`)
+  await hidePalette(page)
+}
+
 async function readPageState(page) {
   return page.evaluate(() => {
     const rail = document.querySelector('[data-demo="rail"]')
@@ -203,6 +240,8 @@ async function readPageState(page) {
     })
     const waveBefore = getComputedStyle(document.body, '::before')
     const waveField = document.querySelector('[data-demo-wave-field]')
+    const canvas = document.querySelector('[data-demo-swell]')
+    const gl = canvas?.getContext('webgl')
     const wavePath = document.querySelector('[data-demo-wave-path]')
     const wavePattern = document.querySelector('[data-demo-wave-pattern]')
 
@@ -229,6 +268,8 @@ async function readPageState(page) {
       railRole: rail?.getAttribute('role') ?? '',
       edgeGroupRole: document.querySelector('.edge-toggle-group')?.getAttribute('role') ?? '',
       waveMode: doc.dataset.waveField ?? '',
+      swellSupported: Boolean(gl?.getExtension('OES_standard_derivatives')),
+      swellVisible: Boolean(canvas?.clientWidth && canvas.clientHeight),
       waveBeforeImage: waveBefore.backgroundImage,
       waveBeforeDisplay: waveBefore.display,
       waveBeforeWillChange: waveBefore.willChange,
@@ -469,11 +510,13 @@ async function checkExampleBlurPixels(page, label) {
   const controls = page.locator('[data-example-effects]')
   const palette = page.locator('[data-floating-surface-palette]')
   await exposePalette(page)
+  await palette.evaluate(element => {
+    element.style.transition = 'none'
+    element.style.opacity = '0'
+  })
   async function selectEffect(name) {
     const on = name === 'Blur' ? 'blur' : 'fade'
-    await palette.evaluate(element => { element.style.visibility = '' })
     await controls.locator(`input[value="${on}"]`).check()
-    await palette.evaluate(element => { element.style.visibility = 'hidden' })
   }
   await selectEffect('Blur')
   for (const demo of ['rail', 'list', 'chat']) {
@@ -498,10 +541,19 @@ async function checkExampleBlurPixels(page, label) {
       const edges = frame.dataset.exampleAxis === 'x' ? ['l', 'r'] : ['t', 'b']
       return edges.every((edge) => Number(getComputedStyle(frame).getPropertyValue(`--tw-fade-blur-${edge}`)) === 1)
     }, demo)
-    await card.scrollIntoViewIfNeeded()
+    const centerCard = () => card.evaluate(element => {
+      element.scrollIntoView({ block: 'center', behavior: 'instant' })
+      return document.body.scrollTop
+    })
+    const blurPosition = await centerCard()
+    await scroller.evaluate(element => Promise.allSettled(element.parentElement.getAnimations()
+      .filter(animation => animation instanceof CSSTransition)
+      .map(animation => animation.finished)))
     const blurred = await scroller.screenshot()
     const blurredCard = await card.screenshot()
     await selectEffect('Fade')
+    const fadePosition = await centerCard()
+    assert(blurPosition === fadePosition, `${label}: ${demo} corners are compared against the same background`)
     const faded = await scroller.screenshot()
     await scroller.evaluate((element, axis) => element.parentElement.classList.remove(`fade-${axis}`), axis)
     const plain = await scroller.screenshot()
@@ -725,7 +777,11 @@ async function smokePage(browser, options) {
   assert(state.edgeGroupRole === 'group', `${label}: edge toggles are grouped`, state.edgeGroupRole)
   assert(state.waveBeforeImage !== 'none', `${label}: CSS wave layer renders`)
   assert(/transform/.test(state.waveBeforeWillChange), `${label}: wave layer is transform composited`, state.waveBeforeWillChange)
-  if (reducedMotion) {
+  if (state.swellSupported) {
+    assert(state.waveMode === 'swell' && state.swellVisible,
+      `${label}: Swell renders in browsers with WebGL`, state.waveMode)
+    assert(state.waveBeforeDisplay === 'none', `${label}: Swell hides the static fallback`, state.waveBeforeDisplay)
+  } else if (reducedMotion) {
     assert(state.waveMode !== 'svg', `${label}: reduced motion keeps procedural wave disabled`, state.waveMode)
     assert(state.waveBeforeDisplay === 'block', `${label}: reduced motion keeps static wave fallback`, state.waveBeforeDisplay)
     assert(state.waveFieldDisplay === 'none', `${label}: reduced motion hides SVG wave field`, state.waveFieldDisplay)
@@ -741,47 +797,7 @@ async function smokePage(browser, options) {
   assert(/opacity/.test(state.movingWillChange.token), `${label}: composable tokens expose compositor hints`, state.movingWillChange.token)
   if (checkKeyboard) await checkPaletteTabOrder(page, label)
 
-  // Drive the scroll-linked wave field and confirm it morphs. Set scrollTop
-  // directly (the most portable scroll primitive) and dispatch the `scroll`
-  // event the field listens for: headless Linux WebKit does not always emit a
-  // native scroll event for a *programmatic* position change on an overflow
-  // body the way macOS WebKit does, which would otherwise freeze the wave and
-  // fail this check only in CI. Then poll for the morph (rAF-driven) instead
-  // of betting on a single fixed delay.
-  const waveAfterScroll = await page.evaluate(
-    async ({ initialD, initialHeight, reduced }) => {
-      const body = document.body
-      body.scrollTop = Math.min(900, body.scrollHeight - body.clientHeight)
-      body.dispatchEvent(new Event('scroll'))
-      const sample = () => ({
-        d: document.querySelector('[data-demo-wave-path]')?.getAttribute('d') ?? '',
-        height: document.querySelector('[data-demo-wave-pattern]')?.getAttribute('height') ?? '',
-        bodyAlive: Boolean(document.body),
-      })
-      if (reduced) return sample()
-      const deadline = performance.now() + 3000
-      let current = sample()
-      while (
-        performance.now() < deadline &&
-        current.height === initialHeight &&
-        current.d === initialD
-      ) {
-        await new Promise((resolve) => requestAnimationFrame(resolve))
-        current = sample()
-      }
-      return current
-    },
-    { initialD: state.wavePathD, initialHeight: state.wavePatternHeight, reduced: reducedMotion },
-  )
-  assert(waveAfterScroll.bodyAlive, `${label}: page survives scroll-linked animation probe`)
-  if (!reducedMotion) {
-    assert(waveAfterScroll.d && waveAfterScroll.d !== state.wavePathD, `${label}: wave path geometry changes with scroll`, waveAfterScroll.d.slice(0, 32))
-    assert(waveAfterScroll.height !== state.wavePatternHeight, `${label}: wave wavelength changes with scroll`, `${state.wavePatternHeight} -> ${waveAfterScroll.height}`)
-  }
-  await page.evaluate(() => {
-    document.body.scrollTop = 0
-    document.body.dispatchEvent(new Event('scroll'))
-  })
+  await checkStillBackground(page, label)
   await page.waitForTimeout(120)
 
   await checkTouchHoverInert(page, label, assert)

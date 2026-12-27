@@ -133,8 +133,9 @@ check(
   !/backgroundImage|backgroundSize/.test(animationsSource + controlsSource),
 )
 check(
-  'wave field morphs one SVG path instead of crossfading image states',
+  'the demo includes Swell and its SVG fallback',
   html.includes('data-demo-wave-field') &&
+    html.includes('data-demo-swell') &&
     html.includes('data-demo-wave-pattern') &&
     html.includes('data-demo-wave-path') &&
     animationsSource.includes('initWaveBackground') &&

@@ -27,17 +27,11 @@ function initWaveBackground() {
   const path = document.querySelector("[data-demo-wave-path]");
   const strips = document.querySelector("[data-demo-wave-strips]");
   const svg = field?.querySelector("svg");
-  const scroller = document.body;
-  if (!field || !pattern || !path || !scroller) return;
+  if (!field || !pattern || !path || !svg) return;
 
-  // The OG card renders this wave statically and overrides the scroll-morph
-  // geometry via window.__demoWaveParams (set before this script runs); the
-  // live page leaves it unset and uses these defaults.
   const params = {
     amplitudeTop: 60,
-    amplitudeBottom: 28,
     wavelengthTop: 543,
-    wavelengthBottom: 402,
     cycles: 3,
     spacing: 128,
     columns: 1,
@@ -63,10 +57,6 @@ function initWaveBackground() {
   // keeping the old half-wave Bezier's tuned 45px visual reach.
   const sineSegmentsPerCycle = 8;
   const tunedAmplitudeScale = 0.75;
-  const currentScrollProgress = () => {
-    const max = scroller.scrollHeight - scroller.clientHeight;
-    return max > 0 ? Math.min(1, Math.max(0, scroller.scrollTop / max)) : 0;
-  };
   const columnCubics = (centerX, sign0, amplitude, wavelength, cycleCount) => {
     const visualAmplitude = amplitude * tunedAmplitudeScale;
     const segmentCount = sineSegmentsPerCycle * cycleCount;
@@ -190,84 +180,18 @@ function initWaveBackground() {
     }
   };
 
-  // Field pixel size only changes on resize, so cache it (avoids a layout
-  // read every scroll frame).
-  let fieldWidth = 0;
-  let fieldHeight = 0;
-  const measureField = () => {
-    if (!svg) return;
-    const rect = svg.getBoundingClientRect();
-    fieldWidth = Math.round(rect.width);
-    fieldHeight = Math.round(rect.height);
-  };
-
-  let lastKey = "";
-  let lastStripsKey = "";
-  const render = () => {
-    const progress = currentScrollProgress();
-    const amplitude = lerp(
-      params.amplitudeTop,
-      params.amplitudeBottom,
-      progress,
-    );
-    const wavelength = Math.round(
-      lerp(params.wavelengthTop, params.wavelengthBottom, progress),
-    );
-    const wave = buildWave(amplitude, wavelength);
-    const key = `${wave.tileWidth}:${wave.tileHeight}:${wave.d}`;
-    if (key !== lastKey) {
-      pattern.setAttribute("width", String(wave.tileWidth));
-      pattern.setAttribute("height", String(wave.tileHeight));
-      path.setAttribute("d", wave.d);
-      lastKey = key;
-    }
-
-    if (strips) {
-      const stripsKey = `${fieldWidth}:${fieldHeight}:${round(amplitude)}:${wavelength}`;
-      if (stripsKey !== lastStripsKey) {
-        buildStrips(amplitude, wavelength, fieldWidth, fieldHeight);
-        lastStripsKey = stripsKey;
-      }
-    }
-  };
-
-  let pending = false;
-  const queueRender = () => {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(() => {
-      pending = false;
-      render();
-    });
-  };
-
-  // Reveal the SVG field first so it has a layout box; measuring before the
-  // display flip would read 0×0 and emit no strips until the first scroll.
+  const wave = buildWave(params.amplitudeTop, params.wavelengthTop);
+  pattern.setAttribute("width", String(wave.tileWidth));
+  pattern.setAttribute("height", String(wave.tileHeight));
+  path.setAttribute("d", wave.d);
   document.documentElement.dataset.waveField = "svg";
-  measureField();
-  render();
-  scroller.addEventListener("scroll", queueRender, {
-    passive: true,
-  });
-  if (typeof ResizeObserver === "function" && svg) {
-    const observer = new ResizeObserver(() => {
-      measureField();
-      queueRender();
-    });
-    observer.observe(svg);
-  } else {
-    window.addEventListener(
-      "resize",
-      () => {
-        measureField();
-        queueRender();
-      },
-      { passive: true },
-    );
-  }
+  const resize = () => {
+    const { width, height } = svg.getBoundingClientRect();
+    buildStrips(params.amplitudeTop, params.wavelengthTop, Math.round(width), Math.round(height));
+  };
+  resize();
+  if (typeof ResizeObserver === "function") new ResizeObserver(resize).observe(svg);
+  else window.addEventListener("resize", resize);
 }
 
-if (!prefersReducedMotion) {
-  initCopySweep();
-  initWaveBackground();
-}
+if (!prefersReducedMotion) initCopySweep();

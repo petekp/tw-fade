@@ -13,6 +13,7 @@ const animationSections = [
   "anybg-shader-glsl",
   "anybg-shader-gl",
   "anybg-shader",
+  "swell",
 ];
 const controlSections = [
   "state",

@@ -184,6 +184,7 @@ function setColorPosition(position) {
   const name = updatePaletteLabel(position);
   colorSlider.style.setProperty("--color-progress", String(position / Number(colorSliderInput.max)));
   window.demoAnimations?.syncAnybgSurface?.();
+  window.demoAnimations?.syncSwellSurface?.();
   clearTimeout(colorFaviconTimer);
   colorFaviconTimer = setTimeout(updateThemeFavicon, 120);
   return name;
