@@ -1523,7 +1523,7 @@ Ask me which scroll containers to apply it to, and which effect each should use:
             </section>
 
             <section class="mt-[9rem]">
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <article class="feature-column">
                         <div
                             class="feature-graphic feature-graphic-scroll"
@@ -1845,6 +1845,33 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                             instead of ending on a clipped line.
                         </p>
                     </article>
+                    <article class="feature-column blur-feature" id="progressive-blur">
+    <div class="feature-graphic feature-graphic-blur" aria-hidden="true">
+        <div class="tw-fade-generated fade-blur-frame blur-524ce0e68baa1e95 blur-ring-frame fade-blur-y fade-blur-always"><div class="blur-ring-field tw-fade-scroll">
+                <svg viewBox="0 0 216 162" focusable="false">
+                    <defs>
+                        <g id="blur-ring" fill="currentColor">
+                            <ellipse cx="108" cy="81" rx="81" ry="27" fill-opacity="0.095"></ellipse>
+                            <path fill-rule="evenodd" d="M25 81a83 29 0 0 1 166 0a83 30 0 0 1-166 0Z
+                                   M27.5 81a80.5 27.4 0 0 1 161 0a80.5 26.5 0 0 1-161 0Z"></path>
+                            <ellipse cx="108" cy="81" rx="66" ry="21" fill="none" stroke="currentColor" stroke-dasharray="2 4"></ellipse>
+                        </g>
+                    </defs>
+                    <use class="blur-ring-bottom" href="#blur-ring"></use>
+                    <use class="blur-ring-center" href="#blur-ring"></use>
+                    <use class="blur-ring-top" href="#blur-ring"></use>
+                </svg>
+            </div><span class="fade-blur-layer" aria-hidden="true"></span><span class="fade-blur-layer" aria-hidden="true"></span><span class="fade-blur-layer" aria-hidden="true"></span><span class="fade-blur-layer" aria-hidden="true"></span></div>
+    </div>
+    <h3 class="select-none text-lg font-medium leading-7 text-neutral-100">
+        Progressive blur
+    </h3>
+    <p class="mt-2 text-base leading-7 text-neutral-400">
+        We model contrast at build time to tune each blur layer and its mask.
+        CSS handles the effect as you scroll.
+    </p>
+</article>
+
                     <article class="feature-column">
                         <div
                             class="feature-graphic feature-graphic-compose"
@@ -1933,6 +1960,7 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                     </article>
                 </div>
             </section>
+
             </div>
 
             <section
@@ -2158,7 +2186,7 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                         data-anybg-shader
                         aria-hidden="true"
                     ></canvas>
-                    <div class="tw-fade-generated fade-blur-frame blur-e4c29d63cea64ae6 anybg-frame fade-x fade-travel-sm" data-example-axis="x" data-blur-config="standard"><div class="anybg-rail demo-scrollport thin-scroll overflow-x-auto tw-fade-scroll" data-demo="anybg" role="group" aria-label="Words dissolving over a patterned background" tabindex="0">
+                    <div class="tw-fade-generated fade-blur-frame blur-228256394086b45f anybg-frame fade-x fade-travel-sm" data-example-axis="x" data-blur-config="standard"><div class="anybg-rail demo-scrollport thin-scroll overflow-x-auto tw-fade-scroll" data-demo="anybg" role="group" aria-label="Words dissolving over a patterned background" tabindex="0">
                                                 <span class="anybg-word"><span class="anybg-word-sizer" aria-hidden="true">Evanesce</span><span class="anybg-word-ink">Evanesce</span></span>
                         <span class="anybg-word"><span class="anybg-word-sizer" aria-hidden="true">Wane</span><span class="anybg-word-ink">Wane</span></span>
                         <span class="anybg-word"><span class="anybg-word-sizer" aria-hidden="true">Subside</span><span class="anybg-word-ink">Subside</span></span>

@@ -68,16 +68,17 @@ export async function compileDemoBlur() {
       (node) => node.tagName && node.tagName !== "svg",
     );
     const isAdvanced = classes.includes("option-demo-panel");
-    const attributes = {
-      ...Object.fromEntries(
-        frame.attrs
-          .filter((attribute) => attribute.name !== "class")
-          .map((attribute) => [attribute.name, attribute.value]),
-      ),
-      "data-blur-config": isAdvanced
+    const isRingGraphic = classes.includes("blur-ring-frame");
+    const attributes = Object.fromEntries(
+      frame.attrs
+        .filter((attribute) => attribute.name !== "class")
+        .map((attribute) => [attribute.name, attribute.value]),
+    );
+    if (!isRingGraphic) {
+      attributes["data-blur-config"] = isAdvanced
         ? initialAdvancedConfiguration
-        : initialExampleConfiguration,
-    };
+        : initialExampleConfiguration;
+    }
     const render = ({ progressive, strength, size }) =>
       renderFadeBlur({
         key: `demo-frame-${frameIndex}`,
@@ -90,14 +91,19 @@ export async function compileDemoBlur() {
         strength,
         progressive,
         size,
-        cornerRadius: isAdvanced ? 0 : 8,
+        cornerRadius: isAdvanced || isRingGraphic ? 0 : 8,
         attributes,
       });
     const markup = render({
       progressive: true,
       strength: exampleStrength,
-      size: exampleSize,
+      size: isRingGraphic ? 0.3 : exampleSize,
     });
+    replacements.push({ ...frame.sourceCodeLocation, html: markup.html });
+    if (isRingGraphic) {
+      styles.push(markup.css.trimEnd());
+      continue;
+    }
     const frameInstance = instanceClass(markup.html);
     const configurations = isAdvanced
       ? advancedConfigurations()
@@ -111,7 +117,6 @@ export async function compileDemoBlur() {
         ),
       );
     }
-    replacements.push({ ...frame.sourceCodeLocation, html: markup.html });
   }
 
   let html = template;

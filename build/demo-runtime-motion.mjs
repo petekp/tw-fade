@@ -1,20 +1,22 @@
 import { reachesState } from './wait-for-state.mjs'
 
 export async function checkDecorationActivity(page, label, assert) {
-  for (const [target, shimmer, dashes] of [
+  const graphics = ['.eased-handle-line', '.feature-graphic-blur']
+  for (const [target, shimmer, motion] of [
     ['[data-demo="list"]', 'paused', 'paused'],
-    ['.eased-handle-line', 'paused', 'running'],
+    ...graphics.map(selector => [selector, 'paused', 'running']),
     ['.creator-note-link', 'running', 'paused'],
   ]) {
     await page.locator(target).evaluate(element => element.scrollIntoView({ block: 'center' }))
-    const matched = await reachesState(page, ([linkState, lineState]) => {
+    const checkedGraphics = graphics.includes(target) ? [target] : graphics
+    const matched = await reachesState(page, ([linkState, graphicState, selectors]) => {
       const playingAs = (selector, expected) => document.querySelector(selector).getAnimations()
         .some(animation => animation instanceof CSSAnimation && animation.playState === expected)
       return playingAs('.creator-note-link', linkState) &&
         playingAs('.creator-note-underline', linkState) &&
-        playingAs('.eased-handle-line', lineState)
-    }, [shimmer, dashes])
-    assert(matched, `${label}: at ${target}, shimmer is ${shimmer} and curve dashes are ${dashes}`)
+        selectors.every(selector => playingAs(selector, graphicState))
+    }, [shimmer, motion, checkedGraphics])
+    assert(matched, `${label}: at ${target}, shimmer is ${shimmer} and ${checkedGraphics.join(', ')} should be ${motion}`)
   }
 }
 

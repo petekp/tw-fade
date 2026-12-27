@@ -176,6 +176,13 @@ function initComposableGraphic() {
   void loop();
 }
 
+const blurGraphic = document.querySelector(".feature-graphic-blur");
+if (blurGraphic) {
+  observeGraphicActivity(blurGraphic, (active) => {
+    blurGraphic.style.setProperty("--ring-play-state", active ? "running" : "paused");
+  });
+}
+
 if (!prefersReducedMotion) {
   initScrollAwareGraphic();
   initComposableGraphic();

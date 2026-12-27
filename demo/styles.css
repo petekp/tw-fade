@@ -3421,6 +3421,9 @@
   .fade-always {
     --tw-fade-mode: 1;
   }
+  .fade-blur-always {
+    --tw-fade-blur-mode: 1;
+  }
   .fade-blur-lg {
     --tw-fade-blur-strength: var(--fade-blur-lg, 6px);
   }
@@ -3525,9 +3528,9 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  .lg\:grid-cols-3 {
+  .lg\:grid-cols-4 {
     @media (width >= 64rem) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   .lg\:py-16 {
