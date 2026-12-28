@@ -222,27 +222,27 @@
                         >
                     </span>.
                 </p>
-                <div class="install-snippet ml-4" data-install-snippet data-hero-reveal="1">
+                <button
+                    class="install-snippet ml-4"
+                    type="button"
+                    aria-label="Copy agent prompt"
+                    aria-describedby="agent-prompt"
+                    data-copy-install
+                    data-hero-reveal="1"
+                >
                     <span
                         class="install-snippet-sweep"
                         aria-hidden="true"
                         data-install-sweep
                     ></span>
                     <span
-                        class="install-label mono-copy font-mono"
-                        data-install-label
-                        >Copy agent prompt</span
+                        id="agent-prompt"
+                        class="install-label mono-copy font-mono fade-end fade-always fade-size-sm backdrop-filter-none"
+                        data-agent-prompt
+                        >Set up tw-fade using github.com/petekp/tw-fade/blob/main/AGENTS.md</span
                     >
-                    <button
-                        class="install-copy-button"
-                        type="button"
-                        aria-label="Copy agent prompt"
-                        data-copy-install
-                    >
-                        <span
-                            class="install-copy-icon-stack"
-                            aria-hidden="true"
-                        >
+                    <span class="install-copy-feedback" aria-hidden="true">
+                        <span class="install-copy-icon-stack">
                             <svg class="install-copy-icon" viewBox="0 0 20 20">
                                 <rect
                                     x="8"
@@ -262,13 +262,8 @@
                                 <path d="m5 12 4 4 10-10" />
                             </svg>
                         </span>
-                    </button>
-                </div>
-                <template data-agent-prompt>Set up tw-fade in this project.
-
-Follow the agent setup guide at https://github.com/petekp/tw-fade/blob/main/AGENTS.md. It covers how to inspect the project, which setup path to choose, the markup pattern, and the checks to run before you finish.
-
-Ask me which scroll containers to apply it to, and which effect each should use: a fade, a blur, or both, and whether the blur should be standard or progressive.</template>
+                    </span>
+                </button>
                 <p class="install-copy-error" data-copy-install-error hidden>
                     Copy failed. Select the prompt below and copy it.
                 </p>
@@ -276,7 +271,7 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                     class="install-prompt-fallback"
                     data-agent-prompt-fallback
                     readonly
-                    rows="7"
+                    rows="3"
                     aria-label="Agent prompt"
                     hidden
                 ></textarea>
