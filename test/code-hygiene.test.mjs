@@ -193,3 +193,70 @@ test("demo JS partials in the same bundle do not duplicate helpers", () => {
   }
   assert.deepEqual(violations, []);
 });
+
+function extractGlslFunctions(glsl) {
+  const stripped = glsl
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/.*$/gm, "");
+  const functions = [];
+  const pattern =
+    /\b(void|bool|int|float|vec[234]|mat[234])\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*\{/g;
+  for (const match of stripped.matchAll(pattern)) {
+    const [, returnType, name, rawParams] = match;
+    if (name === "main") continue;
+    const bodyStart = match.index + match[0].length;
+    let depth = 1;
+    let i = bodyStart;
+    for (; i < stripped.length; i += 1) {
+      if (stripped[i] === "{") depth += 1;
+      else if (stripped[i] === "}") {
+        depth -= 1;
+        if (depth === 0) break;
+      }
+    }
+    const body = stripped.slice(bodyStart, i);
+    const params = rawParams.replace(/\s+/g, " ").trim();
+    const normalized = `${returnType} ${name}(${params}){${body.replace(/\s+/g, " ").trim()}}`;
+    functions.push({ name, normalized, start: match.index, end: i + 1 });
+  }
+  return { stripped, functions };
+}
+
+test("demo GLSL shaders have no duplicated or unused helper functions", () => {
+  const shaderFiles = fs
+    .readdirSync(path.join(root, "demo/animations"))
+    .filter((entry) => entry.endsWith(".js"))
+    .sort()
+    .map((entry) => `demo/animations/${entry}`);
+  const seen = new Map();
+  const violations = [];
+  const templatePattern =
+    /const\s+([A-Z0-9_]+_(?:GLSL|SOURCE))\s*=\s*`([\s\S]*?)`;/g;
+
+  for (const rel of shaderFiles) {
+    const source = fs.readFileSync(path.join(root, rel), "utf8");
+    for (const [, templateName, body] of source.matchAll(templatePattern)) {
+      const { stripped, functions } = extractGlslFunctions(body);
+      for (const fn of functions) {
+        const first = seen.get(fn.normalized);
+        if (first) {
+          violations.push(
+            `${rel} (${templateName}): duplicate GLSL helper "${fn.name}" also defined in ${first}; share it via an interpolated *_GLSL snippet`,
+          );
+        } else {
+          seen.set(fn.normalized, `${rel} (${templateName})`);
+        }
+        if (templateName.endsWith("_SOURCE")) {
+          const rest = stripped.slice(0, fn.start) + stripped.slice(fn.end);
+          if (!new RegExp(`\\b${fn.name}\\s*\\(`).test(rest)) {
+            violations.push(
+              `${rel} (${templateName}): unused GLSL helper "${fn.name}"; remove it`,
+            );
+          }
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(violations, []);
+});
