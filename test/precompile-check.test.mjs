@@ -241,3 +241,51 @@ test("check reports blur markup that would render without its effect", async (t)
   assert.equal(incomplete.ok, true);
   assert.match(incomplete.warnings.join(), /exactly four \.fade-blur-layer.*Found 3/);
 });
+
+test("check catches misplaced fade-blur-mask and scroller opacity classes under Blur-then-Fade", async (t) => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-mask-"));
+  t.after(() => fs.rm(cwd, { recursive: true, force: true }));
+  const run = (...args) => execute(process.execPath, [cli, ...args], { cwd });
+  await fs.writeFile(
+    path.join(cwd, "tw-fade.config.json"),
+    JSON.stringify({ version: 1, profiles: { default: {} } }),
+  );
+  await run("generate");
+  const link = '<link rel="stylesheet" href="/tw-fade/blur.css">';
+  const check = async (html) => {
+    await fs.writeFile(path.join(cwd, "public/index.html"), link + html);
+    const { stdout } = await run("check", "--dist", "public", "--json").catch(
+      (error) => error,
+    );
+    return JSON.parse(stdout);
+  };
+
+  for (const html of [
+    '<div class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-y fade-y"></div></div>',
+    '<div class="fade-blur-frame fade-blur-mask fade-y"><div class="fade-blur-scroll fade-blur-y"></div></div>',
+    '<div class="fade-blur-frame fade-blur-mask"><div class="fade-blur-scroll fade-blur-y fade-blur-none-y"></div></div>',
+  ]) {
+    const result = await check(html);
+    assert.deepEqual([...result.errors, ...result.warnings], [], html);
+  }
+
+  for (const [html, pattern] of [
+    [
+      '<div class="fade-blur-frame"><div class="fade-blur-scroll fade-blur-y fade-blur-mask fade-y"></div></div>',
+      /Move \.fade-blur-mask from \.fade-blur-scroll to \.fade-blur-frame/,
+    ],
+    [
+      '<div class="fade-blur-frame fade-blur-mask"><div class="fade-blur-scroll fade-blur-y fade-y"></div></div>',
+      /Move \.fade-y from \.fade-blur-scroll to \.fade-blur-frame when using \.fade-blur-mask/,
+    ],
+    [
+      '<div class="fade-blur-frame fade-blur-mask"><div class="fade-blur-scroll fade-blur-y md:fade-top"></div></div>',
+      /Move \.md:fade-top from \.fade-blur-scroll to \.fade-blur-frame when using \.fade-blur-mask/,
+    ],
+  ]) {
+    const { ok, errors } = await check(html);
+    assert.equal(ok, false, html);
+    assert.equal(errors.length, 1, `${html}: ${JSON.stringify(errors)}`);
+    assert.match(errors[0], pattern);
+  }
+});

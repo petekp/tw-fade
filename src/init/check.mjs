@@ -122,6 +122,7 @@ const willChangeFilterClass =
 const backdropFilterStyle =
   /(?:^|;)\s*(?:-webkit-)?backdrop-filter\s*:\s*(?!none\b)[^;\s]/i;
 const willChangeFilterStyle = /(?:^|;)\s*will-change\s*:[^;]*filter/i;
+const opacityFadeClass = /(?:^|:)!?fade(?:-(?:x|y|top|bottom|start|end))?!?$/;
 
 function hasFilterThatDisablesBlur(frame) {
   const style = getAttr(frame, "style") ?? "";
@@ -177,11 +178,29 @@ function checkScroller(scroller, profiles, report) {
     );
   }
 
-  const misplaced = classTokens(frame).find(isProfileClass);
+  const frameClasses = classTokens(frame);
+  const scrollerClasses = classTokens(scroller);
+  const misplaced = frameClasses.find(isProfileClass);
   if (misplaced)
     report(`Move .${misplaced} from the frame to .fade-blur-scroll.`);
 
-  const strength = [...classTokens(frame), ...classTokens(scroller)].find(
+  if (scrollerClasses.includes("fade-blur-mask")) {
+    report(
+      "Move .fade-blur-mask from .fade-blur-scroll to .fade-blur-frame, and put the opacity fade class (such as fade-y or fade-x) on .fade-blur-frame.",
+    );
+  }
+  if (frameClasses.includes("fade-blur-mask")) {
+    const misplacedFade = scrollerClasses.find((name) =>
+      opacityFadeClass.test(name),
+    );
+    if (misplacedFade) {
+      report(
+        `Move .${misplacedFade} from .fade-blur-scroll to .fade-blur-frame when using .fade-blur-mask (Blur-then-Fade masks the frame, not the scroller).`,
+      );
+    }
+  }
+
+  const strength = [...frameClasses, ...scrollerClasses].find(
     isStrengthClass,
   );
   if (strength) {
@@ -190,7 +209,7 @@ function checkScroller(scroller, profiles, report) {
     );
   }
 
-  const selected = [...new Set(classTokens(scroller).filter(isProfileClass))];
+  const selected = [...new Set(scrollerClasses.filter(isProfileClass))];
   if (selected.length > 1) {
     report(
       `Use one blur profile on .fade-blur-scroll. Found ${selected.join(", ")}.`,
