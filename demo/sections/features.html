@@ -82,8 +82,9 @@
                             Eased gradients
                         </h3>
                         <p class="mt-2 text-base leading-7 text-neutral-400">
-                            A seventh-degree curve shapes the fade.
-                            Fine dithering breaks up the bands between shades.
+                            Opacity follows a 7th-degree curve. To catch banding,
+                            we test the dithered fade between two dark grays at four
+                            pixel densities.
                         </p>
                     </article>
                     {{> sections/blur-feature.html}}
@@ -115,10 +116,12 @@
                         <h3
                             class="select-none text-lg font-medium leading-7 text-neutral-100"
                         >
-                            Composable
+                            Composable utilities
                         </h3>
                         <p class="mt-2 text-base leading-7 text-neutral-400">
-                            Combine direction, size, travel, and clear-zone controls.
+                            Combine fades and blur on either axis. Tailwind variants
+                            let you widen a single fade at a breakpoint or turn off
+                            blur on focus.
                         </p>
                     </article>
                 </div>
