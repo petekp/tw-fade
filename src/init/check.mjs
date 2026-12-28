@@ -122,6 +122,113 @@ const willChangeFilterClass =
 const backdropFilterStyle =
   /(?:^|;)\s*(?:-webkit-)?backdrop-filter\s*:\s*(?!none\b)[^;\s]/i;
 const willChangeFilterStyle = /(?:^|;)\s*will-change\s*:[^;]*filter/i;
+const partialRoundedClass =
+  /(?:^|:)!?rounded-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|ee|es)(?:-|$|!)/;
+const cornerArbitraryClass =
+  /(?:^|:)!?\[border-(?:top-left|top-right|bottom-right|bottom-left|start-start|start-end|end-end|end-start)-radius:[^\]]+\]!?$/i;
+const radiusArbitraryClass =
+  /(?:^|:)!?(?:rounded-\[([^\]]+)\]|\[(?:border-radius|--fade-blur-corner-radius):([^\]]+)\])!?$/i;
+const physicalCornerProps = new Set([
+  "border-top-left-radius",
+  "border-top-right-radius",
+  "border-bottom-right-radius",
+  "border-bottom-left-radius",
+]);
+const logicalCornerProps = new Set([
+  "border-start-start-radius",
+  "border-start-end-radius",
+  "border-end-end-radius",
+  "border-end-start-radius",
+]);
+
+function splitTopLevel(value, onSlash) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    const ch = value[i];
+    if (ch === "(") depth += 1;
+    else if (ch === ")" && depth > 0) depth -= 1;
+    else if (depth === 0 && (onSlash ? ch === "/" : /\s/.test(ch))) {
+      const part = value.slice(start, i).trim();
+      if (part) parts.push(part);
+      start = i + 1;
+    }
+  }
+  const tail = value.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+
+function isUnequalRadiusValue(rawValue, fromArbitraryClass) {
+  let value = rawValue.replace(/\s*!important\s*$/i, "").trim();
+  if (fromArbitraryClass) {
+    value = value.replace(/(?<!\\)_/g, " ").replace(/\\_/g, "_").trim();
+  }
+  if (!value) return false;
+  const slashParts = splitTopLevel(value, true);
+  if (slashParts.length > 2) return true;
+  if (slashParts.length === 2) {
+    const horizontal = splitTopLevel(slashParts[0], false);
+    const vertical = splitTopLevel(slashParts[1], false);
+    const all = [...horizontal, ...vertical].map((token) => token.toLowerCase());
+    return all.length === 0 || new Set(all).size > 1;
+  }
+  const tokens = splitTopLevel(slashParts[0], false).map((token) =>
+    token.toLowerCase(),
+  );
+  return tokens.length > 1 && new Set(tokens).size > 1;
+}
+
+function hasUnequalCornerSet(corners) {
+  if (!corners.size) return false;
+  if (corners.size !== 4) return true;
+  const values = [...corners.values()];
+  if (values.some((value) => isUnequalRadiusValue(value, false))) return true;
+  return new Set(values.map((value) => value.toLowerCase())).size > 1;
+}
+
+function hasUnequalFrameCorners(frame) {
+  for (const token of classTokens(frame)) {
+    if (partialRoundedClass.test(token) || cornerArbitraryClass.test(token)) {
+      return true;
+    }
+    const arbitrary = radiusArbitraryClass.exec(token);
+    if (arbitrary && isUnequalRadiusValue(arbitrary[1] ?? arbitrary[2], true)) {
+      return true;
+    }
+  }
+  const style = getAttr(frame, "style") ?? "";
+  if (!style) return false;
+  const physical = new Map();
+  const logical = new Map();
+  for (const declaration of style.split(";")) {
+    const colon = declaration.indexOf(":");
+    if (colon === -1) continue;
+    const prop = declaration.slice(0, colon).trim().toLowerCase();
+    const value = declaration
+      .slice(colon + 1)
+      .replace(/\s*!important\s*$/i, "")
+      .trim();
+    if (!value) continue;
+    if (prop === "border-radius" || prop === "--fade-blur-corner-radius") {
+      if (isUnequalRadiusValue(value, false)) return true;
+    } else if (physicalCornerProps.has(prop)) {
+      physical.set(prop, value);
+    } else if (logicalCornerProps.has(prop)) {
+      logical.set(prop, value);
+    }
+  }
+  return hasUnequalCornerSet(physical) || hasUnequalCornerSet(logical);
+}
+
+function checkFrameCorners(frame, report) {
+  if (hasUnequalFrameCorners(frame)) {
+    report(
+      "Keep all four corners of .fade-blur-frame equal (Chrome breaks the blur mask on unequal or elliptical corners). Use one --fade-blur-corner-radius, or clip an outer wrapper with overflow-hidden to round only some corners.",
+    );
+  }
+}
 
 function hasFilterThatDisablesBlur(frame) {
   const style = getAttr(frame, "style") ?? "";
@@ -276,7 +383,10 @@ async function checkPage(file, distRoot, manifests, result) {
   for (const node of nodes) {
     if (!node.tagName) continue;
     const classes = classTokens(node);
-    if (classes.includes("fade-blur-frame")) checkLayers(node, warn);
+    if (classes.includes("fade-blur-frame")) {
+      checkLayers(node, warn);
+      checkFrameCorners(node, report);
+    }
     if (classes.includes("fade-blur-surface")) checkSurface(node, report);
     if (classes.includes("fade-blur-scroll")) {
       needsCss = true;

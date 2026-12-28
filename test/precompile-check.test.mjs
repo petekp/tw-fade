@@ -241,3 +241,70 @@ test("check reports blur markup that would render without its effect", async (t)
   assert.equal(incomplete.ok, true);
   assert.match(incomplete.warnings.join(), /exactly four \.fade-blur-layer.*Found 3/);
 });
+
+test("check rejects unequal or elliptical corner radii on .fade-blur-frame", async (t) => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-corners-"));
+  t.after(() => fs.rm(cwd, { recursive: true, force: true }));
+  const run = (...args) => execute(process.execPath, [cli, ...args], { cwd });
+  await fs.writeFile(
+    path.join(cwd, "tw-fade.config.json"),
+    JSON.stringify({ version: 1, profiles: { default: {} } }),
+  );
+  await run("generate");
+  const link = '<link rel="stylesheet" href="/tw-fade/blur.css">';
+  const scroller = '<div class="fade-blur-scroll fade-blur-y"></div>';
+  const frame = (attributes = 'class="fade-blur-frame"') =>
+    `<div ${attributes}>${scroller}</div>`;
+  const check = async (html) => {
+    await fs.writeFile(path.join(cwd, "public/index.html"), link + html);
+    const { stdout } = await run("check", "--dist", "public", "--json").catch(
+      (error) => error,
+    );
+    return JSON.parse(stdout);
+  };
+
+  for (const html of [
+    frame('class="fade-blur-frame rounded-xl"'),
+    frame('class="fade-blur-frame rounded-none"'),
+    frame('class="fade-blur-frame rounded-[12px]"'),
+    frame('class="fade-blur-frame rounded-[calc(1rem_-_1px)]"'),
+    frame('class="fade-blur-frame [--fade-blur-corner-radius:12px]"'),
+    frame('class="fade-blur-frame [--fade-blur-corner-radius:calc(1rem_/_2)]"'),
+    frame('class="fade-blur-frame" style="border-radius: 12px"'),
+    frame('class="fade-blur-frame" style="border-radius: 12px 12px 12px 12px"'),
+    frame('class="fade-blur-frame" style="--fade-blur-corner-radius: 1rem"'),
+    frame(
+      'class="fade-blur-frame" style="border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom-right-radius: 12px; border-bottom-left-radius: 12px"',
+    ),
+    `<div class="overflow-hidden rounded-b-xl">${frame('class="fade-blur-frame"')}</div>`,
+  ]) {
+    const result = await check(html);
+    assert.deepEqual([...result.errors, ...result.warnings], [], html);
+  }
+
+  for (const html of [
+    frame('class="fade-blur-frame rounded-t-xl"'),
+    frame('class="fade-blur-frame md:rounded-b-lg"'),
+    frame('class="fade-blur-frame rounded-tl-2xl"'),
+    frame('class="fade-blur-frame rounded-s-md"'),
+    frame('class="fade-blur-frame !rounded-b-none"'),
+    frame('class="fade-blur-frame rounded-[0_0_12px_12px]"'),
+    frame('class="fade-blur-frame rounded-[16px/8px]"'),
+    frame('class="fade-blur-frame [border-radius:12px_12px_0_0]"'),
+    frame('class="fade-blur-frame [--fade-blur-corner-radius:12px_0]"'),
+    frame('class="fade-blur-frame [border-top-left-radius:12px]"'),
+    frame('class="fade-blur-frame" style="border-radius: 12px 12px 0 0"'),
+    frame('class="fade-blur-frame" style="border-radius: 16px / 8px"'),
+    frame('class="fade-blur-frame" style="--fade-blur-corner-radius: 12px 0"'),
+    frame('class="fade-blur-frame" style="border-top-left-radius: 12px"'),
+    frame(
+      'class="fade-blur-frame" style="border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom-right-radius: 0; border-bottom-left-radius: 0"',
+    ),
+  ]) {
+    const { ok, errors } = await check(html);
+    assert.equal(ok, false, html);
+    assert.equal(errors.length, 1, `${html}: ${JSON.stringify(errors)}`);
+    assert.match(errors[0], /Keep all four corners of \.fade-blur-frame equal/);
+    assert.match(errors[0], /overflow-hidden/);
+  }
+});
