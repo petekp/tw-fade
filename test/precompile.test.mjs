@@ -8,7 +8,10 @@ import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { compileArtifacts } from "../src/init/artifacts.mjs";
-import { solveProgressiveSchedule } from "../src/blur/schedule.mjs";
+import {
+  SMOOTHSTEP_EASING,
+  solveProgressiveSchedule,
+} from "../src/blur/schedule.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const cli = path.join(root, "src/init/cli.mjs");
@@ -102,6 +105,20 @@ test("stylesheet-only progressive blur uses the solved 3px schedule", async () =
   assert.deepEqual(values("radius-factor"), tiers.map((tier) => rounded(tier.sigma / 3)));
   assert.deepEqual(values("solid"), tiers.map((tier) => rounded(tier.solid)));
   assert.deepEqual([1, ...values("end")], tiers.map((tier) => rounded(tier.extent)));
+});
+
+test("src/fade/base.css scroll-timeline easing matches SMOOTHSTEP_EASING", async () => {
+  const baseCss = await fs.readFile(
+    new URL("../src/fade/base.css", import.meta.url),
+    "utf8",
+  );
+  const match = /animation-timing-function:\s*([^;]+);/.exec(baseCss);
+  assert.ok(match, "expected animation-timing-function in src/fade/base.css");
+  assert.equal(
+    match[1].replace(/\s+/g, " ").trim(),
+    SMOOTHSTEP_EASING,
+    "src/fade/base.css easing drifted from SMOOTHSTEP_EASING in src/blur/schedule.mjs",
+  );
 });
 
 test("tw-fade generate writes owned assets, protects local edits, refuses symlinks, and prunes legacy assets", async (t) => {
