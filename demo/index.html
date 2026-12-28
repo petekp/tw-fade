@@ -1547,11 +1547,12 @@ Ask me which scroll containers to apply it to, and which effect each should use:
     <h3
         class="select-none text-lg font-medium leading-7 text-neutral-100"
     >
-        Scroll aware
+        Scroll-driven fades
     </h3>
     <p class="mt-2 text-base leading-7 text-neutral-400">
-        Fades appear only when there is more content to
-        scroll, then ease away again at either edge.
+        CSS scroll timelines control each fade’s size and opacity.
+        By default, the top fade reaches full strength after you
+        scroll 2rem.
     </p>
 </article>
 
@@ -1636,8 +1637,9 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                             Eased gradients
                         </h3>
                         <p class="mt-2 text-base leading-7 text-neutral-400">
-                            A seventh-degree curve shapes the fade.
-                            Fine dithering breaks up the bands between shades.
+                            Opacity follows a 7th-degree curve. To catch banding,
+                            we test the dithered fade between two dark grays at four
+                            pixel densities.
                         </p>
                     </article>
                     <article class="feature-column blur-feature" id="progressive-blur">
@@ -1662,8 +1664,8 @@ Ask me which scroll containers to apply it to, and which effect each should use:
         Progressive blur
     </h3>
     <p class="mt-2 text-base leading-7 text-neutral-400">
-        Fine lines soften first. We model that shift across 41 spatial
-        frequencies to tune each layer of Gaussian blur.
+        We tune each layer of Gaussian blur by modeling contrast at
+        41 spatial frequencies, from fine lines to broad shapes.
     </p>
 </article>
 
@@ -1695,10 +1697,12 @@ Ask me which scroll containers to apply it to, and which effect each should use:
                         <h3
                             class="select-none text-lg font-medium leading-7 text-neutral-100"
                         >
-                            Composable
+                            Composable utilities
                         </h3>
                         <p class="mt-2 text-base leading-7 text-neutral-400">
-                            Combine direction, size, travel, and clear-zone controls.
+                            Combine fades and blur on either axis. Tailwind variants
+                            let you widen a single fade at a breakpoint or turn off
+                            blur on focus.
                         </p>
                     </article>
                 </div>
