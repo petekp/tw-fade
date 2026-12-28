@@ -82,6 +82,7 @@ const spring = {
   },
 };
 const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const observeGraphicActivity = (element, onChange) => {
   if (!element || typeof IntersectionObserver !== "function") {
     onChange(true);
