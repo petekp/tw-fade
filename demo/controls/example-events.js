@@ -295,10 +295,8 @@ const announceInstallCopy = (text) => {
   installCopyStatus.textContent = message;
 };
 
-installLabel?.addEventListener("click", () => installCopyButton?.click());
-
 installCopyButton?.addEventListener("click", async () => {
-  const prompt = agentPrompt?.content.textContent.trim() ?? "";
+  const prompt = installLabel.textContent.trim();
   window.clearTimeout(installCopyResetTimer);
   if (installCopyError) installCopyError.hidden = true;
   if (agentPromptFallback) agentPromptFallback.hidden = true;

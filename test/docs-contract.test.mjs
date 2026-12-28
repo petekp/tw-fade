@@ -83,11 +83,14 @@ test("shipped and contributor markdown docs have no broken relative links or anc
 
 test("links to files on GitHub's main branch point to files in this repo", () => {
   const repository = pkg.repository.url.match(/github\.com\/([^/]+\/[^/.]+)/)[1];
-  const blobLink = /https:\/\/github\.com\/([^/\s]+\/[^/\s]+)\/blob\/main\/([\w./-]*\w)/g;
+  const blobLink = /\b(?:https:\/\/)?github\.com\/([^/\s]+\/[^/\s]+)\/blob\/main\/([\w./-]*\w)/g;
   const linksIn = (file) => [...fs.readFileSync(path.join(root, file), "utf8").matchAll(blobLink)];
 
   const promptPage = "demo/index.template.html";
-  assert.ok(linksIn(promptPage).length > 0, `${promptPage}: the agent prompt must link to a guide`);
+  assert.ok(
+    linksIn(promptPage).some(([, , target]) => target === "AGENTS.md"),
+    `${promptPage}: the agent prompt must link to AGENTS.md`,
+  );
   for (const file of [...LINK_CHECKED_DOCS, promptPage]) {
     for (const [url, linkedRepository, target] of linksIn(file)) {
       assert.equal(linkedRepository, repository, `${file}: ${url} is not in ${repository}`);

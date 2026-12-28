@@ -696,7 +696,7 @@ async function checkInstallCopy(page, label) {
     assert(await page.locator('[data-copy-install-error]').isVisible(), `${label}: failed install copy displays recovery feedback`)
     assert(await page.evaluate(() => {
       const fallback = document.querySelector('[data-agent-prompt-fallback]')
-      return !fallback.hidden && fallback.value === document.querySelector('[data-agent-prompt]').content.textContent.trim()
+      return !fallback.hidden && fallback.value === document.querySelector('[data-agent-prompt]').textContent.trim()
     }), `${label}: failed copy shows the agent prompt for manual selection`)
     assert(copyFailure.live === 'polite' && copyFailure.visible.length > 0 && copyFailure.announcement.includes(copyFailure.visible),
       `${label}: live failure announcement includes the visible recovery action`, JSON.stringify(copyFailure))
@@ -705,7 +705,7 @@ async function checkInstallCopy(page, label) {
     })
     await button.click()
     await page.waitForFunction(() => document.querySelector('[data-copy-install]').dataset.copied === 'true')
-    assert(await page.evaluate(() => document.querySelector('[data-copy-install-error]').hidden && document.querySelector('[data-agent-prompt-fallback]').hidden && window.__copiedCommand === document.querySelector('[data-agent-prompt]').content.textContent.trim()), `${label}: a successful retry copies the agent prompt and clears the error`)
+    assert(await page.evaluate(() => document.querySelector('[data-copy-install-error]').hidden && document.querySelector('[data-agent-prompt-fallback]').hidden && window.__copiedCommand === document.querySelector('[data-agent-prompt]').textContent.trim()), `${label}: a successful retry copies the agent prompt and clears the error`)
   } finally {
     await page.evaluate(() => { document.execCommand = window.__originalCopyCommand })
   }

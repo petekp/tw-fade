@@ -381,7 +381,7 @@ html[data-surface] .placeholder\:text-neutral-500::placeholder {
         .rounded-md,
         .rounded-lg,
         .install-snippet,
-        .install-copy-button,
+        .install-copy-feedback,
         .support-tooltip,
         .edge-toggle-group,
         .feature-column

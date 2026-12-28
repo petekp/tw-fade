@@ -21,14 +21,17 @@
     border: 0;
 }
 
+.install-snippet,
+.install-prompt-fallback {
+    width: min(29rem, calc(100% - 1rem));
+}
+
 .install-snippet {
     --demo-inner-border-light-alpha: 0.2;
     --demo-inner-border-dark-alpha: 0.2;
     position: relative;
     display: inline-flex;
     align-self: flex-start;
-    width: fit-content;
-    max-width: 100%;
     align-items: stretch;
     gap: 0.375rem;
     margin-top: 1.5rem;
@@ -76,9 +79,10 @@
 .install-label {
     position: relative;
     z-index: 1;
-    display: flex;
+    flex: 1;
     min-width: 0;
-    align-items: center;
+    overflow: hidden;
+    text-align: left;
     padding: 0.625rem 0.75rem;
     color: var(--demo-text-strong);
     font-size: 0.875rem;
@@ -101,25 +105,14 @@
     transition: color var(--demo-color-duration, 120ms) ease-out;
 }
 
-.install-label {
-    cursor: default;
-}
-
-.install-copy-button {
+.install-copy-feedback {
     position: relative;
     z-index: 1;
     display: inline-grid;
-    width: 2.75rem;
-    min-width: 2.75rem;
+    flex: 0 0 2.75rem;
     place-items: center;
-    border: 0;
     border-radius: var(--demo-radius-sm);
     color: var(--demo-text-muted);
-    background: transparent;
-    font: inherit;
-    font-size: 0.8125rem;
-    line-height: 1;
-    cursor: default;
     transition:
         transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
         color var(--demo-color-duration, 160ms) ease,
@@ -138,7 +131,7 @@
     will-change: scale;
 }
 
-.install-copy-button svg {
+.install-copy-feedback svg {
     grid-area: 1 / 1;
     width: 1.25rem;
     height: 1.25rem;
@@ -160,36 +153,34 @@
     transform: translateY(0.125rem);
 }
 
-.install-copy-button[data-copied="true"] .install-copy-icon {
+.install-snippet[data-copied="true"] .install-copy-icon {
     opacity: 0;
     filter: blur(4px);
     transform: translateY(0rem) scale(1.2);
 }
 
-.install-copy-button[data-copied="true"] .install-copy-check-icon {
+.install-snippet[data-copied="true"] .install-copy-check-icon {
     opacity: 1;
     transform: translateY(0) translateX(-1px) scale(1.2);
     filter: blur(0px);
 }
 
-.install-copy-button:active {
+.install-snippet:active .install-copy-feedback {
     transform: scale(0.98);
 }
 
-.install-copy-button:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px
-        color-mix(in oklab, var(--demo-focus) 78%, transparent);
+.install-snippet:focus-visible {
+    outline: 2px solid var(--demo-focus);
+    outline-offset: 3px;
 }
 
-.install-copy-button[data-copied="true"] {
+.install-snippet[data-copied="true"] .install-copy-feedback {
     color: var(--demo-accent-text-strong);
     background: color-mix(in oklab, var(--demo-focus) 18%, transparent);
 }
 
 .install-prompt-fallback {
     display: block;
-    width: min(34rem, calc(100% - 1rem));
     margin: 0.5rem 0 0 1rem;
     padding: 0.625rem 0.75rem;
     border: 1px solid rgb(255 255 255 / 0.12);
@@ -213,7 +204,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .install-copy-button:hover {
+    .install-snippet:hover .install-copy-feedback {
         color: var(--demo-text-strong);
         background: var(--demo-control-active);
     }
@@ -224,7 +215,7 @@
         display: none;
     }
 
-    .install-copy-button svg {
+    .install-copy-feedback svg {
         transition: none;
     }
 }

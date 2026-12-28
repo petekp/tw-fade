@@ -14,8 +14,7 @@ const lexiconList = document.querySelector('[data-demo="list"]');
 const lexiconRows = lexiconList
   ? Array.from(lexiconList.querySelectorAll(".lexicon-row"))
   : [];
-const installLabel = document.querySelector("[data-install-label]");
-const agentPrompt = document.querySelector("[data-agent-prompt]");
+const installLabel = document.querySelector("[data-agent-prompt]");
 const agentPromptFallback = document.querySelector("[data-agent-prompt-fallback]");
 const installCopyButton = document.querySelector("[data-copy-install]");
 const installCopyIconStack = document.querySelector(".install-copy-icon-stack");
@@ -1761,10 +1760,8 @@ const announceInstallCopy = (text) => {
   installCopyStatus.textContent = message;
 };
 
-installLabel?.addEventListener("click", () => installCopyButton?.click());
-
 installCopyButton?.addEventListener("click", async () => {
-  const prompt = agentPrompt?.content.textContent.trim() ?? "";
+  const prompt = installLabel.textContent.trim();
   window.clearTimeout(installCopyResetTimer);
   if (installCopyError) installCopyError.hidden = true;
   if (agentPromptFallback) agentPromptFallback.hidden = true;
