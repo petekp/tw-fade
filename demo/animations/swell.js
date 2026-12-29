@@ -117,6 +117,7 @@ function initSwellBackground(canvas) {
     }
     gl.uniform3fv(uniforms.accent, readColor("--demo-accent-text", "#ff7761"));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (root.dataset.waveField !== "swell") root.dataset.waveField = "swell";
   }
 
   function queueDraw() {
@@ -142,7 +143,7 @@ function initSwellBackground(canvas) {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     uniforms = readAnybgUniforms(gl, program);
     for (const [name, value] of Object.entries(preset)) gl.uniform1f(uniforms[name], value);
-    root.dataset.waveField = "swell";
+    delete root.dataset.waveField;
     resize();
     return true;
   }
@@ -151,7 +152,7 @@ function initSwellBackground(canvas) {
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     uniforms = null;
-    delete root.dataset.waveField;
+    root.dataset.waveField = "static";
   });
   canvas.addEventListener("webglcontextrestored", initialize);
   motionAnimations.syncSwellSurface = queueDraw;
@@ -166,7 +167,8 @@ function initSwellBackground(canvas) {
 function initPageBackground() {
   const canvas = document.querySelector("[data-demo-wave-field] [data-demo-swell]");
   if (canvas && initSwellBackground(canvas)) return;
-  if (!prefersReducedMotion) initWaveBackground();
+  if (prefersReducedMotion) document.documentElement.dataset.waveField = "static";
+  else initWaveBackground();
 }
 
 initPageBackground();

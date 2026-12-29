@@ -6,7 +6,7 @@
 .anybg-stage {
     /* Room for the section header above the stage and the footer below it, so
        all three fill one screen at the end of the page. */
-    --anybg-surroundings: 10.5rem;
+    --anybg-surroundings: 11.125rem;
     --anybg-stage-height: max(39.5rem, 100svh - var(--anybg-surroundings));
 
     position: relative;

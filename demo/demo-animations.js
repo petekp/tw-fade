@@ -81,7 +81,6 @@ const spring = {
     restDelta: 0.001,
   },
 };
-const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const observeGraphicActivity = (element, onChange) => {
   if (!element || typeof IntersectionObserver !== "function") {
@@ -241,16 +240,12 @@ const animate = (target, keyframes, transition) =>
 const motionAnimations = {
   animate: (target, keyframes, transition) =>
     animate(target, keyframes, transition),
-  copySweep: () => {},
   spring,
 };
 window.demoAnimations = motionAnimations;
 document.documentElement.dataset.motionAnimations = prefersReducedMotion
   ? "reduced"
   : "local-spring";
-document.addEventListener("tw-fade:copy-sweep", () => {
-  motionAnimations.copySweep();
-});
 const creatorNote = document.querySelector(".creator-note-tooltip-root");
 if (creatorNote) {
   const shimmers = creatorNote.querySelectorAll(".shimmer");
@@ -395,13 +390,12 @@ function initHeroPointer() {
 }
 
 document.addEventListener("DOMContentLoaded", initHeroPointer, { once: true });
-function initCopySweep() {
-  const sweep = document.querySelector("[data-install-sweep]");
-  if (!sweep) return;
-
+motionAnimations.createCopySweep = (sweep) => {
+  let fadeTimer;
   let sweepControl = null;
   let sweepOpacityControl = null;
-  motionAnimations.copySweep = () => {
+  return () => {
+    window.clearTimeout(fadeTimer);
     sweepControl?.stop();
     sweepOpacityControl?.stop();
     const distance = Math.max(
@@ -412,11 +406,11 @@ function initCopySweep() {
     sweep.style.opacity = "0";
     sweepControl = animate(sweep, { x: distance }, spring.sweep);
     sweepOpacityControl = animate(sweep, { opacity: 1 }, spring.fade);
-    sleep(460).then(() => {
+    fadeTimer = window.setTimeout(() => {
       sweepOpacityControl = animate(sweep, { opacity: 0 }, spring.fade);
-    });
+    }, 460);
   };
-}
+};
 
 function initWaveBackground() {
   const field = document.querySelector("[data-demo-wave-field]");
@@ -590,8 +584,6 @@ function initWaveBackground() {
   if (typeof ResizeObserver === "function") new ResizeObserver(resize).observe(svg);
   else window.addEventListener("resize", resize);
 }
-
-if (!prefersReducedMotion) initCopySweep();
 function observeFeatureMotion(element, onChange) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let visible = false;
@@ -2712,6 +2704,7 @@ function initSwellBackground(canvas) {
     }
     gl.uniform3fv(uniforms.accent, readColor("--demo-accent-text", "#ff7761"));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (root.dataset.waveField !== "swell") root.dataset.waveField = "swell";
   }
 
   function queueDraw() {
@@ -2737,7 +2730,7 @@ function initSwellBackground(canvas) {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     uniforms = readAnybgUniforms(gl, program);
     for (const [name, value] of Object.entries(preset)) gl.uniform1f(uniforms[name], value);
-    root.dataset.waveField = "swell";
+    delete root.dataset.waveField;
     resize();
     return true;
   }
@@ -2746,7 +2739,7 @@ function initSwellBackground(canvas) {
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     uniforms = null;
-    delete root.dataset.waveField;
+    root.dataset.waveField = "static";
   });
   canvas.addEventListener("webglcontextrestored", initialize);
   motionAnimations.syncSwellSurface = queueDraw;
@@ -2761,7 +2754,8 @@ function initSwellBackground(canvas) {
 function initPageBackground() {
   const canvas = document.querySelector("[data-demo-wave-field] [data-demo-swell]");
   if (canvas && initSwellBackground(canvas)) return;
-  if (!prefersReducedMotion) initWaveBackground();
+  if (prefersReducedMotion) document.documentElement.dataset.waveField = "static";
+  else initWaveBackground();
 }
 
 initPageBackground();

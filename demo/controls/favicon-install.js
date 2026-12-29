@@ -93,64 +93,94 @@ function updateThemeFavicon() {
   document.head.appendChild(link);
 }
 
-function setInstallIconStackScale(scale, animated = true, transition) {
-  if (!installCopyIconStack) return;
+function initInstallPrompt(container, index) {
+  const button = container.querySelector("[data-copy-install]");
+  const label = button.querySelector("[data-agent-prompt]");
+  const icon = button.querySelector(".install-copy-icon-stack");
+  const error = container.querySelector("[data-copy-install-error]");
+  const fallback = container.querySelector("[data-agent-prompt-fallback]");
+  const status = container.querySelector("[data-copy-install-status]");
+  const prompt = label.textContent.trim();
   const animation = window.demoAnimations;
-  installIconStackSpringControl?.stop?.();
+  const sweep = animation?.createCopySweep?.(
+    button.querySelector("[data-install-sweep]"),
+  );
+  let resetTimer;
+  let flashTimer;
+  let iconSpring;
 
-  if (!animated || prefersReducedSurfaceMotion() || !animation?.animate) {
-    installCopyIconStack.style.setProperty(
-      "--install-icon-stack-scale",
-      String(scale),
+  label.id = `agent-prompt-${index}`;
+  button.setAttribute("aria-describedby", label.id);
+
+  function scaleIcon(scale, transition = animation?.spring.installIcon) {
+    iconSpring?.stop();
+    if (!animation || prefersReducedSurfaceMotion()) {
+      icon.style.setProperty("--install-icon-stack-scale", String(scale));
+      return;
+    }
+    iconSpring = animation.animate(
+      icon,
+      { "--install-icon-stack-scale": scale },
+      transition,
     );
-    installIconStackSpringControl = null;
-    return;
   }
 
-  installIconStackSpringControl = animation.animate(
-    installCopyIconStack,
-    { "--install-icon-stack-scale": scale },
-    transition ??
-      animation.spring?.installIcon ?? {
-        type: "spring",
-        stiffness: 650,
-        damping: 22,
-        mass: 0.55,
-        restDelta: 0.001,
-      },
-  );
-}
-
-function pressInstallCopyIcon() {
-  setInstallIconStackScale(0.84, true);
-}
-
-function releaseInstallCopyIcon() {
-  setInstallIconStackScale(1, true);
-}
-
-// On a successful copy: pop the checkmark up to ~1.5 (velocity-kicked spring)
-// then let it settle back to 1.0 in one continuous bounce.
-function bounceInstallCheckIcon() {
-  setInstallIconStackScale(
-    1,
-    true,
-    window.demoAnimations?.spring?.installCheck,
-  );
-}
-
-function flashInstallLabel() {
-  if (!installLabel) return;
-  window.clearTimeout(installLabelFlashTimer);
-
-  if (prefersReducedSurfaceMotion()) {
-    installLabel.classList.remove("is-flashing");
-    return;
+  function releaseIcon() {
+    scaleIcon(1);
   }
 
-  installLabel.classList.add("is-flashing");
-  installLabelFlashTimer = window.setTimeout(() => {
-    installLabel.classList.remove("is-flashing");
-  }, 160);
+  function announce(message) {
+    status.textContent = status.textContent === message ? message + "\u00a0" : message;
+  }
+
+  function showSuccess() {
+    button.dataset.copied = "true";
+    announce("Copied the agent prompt");
+    if (prefersReducedSurfaceMotion()) return;
+    sweep?.();
+    scaleIcon(1, animation?.spring.installCheck);
+    label.classList.add("is-flashing");
+    window.clearTimeout(flashTimer);
+    flashTimer = window.setTimeout(() => label.classList.remove("is-flashing"), 160);
+  }
+
+  button.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    button.setPointerCapture?.(event.pointerId);
+    scaleIcon(0.84);
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture", "blur"]) {
+    button.addEventListener(type, releaseIcon);
+  }
+  button.addEventListener("keydown", (event) => {
+    const activatesButton = event.key === " " || event.key === "Enter";
+    if (activatesButton && !event.repeat) scaleIcon(0.84);
+  });
+  button.addEventListener("keyup", (event) => {
+    if (event.key === " " || event.key === "Enter") releaseIcon();
+  });
+
+  button.addEventListener("click", async () => {
+    window.clearTimeout(resetTimer);
+    try {
+      await copyText(prompt);
+    } catch {
+      button.dataset.copied = "false";
+      error.hidden = false;
+      fallback.value = prompt;
+      fallback.hidden = false;
+      announce(error.textContent.trim());
+      fallback.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    error.hidden = true;
+    fallback.hidden = true;
+    showSuccess();
+    resetTimer = window.setTimeout(() => {
+      button.dataset.copied = "false";
+      status.textContent = "";
+    }, 2000);
+  });
 }
 
+document.querySelectorAll(".install-prompt").forEach(initInstallPrompt);

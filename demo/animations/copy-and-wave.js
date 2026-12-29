@@ -1,10 +1,9 @@
-function initCopySweep() {
-  const sweep = document.querySelector("[data-install-sweep]");
-  if (!sweep) return;
-
+motionAnimations.createCopySweep = (sweep) => {
+  let fadeTimer;
   let sweepControl = null;
   let sweepOpacityControl = null;
-  motionAnimations.copySweep = () => {
+  return () => {
+    window.clearTimeout(fadeTimer);
     sweepControl?.stop();
     sweepOpacityControl?.stop();
     const distance = Math.max(
@@ -15,11 +14,11 @@ function initCopySweep() {
     sweep.style.opacity = "0";
     sweepControl = animate(sweep, { x: distance }, spring.sweep);
     sweepOpacityControl = animate(sweep, { opacity: 1 }, spring.fade);
-    sleep(460).then(() => {
+    fadeTimer = window.setTimeout(() => {
       sweepOpacityControl = animate(sweep, { opacity: 0 }, spring.fade);
-    });
+    }, 460);
   };
-}
+};
 
 function initWaveBackground() {
   const field = document.querySelector("[data-demo-wave-field]");
@@ -193,5 +192,3 @@ function initWaveBackground() {
   if (typeof ResizeObserver === "function") new ResizeObserver(resize).observe(svg);
   else window.addEventListener("resize", resize);
 }
-
-if (!prefersReducedMotion) initCopySweep();

@@ -240,63 +240,61 @@ html[data-surface] body::before {
     position: fixed;
     inset: -12%;
     z-index: -1;
+    display: none;
     pointer-events: none;
     background-image: var(--demo-wave-fallback);
-    background-repeat: repeat;
     background-size: 128px 1629px;
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
     will-change: transform;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    html[data-surface] body::before {
-        animation: none;
-        display: block;
-        transform: translate3d(0, 0, 0);
-    }
-
-    .demo-wave-field {
-        display: none;
-    }
+html[data-wave-field="static"] body::before {
+    display: block;
 }
 
-html[data-wave-field="svg"] body::before,
-html[data-wave-field="swell"] body::before {
+html[data-wave-field="static"] .demo-wave-field {
     display: none;
 }
 
 .demo-wave-field {
     position: fixed;
-    inset: -12%;
+    inset: 0;
     z-index: -1;
-    display: none;
     overflow: hidden;
     pointer-events: none;
-}
-
-html[data-wave-field="svg"] .demo-wave-field {
-    display: block;
-}
-
-html[data-wave-field="swell"] .demo-wave-field {
-    display: block;
-    inset: 0;
+    background-color: #0f0e0e;
 }
 
 .demo-swell,
-html[data-wave-field="swell"] .demo-wave-svg { display: none; }
-
-html[data-wave-field="swell"] .demo-swell {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
-
 .demo-wave-svg {
     display: block;
     width: 100%;
     height: 100%;
+    background-color: var(--demo-page-bg);
+    transition: background-color var(--demo-color-duration, 180ms) ease;
+}
+
+html:not([data-wave-field]) .demo-swell {
+    visibility: hidden;
+}
+
+html[data-wave-field="svg"] .demo-wave-field {
+    inset: -12%;
+}
+
+html[data-wave-field="svg"] .demo-swell,
+html:not([data-wave-field="svg"]) .demo-wave-svg {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-wave-field="swell"] .demo-swell,
+    html[data-wave-field="svg"] .demo-wave-svg {
+        animation: reveal-background 550ms ease-out;
+    }
+}
+
+@keyframes reveal-background {
+    from { opacity: 0; }
 }
 
 /* Stepped per-strip fills sit behind the wave strokes. Color follows the

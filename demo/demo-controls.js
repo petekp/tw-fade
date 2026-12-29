@@ -14,12 +14,6 @@ const lexiconList = document.querySelector('[data-demo="list"]');
 const lexiconRows = lexiconList
   ? Array.from(lexiconList.querySelectorAll(".lexicon-row"))
   : [];
-const installLabel = document.querySelector("[data-agent-prompt]");
-const agentPromptFallback = document.querySelector("[data-agent-prompt-fallback]");
-const installCopyButton = document.querySelector("[data-copy-install]");
-const installCopyIconStack = document.querySelector(".install-copy-icon-stack");
-const installCopyStatus = document.querySelector("[data-copy-install-status]");
-const installCopyError = document.querySelector("[data-copy-install-error]");
 const fadeDepthSlider = document.querySelector("[data-fade-depth-slider]");
 const fadeTravelSlider = document.querySelector("[data-fade-travel-slider]");
 const blurStrengthSlider = document.querySelector("[data-blur-strength-slider]");
@@ -94,9 +88,6 @@ const faviconBayer8 = [
   [42, 26, 38, 22, 41, 25, 37, 21],
 ];
 const themedFaviconCells = createThemedFaviconCells();
-let installCopyResetTimer = 0;
-let installLabelFlashTimer = 0;
-let installIconStackSpringControl = null;
 const swatchSpringControls = new WeakMap();
 const swatchInteractionState = new WeakMap();
 const edgeToggleSpringControls = new WeakMap();
@@ -361,67 +352,97 @@ function updateThemeFavicon() {
   document.head.appendChild(link);
 }
 
-function setInstallIconStackScale(scale, animated = true, transition) {
-  if (!installCopyIconStack) return;
+function initInstallPrompt(container, index) {
+  const button = container.querySelector("[data-copy-install]");
+  const label = button.querySelector("[data-agent-prompt]");
+  const icon = button.querySelector(".install-copy-icon-stack");
+  const error = container.querySelector("[data-copy-install-error]");
+  const fallback = container.querySelector("[data-agent-prompt-fallback]");
+  const status = container.querySelector("[data-copy-install-status]");
+  const prompt = label.textContent.trim();
   const animation = window.demoAnimations;
-  installIconStackSpringControl?.stop?.();
+  const sweep = animation?.createCopySweep?.(
+    button.querySelector("[data-install-sweep]"),
+  );
+  let resetTimer;
+  let flashTimer;
+  let iconSpring;
 
-  if (!animated || prefersReducedSurfaceMotion() || !animation?.animate) {
-    installCopyIconStack.style.setProperty(
-      "--install-icon-stack-scale",
-      String(scale),
+  label.id = `agent-prompt-${index}`;
+  button.setAttribute("aria-describedby", label.id);
+
+  function scaleIcon(scale, transition = animation?.spring.installIcon) {
+    iconSpring?.stop();
+    if (!animation || prefersReducedSurfaceMotion()) {
+      icon.style.setProperty("--install-icon-stack-scale", String(scale));
+      return;
+    }
+    iconSpring = animation.animate(
+      icon,
+      { "--install-icon-stack-scale": scale },
+      transition,
     );
-    installIconStackSpringControl = null;
-    return;
   }
 
-  installIconStackSpringControl = animation.animate(
-    installCopyIconStack,
-    { "--install-icon-stack-scale": scale },
-    transition ??
-      animation.spring?.installIcon ?? {
-        type: "spring",
-        stiffness: 650,
-        damping: 22,
-        mass: 0.55,
-        restDelta: 0.001,
-      },
-  );
-}
-
-function pressInstallCopyIcon() {
-  setInstallIconStackScale(0.84, true);
-}
-
-function releaseInstallCopyIcon() {
-  setInstallIconStackScale(1, true);
-}
-
-// On a successful copy: pop the checkmark up to ~1.5 (velocity-kicked spring)
-// then let it settle back to 1.0 in one continuous bounce.
-function bounceInstallCheckIcon() {
-  setInstallIconStackScale(
-    1,
-    true,
-    window.demoAnimations?.spring?.installCheck,
-  );
-}
-
-function flashInstallLabel() {
-  if (!installLabel) return;
-  window.clearTimeout(installLabelFlashTimer);
-
-  if (prefersReducedSurfaceMotion()) {
-    installLabel.classList.remove("is-flashing");
-    return;
+  function releaseIcon() {
+    scaleIcon(1);
   }
 
-  installLabel.classList.add("is-flashing");
-  installLabelFlashTimer = window.setTimeout(() => {
-    installLabel.classList.remove("is-flashing");
-  }, 160);
+  function announce(message) {
+    status.textContent = status.textContent === message ? message + "\u00a0" : message;
+  }
+
+  function showSuccess() {
+    button.dataset.copied = "true";
+    announce("Copied the agent prompt");
+    if (prefersReducedSurfaceMotion()) return;
+    sweep?.();
+    scaleIcon(1, animation?.spring.installCheck);
+    label.classList.add("is-flashing");
+    window.clearTimeout(flashTimer);
+    flashTimer = window.setTimeout(() => label.classList.remove("is-flashing"), 160);
+  }
+
+  button.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    button.setPointerCapture?.(event.pointerId);
+    scaleIcon(0.84);
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture", "blur"]) {
+    button.addEventListener(type, releaseIcon);
+  }
+  button.addEventListener("keydown", (event) => {
+    const activatesButton = event.key === " " || event.key === "Enter";
+    if (activatesButton && !event.repeat) scaleIcon(0.84);
+  });
+  button.addEventListener("keyup", (event) => {
+    if (event.key === " " || event.key === "Enter") releaseIcon();
+  });
+
+  button.addEventListener("click", async () => {
+    window.clearTimeout(resetTimer);
+    try {
+      await copyText(prompt);
+    } catch {
+      button.dataset.copied = "false";
+      error.hidden = false;
+      fallback.value = prompt;
+      fallback.hidden = false;
+      announce(error.textContent.trim());
+      fallback.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    error.hidden = true;
+    fallback.hidden = true;
+    showSuccess();
+    resetTimer = window.setTimeout(() => {
+      button.dataset.copied = "false";
+      status.textContent = "";
+    }, 2000);
+  });
 }
 
+document.querySelectorAll(".install-prompt").forEach(initInstallPrompt);
 const colorSlider = document.querySelector("[data-color-slider]");
 const colorSliderInput = colorSlider?.querySelector("input");
 const colorSliderThumb = colorSlider?.querySelector("[data-color-slider-thumb]");
@@ -1723,74 +1744,6 @@ if (anybgPicker && anybgRect) {
     selectPattern(swatches[next], true);
   });
 }
-
-if (installCopyButton) {
-  setInstallIconStackScale(1, false);
-
-  installCopyButton.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) return;
-    installCopyButton.setPointerCapture?.(event.pointerId);
-    pressInstallCopyIcon();
-  });
-  installCopyButton.addEventListener("pointerup", releaseInstallCopyIcon);
-  installCopyButton.addEventListener("pointercancel", releaseInstallCopyIcon);
-  installCopyButton.addEventListener(
-    "lostpointercapture",
-    releaseInstallCopyIcon,
-  );
-  installCopyButton.addEventListener("blur", releaseInstallCopyIcon);
-  installCopyButton.addEventListener("keydown", (event) => {
-    if (event.repeat || (event.key !== " " && event.key !== "Enter")) {
-      return;
-    }
-    pressInstallCopyIcon();
-  });
-  installCopyButton.addEventListener("keyup", (event) => {
-    if (event.key !== " " && event.key !== "Enter") return;
-    releaseInstallCopyIcon();
-  });
-}
-
-let lastInstallCopyAnnouncement = "";
-const announceInstallCopy = (text) => {
-  if (!installCopyStatus) return;
-  let message = text;
-  if (message === lastInstallCopyAnnouncement) message += "\u00A0";
-  lastInstallCopyAnnouncement = message;
-  installCopyStatus.textContent = message;
-};
-
-installCopyButton?.addEventListener("click", async () => {
-  const prompt = installLabel.textContent.trim();
-  window.clearTimeout(installCopyResetTimer);
-  if (installCopyError) installCopyError.hidden = true;
-  if (agentPromptFallback) agentPromptFallback.hidden = true;
-
-  try {
-    await copyText(prompt);
-    document.dispatchEvent(new CustomEvent("tw-fade:copy-sweep"));
-    flashInstallLabel();
-    bounceInstallCheckIcon();
-    installCopyButton.dataset.copied = "true";
-    announceInstallCopy("Copied the agent prompt");
-  } catch {
-    installCopyButton.dataset.copied = "false";
-    if (installCopyError) {
-      announceInstallCopy(installCopyError.textContent.trim());
-      installCopyError.hidden = false;
-    }
-    if (agentPromptFallback) {
-      agentPromptFallback.value = prompt;
-      agentPromptFallback.hidden = false;
-    }
-    return;
-  }
-
-  installCopyResetTimer = window.setTimeout(() => {
-    installCopyButton.dataset.copied = "false";
-    if (installCopyStatus) installCopyStatus.textContent = "";
-  }, 2000);
-});
 
 if (advancedEffects) {
   const supportNote = document.querySelector("[data-advanced-blur-support]");
