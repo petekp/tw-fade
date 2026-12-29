@@ -1519,7 +1519,7 @@ function applyExampleEffect(effect) {
       both: [`fade-${axis}`, `fade-blur-${axis}`],
     }[effect];
     frame.classList.remove(`fade-${axis}`, `fade-blur-${axis}`);
-    if (!frame.hasAttribute("data-gradient-overlay")) frame.classList.add(...classes);
+    frame.classList.add(...classes);
     for (const readout of document.querySelectorAll(`[data-example-class="${axis}"]`)) {
       readout.textContent = classes.join(" ");
     }
@@ -1567,12 +1567,6 @@ for (const tooltipRoot of document.querySelectorAll(".support-tooltip-root")) {
     if (event.key === "Escape") tooltipRoot.dataset.tooltipDismissed = "true";
   });
 }
-
-document.querySelector("[data-anybg-technique]")?.addEventListener("change", (event) => {
-  const isOverlay = event.target.value === "overlay";
-  document.querySelector(".anybg-frame").toggleAttribute("data-gradient-overlay", isOverlay);
-  applyExampleEffect(effectName(effectState));
-});
 
 const ANYBG_WORD_SCROLL_MS = 700;
 const anybgRail = document.querySelector('[data-demo="anybg"]');
