@@ -17,6 +17,10 @@ Notable changes since 0.11.0 are documented here. The format follows
 
 ## [Unreleased]
 
+**Migration:** None.
+
+## [0.14.4] - 2026-12-29
+
 **Migration:** If your CI runs `tw-fade check --dist`, run it on the built site and fix what it reports. It now finds more markup mistakes.
 
 ### Changed
@@ -151,7 +155,8 @@ After updating, fades and blur start more gently as you scroll. Lists that can o
 
 See [releases 0.7.0 through 0.10.0](./docs/changelog-0.7-to-0.10.md).
 
-[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.14.3...HEAD
+[Unreleased]: https://github.com/petekp/tw-fade/compare/v0.14.4...HEAD
+[0.14.4]: https://github.com/petekp/tw-fade/compare/v0.14.3...v0.14.4
 [0.14.3]: https://github.com/petekp/tw-fade/compare/v0.14.2...v0.14.3
 [0.14.2]: https://github.com/petekp/tw-fade/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/petekp/tw-fade/compare/v0.14.0...v0.14.1
