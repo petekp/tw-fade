@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { demoSourceGroups } from "../scripts/demo-sources.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -123,5 +124,72 @@ test("src/fade stylesheets have no orphaned trailing comments", () => {
     }
   }
 
+  assert.deepEqual(violations, []);
+});
+
+function extractJsHelpers(source) {
+  const stripped = source
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+  const helpers = [];
+  const pattern =
+    /\b(?:function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)\s*\{|const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>\s*)/g;
+  for (const match of stripped.matchAll(pattern)) {
+    const name = match[1] ?? match[3];
+    const params = (match[2] ?? match[4]).replace(/\s+/g, " ").trim();
+    const bodyStart = match.index + match[0].length;
+    let body = "";
+    if (match[1] || stripped[bodyStart] === "{") {
+      let depth = match[1] ? 1 : 0;
+      let i = bodyStart;
+      for (; i < stripped.length; i += 1) {
+        if (stripped[i] === "{") depth += 1;
+        else if (stripped[i] === "}") {
+          depth -= 1;
+          if (depth === 0) break;
+        }
+      }
+      body = stripped.slice(bodyStart, i + 1);
+    } else {
+      let depth = 0;
+      let i = bodyStart;
+      for (; i < stripped.length; i += 1) {
+        const ch = stripped[i];
+        if (ch === "(" || ch === "[" || ch === "{") depth += 1;
+        else if (ch === ")" || ch === "]" || ch === "}") depth -= 1;
+        else if (depth === 0 && (ch === ";" || ch === "\n")) break;
+      }
+      body = stripped.slice(bodyStart, i);
+    }
+    const normalized = `(${params})=>${body.replace(/\s+/g, " ").trim()}`;
+    helpers.push({ name, normalized });
+  }
+  return helpers;
+}
+
+test("demo JS partials in the same bundle do not duplicate helpers", () => {
+  const violations = [];
+  for (const [directory, names, extension, output] of demoSourceGroups) {
+    if (extension !== "js") continue;
+    const seen = new Map();
+    for (const part of names) {
+      const rel = `demo/${directory}/${part}.js`;
+      const source = fs.readFileSync(path.join(root, rel), "utf8");
+      const seenInFile = new Set();
+      for (const { name, normalized } of extractJsHelpers(source)) {
+        const key = `${name}:${normalized}`;
+        if (seenInFile.has(key)) continue;
+        seenInFile.add(key);
+        const first = seen.get(key);
+        if (first) {
+          violations.push(
+            `demo/${output}: duplicate helper "${name}" in ${first} and ${rel}; define it once in an earlier shared partial`,
+          );
+        } else {
+          seen.set(key, rel);
+        }
+      }
+    }
+  }
   assert.deepEqual(violations, []);
 });

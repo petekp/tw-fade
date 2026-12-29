@@ -82,6 +82,7 @@ const spring = {
   },
 };
 const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const observeGraphicActivity = (element, onChange) => {
   if (!element || typeof IntersectionObserver !== "function") {
     onChange(true);
@@ -1111,8 +1112,6 @@ function createAnybgFluidSolver(simW = 128, simH = 64) {
   let dyeNext = new Float32Array(simCount);
   const simBytes = new Uint8Array(simCount * 4);
 
-  const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-
   const sampleBilinear = (arr, x, y) => {
     const cx = clampNum(x, 0, simW - 1.001);
     const cy = clampNum(y, 0, simH - 1.001);
@@ -2007,7 +2006,6 @@ function initAnybgShader() {
   };
   const FIELD_CSS_PX = 4;
 
-  const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   let fluid;
   let readCssColor;
 
