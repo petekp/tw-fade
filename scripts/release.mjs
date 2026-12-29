@@ -13,22 +13,16 @@ const readmePath = path.join(root, 'README.md')
 const changelogPath = path.join(root, 'CHANGELOG.md')
 
 const usage = `Usage:
-  npm run release -- <patch|minor|major|x.y.z> [options]
-  npm run release -- --no-bump [options]
+  npm run release -- <patch|minor|major|x.y.z>
+
+Prepares a release: bumps the version, builds, runs the browser checks and an npm
+publish dry run. Pushing the version tag publishes it from GitHub Actions.
 
 Examples:
   npm run release -- minor
   npm run release -- 0.4.0
-  npm run release -- minor --publish --yes
 
 Options:
-  --publish          Publish to npm after the dry run passes.
-  --yes              Required with --publish.
-  --dist-tag <tag>   npm dist-tag to publish under. Default: latest.
-  --otp <code>       Pass a one-time password to the final publish only.
-                     Use node scripts/release.mjs directly with this option.
-                     npm run can print arguments before the script starts.
-  --no-bump          Keep the current package version.
   -h, --help         Show this help text.
 `
 
@@ -73,85 +67,30 @@ function nextVersion(currentVersion, bump) {
   fail(`unknown bump "${bump}"`)
 }
 
-function run(command, args, { capture = false, otp } = {}) {
-  const stdio = capture ? ['ignore', 'pipe', 'pipe'] : 'inherit'
-  const result = spawnSync(command, otp ? [...args, `--otp=${otp}`] : args, {
+function run(command, args, { capture = false } = {}) {
+  const result = spawnSync(command, args, {
     cwd: root,
     encoding: 'utf8',
-    stdio: otp ? ['inherit', 'pipe', 'pipe'] : stdio,
+    stdio: capture ? ['ignore', 'pipe', 'pipe'] : 'inherit',
   })
 
-  if (otp) {
-    for (const stream of ['stdout', 'stderr']) {
-      if (result[stream]) process[stream].write(result[stream].replaceAll(otp, '[redacted]'))
-    }
-  }
   if (result.status !== 0) {
-    if (capture && !otp && result.stderr) console.error(result.stderr.trim())
+    if (capture && result.stderr) console.error(result.stderr.trim())
     throw new Error(`${command} ${args.join(' ')} failed`)
   }
 
   return result.stdout?.trim() ?? ''
 }
 
-function parseArgs(argv) {
-  const options = {
-    bump: null,
-    distTag: 'latest',
-    noBump: false,
-    otp: null,
-    publish: false,
-    yes: false,
+function parseBump(argv) {
+  if (argv.includes('-h') || argv.includes('--help')) {
+    console.log(usage)
+    process.exit(0)
   }
-
-  for (let index = 0; index < argv.length; index += 1) {
-    const arg = argv[index]
-
-    if (arg === '-h' || arg === '--help') {
-      console.log(usage)
-      process.exit(0)
-    }
-
-    if (arg === '--publish') {
-      options.publish = true
-      continue
-    }
-
-    if (arg === '--yes') {
-      options.yes = true
-      continue
-    }
-
-    if (arg === '--no-bump') {
-      options.noBump = true
-      continue
-    }
-
-    if (arg === '--dist-tag') {
-      options.distTag = argv[index + 1]
-      index += 1
-      if (!options.distTag) fail('--dist-tag needs a value')
-      continue
-    }
-
-    if (arg.startsWith('--otp=')) fail('Pass the code as a separate value after --otp')
-    if (arg === '--otp') {
-      options.otp = argv[index + 1]
-      index += 1
-      if (!options.otp) fail('--otp needs a value')
-      continue
-    }
-
-    if (arg.startsWith('-')) fail(`unknown option "${arg}"`)
-    if (options.bump) fail(`only one bump is allowed; got "${options.bump}" and "${arg}"`)
-    options.bump = arg
-  }
-
-  if (options.noBump && options.bump) fail('use either --no-bump or a bump, not both')
-  if (!options.noBump && !options.bump) fail('missing version bump')
-  if (options.publish && !options.yes) fail('real publishing requires --yes')
-
-  return options
+  const unknownOption = argv.find((arg) => arg.startsWith('-'))
+  if (unknownOption) fail(`unknown option "${unknownOption}"`)
+  if (argv.length !== 1) fail('give exactly one version bump')
+  return argv[0]
 }
 
 function updateReleaseFiles(version) {
@@ -176,36 +115,11 @@ function updateReleaseFiles(version) {
   fs.writeFileSync(changelogPath, prepared.changelog)
 }
 
-function assertCanPublish(packageName) {
-  let username = null
-  try {
-    username = run(npmBin, ['whoami'], { capture: true })
-  } catch {
-    fail(`npm is not authenticated. Run "npm login --auth-type=web", then retry the publish.`)
-  }
-
-  let owners = ''
-  try {
-    owners = run(npmBin, ['owner', 'ls', packageName], { capture: true })
-  } catch {
-    fail(`could not read npm owners for ${packageName}. Check npm auth and package permissions.`)
-  }
-
-  const ownerNames = owners
-    .split('\n')
-    .map((line) => line.trim().split(/\s+/)[0])
-    .filter(Boolean)
-
-  if (!ownerNames.includes(username)) {
-    fail(`npm user "${username}" is not an owner of ${packageName}. Owners: ${ownerNames.join(', ') || 'none'}`)
-  }
-}
-
-const options = parseArgs(process.argv.slice(2))
+const bump = parseBump(process.argv.slice(2))
 const pkg = readJson(packagePath)
-const targetVersion = options.noBump ? pkg.version : nextVersion(pkg.version, options.bump)
+const targetVersion = nextVersion(pkg.version, bump)
 
-if (!options.noBump && compareVersions(targetVersion, pkg.version) <= 0) {
+if (compareVersions(targetVersion, pkg.version) <= 0) {
   fail(`target version ${targetVersion} must be greater than current version ${pkg.version}`)
 }
 
@@ -213,40 +127,22 @@ let publishedVersion = null
 try {
   publishedVersion = run(npmBin, ['view', pkg.name, 'version'], { capture: true })
 } catch {
-  // New packages may not exist on npm yet. npm publish will be the source of truth.
+  // npm may be unreachable. The publish itself rejects a version that already exists.
 }
 
 if (publishedVersion && compareVersions(targetVersion, publishedVersion) <= 0) {
   fail(`target version ${targetVersion} must be greater than published version ${publishedVersion}`)
 }
 
-if (options.publish) {
-  assertCanPublish(pkg.name)
-}
-
-if (!options.noBump) {
-  console.log(`Bumping ${pkg.name} from ${pkg.version} to ${targetVersion}`)
-  updateReleaseFiles(targetVersion)
-} else {
-  console.log(`Using existing ${pkg.name} version ${targetVersion}`)
-}
+console.log(`Bumping ${pkg.name} from ${pkg.version} to ${targetVersion}`)
+updateReleaseFiles(targetVersion)
 
 run(npmBin, ['run', 'build'])
 run(npmBin, ['run', 'build:demo'])
 run(npmBin, ['run', 'verify'])
 
 console.log(`Running npm publish dry run for ${pkg.name}@${targetVersion}`)
-const publishArgs = ['publish', '--tag', options.distTag]
-run(npmBin, [...publishArgs, '--dry-run'])
-
-if (options.publish) {
-  console.log(`Publishing ${pkg.name}@${targetVersion} to npm with dist-tag "${options.distTag}"`)
-  run(npmBin, publishArgs, { otp: options.otp })
-} else {
-  console.log('')
-  console.log('Dry run complete. To publish for real:')
-  console.log(`  npm run release -- --no-bump --publish --yes${options.distTag === 'latest' ? '' : ` --dist-tag ${options.distTag}`}`)
-}
+run(npmBin, ['publish', '--dry-run'])
 
 console.log('')
 console.log('Recommended git follow-up (main only accepts commits that passed CI):')
@@ -256,7 +152,7 @@ console.log(`  git commit -m "Release ${targetVersion}"`)
 console.log(`  git push -u origin release-${targetVersion}`)
 console.log('  gh pr create --fill')
 console.log('')
-console.log('Right after that PR is merged:')
+console.log('Right after that PR is merged, push the tag. GitHub Actions then publishes to npm:')
 console.log('  git fetch origin')
 console.log(`  git tag -a v${targetVersion} -m "tw-fade ${targetVersion}" origin/main`)
 console.log(`  git push origin v${targetVersion}`)
