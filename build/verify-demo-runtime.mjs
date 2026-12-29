@@ -673,41 +673,58 @@ async function checkAdvancedEffects(page, label) {
 }
 
 async function checkInstallCopy(page, label) {
+  const prompt = (await page.locator('header [data-agent-prompt]').textContent()).trim()
   await page.evaluate(() => {
-    window.__copiedCommand = null
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText: async () => { throw new Error('Clipboard unavailable') } },
-    })
     window.__originalCopyCommand = document.execCommand
     document.execCommand = () => false
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          if (!window.__allowCopy) throw new Error('Clipboard unavailable')
+          window.__copiedCommand = text
+        },
+      },
+    })
   })
   try {
-    const button = page.locator('[data-copy-install]')
-    await button.focus()
-    await page.keyboard.press('Enter')
-    await page.waitForFunction(() => !document.querySelector('[data-copy-install-error]').hidden)
-    assert(await button.evaluate((element) => document.activeElement === element), `${label}: failed fallback copy preserves keyboard focus`)
-    const copyFailure = await page.evaluate(() => {
-      const visible = document.querySelector('[data-copy-install-error]').textContent.replace(/\s+/g, ' ').trim()
-      const status = document.querySelector('[data-copy-install-status]')
-      return { visible, announcement: status.textContent.replace(/\s+/g, ' ').trim(), live: status.getAttribute('aria-live') }
-    })
-    assert(await page.locator('[data-copy-install-error]').isVisible(), `${label}: failed install copy displays recovery feedback`)
-    assert(await page.evaluate(() => {
-      const fallback = document.querySelector('[data-agent-prompt-fallback]')
-      return !fallback.hidden && fallback.value === document.querySelector('[data-agent-prompt]').textContent.trim()
-    }), `${label}: failed copy shows the agent prompt for manual selection`)
-    assert(copyFailure.live === 'polite' && copyFailure.visible.length > 0 && copyFailure.announcement.includes(copyFailure.visible),
-      `${label}: live failure announcement includes the visible recovery action`, JSON.stringify(copyFailure))
-    await page.evaluate(() => {
-      navigator.clipboard.writeText = async (text) => { window.__copiedCommand = text }
-    })
-    await button.click()
-    await page.waitForFunction(() => document.querySelector('[data-copy-install]').dataset.copied === 'true')
-    assert(await page.evaluate(() => document.querySelector('[data-copy-install-error]').hidden && document.querySelector('[data-agent-prompt-fallback]').hidden && window.__copiedCommand === document.querySelector('[data-agent-prompt]').textContent.trim()), `${label}: a successful retry copies the agent prompt and clears the error`)
+    for (const section of ['header', 'footer']) {
+      const location = `${label} ${section}`
+      const button = page.locator(`${section} [data-copy-install]`)
+      const error = page.locator(`${section} [data-copy-install-error]`)
+      const fallback = page.locator(`${section} [data-agent-prompt-fallback]`)
+      const status = page.locator(`${section} [data-copy-install-status]`)
+      await page.evaluate(() => {
+        window.__copiedCommand = null
+        window.__allowCopy = false
+      })
+      await button.press('Enter')
+      const failed = await reachesState(page, (section) =>
+        !document.querySelector(`${section} [data-copy-install-error]`).hidden, section)
+      assert(failed && await error.isVisible(), `${location}: failed copy displays recovery feedback`)
+      assert(await button.evaluate(element => document.activeElement === element), `${location}: failed copy preserves keyboard focus`)
+      assert(await fallback.isVisible() && await fallback.inputValue() === prompt,
+        `${location}: manual selection offers the full agent prompt`)
+      assert(await page.locator('[data-agent-prompt-fallback]:visible').count() === 1,
+        `${location}: only the active prompt shows manual recovery`)
+      const visible = (await error.innerText()).trim()
+      const announcement = (await status.textContent()).trim()
+      assert(await status.getAttribute('aria-live') === 'polite' && visible && announcement === visible,
+        `${location}: live failure announcement includes the visible recovery action`)
+
+      await page.evaluate(() => { window.__allowCopy = true })
+      await button.click()
+      const copied = await reachesState(page, (section) =>
+        document.querySelector(`${section} [data-copy-install]`).dataset.copied === 'true', section)
+      assert(copied && await page.evaluate(() => window.__copiedCommand) === prompt &&
+        await error.isHidden() && await fallback.isHidden(),
+        `${location}: retry copies the agent prompt and clears the error`)
+    }
   } finally {
-    await page.evaluate(() => { document.execCommand = window.__originalCopyCommand })
+    await page.evaluate(() => {
+      document.execCommand = window.__originalCopyCommand
+      delete navigator.clipboard
+    })
   }
 }
 

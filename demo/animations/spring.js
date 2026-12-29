@@ -81,7 +81,6 @@ const spring = {
     restDelta: 0.001,
   },
 };
-const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const observeGraphicActivity = (element, onChange) => {
   if (!element || typeof IntersectionObserver !== "function") {
@@ -241,13 +240,9 @@ const animate = (target, keyframes, transition) =>
 const motionAnimations = {
   animate: (target, keyframes, transition) =>
     animate(target, keyframes, transition),
-  copySweep: () => {},
   spring,
 };
 window.demoAnimations = motionAnimations;
 document.documentElement.dataset.motionAnimations = prefersReducedMotion
   ? "reduced"
   : "local-spring";
-document.addEventListener("tw-fade:copy-sweep", () => {
-  motionAnimations.copySweep();
-});
