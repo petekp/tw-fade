@@ -23,6 +23,19 @@ const ANYBG_FLUID_GLSL = `
     }
 `;
 
+const ANYBG_HUE_SHIFT_GLSL = `
+    vec3 hueShift(vec3 col, float angle) {
+      const vec3 k = vec3(0.57735026919);
+      float cosA = cos(angle);
+      float sinA = sin(angle);
+      return clamp(
+        col * cosA + cross(k, col) * sinA + k * dot(k, col) * (1.0 - cosA),
+        0.0,
+        1.0
+      );
+    }
+`;
+
 // Drawn at low resolution. Packs phase, energy, iridescence and the vertical
 // spread into 0..1 so the field also works in an 8-bit texture.
 const ANYBG_FIELD_FRAGMENT_SOURCE = `
@@ -101,18 +114,7 @@ const ANYBG_INK_VERTEX_SOURCE = `
     varying vec3 cPrimary;
     varying vec3 cSecond;
     varying vec3 cSpecular;
-
-    vec3 hueShift(vec3 col, float angle) {
-      const vec3 k = vec3(0.57735026919);
-      float cosA = cos(angle);
-      float sinA = sin(angle);
-      return clamp(
-        col * cosA + cross(k, col) * sinA + k * dot(k, col) * (1.0 - cosA),
-        0.0,
-        1.0
-      );
-    }
-
+${ANYBG_HUE_SHIFT_GLSL}
     vec3 boostChroma(vec3 col, float boost) {
       float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
       return clamp(mix(vec3(luma), col, boost), 0.0, 1.0);
@@ -159,22 +161,7 @@ const ANYBG_INK_FRAGMENT_SOURCE = `
     const float PEN_SOFTNESS = 0.05;
 
 ${ANYBG_FLUID_GLSL}
-    vec3 hueShift(vec3 col, float angle) {
-      const vec3 k = vec3(0.57735026919);
-      float cosA = cos(angle);
-      float sinA = sin(angle);
-      return clamp(
-        col * cosA + cross(k, col) * sinA + k * dot(k, col) * (1.0 - cosA),
-        0.0,
-        1.0
-      );
-    }
-
-    vec3 boostChroma(vec3 col, float boost) {
-      float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-      return clamp(mix(vec3(luma), col, boost), 0.0, 1.0);
-    }
-
+${ANYBG_HUE_SHIFT_GLSL}
     vec4 patternTexel(sampler2D tex, vec2 cssPos, vec2 tileSize) {
       return texture2D(tex, cssPos / tileSize);
     }
