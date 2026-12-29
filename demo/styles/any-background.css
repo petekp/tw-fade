@@ -6,8 +6,8 @@
 .anybg-stage {
     /* Room for the section header above the stage and the footer below it, so
        all three fill one screen at the end of the page. */
-    --anybg-surroundings: 11.125rem;
-    --anybg-stage-height: max(39.5rem, 100svh - var(--anybg-surroundings));
+    --anybg-surroundings: 15.125rem;
+    --anybg-stage-height: max(34.5rem, 100svh - var(--anybg-surroundings));
 
     position: relative;
     /* Transparent base so the page background (and its wave) shows through every
@@ -70,47 +70,6 @@
 .anybg-frame {
     position: relative;
     z-index: 1;
-}
-
-/* The usual technique, for comparison: gradients painted in the page color. */
-.anybg-stage::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background:
-        linear-gradient(to right, var(--demo-page-bg), transparent) left / 20% 100% no-repeat,
-        linear-gradient(to left, var(--demo-page-bg), transparent) right / 20% 100% no-repeat;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 200ms ease;
-}
-
-.anybg-stage:has([data-gradient-overlay])::after {
-    opacity: 1;
-}
-
-/* The section title doubles as the switch between the two techniques. */
-.technique-switch label {
-    border-radius: 0.375rem;
-    color: var(--demo-text-subtle);
-    cursor: pointer;
-    transition: color var(--demo-color-duration, 160ms) ease;
-}
-
-.technique-switch label:has(:checked) {
-    color: var(--demo-text-strong);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .technique-switch label:not(:has(:checked)):hover {
-        color: var(--demo-text-primary);
-    }
-}
-
-.technique-switch label:has(:focus-visible) {
-    outline: 2px solid var(--demo-focus);
-    outline-offset: 4px;
 }
 
 .anybg-rail {

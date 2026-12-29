@@ -836,17 +836,30 @@ h3 {
 .install-copy-feedback {
     position: relative;
     z-index: 1;
-    display: inline-grid;
-    flex: 0 0 2.75rem;
-    place-items: center;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 0.625rem 0.75rem;
     border-radius: calc(var(--demo-radius-md) - 0.25rem);
     corner-shape: inherit;
-    background-color: var(--demo-accent-text);
-    color: var(--demo-page-bg);
+    background-color: color-mix(
+        in oklab,
+        var(--demo-page-bg) 79%,
+        var(--demo-text-primary)
+    );
+    color: var(--demo-accent-text);
     transition:
         transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
         color var(--demo-color-duration, 160ms) ease,
         background-color var(--demo-color-duration, 160ms) ease;
+}
+
+.install-copy-text {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    white-space: nowrap;
 }
 
 .install-copy-icon-stack {
@@ -930,12 +943,17 @@ h3 {
 
 @media (hover: hover) and (pointer: fine) {
     .install-snippet:hover .install-copy-feedback {
-        background-color: color-mix(in oklab, var(--demo-accent-text) 80%, var(--demo-accent-text-strong));
+        background-color: color-mix(
+            in oklab,
+            var(--demo-page-bg) 74%,
+            var(--demo-text-primary)
+        );
+        color: color-mix(
+            in oklab,
+            var(--demo-accent-text) 65%,
+            var(--demo-accent-text-strong)
+        );
     }
-}
-
-.install-snippet[data-copied="true"] .install-copy-feedback {
-    background-color: var(--demo-accent-text-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -988,11 +1006,10 @@ h3 {
     margin-inline: auto -0.625rem;
 }
 
-/* Overlaps the pattern above so it finishes fading just behind the row. */
 .footer-social {
     position: relative;
     z-index: 2;
-    margin-top: -1.5rem;
+    margin-top: 2.5rem;
     border-color: var(--demo-border) !important;
 }
 
@@ -1608,8 +1625,8 @@ h3 {
 .anybg-stage {
     /* Room for the section header above the stage and the footer below it, so
        all three fill one screen at the end of the page. */
-    --anybg-surroundings: 11.125rem;
-    --anybg-stage-height: max(39.5rem, 100svh - var(--anybg-surroundings));
+    --anybg-surroundings: 15.125rem;
+    --anybg-stage-height: max(34.5rem, 100svh - var(--anybg-surroundings));
 
     position: relative;
     /* Transparent base so the page background (and its wave) shows through every
@@ -1672,47 +1689,6 @@ h3 {
 .anybg-frame {
     position: relative;
     z-index: 1;
-}
-
-/* The usual technique, for comparison: gradients painted in the page color. */
-.anybg-stage::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background:
-        linear-gradient(to right, var(--demo-page-bg), transparent) left / 20% 100% no-repeat,
-        linear-gradient(to left, var(--demo-page-bg), transparent) right / 20% 100% no-repeat;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 200ms ease;
-}
-
-.anybg-stage:has([data-gradient-overlay])::after {
-    opacity: 1;
-}
-
-/* The section title doubles as the switch between the two techniques. */
-.technique-switch label {
-    border-radius: 0.375rem;
-    color: var(--demo-text-subtle);
-    cursor: pointer;
-    transition: color var(--demo-color-duration, 160ms) ease;
-}
-
-.technique-switch label:has(:checked) {
-    color: var(--demo-text-strong);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .technique-switch label:not(:has(:checked)):hover {
-        color: var(--demo-text-primary);
-    }
-}
-
-.technique-switch label:has(:focus-visible) {
-    outline: 2px solid var(--demo-focus);
-    outline-offset: 4px;
 }
 
 .anybg-rail {
