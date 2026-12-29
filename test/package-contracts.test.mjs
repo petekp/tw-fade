@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { normalizeConfig } from "tw-fade/presets";
 import { renderFadeBlur } from "tw-fade/blur";
+import { reservedProfileNames } from "../src/init/blur-classes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), "utf8"));
@@ -83,16 +84,24 @@ test("tw-fade.config.schema.json agrees with normalizeConfig", () => {
   assert.equal(patterns.length, 1, "profiles should define one patternProperties regex");
   const namePattern = new RegExp(patterns[0]);
 
-  const reservedSingles = [
-    "x", "y", "top", "bottom", "start", "end",
-    "frame", "scroll", "layer", "surface", "none", "always", "auto",
-    "sm", "md", "lg", "constructor",
-  ];
+  const singleLookahead = /^\^\(\?!\^\(\?:([a-z|]+)\)\$\)/.exec(patterns[0]);
+  assert.ok(
+    singleLookahead,
+    "schema patternProperties regex should begin with the single-word reserved-name lookahead",
+  );
+  const schemaReserved = singleLookahead[1].split("|").sort();
+  const runtimeReserved = [...reservedProfileNames].sort();
+  assert.deepEqual(
+    schemaReserved,
+    runtimeReserved,
+    "tw-fade.config.schema.json and src/init/blur-classes.mjs must reserve the exact same single-word profile names",
+  );
+
   const reservedPairs = ["auto", "always", "none"].flatMap((mode) =>
     ["x", "y", "top", "bottom", "start", "end"].map((scope) => `${mode}-${scope}`),
   );
   const sampleNames = [
-    ...reservedSingles,
+    ...new Set([...schemaReserved, ...runtimeReserved]),
     ...reservedPairs,
     "default", "rail", "reading", "auto-rail", "always-rail", "none-rail",
     "a", "a1", "a-1", "a".repeat(32), "a".repeat(33),

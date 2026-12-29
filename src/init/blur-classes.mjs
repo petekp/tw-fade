@@ -18,6 +18,8 @@ const prefix = "fade-blur-";
 const suffixOf = (className) =>
   className.startsWith(prefix) ? className.slice(prefix.length) : "";
 
+export const reservedProfileNames = Object.freeze([...reserved]);
+
 export const isReservedProfileName = (name) =>
   reserved.has(name) || directionalMode.test(name);
 
