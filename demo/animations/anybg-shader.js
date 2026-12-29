@@ -26,7 +26,6 @@ function initAnybgShader() {
   };
   const FIELD_CSS_PX = 4;
 
-  const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   let fluid;
   let readCssColor;
 

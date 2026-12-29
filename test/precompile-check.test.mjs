@@ -242,6 +242,61 @@ test("check reports blur markup that would render without its effect", async (t)
   assert.match(incomplete.warnings.join(), /exactly four \.fade-blur-layer.*Found 3/);
 });
 
+test("check rejects unequal or elliptical corner radii on .fade-blur-frame", async (t) => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-corners-"));
+  t.after(() => fs.rm(cwd, { recursive: true, force: true }));
+  const run = (...args) => execute(process.execPath, [cli, ...args], { cwd });
+  await fs.writeFile(
+    path.join(cwd, "tw-fade.config.json"),
+    JSON.stringify({ version: 1, profiles: { default: {} } }),
+  );
+  await run("generate");
+  const link = '<link rel="stylesheet" href="/tw-fade/blur.css">';
+  const scroller = '<div class="fade-blur-scroll fade-blur-y"></div>';
+  const frame = (attributes) =>
+    `<div ${attributes}>${scroller}</div>`;
+  const check = async (html) => {
+    await fs.writeFile(path.join(cwd, "public/index.html"), link + html);
+    const { stdout } = await run("check", "--dist", "public", "--json").catch(
+      (error) => error,
+    );
+    return JSON.parse(stdout);
+  };
+
+  for (const attributes of [
+    'class="fade-blur-frame"',
+    'class="fade-blur-frame rounded-t-xl"',
+    'class="fade-blur-frame rounded-t-xl rounded-b-xl"',
+    'class="fade-blur-frame [--fade-blur-corner-radius:12px]"',
+    'class="fade-blur-frame [--fade-blur-corner-radius:calc(1rem_/_2)]"',
+    'class="fade-blur-frame md:[--fade-blur-corner-radius:12px_12px]"',
+    'class="fade-blur-frame" style="border-radius: 12px / 12px"',
+    'class="fade-blur-frame" style="border-radius: 0 0px"',
+    'class="fade-blur-frame" style="--fade-blur-corner-radius: 1rem"',
+    'class="fade-blur-frame [--fade-blur-corner-radius:12px_0]" style="--fade-blur-corner-radius: 12px"',
+    'class="fade-blur-frame" style="border-top-left-radius: 8px; border-radius: 12px"',
+    'class="fade-blur-frame" style="border-start-start-radius: 12px; border-start-end-radius: 12px; border-end-end-radius: 12px; border-end-start-radius: 12px"',
+  ]) {
+    const result = await check(frame(attributes));
+    assert.deepEqual([...result.errors, ...result.warnings], [], attributes);
+  }
+
+  for (const attributes of [
+    'class="fade-blur-frame [--fade-blur-corner-radius:12px_0]"',
+    'class="fade-blur-frame md:[--fade-blur-corner-radius:0_0_12px_12px]"',
+    'class="fade-blur-frame [--fade-blur-corner-radius:12px]" style="border-top-left-radius: 0"',
+    'class="fade-blur-frame" style="--fade-blur-corner-radius: 12px 0"',
+    'class="fade-blur-frame" style="border-radius: 12px 12px 0 0 !important"',
+    'class="fade-blur-frame" style="border-radius: 16px / 8px"',
+    'class="fade-blur-frame" style="border-radius: 12px; border-bottom-left-radius: 12px 8px"',
+  ]) {
+    const { ok, errors } = await check(frame(attributes));
+    assert.equal(ok, false, attributes);
+    assert.equal(errors.length, 1, `${attributes}: ${JSON.stringify(errors)}`);
+    assert.match(errors[0], /four corners of \.fade-blur-frame the same radius/);
+  }
+});
+
 test("check catches misplaced fade-blur-mask and scroller opacity classes under Blur-then-Fade", async (t) => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "tw-fade-mask-"));
   t.after(() => fs.rm(cwd, { recursive: true, force: true }));

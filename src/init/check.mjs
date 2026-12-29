@@ -123,6 +123,81 @@ const backdropFilterStyle =
   /(?:^|;)\s*(?:-webkit-)?backdrop-filter\s*:\s*(?!none\b)[^;\s]/i;
 const willChangeFilterStyle = /(?:^|;)\s*will-change\s*:[^;]*filter/i;
 const opacityFadeClass = /(?:^|:)!?fade(?:-(?:x|y|top|bottom|start|end))?!?$/;
+const cornerRadiusClass = /(?:^|:)!?\[--fade-blur-corner-radius:(.+)\]!?$/;
+const cornerIndexes = {
+  "border-top-left-radius": 0,
+  "border-start-start-radius": 0,
+  "border-top-right-radius": 1,
+  "border-start-end-radius": 1,
+  "border-bottom-right-radius": 2,
+  "border-end-end-radius": 2,
+  "border-bottom-left-radius": 3,
+  "border-end-start-radius": 3,
+};
+
+function splitOutsideParentheses(value, separator) {
+  const parts = [""];
+  let depth = 0;
+  for (const character of value) {
+    if (character === "(") depth += 1;
+    if (character === ")") depth -= 1;
+    if (depth === 0 && separator.test(character)) parts.push("");
+    else parts[parts.length - 1] += character;
+  }
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+const splitRadii = (value) =>
+  splitOutsideParentheses(value.toLowerCase(), /\s/).map((radius) =>
+    /^0(?:\.0+)?(?:[a-z]+|%)?$/.test(radius) ? "0" : radius,
+  );
+
+function expandCorners(value) {
+  const [x = [], y = x] = splitOutsideParentheses(value, /\//).map(splitRadii);
+  const fourCorners = ([tl = "0", tr = tl, br = tl, bl = tr]) => [tl, tr, br, bl];
+  const vertical = fourCorners(y);
+  return fourCorners(x).map((radius, index) => [radius, vertical[index]]);
+}
+
+function hasUnequalCorners(frame) {
+  const declarations = (getAttr(frame, "style") ?? "")
+    .split(";")
+    .map((declaration) => {
+      const [property, ...value] = declaration.split(":");
+      return [
+        property.trim().toLowerCase(),
+        value.join(":").replace(/!\s*important\s*$/i, "").trim(),
+      ];
+    })
+    .filter(([, value]) => value);
+  const inlineVariable = declarations.findLast(
+    ([property]) => property === "--fade-blur-corner-radius",
+  );
+  const classVariables = classTokens(frame)
+    .map((name) => cornerRadiusClass.exec(name)?.[1].replaceAll("_", " "))
+    .filter(Boolean);
+  const variables = inlineVariable ? [inlineVariable[1]] : classVariables;
+
+  return (variables.length ? variables : ["0"]).some((variable) => {
+    let corners = expandCorners(variable);
+    for (const [property, value] of declarations) {
+      if (property === "border-radius") corners = expandCorners(value);
+      else if (property in cornerIndexes) {
+        const [x, y = x] = splitRadii(value);
+        corners[cornerIndexes[property]] = [x, y];
+      }
+    }
+    return new Set(corners.flat()).size > 1;
+  });
+}
+
+function checkFrameCorners(frame, report) {
+  if (hasUnequalCorners(frame)) {
+    report(
+      "Give all four corners of .fade-blur-frame the same radius. Chrome breaks the blur when they differ or are elliptical. To round only some corners, round a wrapper with overflow: hidden instead.",
+    );
+  }
+}
 
 function hasFilterThatDisablesBlur(frame) {
   const style = getAttr(frame, "style") ?? "";
@@ -295,7 +370,10 @@ async function checkPage(file, distRoot, manifests, result) {
   for (const node of nodes) {
     if (!node.tagName) continue;
     const classes = classTokens(node);
-    if (classes.includes("fade-blur-frame")) checkLayers(node, warn);
+    if (classes.includes("fade-blur-frame")) {
+      checkLayers(node, warn);
+      checkFrameCorners(node, report);
+    }
     if (classes.includes("fade-blur-surface")) checkSurface(node, report);
     if (classes.includes("fade-blur-scroll")) {
       needsCss = true;
