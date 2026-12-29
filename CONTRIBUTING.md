@@ -15,6 +15,14 @@ These rules are for people and agents changing tw-fade itself. They don't ship i
 | Edit the sources, then rebuild. Never edit `dist/tw-fade.css` or a generated demo file by hand. | `test/plugin.test.mjs` and `test/demo-artifacts.test.mjs`. Nothing checks `demo/torph.js`, which is a vendored library. |
 | Merge to `main` only after CI passes. | A GitHub ruleset on `main`. It refuses a merge or push until the `test` job has passed on that commit. |
 
+## Releasing
+
+1. Run `npm run release -- patch`, or `minor`, `major` or an exact version. It updates the release files, builds, and runs the browser checks and an npm publish dry run.
+2. Open a release PR with the commands it prints, and merge it once CI passes.
+3. Push the version tag with the commands it prints. [publish.yml](.github/workflows/publish.yml) checks that the tag matches `package.json` and is on `main`. It then runs the unit tests and publishes to npm.
+
+npm accepts that workflow through its [trusted publisher](https://docs.npmjs.com/trusted-publishers) setting, so no npm token or sign-in is needed. The setting names the repo `petekp/tw-fade` and the file `publish.yml`, and allows `npm publish`. If you rename the file, change the setting too.
+
 ## When you are corrected
 
 1. Fix the mistake.
