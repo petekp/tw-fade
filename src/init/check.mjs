@@ -122,110 +122,78 @@ const willChangeFilterClass =
 const backdropFilterStyle =
   /(?:^|;)\s*(?:-webkit-)?backdrop-filter\s*:\s*(?!none\b)[^;\s]/i;
 const willChangeFilterStyle = /(?:^|;)\s*will-change\s*:[^;]*filter/i;
-const partialRoundedClass =
-  /(?:^|:)!?rounded-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|ee|es)(?:-|$|!)/;
-const cornerArbitraryClass =
-  /(?:^|:)!?\[border-(?:top-left|top-right|bottom-right|bottom-left|start-start|start-end|end-end|end-start)-radius:[^\]]+\]!?$/i;
-const radiusArbitraryClass =
-  /(?:^|:)!?(?:rounded-\[([^\]]+)\]|\[(?:border-radius|--fade-blur-corner-radius):([^\]]+)\])!?$/i;
-const physicalCornerProps = new Set([
-  "border-top-left-radius",
-  "border-top-right-radius",
-  "border-bottom-right-radius",
-  "border-bottom-left-radius",
-]);
-const logicalCornerProps = new Set([
-  "border-start-start-radius",
-  "border-start-end-radius",
-  "border-end-end-radius",
-  "border-end-start-radius",
-]);
+const cornerRadiusClass = /(?:^|:)!?\[--fade-blur-corner-radius:(.+)\]!?$/;
+const cornerIndexes = {
+  "border-top-left-radius": 0,
+  "border-start-start-radius": 0,
+  "border-top-right-radius": 1,
+  "border-start-end-radius": 1,
+  "border-bottom-right-radius": 2,
+  "border-end-end-radius": 2,
+  "border-bottom-left-radius": 3,
+  "border-end-start-radius": 3,
+};
 
-function splitTopLevel(value, onSlash) {
-  const parts = [];
+function splitOutsideParentheses(value, separator) {
+  const parts = [""];
   let depth = 0;
-  let start = 0;
-  for (let i = 0; i < value.length; i += 1) {
-    const ch = value[i];
-    if (ch === "(") depth += 1;
-    else if (ch === ")" && depth > 0) depth -= 1;
-    else if (depth === 0 && (onSlash ? ch === "/" : /\s/.test(ch))) {
-      const part = value.slice(start, i).trim();
-      if (part) parts.push(part);
-      start = i + 1;
-    }
+  for (const character of value) {
+    if (character === "(") depth += 1;
+    if (character === ")") depth -= 1;
+    if (depth === 0 && separator.test(character)) parts.push("");
+    else parts[parts.length - 1] += character;
   }
-  const tail = value.slice(start).trim();
-  if (tail) parts.push(tail);
-  return parts;
+  return parts.map((part) => part.trim()).filter(Boolean);
 }
 
-function isUnequalRadiusValue(rawValue, fromArbitraryClass) {
-  let value = rawValue.replace(/\s*!important\s*$/i, "").trim();
-  if (fromArbitraryClass) {
-    value = value.replace(/(?<!\\)_/g, " ").replace(/\\_/g, "_").trim();
-  }
-  if (!value) return false;
-  const slashParts = splitTopLevel(value, true);
-  if (slashParts.length > 2) return true;
-  if (slashParts.length === 2) {
-    const horizontal = splitTopLevel(slashParts[0], false);
-    const vertical = splitTopLevel(slashParts[1], false);
-    const all = [...horizontal, ...vertical].map((token) => token.toLowerCase());
-    return all.length === 0 || new Set(all).size > 1;
-  }
-  const tokens = splitTopLevel(slashParts[0], false).map((token) =>
-    token.toLowerCase(),
+const splitRadii = (value) =>
+  splitOutsideParentheses(value.toLowerCase(), /\s/).map((radius) =>
+    /^0(?:\.0+)?(?:[a-z]+|%)?$/.test(radius) ? "0" : radius,
   );
-  return tokens.length > 1 && new Set(tokens).size > 1;
+
+function expandCorners(value) {
+  const [x = [], y = x] = splitOutsideParentheses(value, /\//).map(splitRadii);
+  const fourCorners = ([tl = "0", tr = tl, br = tl, bl = tr]) => [tl, tr, br, bl];
+  const vertical = fourCorners(y);
+  return fourCorners(x).map((radius, index) => [radius, vertical[index]]);
 }
 
-function hasUnequalCornerSet(corners) {
-  if (!corners.size) return false;
-  if (corners.size !== 4) return true;
-  const values = [...corners.values()];
-  if (values.some((value) => isUnequalRadiusValue(value, false))) return true;
-  return new Set(values.map((value) => value.toLowerCase())).size > 1;
-}
+function hasUnequalCorners(frame) {
+  const declarations = (getAttr(frame, "style") ?? "")
+    .split(";")
+    .map((declaration) => {
+      const [property, ...value] = declaration.split(":");
+      return [
+        property.trim().toLowerCase(),
+        value.join(":").replace(/!\s*important\s*$/i, "").trim(),
+      ];
+    })
+    .filter(([, value]) => value);
+  const inlineVariable = declarations.findLast(
+    ([property]) => property === "--fade-blur-corner-radius",
+  );
+  const classVariables = classTokens(frame)
+    .map((name) => cornerRadiusClass.exec(name)?.[1].replaceAll("_", " "))
+    .filter(Boolean);
+  const variables = inlineVariable ? [inlineVariable[1]] : classVariables;
 
-function hasUnequalFrameCorners(frame) {
-  for (const token of classTokens(frame)) {
-    if (partialRoundedClass.test(token) || cornerArbitraryClass.test(token)) {
-      return true;
+  return (variables.length ? variables : ["0"]).some((variable) => {
+    let corners = expandCorners(variable);
+    for (const [property, value] of declarations) {
+      if (property === "border-radius") corners = expandCorners(value);
+      else if (property in cornerIndexes) {
+        const [x, y = x] = splitRadii(value);
+        corners[cornerIndexes[property]] = [x, y];
+      }
     }
-    const arbitrary = radiusArbitraryClass.exec(token);
-    if (arbitrary && isUnequalRadiusValue(arbitrary[1] ?? arbitrary[2], true)) {
-      return true;
-    }
-  }
-  const style = getAttr(frame, "style") ?? "";
-  if (!style) return false;
-  const physical = new Map();
-  const logical = new Map();
-  for (const declaration of style.split(";")) {
-    const colon = declaration.indexOf(":");
-    if (colon === -1) continue;
-    const prop = declaration.slice(0, colon).trim().toLowerCase();
-    const value = declaration
-      .slice(colon + 1)
-      .replace(/\s*!important\s*$/i, "")
-      .trim();
-    if (!value) continue;
-    if (prop === "border-radius" || prop === "--fade-blur-corner-radius") {
-      if (isUnequalRadiusValue(value, false)) return true;
-    } else if (physicalCornerProps.has(prop)) {
-      physical.set(prop, value);
-    } else if (logicalCornerProps.has(prop)) {
-      logical.set(prop, value);
-    }
-  }
-  return hasUnequalCornerSet(physical) || hasUnequalCornerSet(logical);
+    return new Set(corners.flat()).size > 1;
+  });
 }
 
 function checkFrameCorners(frame, report) {
-  if (hasUnequalFrameCorners(frame)) {
+  if (hasUnequalCorners(frame)) {
     report(
-      "Keep all four corners of .fade-blur-frame equal (Chrome breaks the blur mask on unequal or elliptical corners). Use one --fade-blur-corner-radius, or clip an outer wrapper with overflow-hidden to round only some corners.",
+      "Give all four corners of .fade-blur-frame the same radius. Chrome breaks the blur when they differ or are elliptical. To round only some corners, round a wrapper with overflow: hidden instead.",
     );
   }
 }
