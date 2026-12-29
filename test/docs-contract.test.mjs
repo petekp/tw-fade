@@ -86,7 +86,7 @@ test("links to files on GitHub's main branch point to files in this repo", () =>
   const blobLink = /\b(?:https:\/\/)?github\.com\/([^/\s]+\/[^/\s]+)\/blob\/main\/([\w./-]*\w)/g;
   const linksIn = (file) => [...fs.readFileSync(path.join(root, file), "utf8").matchAll(blobLink)];
 
-  const promptPage = "demo/index.template.html";
+  const promptPage = "demo/index.html";
   assert.ok(
     linksIn(promptPage).some(([, , target]) => target === "AGENTS.md"),
     `${promptPage}: the agent prompt must link to AGENTS.md`,
