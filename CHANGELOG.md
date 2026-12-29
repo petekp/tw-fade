@@ -22,6 +22,7 @@ Notable changes since 0.11.0 are documented here. The format follows
 ### Changed
 
 - `tw-fade check --dist` now fails when markup stops an effect from showing. It reports a `.fade-blur-surface` that isn't the first child of its frame, and a frame that has a surface along with `backdrop-filter` or `will-change: filter`. It also reports strength classes such as `fade-blur-md` on precompiled blur, and a named profile on a frame that has no `.fade-blur-scroll`.
+- `tw-fade check --dist` now fails when the corners of a `.fade-blur-frame` have different or elliptical radii, because Chrome breaks the blur on them. It reads `--fade-blur-corner-radius` and inline styles. To round only some corners, [round a wrapper](./docs/blur.md#rounded-frames-and-glass).
 - `tw-fade check --dist` warns when a frame has some `.fade-blur-layer` elements but not exactly four. Those layers have no effect.
 
 ### Fixed
